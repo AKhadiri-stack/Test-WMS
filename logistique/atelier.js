@@ -70,7 +70,7 @@ async function catalog() {
       const access = assigned.get(item.id);
       const card = el('article', null, 'card');
       card.append(el('small', 'Mission · ' + item.duration + ' min'), el('h2',item.title), el('p',item.summary));
-      if (record?.grade) card.append(el('p', 'Note : ' + record.grade.score + '/' + record.grade.max + (record.grade.comment ? ' · ' + record.grade.comment : '')));
+      if (record?.grade) card.append(el('p', 'Note : ' + new Intl.NumberFormat('fr-FR').format(record.grade.score) + '/' + record.grade.max + (record.grade.comment ? ' · ' + record.grade.comment : '')));
       const button = el('button', record?.status === 'submitted' ? 'Voir ma copie' : (record ? 'Reprendre' : 'Ouvrir la mission'));
       button.disabled = Boolean(access && !access.unlocked);
       button.addEventListener('click', () => {
@@ -200,7 +200,12 @@ async function openMission(item, access, button) {
   try {
     const saved = user.demo ? null : await rpc('cel_load_attempt',{p_token:user.token,p_mission:item.id,p_team:null});
     const version = saved?.mission_version || access?.version || item.version;
-    const mission = await rpc('cel_get_mission',{p_id:item.id,p_version:version});
+    let mission;
+    if (direct && version === 1) {
+      const inline = document.getElementById('bank-content')?.textContent;
+      if (inline) {try {mission = JSON.parse(inline);} catch {}}
+    }
+    if (!mission) mission = await rpc('cel_get_mission',{p_id:item.id,p_version:version});
     if (!mission?.steps) throw new Error('Mission indisponible');
     const storage = 'gatl-brouillon:' + (user.student?.id || 'demo') + ':' + item.id + ':' + version;
     const closed = saved?.status === 'submitted';
@@ -245,6 +250,10 @@ function render(mission) {
   for (const doc of mission.documents || []) {
     const disclosure = el('details');
     disclosure.append(el('summary',doc.title));
+    if (doc.map) {
+      const map = table(['Repère','Ouest','Centre','Est'],doc.map,v => document.createTextNode(v));
+      map.classList.add('plan'); disclosure.append(map);
+    }
     if (doc.kind === 'table') {
       const grid = table(doc.columns,doc.rows,v => document.createTextNode(String(v ?? '')));
       if (/Preuve visuelle/.test(doc.title)) grid.classList.add('evidence');
