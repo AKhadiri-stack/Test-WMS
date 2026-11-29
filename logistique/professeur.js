@@ -7,7 +7,7 @@ const keyName = 'gatl-session-professeur';
 let session = null;
 let missions = [], classes = [], rows = [];
 let detailSeq = 0, listingSeq = 0, resourceSeq = 0, liveSeq = 0;
-let liveTimer, liveSignature;
+let liveTimer, liveSignature, liveCopiesSignature;
 const fmt = new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2});
 const labels = values => values.filter(Boolean).join(' · ');
 const date = value => value ? new Date(value).toLocaleString('fr-FR') : '—';
@@ -43,7 +43,7 @@ function clear() {
   sessionStorage.removeItem(keyName);
   session = null;
   ++detailSeq; ++listingSeq; ++resourceSeq; ++liveSeq;
-  clearInterval(liveTimer); $('liveRows').replaceChildren(); liveSignature = null;
+  clearInterval(liveTimer); $('liveRows').replaceChildren(); liveSignature = null; liveCopiesSignature = null;
   $('resource').replaceChildren(); $('results').replaceChildren(); $('copy').replaceChildren();
   $('app').hidden = true; $('logout').hidden = true; $('login').hidden = false;
 }
@@ -72,7 +72,7 @@ async function enter() {
   setOptions($('taskFilter'),missions.map(m=>[m.id,m.title]),'Tous les exercices');
   setOptions($('classFilter'),classes.map(c=>[c.id,c.label]),'Toutes mes classes');
   $('login').hidden = true; $('logout').hidden = false; $('app').hidden = false;
-  tab(true);
+  tab(new URLSearchParams(location.search).get('vue') !== 'direct');
 }
 $('login').addEventListener('submit',async event => {
   event.preventDefault();
@@ -196,6 +196,11 @@ async function loadLive() {
   try {
     const entries=selected && !bank(selected) ? [] : await rpc('cel_t_live_bank',{p_class:$('classFilter').value||null,p_mission:selected||null});
     if (seq!==liveSeq || !session || $('admin').hidden) return;
+    const copies=JSON.stringify(entries.filter(row=>row.attempt_id).map(row=>[row.attempt_id,row.state]));
+    if (copies!==liveCopiesSignature) {
+      liveCopiesSignature=copies;
+      loadRows({preserveCopy:true,silent:true});
+    }
     const signature=JSON.stringify(entries);
     if (signature!==liveSignature) {
       liveSignature=signature;
@@ -226,10 +231,10 @@ async function loadLive() {
 }
 function reviewText(row) {return row.released?'Validée': row.score != null?'À valider':row.status==='submitted'?'Remise':'Brouillon';}
 function listing(row) {return [row.class_code,row.owner_name||row.owner_label,row.mission_title,reviewText(row),date(row.submitted_at),row.auto_score == null ? '—' : fmt.format(row.auto_score)+' / '+row.auto_max,row.score == null ? '—' : fmt.format(row.score)+' / '+row.max];}
-async function loadRows() {
+async function loadRows({preserveCopy=false,silent=false}={}) {
   const version=++listingSeq;
-  ++detailSeq; $('copy').replaceChildren();
-  status('Chargement des copies…');
+  if (!preserveCopy) { ++detailSeq; $('copy').replaceChildren(); }
+  if (!silent) status('Chargement des copies…');
   const p_filter={};
   if ($('classFilter').value) p_filter.class_id=$('classFilter').value;
   if ($('taskFilter').value) p_filter.mission_id=$('taskFilter').value;
@@ -241,8 +246,8 @@ async function loadRows() {
       const button=el('button','Ouvrir','secondary screen-only'); button.onclick=()=>openCopy(row);
       return [...listing(row),button];
     })));
-    status(rows.length?rows.length+' copie(s)':'Aucune copie pour cette sélection.');
-  } catch { if (version===listingSeq) status('Impossible de lire les copies.'); }
+    if (!silent) status(rows.length?rows.length+' copie(s)':'Aucune copie pour cette sélection.');
+  } catch { if (version===listingSeq && !silent) status('Impossible de lire les copies.'); }
 }
 function refreshDashboard() {loadRows();loadLive();}
 $('classFilter').onchange=refreshDashboard; $('taskFilter').onchange=refreshDashboard; $('refresh').onclick=refreshDashboard;
@@ -319,7 +324,9 @@ async function openCopy(row) {
             ? await rpc('cel_t_review_bank',{p_attempt:row.id,p_points,p_final:final.value===''?null:Number(final.value),p_comment:comment.value,p_validate:released,p_expected_at:updated})
             : await rpc('cel_t_grade',{p_attempt:row.id,p_score:Number(final.value),p_max:20,p_comment:comment.value,p_released:released});
           updated=record.updated_at; row.score=record.score; row.max=record.max; row.released=record.released;
-          const tr=$('results').querySelector('tbody')?.rows[rows.indexOf(row)];
+          const position=rows.findIndex(entry=>entry.id===row.id);
+          if (position>=0) Object.assign(rows[position],{score:record.score,max:record.max,released:record.released});
+          const tr=$('results').querySelector('tbody')?.rows[position];
           if (tr) {tr.cells[3].textContent=reviewText(row);tr.cells[6].textContent=fmt.format(row.score)+' / '+row.max;}
           line.textContent=released?'Correction validée. La note est visible dans l’Atelier élève.':'Correction enregistrée.';
         } catch (error) {
