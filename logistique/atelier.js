@@ -84,6 +84,10 @@ async function catalog() {
       const record = attempts.find(a => a.mission_id === item.id && a.team_id == null);
       const access = assigned.get(item.id);
       const card = el('article', null, 'card');
+      if (item.bank) {
+        const {key,work:[icon]}=stationFor(item.service);
+        const art=el('div',null,'cardPictogram'); art.dataset.station=key; art.append(pictogram(icon)); card.append(art);
+      }
       card.dataset.title = [item.title,item.service,item.summary].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
       card.append(el('small', [item.service,item.duration+' min'].filter(Boolean).join(' · ')), el('h2',item.title), el('p',item.summary));
       if (record?.grade) card.append(el('p', 'Note : ' + new Intl.NumberFormat('fr-FR').format(record.grade.score) + '/' + record.grade.max + (record.grade.comment ? ' · ' + record.grade.comment : '')));
@@ -277,6 +281,133 @@ async function openMission(item, access, button) {
   finally { button.disabled = false; }
 }
 function stopAudio() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+
+const illustrations = {
+  depot:['M2 21h20M3 21V9l9-6 9 6v12M7 21v-8h10v8M7 16h10M7 19h10'],
+  box:['M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4'],
+  label:['M3 4h10l8 8-8 8-10-10zM7 8h.01M11 8l5 5M9 11l4 4'],
+  list:['M8 4H5v17h14V4h-3M8 3h8v4H8zM8 11h8M8 15h8M8 18h5'],
+  pallet:['M2 19h20M4 16h16v3M5 19v2M12 19v2M19 19v2M5 16V8h6v8M13 16V4h6v12'],
+  truck:['M3 5h12v12H3zM15 9h4l3 4v4h-7M8 19a2 2 0 1 0-4 0 2 2 0 1 0 4 0M20 19a2 2 0 1 0-4 0 2 2 0 1 0 4 0'],
+  target:['M5 11l4 4 10-10M18 12v7H4V5h10'],
+  safety:['M12 2l9 4v6c0 5-6 8-9 10-3-2-9-5-9-10V6zM12 7v5M12 16h.01'],
+  scan:['M3 8V4h5M16 4h5v4M21 16v4h-5M8 20H3v-4M7 8v8m3-8v8m4-8v8m3-8v8'],
+  graph:['M4 4v16h16M8 16l3-4 3 2 5-7M16 7h3v3'],
+  moves:['M3 8h16l-4-4m4 4-4 4M21 16H5l4-4m-4 4 4 4'],
+  message:['M3 5h18v14H3zM3 6l9 7 9-7'],
+  map:['M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15']
+};
+const operations = {
+  'reception':['truck','De l’arrivée du lot au compte rendu',['Identifier les lots','Rapprocher les documents','Décider du sort des lots','Transmettre le contrôle']],
+  'adressage':['map','De l’étiquette à l’emplacement',['Lire les codes de zone','Vérifier les emplacements','Choisir une affectation','Consigner la décision']],
+  'rangement':['pallet','Du quai à la zone de stockage',['Lire le plan et les étiquettes','Comparer les emplacements','Préparer les transferts','Informer le responsable']],
+  'inventaire':['scan','Du comptage au rapprochement',['Repérer les références','Comparer terrain et stock','Traiter les écarts','Rendre compte']],
+  'qualite':['target','Du contrôle à la décision',['Identifier le lot','Contrôler les données','Choisir une action','Rédiger le compte rendu']],
+  'securite':['safety','Du repérage au signalement',['Repérer les zones','Contrôler les consignes','Décider de l’action','Transmettre l’alerte']],
+  'reapprovisionnement':['moves','De l’écart au réapprovisionnement',['Repérer le besoin','Comparer les quantités','Décider des mouvements','Transmettre la demande']],
+  'preparation':['box','Des références au bon de préparation',['Lire les références','Vérifier les quantités','Décider des actions','Remettre le relevé']],
+  'palettisation':['pallet','Des colis au contrôle de la palette',['Identifier les lots','Contrôler les données','Justifier la décision','Consigner le résultat']],
+  'expedition':['truck','Du dossier au départ du lot',['Vérifier les dossiers','Rapprocher les informations','Décider du départ','Compléter le document']]
+};
+function pictogram(name) {
+  const ns='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(ns,'svg'), path=document.createElementNS(ns,'path');
+  svg.setAttribute('viewBox','0 0 24 24'); svg.setAttribute('fill','none'); svg.setAttribute('stroke','currentColor');
+  svg.setAttribute('stroke-width','1.65'); svg.setAttribute('stroke-linecap','round'); svg.setAttribute('stroke-linejoin','round');
+  svg.setAttribute('aria-hidden','true'); svg.setAttribute('focusable','false');
+  path.setAttribute('d',(illustrations[name] || illustrations.list)[0]); svg.append(path); return svg;
+}
+function stationFor(service) {
+  const key=(service || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  return {key,work:operations[key] || ['depot','Parcours de la mission',['Repérer','Vérifier','Décider','Transmettre']]};
+}
+function brand(name='depot') {
+  const unit=el('span',null,'logBrand');
+  const mark=el('span',null,'logMark'); mark.append(pictogram(name));
+  unit.append(mark,el('strong','Château d’Épluches Log'));
+  return unit;
+}
+function resourceLink(text,id,icon) {
+  const a=el('a',null,'resourceLink'); a.href='#'+id;
+  a.append(pictogram(icon),el('span',text));
+  a.addEventListener('click',()=>{
+    const panel=$(id);
+    if (!panel) return;
+    panel.open=true;
+    panel.querySelector('summary')?.focus({preventScroll:true});
+  });
+  return a;
+}
+function missionDiagram(mission) {
+  const {key,work:[icon,title,labels]}=stationFor(mission.service);
+  const root=el('section',null,'missionDiagram'); root.dataset.station=key;
+  const head=el('div',null,'diagramHead');
+  const heading=el('h2',title);
+  head.append(heading,el('p','Sélectionne une étape pour aller à l’annexe correspondante.'));
+  const em=el('span',null,'stationIcon'); em.append(pictogram(icon)); head.append(em); root.append(head);
+  const flow=el('ol',null,'missionFlow');
+  mission.steps.forEach((step,index)=>{
+    const li=el('li');
+    const anchor=el('a',null,'flowStep'); anchor.href='#ac'+(index+1);
+    anchor.append(pictogram([icon,'scan','moves','message'][index] || 'list'),el('small','AC'+(index+1)),el('strong',labels[index] || step.title));
+    li.append(anchor); flow.append(li);
+  });
+  root.append(flow);
+  const tools=el('div',null,'resourceLinks');
+  if (mission.documents.some(doc=>Array.isArray(doc.map))) tools.append(resourceLink('Explorer le plan','dr1','map'));
+  const proofDocs=mission.documents.filter(doc=>/^Preuve visuelle/.test(doc.title));
+  proofDocs.forEach((doc,i)=>tools.append(resourceLink(i===0?'Voir les repères terrain':'Voir le relevé de contrôle','preuve-'+(i+1),i===0?'label':'list')));
+  if (tools.childElementCount) root.append(tools);
+  return root;
+}
+function fieldLegend(label,value) {
+  const row=el('div');
+  row.append(el('dt',label),el('dd',String(value ?? '')));
+  return row;
+}
+function evidenceDiagram(doc,icon) {
+  const root=el('figure',null,'evidenceDiagram');
+  const cards=el('div',null,'evidenceCards');
+  if (doc.rows.length===1 && doc.columns.length===3) {
+    doc.rows[0].forEach((status,i)=>{
+      const tile=el('div',null,'evidenceCard bayCard');
+      if (/condamn|ruban/i.test(String(status))) tile.classList.add('bayBlocked');
+      tile.append(pictogram('depot'),el('strong',doc.columns[i]),el('span',String(status)));
+      cards.append(tile);
+    });
+  } else {
+    for (const row of doc.rows) {
+      const tile=el('div',null,'evidenceCard');
+      const topping=el('div',null,'evidenceHeading'); topping.append(pictogram(icon));
+      topping.append(el('strong',String(row.length===5 ? row[1] : row[2] && doc.columns[0]==='Position dans le secteur' ? row[2] : row[0])));
+      tile.append(topping);
+      const fields=el('dl');
+      doc.columns.forEach((name,i)=>fields.append(fieldLegend(name,row[i])));
+      tile.append(fields); cards.append(tile);
+    }
+  }
+  root.append(cards);
+  return root;
+}
+function sectorPlan(map) {
+  const figure=el('figure',null,'sectorPlan');
+  figure.append(el('figcaption','Plan d’entrepôt · vue de dessus'));
+  const diagram=el('div',null,'planBands');
+  map.forEach((row,i)=>{
+    const band=el('div',null,'planBand');
+    band.append(el('strong',String(row[0])));
+    const cells=el('div',null,'planCells');
+    for (const area of row.slice(1)) {
+      const cell=el('div',null,'planCell');
+      cell.append(pictogram(['depot','moves','truck','safety'][i] || 'map'),el('span',String(area)));
+      cells.append(cell);
+    }
+    band.append(cells); diagram.append(band);
+  });
+  figure.append(diagram);
+  return figure;
+}
+
 function briefing(mission) {
   const intro=mission.intro?.[0]?.text || mission.summary;
   const titles=['Prise de poste','Documents de travail','Remise au responsable'];
@@ -343,7 +474,9 @@ function render(mission) {
   sheet.replaceChildren(pageTitle,el('p',mission.summary));
   if (mission.bank) {
     const cls = user.class?.code || user.student?.class_code || mission.levels.join(' / ');
-    sheet.prepend(el('p','Château d’Épluches Log · ' + cls + ' · ' + mission.duration + ' min','identity'));
+    const titleBar=el('div',null,'missionBrandBar');
+    titleBar.append(brand(),el('span',[mission.service,cls,mission.duration+' min'].filter(Boolean).join(' · '),'identity'));
+    sheet.prepend(titleBar);
     if (user.student) sheet.append(el('p', [user.student.display_name || user.student.identifier, new Date().toLocaleDateString('fr-FR')].filter(Boolean).join(' · '),'identity'));
     sheet.append(el('p','Compétences · ' + mission.competences.join(' / '),'info'));
     if (mission.objectives) {
@@ -360,21 +493,32 @@ function render(mission) {
       a.href = i === 4 ? '#bilan' : '#ac' + (i + 1);
       toc.append(a);
     });
-    sheet.append(toc,briefing(mission));
+    sheet.append(missionDiagram(mission),toc,briefing(mission));
   }
   for (const entry of mission.intro || []) if (entry.text) sheet.append(el('p',entry.text,'notice'));
   const docs = el('div',null,'docs');
+  let proofIndex=0;
   for (const doc of mission.documents || []) {
     const disclosure = el('details');
+    const proof=/^Preuve visuelle/.test(doc.title);
+    const ref=doc.title.match(/^DR[1-4]/)?.[0]?.toLowerCase();
+    if (ref && mission.bank) disclosure.id=ref;
+    if (proof && mission.bank) disclosure.id='preuve-'+(++proofIndex);
     disclosure.append(el('summary',doc.title));
+    if (proof && doc.rows?.length && doc.columns?.length && mission.bank) disclosure.append(evidenceDiagram(doc,proofIndex===1?'label':'list'));
     if (doc.map) {
       const map = table(['Repère','Ouest','Centre','Est'],doc.map,v => document.createTextNode(v));
-      map.classList.add('plan'); disclosure.append(map);
+      map.classList.add('plan');
+      if (mission.bank) disclosure.append(sectorPlan(doc.map));
+      else disclosure.append(map);
     }
     if (doc.kind === 'table') {
       const grid = table(doc.columns,doc.rows,v => document.createTextNode(String(v ?? '')));
       if (/Preuve visuelle/.test(doc.title)) grid.classList.add('evidence');
-      disclosure.append(grid);
+      if (proof && mission.bank) {
+        const data=el('details',null,'evidenceOriginal');
+        data.append(el('summary','Voir le relevé en tableau'),grid); disclosure.append(data);
+      } else disclosure.append(grid);
     }
     else if (doc.html) disclosure.append(safeDocument(doc.html));
     else if (doc.text) disclosure.append(el('p',doc.text));
@@ -387,7 +531,9 @@ function render(mission) {
   mission.steps.forEach((step,i) => {
     const section = mission.bank ? el('section',null,'paginated') : sheet;
     if (mission.bank) { section.classList.add('annex'); section.id = 'ac' + (i + 1); section.addEventListener('input',()=>{if (current) current.step=i+1;}); sheet.append(section); }
-    section.append(el('h2',step.title));
+    const stepTitle=el('h2',step.title);
+    if (mission.bank) {stepTitle.classList.add('annexHeading'); stepTitle.prepend(pictogram(['label','scan','moves','message'][i] || 'list'));}
+    section.append(stepTitle);
     if (step.brief) section.append(el('p',step.brief));
     for (const q of step.questions || []) {
       const field = question(q,++position);
