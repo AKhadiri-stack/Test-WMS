@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Espace professeur · Atelier GATL</title>
-<link rel="stylesheet" href="logistique/atelier.css">
-<script src="logistique/professeur.js" defer></script>
+<link rel="stylesheet" href="logistique/atelier.css?v=suivi">
+<script src="logistique/professeur.js?v=suivi" defer></script>
 </head>
 <body>
 <header><div><span><strong>Atelier GATL · Espace professeur</strong><small>Château d’Épluches Log</small></span><button id="logout" type="button" class="secondary" hidden>Se déconnecter</button></div></header>
@@ -33,7 +33,12 @@
 <button id="csv" type="button" class="secondary">Exporter CSV</button>
 <button id="pdf" type="button" class="secondary">Exporter PDF</button>
 </div>
-<div id="results" class="scroll"></div>
+<section class="livePanel screen-only" aria-labelledby="liveTitle">
+<div class="liveHeading"><div><h2 id="liveTitle">Suivi en direct</h2><p id="liveSummary">Les ouvertures de TP, les brouillons et les remises apparaissent ici.</p></div><span id="liveStatus">Actualisation toutes les 5 s</span></div>
+<div id="liveRows" class="scroll"></div>
+<p class="muted">Les signaux de saisie servent à orienter une vérification. Ils ne prouvent pas l’usage de l’IA.</p>
+</section>
+<h2>Copies enregistrées</h2><div id="results" class="scroll"></div>
 <section id="copy"></section>
 </section>
 </section>

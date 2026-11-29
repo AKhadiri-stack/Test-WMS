@@ -1,11 +1,586 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Atelier GATL · Lycée Château d’Épluches</title>
-<link rel="stylesheet" href="logistique/atelier.css"></head>
-<body><header><div><span><strong>Atelier GATL</strong><small>Lycée Château d’Épluches · M. Khadiri</small></span><button id="logout" class="secondary" type="button" hidden>Se déconnecter</button></div></header>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exercices GATL · Château d’Épluches Log</title>
+<style>
+:root{color-scheme:light;--navy:#112841;--navy2:#203c57;--paper:#f0f4f8;--ink:#102b40;--orange:#f4a44e;--line:#d6e0e9}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}header{background:var(--navy);color:#fff;border-bottom:4px solid var(--orange)}header>div{max-width:1120px;margin:auto;padding:1.15rem 1.35rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}header strong{font-size:1.15rem}header small{display:block;color:#d6e3f2}main{max-width:1120px;margin:auto;padding:2rem 1.35rem 3rem}h1,h2,h3,p{margin-top:0}h1{line-height:1.1;font-size:clamp(1.75rem,4vw,2.65rem)}h2{line-height:1.2}button,input,select,textarea{font:inherit}button{border:0;border-radius:.55rem;padding:.65rem 1rem;background:var(--navy2);color:white;cursor:pointer;font-weight:650}button.secondary{background:#e7eff6;color:var(--navy)}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid #b55d0a;outline-offset:3px}input:not([type=checkbox]):not([type=radio]),textarea,select{display:block;width:100%;max-width:100%;padding:.55rem .7rem;border:1px solid #8ea4b9;background:white;color:var(--ink);border-radius:.4rem}textarea{min-height:6rem}label,legend{font-weight:600}small,.muted{color:#476177}.card,.work,.login{padding:1.35rem;background:white;border:1px solid var(--line);border-radius:.8rem;box-shadow:0 5px 18px #102d4811}.login{max-width:32rem;margin:5vh auto}.login input{margin:.45rem 0 .85rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16.5rem),1fr));gap:1rem}.card{display:flex;flex-direction:column;align-items:start}.card button{margin-top:auto}.card h2{font-size:1.08rem}.status{display:block;margin:.5rem 0;color:#31546c;font-weight:650}.docs{display:grid;gap:.75rem;margin-bottom:1rem}details{border:1px solid var(--line);padding:.65rem .85rem;border-radius:.45rem;background:#f6f9fc}summary{font-weight:650;cursor:pointer}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #a9baca;padding:.45rem;text-align:left}th{background:#e5eef6}fieldset{margin:0 0 1rem;border:1px solid var(--line);border-radius:.45rem;padding:.7rem .85rem}fieldset label.option{display:block;font-weight:400}.order select{margin:.4rem 0}.toolbar{display:flex;gap:.65rem;flex-wrap:wrap;margin:1rem 0}.notice{border-left:4px solid var(--orange);padding:.6rem .85rem;background:#fff3e4}.hidden,[hidden]{display:none!important}@media print{header,button,#login{display:none!important}body{background:white}main,.work{padding:0;box-shadow:none;border:0}details{break-inside:avoid}}
+
+body{font-family:Arial,sans-serif}a{color:#174a7b}.work h2{margin-top:1.65rem}.work h3{margin-top:1rem}.work section{scroll-margin-top:1rem}.toc{display:flex;gap:.75rem;flex-wrap:wrap;margin:1rem 0}.info{padding:1rem;background:#e5eef6;border-radius:.4rem}.prompt{white-space:pre-line}td input{min-width:7rem}.bar{position:sticky;bottom:0;background:#f0f4f8;padding:.4rem 0;z-index:1}.preview header,.preview #back,.preview #imprimer{display:none}.preview main{padding-top:.65rem}.identity{color:#476177}.report textarea{min-height:12rem}.sheetFooter{font-size:.85rem;color:#476177;margin-top:1rem}button.ghost{background:#e7eff6;color:#112841}iframe{display:block;width:100%;height:36rem;border:1px solid #8ea4b9;background:white}.evaluation{margin-top:1.3rem}.evaluation td:first-child{min-width:12rem}.monosmall{font-family:ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.compact{max-width:22rem}.split{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,30rem),1fr))}.wide{max-width:1250px}.results button{white-space:nowrap}.field{display:block;margin:.6rem 0}.catalog-list{display:grid;gap:.75rem}.plan th,.plan td{text-align:center}.plan td{min-width:7rem}.evidence tbody td{font-weight:650}.notefield{max-width:14rem}
+@page{size:A4;margin:20mm}
+@media print{body{font:11pt/1.2 Arial,sans-serif;color:black}.screen-only,.bar,.toc{display:none!important}.paginated{break-before:page}thead{display:table-header-group}tr{break-inside:avoid}th,td{border-color:#333;background:white!important}.scroll{overflow:visible}details{background:white;border-color:#555}.work h2{margin-top:0}.sheetFooter:after{content:" · " counter(page)}}
+
+.plan tbody tr:nth-child(2){background:#e9f0f7}.plan tbody tr:last-child{background:#fff3e4}.plan tbody td:first-child{font-weight:700}.catalogIntro{max-width:75ch}.catalogSection{margin-top:2rem}.catalogSection h2{margin-bottom:.45rem}.catalogSection td:first-child{min-width:12rem}.catalogSection th:nth-child(3){min-width:7rem}
+
+:root{--navy:#122841;--navy2:#173653;--ink:#142c42;--paper:#eef3f8;--amber:#f5bc65;--line:#d6e1eb}
+.portal header{border:0;background:#0b2035}.portal header>div{max-width:1250px}.portal header small{color:#c9d8e9}
+.portal main{max-width:1250px}.portal h1,.portal h2,.missionBrief h2,.livePanel h2{font-family:Arial,sans-serif;letter-spacing:-.025em}
+.portal p{max-width:76ch}.portal a:focus-visible,.briefTabs button:focus-visible{outline-color:#a55308}
+.accessScreen{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);border-radius:1.45rem;overflow:hidden;min-height:420px;background:white;box-shadow:0 20px 70px #142c421a;border:1px solid #d8e1ec}
+.accessIntro{background:linear-gradient(115deg,#102640 0%,#173d5f 100%);color:white;padding:clamp(1.8rem,5vw,4rem);display:grid;align-content:center}
+.accessIntro p{color:#dce7f4;font-size:1.1rem;margin:0}.accessIntro h1{font-size:clamp(2.3rem,5.8vw,4.5rem);max-width:13ch;margin:.35rem 0 1rem}.accessIntro .overline,.hero .overline{font-weight:700;color:#ffd394;font-size:.82rem;text-transform:uppercase;letter-spacing:.09em}
+.portal .login{width:100%;max-width:none;border:0;background:transparent;box-shadow:none;margin:0;padding:clamp(1.5rem,4vw,3rem);align-self:center}.portal .login h2{font-size:1.8rem}.portal .login button{width:100%;margin-top:.3rem}.portal .login label{font-size:.95rem}
+.portal .catalogTitle{display:flex;justify-content:space-between;align-items:end;gap:1rem;margin-bottom:1rem}.portal .catalogTitle h1{margin:0}.portal .catalogTitle p{margin:.4rem 0 0;color:#536a80}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:#102a46;color:white;overflow:hidden;border-radius:1.2rem;margin:1rem 0 1.45rem;box-shadow:0 14px 35px #142c4221}
+.heroCopy{padding:clamp(1.5rem,4vw,3rem);align-self:center}
+.hero h2{font-size:clamp(1.75rem,3.75vw,3.2rem);max-width:17ch;margin:.55rem 0 .85rem}.hero p{color:#d7e5f2;margin:0 0 1.35rem}.hero .overline{margin:0}.hero button{background:var(--amber);color:#172f49}.heroArt{align-self:stretch;min-height:14rem;background:#234864 url('logistique/briefing-rack-canva.jpg') center/cover no-repeat}
+.courseFilter{display:grid;grid-template-columns:minmax(220px,420px) auto;align-items:end;gap:1rem;margin:1.2rem 0}.courseFilter input{margin-top:.35rem}.courseFilter output{color:#456078;padding-bottom:.55rem}
+.portal .card{border-radius:1rem;padding:1.15rem;min-height:225px}.portal .card h2{font-size:1.24rem;margin:.45rem 0 .55rem}.portal .card small{font-size:.78rem;text-transform:uppercase;font-weight:700;letter-spacing:.045em;color:#395874}.portal .card p{font-size:.94rem}.portal .card button{width:100%;margin-top:auto}
+.portal .card button:focus-visible,.portal .card button:hover{background:#295272}
+.portal .sim{margin:1.45rem 0}.portal .sim p{margin:.55rem 0 .1rem}
+.portal .work{border-radius:1.2rem;padding:clamp(1rem,4vw,2.5rem)}.portal #sheet>h1{font-size:clamp(2rem,4.5vw,3.6rem);max-width:22ch}.portal #sheet>.identity:first-child{margin-bottom:.55rem;font-weight:700}.portal #sheet>h1:focus{outline:0}
+.portal .toc{row-gap:.55rem}.portal .toc a{border-radius:999px;border:1px solid #cddae6;background:#f5f8fc;padding:.4rem .85rem;text-decoration:none;font-weight:700}
+.annex{margin-top:1.35rem;padding:clamp(.8rem,2vw,1.35rem);border:1px solid #dbe5ed;border-radius:.85rem;background:#f8fafc}.annex h2{margin-top:0}.annex fieldset{background:#fff}.workDoc{background:white}.workDoc[open]{background:#f5f8fc}
+.missionBrief{margin:1.2rem 0;border-radius:.85rem;padding:1.1rem;background:#112b46;color:white;overflow:hidden}.work .missionBrief h2,.work .missionBrief h3{margin:.65rem 0}.missionBrief p{color:#dce8f4;margin:.5rem 0}
+.briefTabs{display:flex;gap:.45rem;flex-wrap:wrap;margin:0 0 .8rem}.briefTabs button{font-size:.9rem}.briefTabs button[aria-pressed=true]{background:#f5bc65;color:#142c42}.missionBrief .toolbar{margin-bottom:0}.canvaBrief{display:block;width:min(100%,596px);border-radius:.65rem;margin-bottom:.8rem}
+.portal .saveStrip{position:sticky;bottom:0;z-index:3;background:#f4f8fc;margin:1rem 0;padding:.75rem 1rem;border:1px solid #d4e1ed;border-radius:.85rem;display:flex;align-items:center;justify-content:space-between;gap:.8rem;box-shadow:0 -3px 18px #15365209}.saveStrip .status{margin:0}
+.livePanel{background:#fff;border:1px solid #d6e1eb;border-radius:.85rem;padding:1rem;margin:1rem 0 1.5rem}.liveHeading{display:flex;justify-content:space-between;align-items:start;gap:.8rem}.liveHeading h2{margin:0}.liveHeading p{margin:.3rem 0;color:#486179}#liveStatus{font-weight:700;color:#214d74;font-size:.85rem}.signalCell{display:grid;gap:.3rem}.signal{display:inline-block;max-width:max-content;font-weight:700;background:#fff1dc;color:#6c3a05;border-radius:.5rem;padding:.15rem .4rem;font-size:.86rem}.livePanel button{white-space:nowrap}
+@media(max-width:740px){.accessScreen,.hero{grid-template-columns:1fr}.accessScreen{min-height:auto}.heroArt{aspect-ratio:16/9}.courseFilter{grid-template-columns:1fr;gap:.2rem}.portal .catalogTitle,.portal .saveStrip,.liveHeading{flex-wrap:wrap}.portal .saveStrip button{flex:1}.portal main{padding-inline:.85rem}}
+@media print{@page{size:A4;margin:20mm;@bottom-center{content:"Atelier GATL · " counter(page)}}.portal .saveStrip{display:none!important}.annex{padding:0;border:0;background:white}.annex fieldset{break-inside:avoid}.sheetFooter:after{content:none}}
+</style>
+</head>
+<body class="portal">
+<header><div><span><strong>Atelier GATL</strong><small>Lycée Château d’Épluches · M. Khadiri</small></span><button id="logout" class="secondary" type="button" hidden>Se déconnecter</button></div></header>
 <main>
-<form class="login" id="login"><h1>TP de logistique et de transport</h1><p>Entre le code personnel reçu sur Pronote. Garde-le pour les prochains TP.</p><label for="code">Code personnel ou code de démo</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="18" placeholder="XXXX-XXXX-XXXX"><button type="submit">Accéder aux activités</button><p id="loginStatus" class="status" role="status"></p></form>
-<section id="catalog" hidden><h1 id="welcome">Tes activités</h1><p id="catalogStatus" class="status" role="status"></p><article class="card" aria-labelledby="cariste-title" style="margin-bottom:1rem"><small>Entraînement en 3D</small><h2 id="cariste-title">Simulateur cariste</h2><p>Conduis le chariot, réalise huit missions et explore l’entrepôt à pied. La progression du simulateur est enregistrée sur cet appareil.</p><a href="Simulateur-cariste-3D-GATL.html" target="_blank" rel="noopener">Lancer le simulateur cariste 3D <span class="muted">(nouvel onglet)</span></a></article><div id="cards" class="grid"></div></section>
-<section id="activity" hidden><div class="toolbar"><button id="back" class="secondary" type="button">Retour aux activités</button><button id="imprimer" class="secondary" type="button">Imprimer</button></div><article class="work" id="sheet"></article><p id="saveStatus" class="status" role="status"></p><div class="toolbar"><button id="submit" type="button">Rendre mon travail</button></div></section>
+<div class="accessScreen" id="accessWrap">
+<section class="accessIntro"><span class="overline">Château d’Épluches Log</span><h1>Exercices GATL</h1><p>Prends ton poste à l’entrepôt, choisis une mission et rends ton travail dans l’Atelier.</p></section>
+<form class="login" id="login">
+<h2>Accès élève</h2><p>Entre ton code personnel reçu sur Pronote.</p>
+<label for="code">Code personnel</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="18" placeholder="XXXX-XXXX-XXXX">
+<button type="submit">Accéder aux exercices</button><p id="loginStatus" class="status" role="status"></p>
+</form>
+</div>
+<section id="catalog" hidden>
+<div class="catalogTitle"><div><h1 id="welcome">Tes activités</h1><p>Choisis un exercice attribué à ta classe ou reprends ton brouillon.</p></div></div>
+<p id="catalogStatus" class="status" role="status"></p>
+<section class="hero" id="featured" hidden>
+<div class="heroCopy"><p class="overline">Rangement · 2 h</p><h2>Le rack est plein, où ranger les trois palettes&nbsp;?</h2><p>Lis le plan, contrôle les emplacements et trace les transferts.</p><button type="button" id="startPilot">Commencer le TP</button></div>
+<div class="heroArt" aria-hidden="true"></div>
+</section>
+<div class="courseFilter" id="courseFilter" hidden><label for="courseSearch">Rechercher un exercice<input id="courseSearch" type="search" placeholder="Ex. réception, inventaire…" autocomplete="off"></label><output id="courseCount" for="courseSearch"></output></div>
+<div id="cards" class="grid"></div>
+<details class="sim"><summary>Simulateur cariste 3D</summary><p>Entraîne-toi à la conduite et explore l’entrepôt.</p><a href="Simulateur-cariste-3D-GATL.html" target="_blank" rel="noopener">Lancer le simulateur cariste 3D</a></details>
+</section>
+<section id="activity" hidden>
+<div class="toolbar"><button id="back" class="secondary" type="button">Retour aux exercices</button><button id="imprimer" class="secondary" type="button">Imprimer</button></div>
+<article class="work" id="sheet"></article>
+<div class="saveStrip"><p id="saveStatus" class="status" role="status"></p><button id="submit" type="button">Rendre mon travail</button></div>
+</section>
 </main>
-<script src="logistique/atelier.js" defer></script></body></html>
+<script>
+'use strict';
+const endpoint = 'https://vcrodgslfonzcwfoaqsg.supabase.co/rest/v1/rpc/';
+const key = "sb_publishable_ikYImUebaJgUTjz_dMKZmA_7rzbBfYj";
+const $ = id => document.getElementById(id);
+const sessionKey = 'gatl-portail-session';
+const previewParam = new URLSearchParams(location.search).get('apercu') || '';
+const individualPage = Boolean(document.body.dataset.exercise);
+const direct = document.body.dataset.exercise || (/^[A-Z0-9-]{2,60}$/.test(previewParam) ? previewParam : '');
+const preview = Boolean(direct && (previewParam === '1' || previewParam === direct));
+const baseHref = individualPage ? '../activites-gatl.html' : 'activites-gatl.html';
+const printState = new Map();
+let user = null, current = null, queue = Promise.resolve(), timer;
+const el = (name, content, cls) => {
+  const item = document.createElement(name);
+  if (content != null) item.textContent = content;
+  if (cls) item.className = cls;
+  return item;
+};
+async function rpc(name, args = {}) {
+  const response = await fetch(endpoint + name, {
+    method: 'POST',
+    headers: { apikey: key, 'Content-Type': 'application/json' },
+    body: JSON.stringify(args)
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message || 'Service indisponible');
+  return data;
+}
+function show(id) {
+  ['login','catalog','activity'].forEach(name => { $(name).hidden = name !== id; });
+  if ($('accessWrap')) $('accessWrap').hidden = id !== 'login';
+  $('logout').hidden = id === 'login';
+}
+function errText() { return 'Connexion au serveur impossible. Réessaie dans un instant.'; }
+$('login').addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = event.currentTarget.querySelector('button');
+  button.disabled = true;
+  $('loginStatus').textContent = 'Vérification du code…';
+  try {
+    const result = await rpc('gatl_portal_login', {p_code: $('code').value});
+    if (result.error) { $('loginStatus').textContent = 'Code incorrect ou expiré. Vérifie le message reçu sur Pronote.'; return; }
+    if (!result.demo) sessionStorage.setItem(sessionKey, result.token);
+    user = result;
+    $('code').value = '';
+    $('loginStatus').textContent = '';
+    await entry();
+  } catch { $('loginStatus').textContent = errText(); }
+  finally { button.disabled = false; }
+});
+async function catalog() {
+  show('catalog');
+  $('welcome').textContent = user.demo ? 'Démo professeur' : 'Tes activités';
+  $('cards').replaceChildren();
+  $('catalogStatus').textContent = 'Chargement…';
+  if ($('courseFilter')) $('courseFilter').hidden = true;
+  try {
+    const [listing, dashboard] = await Promise.all([
+      rpc('cel_catalog'),
+      user.demo ? Promise.resolve(null) : rpc('cel_student_dashboard',{p_token:user.token})
+    ]);
+    const assigned = new Map((dashboard?.assignments || []).map(a => [a.mission_id,a]));
+    const attempts = dashboard?.attempts || [];
+    const modules = user.demo ? listing : listing.filter(m => assigned.has(m.id));
+    modules.sort((a,b) => {
+      const order = ['CEL-LOG-01','CMD150-04','CMD150-05','CMD150-06','LOG-INV-01'];
+      const rank = m => order.includes(m.id) ? order.indexOf(m.id) : order.length;
+      return rank(a) - rank(b);
+    });
+    if ($('courseFilter')) $('courseFilter').hidden = !modules.length;
+    const featured = $('featured');
+    if (featured) {
+      const pilot = modules.find(m => m.id === 'CEL-LOG-01' && (user.demo || assigned.get(m.id)?.unlocked));
+      featured.hidden = !pilot;
+      const featuredButton = $('startPilot');
+      if (pilot) {
+        const attempt = attempts.find(a=>a.mission_id === pilot.id && a.team_id == null);
+        featuredButton.textContent = attempt?.status === 'submitted' ? 'Voir ma copie' : attempt ? 'Reprendre le TP' : 'Commencer le TP';
+        featuredButton.onclick = () => openMission(pilot,assigned.get(pilot.id),featuredButton);
+      }
+    }
+    for (const item of modules) {
+      const record = attempts.find(a => a.mission_id === item.id && a.team_id == null);
+      const access = assigned.get(item.id);
+      const card = el('article', null, 'card');
+      card.dataset.title = [item.title,item.service,item.summary].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+      card.append(el('small', [item.service,item.duration+' min'].filter(Boolean).join(' · ')), el('h2',item.title), el('p',item.summary));
+      if (record?.grade) card.append(el('p', 'Note : ' + new Intl.NumberFormat('fr-FR').format(record.grade.score) + '/' + record.grade.max + (record.grade.comment ? ' · ' + record.grade.comment : '')));
+      const button = el('button', record?.status === 'submitted' ? 'Voir ma copie' : (record ? 'Reprendre' : 'Ouvrir la mission'));
+      button.disabled = Boolean(access && !access.unlocked);
+      button.addEventListener('click', () => {
+        openMission(item, access, button);
+      });
+      card.append(button);
+      $('cards').append(card);
+    }
+    if ($('courseSearch')) {
+      $('courseSearch').value = '';
+      $('courseCount').textContent = modules.length + ' exercice(s)';
+    }
+    $('catalogStatus').textContent = user.demo ? 'Explore les missions. Les réponses saisies en démo restent dans cette page.' : (modules.length ? '' : 'Aucune activité attribuée pour le moment.');
+  } catch (error) {
+    if (/SESSION_INVALIDE/.test(error.message)) { await logout(); $('loginStatus').textContent = 'Session expirée. Entre de nouveau ton code.'; }
+    else $('catalogStatus').textContent = errText();
+  }
+}
+$('courseSearch')?.addEventListener('input',event=>{
+  const term=event.target.value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  let visible=0;
+  for (const card of $('cards').children) {
+    card.hidden=!card.dataset.title.includes(term);
+    if (!card.hidden) visible++;
+  }
+  $('courseCount').textContent=visible+' exercice(s)';
+});
+function filled(value) {
+  if (value == null) return false;
+  if (typeof value === 'object') return Object.values(value).some(filled);
+  return String(value).trim() !== '';
+}
+function inputSignal(kind,question,cells) {
+  if (!current || !current.bank || current.closed || user?.demo) return;
+  if (current.events.length >= 30) return;
+  current.events.push({kind,detail:{question,...(cells ? {characters:cells} : {})}});
+  clearTimeout(timer);
+  timer=setTimeout(flush,650);
+}
+async function saveSignals(state,token) {
+  if (!state.id || !state.events.length) return;
+  const list=state.events.splice(0);
+  try { await rpc('cel_log_events',{p_token:token,p_attempt:state.id,p_events:list}); }
+  catch { state.events.unshift(...list); }
+}
+function safeDocument(markup) {
+  const allowed = new Set(['P','DIV','SPAN','BR','B','STRONG','EM','I','U','UL','OL','LI','TABLE','THEAD','TBODY','TR','TH','TD','H3','H4','BLOCKQUOTE','DL','DT','DD','SUP','SUB']);
+  const excluded = new Set(['SCRIPT','STYLE','IFRAME','OBJECT','SVG','MATH']);
+  const copy = (parent, target) => {
+    for (const node of parent.childNodes) {
+      if (node.nodeType === Node.TEXT_NODE) target.append(document.createTextNode(node.textContent));
+      else if (!excluded.has(node.tagName)) {
+        const child = allowed.has(node.tagName) ? el(node.tagName.toLowerCase()) : document.createDocumentFragment();
+        copy(node, child);
+        target.append(child);
+      }
+    }
+  };
+  const fragment = document.createDocumentFragment();
+  copy(new DOMParser().parseFromString(markup || '', 'text/html').body, fragment);
+  return fragment;
+}
+function table(columns, rows, draw) {
+  const wrap = el('div',null,'scroll'), grid = el('table'), head = el('thead'), hr = el('tr'), body = el('tbody');
+  for (const col of columns || []) hr.append(el('th',col));
+  head.append(hr);
+  for (const row of rows || []) {
+    const tr = el('tr');
+    for (const value of row) { const td = el('td'); td.append(draw(value)); tr.append(td); }
+    body.append(tr);
+  }
+  grid.append(head,body);
+  wrap.append(grid);
+  return wrap;
+}
+function localDraft() {
+  if (user.demo || current.closed) return;
+  try { sessionStorage.setItem(current.storage,JSON.stringify(current.answers)); } catch {}
+}
+function changed(id, value) {
+  current.answers[id] = value;
+  current.dirty = true;
+  localDraft();
+  if (user.demo) return;
+  $('saveStatus').textContent = 'Enregistrement…';
+  clearTimeout(timer);
+  timer = setTimeout(() => flush(), 650);
+}
+function question(q, position) {
+  const field = el('fieldset');
+  const legend = el('legend', position + '. ' + q.label + (q.unit ? ' (' + q.unit + ')' : ''));
+  field.append(legend);
+  if (q.help) field.append(el('p',q.help,'muted'));
+  const value = current.answers[q.id];
+  const mark = (control, label) => {
+    control.setAttribute('aria-label', label);
+    control.disabled = current.closed;
+    return control;
+  };
+  const input = (name, value, update, type = 'text') => {
+    const control = mark(el(type === 'long' ? 'textarea' : 'input'),name);
+    if (type === 'number') control.inputMode = 'decimal';
+    control.value = value ?? '';
+    let previous = String(control.value);
+    control.addEventListener('input', event => {
+      const inserted = typeof event.data === 'string' ? event.data.length : 0;
+      const increase = control.value.length - previous.length;
+      if (type === 'long' && !event.isComposing && event.inputType !== 'insertCompositionText' && Math.max(inserted,increase)>=90) {
+        inputSignal('bulk_insert',q.id,Math.max(inserted,increase));
+      }
+      previous=control.value;
+      update(control.value);
+    });
+    function blockTransfer(event) { event.preventDefault(); inputSignal('paste_blocked',q.id); }
+    control.addEventListener('paste',blockTransfer);
+    control.addEventListener('drop',blockTransfer);
+    control.addEventListener('copy', event=>event.preventDefault());
+    control.addEventListener('cut', event=>event.preventDefault());
+    control.addEventListener('contextmenu', event => event.preventDefault());
+    return control;
+  };
+  if (q.type === 'multi' || q.type === 'choice') {
+    const selected = new Set(Array.isArray(value) ? value : []);
+    (q.options || []).forEach(option => {
+      const label = el('label',null,'option'), control = mark(el('input'),option.label);
+      control.type = q.type === 'multi' ? 'checkbox' : 'radio';
+      control.name = q.id;
+      control.checked = q.type === 'multi' ? selected.has(option.v) : value === option.v;
+      control.addEventListener('change', () => {
+        if (q.type === 'choice') changed(q.id,option.v);
+        else { if (control.checked) selected.add(option.v); else selected.delete(option.v); changed(q.id,[...selected]); }
+      });
+      label.append(control, ' ' + option.label);
+      field.append(label);
+    });
+  } else if (q.type === 'table') {
+    const cells = {...(value || {})};
+    field.append(table(q.columns,q.rows,cell => {
+      if (cell && typeof cell === 'object' && cell.input) {
+        return input(q.label + ' · ' + cell.input,cells[cell.input],v => { cells[cell.input] = v; changed(q.id,{...cells}); });
+      }
+      return document.createTextNode(String(cell ?? ''));
+    }));
+  } else if (q.type === 'order') {
+    const choices = el('div',null,'order');
+    for (let i = 0; i < q.items.length; i++) {
+      const select = mark(el('select'),q.label + ' · position ' + (i + 1));
+      select.append(new Option('Position ' + (i + 1), ''));
+      const sorted = [...q.items].sort((a,b) => a.label.localeCompare(b.label,'fr'));
+      sorted.forEach(item => select.append(new Option(item.label,item.v)));
+      select.value = value?.[i] || '';
+      select.addEventListener('change',() => changed(q.id,[...choices.querySelectorAll('select')].map(item => item.value)));
+      choices.append(select);
+    }
+    field.append(choices);
+  } else {
+    if (q.minWords) field.append(el('small','Minimum conseillé : ' + q.minWords + ' mots.'));
+    field.append(input(q.label,value,v => changed(q.id,v),q.type === 'number' ? 'number' : q.type === 'short' ? 'text' : 'long'));
+  }
+  return field;
+}
+async function openMission(item, access, button) {
+  button.disabled = true;
+  $('catalogStatus').textContent = 'Ouverture de la mission…';
+  try {
+    const saved = user.demo ? null : await rpc('cel_load_attempt',{p_token:user.token,p_mission:item.id,p_team:null});
+    const version = saved?.mission_version || access?.version || item.version;
+    let mission;
+    if (direct && version === 1) {
+      const inline = document.getElementById('bank-content')?.textContent;
+      if (inline) {try {mission = JSON.parse(inline);} catch {}}
+    }
+    if (!mission) mission = await rpc('cel_get_mission',{p_id:item.id,p_version:version});
+    if (!mission?.steps) throw new Error('Mission indisponible');
+    const storage = 'gatl-brouillon:' + (user.student?.id || 'demo') + ':' + item.id + ':' + version;
+    const closed = saved?.status === 'submitted';
+    let pending = {};
+    if (!user.demo && !closed) {
+      try { pending = JSON.parse(sessionStorage.getItem(storage) || '{}'); } catch {}
+    }
+    current = {item,version,storage,closed,id:saved?.id,rev:saved?.rev || 0,answers:{...saved?.answers,...pending},dirty:Object.keys(pending).length > 0 || (Boolean(mission.bank) && !saved),bank:Boolean(mission.bank),step:saved?.current_step || 0,events:[]};
+    render(mission);
+    show('activity');
+    window.scrollTo(0,0);
+    $('sheet').querySelector('h1')?.focus({preventScroll:true});
+    if (current.dirty) flush();
+  } catch { $('catalogStatus').textContent = 'Impossible d’ouvrir cette mission. Réessaie.'; }
+  finally { button.disabled = false; }
+}
+function stopAudio() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+function briefing(mission) {
+  const intro=mission.intro?.[0]?.text || mission.summary;
+  const titles=['Prise de poste','Documents de travail','Remise au responsable'];
+  const scripts=mission.id==='CEL-LOG-01' ? [
+    'Bienvenue chez Château d’Épluches Log. Trois palettes attendent au quai et le WMS affiche une adresse que l’équipe a fermée sur le terrain. Garde la sécurité en tête et vérifie les contraintes de poids et de hauteur avant de prévoir chaque mouvement.',
+    'Prends le plan DR1, l’état du WMS dans DR2, la procédure DR3 et le journal DR4. Consulte aussi les étiquettes et le relevé terrain. Utilise ces documents pour avancer de l’annexe AC1 jusqu’à l’annexe AC4.',
+    'Avant de transmettre ton travail au responsable, relis ton journal et ta justification. Vérifie que l’équipe suivante pourra exécuter les mouvements dans l’ordre. Précise quel signalement doit être transmis et comment le suivi sera contrôlé.'
+  ] : [
+    intro,
+    'Ouvre d’abord le briefing DR1. Consulte le registre DR2 et compare-le aux preuves visuelles. Vérifie ensuite les contraintes de la procédure DR3.',
+    'Complète les quatre annexes dans l’ordre. Utilise le modèle du document DR4 pour rédiger la synthèse. Relis ta copie avant de rendre ton travail.'
+  ];
+  const block=el('section',null,'missionBrief screen-only');
+  block.setAttribute('aria-label','Briefing guidé');
+  const title=el('h2','Briefing de prise de poste');
+  const nav=el('div',null,'briefTabs');
+  const chapter=el('h3'), reading=el('p'), controls=el('div',null,'toolbar');
+  const audio=el('button','Écouter','secondary'), stop=el('button','Arrêter la lecture','secondary');
+  audio.type=stop.type='button'; stop.hidden=true;
+  let selected=0;
+  const choose=i=>{
+    stopAudio(); stop.hidden=true;
+    selected=i; chapter.textContent=titles[i]; reading.textContent=scripts[i];
+    [...nav.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+  };
+  for (const [i,label] of titles.entries()) {
+    const b=el('button',label,'secondary'); b.type='button'; b.onclick=()=>choose(i); nav.append(b);
+  }
+  if ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) {
+    audio.onclick=()=>{
+      stopAudio(); const msg=new SpeechSynthesisUtterance(scripts[selected]);
+      msg.lang='fr-FR'; msg.rate=.92;
+      msg.onend=msg.onerror=()=>{stop.hidden=true;};
+      window.speechSynthesis.speak(msg); stop.hidden=false;
+    };
+    stop.onclick=()=>{stopAudio();stop.hidden=true;};
+    controls.append(audio,stop);
+  }
+  choose(0); block.append(title,nav,chapter,reading,controls);
+  if (mission.id==='CEL-LOG-01') {
+    const image=el('img',null,'canvaBrief');
+    image.src=individualPage?'briefing-rack-canva.jpg':'logistique/briefing-rack-canva.jpg';
+    image.alt='Diapositive Château d’Épluches Log. Lire le plan, contrôler les emplacements, tracer les transferts.';
+    image.loading='lazy'; image.addEventListener('error',()=>image.remove());
+    block.prepend(image);
+  }
+  return block;
+}
+function render(mission) {
+  const sheet = $('sheet');
+  const pageTitle = el('h1',mission.title);
+  pageTitle.tabIndex=-1;
+  sheet.replaceChildren(pageTitle,el('p',mission.summary));
+  if (mission.bank) {
+    const cls = user.class?.code || user.student?.class_code || mission.levels.join(' / ');
+    sheet.prepend(el('p','Château d’Épluches Log · ' + cls + ' · ' + mission.duration + ' min','identity'));
+    if (user.student) sheet.append(el('p', [user.student.display_name || user.student.identifier, new Date().toLocaleDateString('fr-FR')].filter(Boolean).join(' · '),'identity'));
+    sheet.append(el('p','Compétences · ' + mission.competences.join(' / '),'info'));
+    if (mission.objectives) {
+      const list = el('ul');
+      mission.objectives.forEach(goal => list.append(el('li',goal)));
+      const objectives = el('details');
+      objectives.append(el('summary','Objectifs de la mission'),list);
+      sheet.append(objectives);
+    }
+    const toc = el('nav',null,'toc screen-only');
+    toc.setAttribute('aria-label','Aller à une annexe');
+    ['AC1','AC2','AC3','AC4','Bilan'].forEach((label,i) => {
+      const a = el('a',label);
+      a.href = i === 4 ? '#bilan' : '#ac' + (i + 1);
+      toc.append(a);
+    });
+    sheet.append(toc,briefing(mission));
+  }
+  for (const entry of mission.intro || []) if (entry.text) sheet.append(el('p',entry.text,'notice'));
+  const docs = el('div',null,'docs');
+  for (const doc of mission.documents || []) {
+    const disclosure = el('details');
+    disclosure.append(el('summary',doc.title));
+    if (doc.map) {
+      const map = table(['Repère','Ouest','Centre','Est'],doc.map,v => document.createTextNode(v));
+      map.classList.add('plan'); disclosure.append(map);
+    }
+    if (doc.kind === 'table') {
+      const grid = table(doc.columns,doc.rows,v => document.createTextNode(String(v ?? '')));
+      if (/Preuve visuelle/.test(doc.title)) grid.classList.add('evidence');
+      disclosure.append(grid);
+    }
+    else if (doc.html) disclosure.append(safeDocument(doc.html));
+    else if (doc.text) disclosure.append(el('p',doc.text));
+    if (doc.note) disclosure.append(el('p',doc.note,'muted'));
+    if (mission.bank) disclosure.classList.add('paginated','workDoc');
+    docs.append(disclosure);
+  }
+  if (docs.childElementCount) sheet.append(el('h2','Documents de travail'),docs);
+  let position = 0;
+  mission.steps.forEach((step,i) => {
+    const section = mission.bank ? el('section',null,'paginated') : sheet;
+    if (mission.bank) { section.classList.add('annex'); section.id = 'ac' + (i + 1); section.addEventListener('input',()=>{if (current) current.step=i+1;}); sheet.append(section); }
+    section.append(el('h2',step.title));
+    if (step.brief) section.append(el('p',step.brief));
+    for (const q of step.questions || []) {
+      const field = question(q,++position);
+      if (i === 3 && mission.bank) field.classList.add('report');
+      section.append(field);
+    }
+    if (mission.hints?.[i]) {
+      for (const [index,text] of mission.hints[i].slice(1).entries()) {
+        const hint = el('details',null,'screen-only');
+        hint.append(el('summary','Indice ' + (index + 1)),el('p',text));
+        section.append(hint);
+      }
+    }
+  });
+  if (mission.bank) {
+    const consolidation = el('section',null,'paginated');
+    consolidation.id = 'bilan';
+    consolidation.append(el('h2','Ce qu’il faut retenir'),table(['Notion','À réutiliser'],mission.consolidation,v => document.createTextNode(v)));
+    const reflection = el('section',null,'paginated');
+    reflection.append(el('h2','Retour réflexif'),el('p','Ces réponses servent au bilan de séance.'));
+    mission.reflection.forEach((label,i) => reflection.append(question({id:'bilan'+(i+1),label,type:'long'},i+1)));
+    const rubric = el('section',null,'paginated');
+    rubric.append(el('h2','Grille d’évaluation'),table(['Objectif','N1 · Non atteint','N2 · Partiellement atteint','N3 · Atteint','N4 · Dépassé'],mission.rubric,v => document.createTextNode(v)));
+    sheet.append(consolidation,reflection,rubric,el('footer','Dossier élève','sheetFooter'));
+  }
+  $('saveStatus').textContent = user.demo ? 'Mode démo' : (current.closed ? 'Copie remise.' : (current.id ? 'Brouillon récupéré.' : 'Les réponses s’enregistrent pendant la saisie.'));
+  $('submit').hidden = current.closed || user.demo;
+}
+async function flush() {
+  clearTimeout(timer);
+  const state = current;
+  if (!state || !user || user.demo || state.closed) return true;
+  const token = user.token;
+  const run = async () => {
+    if (state.closed) return true;
+    if (!state.dirty) { await saveSignals(state,token); return true; }
+    const payload = JSON.parse(JSON.stringify(state.answers));
+    state.dirty = false;
+    try {
+      const result = await rpc('cel_save_attempt',{p_token:token,p_mission:state.item.id,p_version:state.version,p_team:null,p_answers:payload,p_step:state.bank ? state.step : 0,p_steps_done:[],p_base_rev:state.rev});
+      if (result.error || !result.attempt_id || !Number.isInteger(result.rev)) throw new Error(result.error || 'Écriture non confirmée');
+      state.id = result.attempt_id;
+      state.rev = result.rev;
+      if (!state.dirty) sessionStorage.removeItem(state.storage);
+      await saveSignals(state,token);
+      $('saveStatus').textContent = state.dirty ? 'Enregistrement…' : 'Brouillon enregistré en ligne.';
+      return true;
+    } catch {
+      state.dirty = true;
+      $('saveStatus').textContent = 'Sauvegarde en ligne en attente. Garde cet onglet ouvert.';
+      return false;
+    }
+  };
+  queue = queue.then(run,run);
+  return queue;
+}
+$('back').addEventListener('click', async () => {
+  if (!await flush()) return;
+  stopAudio();
+  if (direct) { location.href = baseHref; return; }
+  current = null; await catalog(); window.scrollTo(0,0);
+});
+window.addEventListener('beforeprint', () => {
+  document.querySelectorAll('#sheet details').forEach(item => { printState.set(item,item.open); item.open = true; });
+});
+window.addEventListener('afterprint', () => {
+  printState.forEach((open,item) => {item.open = open;});
+  printState.clear();
+});
+$('imprimer').addEventListener('click', () => window.print());
+$('submit').addEventListener('click', async () => {
+  if (!current) return;
+  if (!Object.values(current.answers).some(filled)) { $('saveStatus').textContent = 'Saisis au moins une réponse avant de remettre ta copie.'; return; }
+  if (!confirm('Veux-tu remettre ta copie ? Elle deviendra non modifiable.')) return;
+  const button = $('submit');
+  button.disabled = true;
+  const inputs = [...$('sheet').querySelectorAll('input,textarea,select')];
+  inputs.forEach(input => {input.disabled = true;});
+  try {
+    if (!await flush()) return;
+    if (!current.id) { $('saveStatus').textContent = 'Saisis au moins une réponse avant de remettre ta copie.'; return; }
+    const receipt = await rpc('cel_submit_attempt',{p_token:user.token,p_attempt:current.id});
+    if (receipt.status !== 'submitted') throw new Error('Remise non confirmée');
+    current.closed = true;
+    $('saveStatus').textContent = 'Copie reçue par M. Khadiri à ' + new Date(receipt.submitted_at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) + '.';
+    button.hidden = true;
+  } catch { $('saveStatus').textContent = 'Remise non confirmée. Réessaie.'; }
+  finally { button.disabled = false; if (!current.closed) inputs.forEach(input => {input.disabled = false;}); }
+});
+async function logout() {
+  if (!await flush()) return;
+  stopAudio();
+  if (user?.token) {
+    try { await rpc('cel_student_logout',{p_token:user.token}); } catch {}
+  }
+  sessionStorage.removeItem(sessionKey);
+  for (const storage of Object.keys(sessionStorage)) {
+    if (user?.student?.id && storage.startsWith('gatl-brouillon:' + user.student.id + ':')) sessionStorage.removeItem(storage);
+  }
+  user = current = null;
+  $('sheet').replaceChildren();
+  $('cards').replaceChildren();
+  show('login');
+}
+$('logout').addEventListener('click', logout);
+window.addEventListener('online', () => flush());
+
+async function entry() {
+  if (!direct) return catalog();
+  const button = document.createElement('button');
+  const [listing,dashboard] = await Promise.all([
+    rpc('cel_catalog'),
+    user.demo ? null : rpc('cel_student_dashboard',{p_token:user.token})
+  ]);
+  const item = listing.find(m => m.id === direct);
+  const assignment = dashboard?.assignments?.find(a => a.mission_id === direct && a.unlocked);
+  if (!item || (!user.demo && !assignment)) {
+    location.href = baseHref;
+    return;
+  }
+  show('catalog');
+  await openMission(item,assignment,button);
+}
+if (preview) {
+  document.body.classList.add('preview');
+  user = {demo:true};
+  entry().catch(() => {$('loginStatus').textContent = errText();});
+} else {
+  const token = sessionStorage.getItem(sessionKey);
+  if (token) {
+    user = {token};
+    rpc('cel_student_me',{p_token:token}).then(data => {user = {...data,token}; return entry();})
+      .catch(() => {sessionStorage.removeItem(sessionKey); user = null;});
+  }
+}
+</script>
+</body></html>

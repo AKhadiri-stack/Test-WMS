@@ -4,10 +4,11 @@ const endpoint = 'https://vcrodgslfonzcwfoaqsg.supabase.co/rest/v1/rpc/';
 const key = "sb_publishable_ikYImUebaJgUTjz_dMKZmA_7rzbBfYj";
 const $ = id => document.getElementById(id);
 const sessionKey = 'gatl-portail-session';
-const direct = document.body.dataset.exercise;
-const preview = Boolean(direct && new URLSearchParams(location.search).get('apercu') === '1');
-const isBank = id => /^CEL-LOG-\d{2}$/.test(id);
-const baseHref = direct ? '../activites-gatl.html' : 'activites-gatl.html';
+const previewParam = new URLSearchParams(location.search).get('apercu') || '';
+const individualPage = Boolean(document.body.dataset.exercise);
+const direct = document.body.dataset.exercise || (/^[A-Z0-9-]{2,60}$/.test(previewParam) ? previewParam : '');
+const preview = Boolean(direct && (previewParam === '1' || previewParam === direct));
+const baseHref = individualPage ? '../activites-gatl.html' : 'activites-gatl.html';
 const printState = new Map();
 let user = null, current = null, queue = Promise.resolve(), timer;
 const el = (name, content, cls) => {
@@ -28,6 +29,7 @@ async function rpc(name, args = {}) {
 }
 function show(id) {
   ['login','catalog','activity'].forEach(name => { $(name).hidden = name !== id; });
+  if ($('accessWrap')) $('accessWrap').hidden = id !== 'login';
   $('logout').hidden = id === 'login';
 }
 function errText() { return 'Connexion au serveur impossible. Réessaie dans un instant.'; }
@@ -52,6 +54,7 @@ async function catalog() {
   $('welcome').textContent = user.demo ? 'Démo professeur' : 'Tes activités';
   $('cards').replaceChildren();
   $('catalogStatus').textContent = 'Chargement…';
+  if ($('courseFilter')) $('courseFilter').hidden = true;
   try {
     const [listing, dashboard] = await Promise.all([
       rpc('cel_catalog'),
@@ -65,30 +68,69 @@ async function catalog() {
       const rank = m => order.includes(m.id) ? order.indexOf(m.id) : order.length;
       return rank(a) - rank(b);
     });
+    if ($('courseFilter')) $('courseFilter').hidden = !modules.length;
+    const featured = $('featured');
+    if (featured) {
+      const pilot = modules.find(m => m.id === 'CEL-LOG-01' && (user.demo || assigned.get(m.id)?.unlocked));
+      featured.hidden = !pilot;
+      const featuredButton = $('startPilot');
+      if (pilot) {
+        const attempt = attempts.find(a=>a.mission_id === pilot.id && a.team_id == null);
+        featuredButton.textContent = attempt?.status === 'submitted' ? 'Voir ma copie' : attempt ? 'Reprendre le TP' : 'Commencer le TP';
+        featuredButton.onclick = () => openMission(pilot,assigned.get(pilot.id),featuredButton);
+      }
+    }
     for (const item of modules) {
       const record = attempts.find(a => a.mission_id === item.id && a.team_id == null);
       const access = assigned.get(item.id);
       const card = el('article', null, 'card');
-      card.append(el('small', 'Mission · ' + item.duration + ' min'), el('h2',item.title), el('p',item.summary));
+      card.dataset.title = [item.title,item.service,item.summary].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+      card.append(el('small', [item.service,item.duration+' min'].filter(Boolean).join(' · ')), el('h2',item.title), el('p',item.summary));
       if (record?.grade) card.append(el('p', 'Note : ' + new Intl.NumberFormat('fr-FR').format(record.grade.score) + '/' + record.grade.max + (record.grade.comment ? ' · ' + record.grade.comment : '')));
       const button = el('button', record?.status === 'submitted' ? 'Voir ma copie' : (record ? 'Reprendre' : 'Ouvrir la mission'));
       button.disabled = Boolean(access && !access.unlocked);
       button.addEventListener('click', () => {
-        if (isBank(item.id)) {
-          if (user.demo) location.href = 'logistique/' + item.id.toLowerCase() + '.html?apercu=1';
-          else location.href = 'logistique/' + item.id.toLowerCase() + '.html';
-          return;
-        }
         openMission(item, access, button);
       });
       card.append(button);
       $('cards').append(card);
+    }
+    if ($('courseSearch')) {
+      $('courseSearch').value = '';
+      $('courseCount').textContent = modules.length + ' exercice(s)';
     }
     $('catalogStatus').textContent = user.demo ? 'Explore les missions. Les réponses saisies en démo restent dans cette page.' : (modules.length ? '' : 'Aucune activité attribuée pour le moment.');
   } catch (error) {
     if (/SESSION_INVALIDE/.test(error.message)) { await logout(); $('loginStatus').textContent = 'Session expirée. Entre de nouveau ton code.'; }
     else $('catalogStatus').textContent = errText();
   }
+}
+$('courseSearch')?.addEventListener('input',event=>{
+  const term=event.target.value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  let visible=0;
+  for (const card of $('cards').children) {
+    card.hidden=!card.dataset.title.includes(term);
+    if (!card.hidden) visible++;
+  }
+  $('courseCount').textContent=visible+' exercice(s)';
+});
+function filled(value) {
+  if (value == null) return false;
+  if (typeof value === 'object') return Object.values(value).some(filled);
+  return String(value).trim() !== '';
+}
+function inputSignal(kind,question,cells) {
+  if (!current || !current.bank || current.closed || user?.demo) return;
+  if (current.events.length >= 30) return;
+  current.events.push({kind,detail:{question,...(cells ? {characters:cells} : {})}});
+  clearTimeout(timer);
+  timer=setTimeout(flush,650);
+}
+async function saveSignals(state,token) {
+  if (!state.id || !state.events.length) return;
+  const list=state.events.splice(0);
+  try { await rpc('cel_log_events',{p_token:token,p_attempt:state.id,p_events:list}); }
+  catch { state.events.unshift(...list); }
 }
 function safeDocument(markup) {
   const allowed = new Set(['P','DIV','SPAN','BR','B','STRONG','EM','I','U','UL','OL','LI','TABLE','THEAD','TBODY','TR','TH','TD','H3','H4','BLOCKQUOTE','DL','DT','DD','SUP','SUB']);
@@ -148,9 +190,21 @@ function question(q, position) {
     const control = mark(el(type === 'long' ? 'textarea' : 'input'),name);
     if (type === 'number') control.inputMode = 'decimal';
     control.value = value ?? '';
-    control.addEventListener('input', () => update(control.value));
-    control.addEventListener('paste', event => event.preventDefault());
-    control.addEventListener('drop', event => event.preventDefault());
+    let previous = String(control.value);
+    control.addEventListener('input', event => {
+      const inserted = typeof event.data === 'string' ? event.data.length : 0;
+      const increase = control.value.length - previous.length;
+      if (type === 'long' && !event.isComposing && event.inputType !== 'insertCompositionText' && Math.max(inserted,increase)>=90) {
+        inputSignal('bulk_insert',q.id,Math.max(inserted,increase));
+      }
+      previous=control.value;
+      update(control.value);
+    });
+    function blockTransfer(event) { event.preventDefault(); inputSignal('paste_blocked',q.id); }
+    control.addEventListener('paste',blockTransfer);
+    control.addEventListener('drop',blockTransfer);
+    control.addEventListener('copy', event=>event.preventDefault());
+    control.addEventListener('cut', event=>event.preventDefault());
     control.addEventListener('contextmenu', event => event.preventDefault());
     return control;
   };
@@ -213,17 +267,69 @@ async function openMission(item, access, button) {
     if (!user.demo && !closed) {
       try { pending = JSON.parse(sessionStorage.getItem(storage) || '{}'); } catch {}
     }
-    current = {item,version,storage,closed,id:saved?.id,rev:saved?.rev || 0,answers:{...saved?.answers,...pending},dirty:Object.keys(pending).length > 0};
+    current = {item,version,storage,closed,id:saved?.id,rev:saved?.rev || 0,answers:{...saved?.answers,...pending},dirty:Object.keys(pending).length > 0 || (Boolean(mission.bank) && !saved),bank:Boolean(mission.bank),step:saved?.current_step || 0,events:[]};
     render(mission);
     show('activity');
     window.scrollTo(0,0);
+    $('sheet').querySelector('h1')?.focus({preventScroll:true});
     if (current.dirty) flush();
   } catch { $('catalogStatus').textContent = 'Impossible d’ouvrir cette mission. Réessaie.'; }
   finally { button.disabled = false; }
 }
+function stopAudio() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+function briefing(mission) {
+  const intro=mission.intro?.[0]?.text || mission.summary;
+  const titles=['Prise de poste','Documents de travail','Remise au responsable'];
+  const scripts=mission.id==='CEL-LOG-01' ? [
+    'Bienvenue chez Château d’Épluches Log. Trois palettes attendent au quai et le WMS affiche une adresse que l’équipe a fermée sur le terrain. Garde la sécurité en tête et vérifie les contraintes de poids et de hauteur avant de prévoir chaque mouvement.',
+    'Prends le plan DR1, l’état du WMS dans DR2, la procédure DR3 et le journal DR4. Consulte aussi les étiquettes et le relevé terrain. Utilise ces documents pour avancer de l’annexe AC1 jusqu’à l’annexe AC4.',
+    'Avant de transmettre ton travail au responsable, relis ton journal et ta justification. Vérifie que l’équipe suivante pourra exécuter les mouvements dans l’ordre. Précise quel signalement doit être transmis et comment le suivi sera contrôlé.'
+  ] : [
+    intro,
+    'Ouvre d’abord le briefing DR1. Consulte le registre DR2 et compare-le aux preuves visuelles. Vérifie ensuite les contraintes de la procédure DR3.',
+    'Complète les quatre annexes dans l’ordre. Utilise le modèle du document DR4 pour rédiger la synthèse. Relis ta copie avant de rendre ton travail.'
+  ];
+  const block=el('section',null,'missionBrief screen-only');
+  block.setAttribute('aria-label','Briefing guidé');
+  const title=el('h2','Briefing de prise de poste');
+  const nav=el('div',null,'briefTabs');
+  const chapter=el('h3'), reading=el('p'), controls=el('div',null,'toolbar');
+  const audio=el('button','Écouter','secondary'), stop=el('button','Arrêter la lecture','secondary');
+  audio.type=stop.type='button'; stop.hidden=true;
+  let selected=0;
+  const choose=i=>{
+    stopAudio(); stop.hidden=true;
+    selected=i; chapter.textContent=titles[i]; reading.textContent=scripts[i];
+    [...nav.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+  };
+  for (const [i,label] of titles.entries()) {
+    const b=el('button',label,'secondary'); b.type='button'; b.onclick=()=>choose(i); nav.append(b);
+  }
+  if ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) {
+    audio.onclick=()=>{
+      stopAudio(); const msg=new SpeechSynthesisUtterance(scripts[selected]);
+      msg.lang='fr-FR'; msg.rate=.92;
+      msg.onend=msg.onerror=()=>{stop.hidden=true;};
+      window.speechSynthesis.speak(msg); stop.hidden=false;
+    };
+    stop.onclick=()=>{stopAudio();stop.hidden=true;};
+    controls.append(audio,stop);
+  }
+  choose(0); block.append(title,nav,chapter,reading,controls);
+  if (mission.id==='CEL-LOG-01') {
+    const image=el('img',null,'canvaBrief');
+    image.src=individualPage?'briefing-rack-canva.jpg':'logistique/briefing-rack-canva.jpg';
+    image.alt='Diapositive Château d’Épluches Log. Lire le plan, contrôler les emplacements, tracer les transferts.';
+    image.loading='lazy'; image.addEventListener('error',()=>image.remove());
+    block.prepend(image);
+  }
+  return block;
+}
 function render(mission) {
   const sheet = $('sheet');
-  sheet.replaceChildren(el('h1',mission.title),el('p',mission.summary));
+  const pageTitle = el('h1',mission.title);
+  pageTitle.tabIndex=-1;
+  sheet.replaceChildren(pageTitle,el('p',mission.summary));
   if (mission.bank) {
     const cls = user.class?.code || user.student?.class_code || mission.levels.join(' / ');
     sheet.prepend(el('p','Château d’Épluches Log · ' + cls + ' · ' + mission.duration + ' min','identity'));
@@ -243,7 +349,7 @@ function render(mission) {
       a.href = i === 4 ? '#bilan' : '#ac' + (i + 1);
       toc.append(a);
     });
-    sheet.append(toc);
+    sheet.append(toc,briefing(mission));
   }
   for (const entry of mission.intro || []) if (entry.text) sheet.append(el('p',entry.text,'notice'));
   const docs = el('div',null,'docs');
@@ -262,14 +368,14 @@ function render(mission) {
     else if (doc.html) disclosure.append(safeDocument(doc.html));
     else if (doc.text) disclosure.append(el('p',doc.text));
     if (doc.note) disclosure.append(el('p',doc.note,'muted'));
-    if (mission.bank) disclosure.classList.add('paginated');
+    if (mission.bank) disclosure.classList.add('paginated','workDoc');
     docs.append(disclosure);
   }
   if (docs.childElementCount) sheet.append(el('h2','Documents de travail'),docs);
   let position = 0;
   mission.steps.forEach((step,i) => {
     const section = mission.bank ? el('section',null,'paginated') : sheet;
-    if (mission.bank) { section.id = 'ac' + (i + 1); sheet.append(section); }
+    if (mission.bank) { section.classList.add('annex'); section.id = 'ac' + (i + 1); section.addEventListener('input',()=>{if (current) current.step=i+1;}); sheet.append(section); }
     section.append(el('h2',step.title));
     if (step.brief) section.append(el('p',step.brief));
     for (const q of step.questions || []) {
@@ -305,15 +411,17 @@ async function flush() {
   if (!state || !user || user.demo || state.closed) return true;
   const token = user.token;
   const run = async () => {
-    if (!state.dirty || state.closed) return true;
+    if (state.closed) return true;
+    if (!state.dirty) { await saveSignals(state,token); return true; }
     const payload = JSON.parse(JSON.stringify(state.answers));
     state.dirty = false;
     try {
-      const result = await rpc('cel_save_attempt',{p_token:token,p_mission:state.item.id,p_version:state.version,p_team:null,p_answers:payload,p_step:0,p_steps_done:[],p_base_rev:state.rev});
+      const result = await rpc('cel_save_attempt',{p_token:token,p_mission:state.item.id,p_version:state.version,p_team:null,p_answers:payload,p_step:state.bank ? state.step : 0,p_steps_done:[],p_base_rev:state.rev});
       if (result.error || !result.attempt_id || !Number.isInteger(result.rev)) throw new Error(result.error || 'Écriture non confirmée');
       state.id = result.attempt_id;
       state.rev = result.rev;
       if (!state.dirty) sessionStorage.removeItem(state.storage);
+      await saveSignals(state,token);
       $('saveStatus').textContent = state.dirty ? 'Enregistrement…' : 'Brouillon enregistré en ligne.';
       return true;
     } catch {
@@ -327,6 +435,7 @@ async function flush() {
 }
 $('back').addEventListener('click', async () => {
   if (!await flush()) return;
+  stopAudio();
   if (direct) { location.href = baseHref; return; }
   current = null; await catalog(); window.scrollTo(0,0);
 });
@@ -339,7 +448,9 @@ window.addEventListener('afterprint', () => {
 });
 $('imprimer').addEventListener('click', () => window.print());
 $('submit').addEventListener('click', async () => {
-  if (!current || !confirm('Veux-tu remettre ta copie ? Elle deviendra non modifiable.')) return;
+  if (!current) return;
+  if (!Object.values(current.answers).some(filled)) { $('saveStatus').textContent = 'Saisis au moins une réponse avant de remettre ta copie.'; return; }
+  if (!confirm('Veux-tu remettre ta copie ? Elle deviendra non modifiable.')) return;
   const button = $('submit');
   button.disabled = true;
   const inputs = [...$('sheet').querySelectorAll('input,textarea,select')];
@@ -357,6 +468,7 @@ $('submit').addEventListener('click', async () => {
 });
 async function logout() {
   if (!await flush()) return;
+  stopAudio();
   if (user?.token) {
     try { await rpc('cel_student_logout',{p_token:user.token}); } catch {}
   }
