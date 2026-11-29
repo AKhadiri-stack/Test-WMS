@@ -316,7 +316,18 @@ function briefing(mission) {
     controls.append(audio,stop);
   }
   choose(0); block.append(title,nav,chapter,reading,controls);
+  const mediaFile=mission.media?.video;
+  if (typeof mediaFile==='string' && /^[a-z0-9-]+\.mp4$/.test(mediaFile)) {
+    const video=el('video',null,'canvaBrief');
+    video.controls=true; video.playsInline=true; video.preload='metadata';
+    video.src=(individualPage?'':'logistique/')+mediaFile;
+    video.setAttribute('aria-label','Capsule de briefing');
+    block.append(el('h3','Capsule vidéo'),video);
+  }
   if (mission.id==='CEL-LOG-01') {
+    const notes=el('details',null,'notebookNotes');
+    notes.append(el('summary','Résumé de la mission'),el('p','Au Château d’Épluches Log, les données du logiciel et la réalité du terrain ne concordent pas. Tu identifies les marchandises, tu compares les informations des documents avec le relevé sur place, puis tu planifies les transferts en respectant les consignes de sécurité. Tes choix et ton compte rendu doivent permettre à l’équipe suivante de reprendre le travail.'),el('small','Résumé élaboré avec NotebookLM.'));
+    block.append(notes);
     const image=el('img',null,'canvaBrief');
     image.src=individualPage?'briefing-rack-canva.jpg':'logistique/briefing-rack-canva.jpg';
     image.alt='Diapositive Château d’Épluches Log. Lire le plan, contrôler les emplacements, tracer les transferts.';

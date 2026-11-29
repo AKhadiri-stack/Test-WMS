@@ -38,6 +38,8 @@ body{font-family:Arial,sans-serif}a{color:#174a7b}.work h2{margin-top:1.65rem}.w
 .livePanel{background:#fff;border:1px solid #d6e1eb;border-radius:.85rem;padding:1rem;margin:1rem 0 1.5rem}.liveHeading{display:flex;justify-content:space-between;align-items:start;gap:.8rem}.liveHeading h2{margin:0}.liveHeading p{margin:.3rem 0;color:#486179}#liveStatus{font-weight:700;color:#214d74;font-size:.85rem}.signalCell{display:grid;gap:.3rem}.signal{display:inline-block;max-width:max-content;font-weight:700;background:#fff1dc;color:#6c3a05;border-radius:.5rem;padding:.15rem .4rem;font-size:.86rem}.livePanel button{white-space:nowrap}
 @media(max-width:740px){.accessScreen,.hero{grid-template-columns:1fr}.accessScreen{min-height:auto}.heroArt{aspect-ratio:16/9}.courseFilter{grid-template-columns:1fr;gap:.2rem}.portal .catalogTitle,.portal .saveStrip,.liveHeading{flex-wrap:wrap}.portal .saveStrip button{flex:1}.portal main{padding-inline:.85rem}}
 @media print{@page{size:A4;margin:20mm;@bottom-center{content:"Atelier GATL · " counter(page)}}.portal .saveStrip{display:none!important}.annex{padding:0;border:0;background:white}.annex fieldset{break-inside:avoid}.sheetFooter:after{content:none}}
+
+.notebookNotes{margin-top:1rem;background:#f4f8fc;color:#142c42}.notebookNotes p{color:#284760}.notebookNotes small{color:#456078}
 </style>
 </head>
 <body class="portal">
@@ -386,7 +388,18 @@ function briefing(mission) {
     controls.append(audio,stop);
   }
   choose(0); block.append(title,nav,chapter,reading,controls);
+  const mediaFile=mission.media?.video;
+  if (typeof mediaFile==='string' && /^[a-z0-9-]+\.mp4$/.test(mediaFile)) {
+    const video=el('video',null,'canvaBrief');
+    video.controls=true; video.playsInline=true; video.preload='metadata';
+    video.src=(individualPage?'':'logistique/')+mediaFile;
+    video.setAttribute('aria-label','Capsule de briefing');
+    block.append(el('h3','Capsule vidéo'),video);
+  }
   if (mission.id==='CEL-LOG-01') {
+    const notes=el('details',null,'notebookNotes');
+    notes.append(el('summary','Résumé de la mission'),el('p','Au Château d’Épluches Log, les données du logiciel et la réalité du terrain ne concordent pas. Tu identifies les marchandises, tu compares les informations des documents avec le relevé sur place, puis tu planifies les transferts en respectant les consignes de sécurité. Tes choix et ton compte rendu doivent permettre à l’équipe suivante de reprendre le travail.'),el('small','Résumé élaboré avec NotebookLM.'));
+    block.append(notes);
     const image=el('img',null,'canvaBrief');
     image.src=individualPage?'briefing-rack-canva.jpg':'logistique/briefing-rack-canva.jpg';
     image.alt='Diapositive Château d’Épluches Log. Lire le plan, contrôler les emplacements, tracer les transferts.';
