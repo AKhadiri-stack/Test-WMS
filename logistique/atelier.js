@@ -449,11 +449,17 @@ function briefing(mission) {
   choose(0); block.append(title,nav,chapter,reading,controls);
   const mediaFile=mission.media?.video;
   if (typeof mediaFile==='string' && /^[a-z0-9-]+\.mp4$/.test(mediaFile)) {
-    const video=el('video',null,'canvaBrief');
-    video.controls=true; video.playsInline=true; video.preload='metadata';
+    const video=el('video',null,'missionVideo');
+    video.controls=true;
+    video.playsInline=true;
+    video.preload='metadata';
     video.src=(individualPage?'':'logistique/')+mediaFile;
-    video.setAttribute('aria-label','Capsule de briefing');
-    block.append(el('h3','Capsule vidéo'),video);
+    video.setAttribute('aria-label','Capsule vidéo de briefing');
+    const directLink=el('a','Ouvrir le fichier vidéo','missionVideoLink');
+    directLink.href=video.src;
+    directLink.target='_blank';
+    directLink.rel='noopener';
+    block.append(el('h3','Capsule vidéo NotebookLM'),video,directLink);
   }
   if (mission.id==='CEL-LOG-01') {
     const notes=el('details',null,'notebookNotes');

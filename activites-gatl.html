@@ -49,6 +49,8 @@ body{font-family:Arial,sans-serif}a{color:#174a7b}.work h2{margin-top:1.65rem}.w
 .sectorPlan{background:#f2f6fa;padding:.9rem;border:1px solid #cbd7e4;border-radius:.7rem}.sectorPlan figcaption{font-weight:700;margin-bottom:.6rem}.planBands{display:grid;gap:.48rem}.planBand{display:grid;grid-template-columns:minmax(7.7rem,1fr) minmax(0,4fr);gap:.6rem;align-items:center}.planBand>strong{font-size:.81rem;padding:.3rem;color:#213d57}.planCells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.38rem}.planCell{display:flex;align-items:center;gap:.35rem;padding:.36rem .46rem;border-radius:.43rem;min-height:2.7rem;background:#e0ebf6;border:1px solid #b6c8dc;color:#1c3954;line-height:1.17;font-size:.83rem;overflow-wrap:anywhere}.planCell svg{height:1rem;width:1rem}.planBand:nth-child(2) .planCell{background:#e7edf3}.planBand:last-child .planCell{background:#ffefce;border-color:#d6ba82}
 @media(max-width:680px){.missionFlow{grid-template-columns:repeat(2,minmax(0,1fr))}.missionFlow li:nth-child(2)::after{display:none}.planBand{grid-template-columns:1fr;gap:.2rem}.planBand>strong{padding:0}.planCell{align-items:start;flex-direction:column}}
 @media print{.missionDiagram{background:white;color:#111;border:1px solid #7b8a94;break-inside:avoid}.diagramHead p,.flowStep,.flowStep svg,.flowStep small,.stationIcon{color:#222}.flowStep,.planCell,.evidenceCard,.resourceLink{background:white;color:#111;border-color:#777}.resourceLinks,.evidenceOriginal{display:none!important}.logMark{background:white;color:black;border:1px solid #777}.sectorPlan,.evidenceDiagram{break-inside:avoid}}
+
+.missionVideo{display:block;width:auto;max-width:100%;height:auto;max-height:min(68vh,36rem);object-fit:contain;margin:.75rem 0;border-radius:.65rem;background:#0b2035}.missionBrief .missionVideoLink{color:#e4f1fc;text-underline-offset:.16rem;font-size:.92rem}
 </style>
 </head>
 <body class="portal">
@@ -530,11 +532,17 @@ function briefing(mission) {
   choose(0); block.append(title,nav,chapter,reading,controls);
   const mediaFile=mission.media?.video;
   if (typeof mediaFile==='string' && /^[a-z0-9-]+\.mp4$/.test(mediaFile)) {
-    const video=el('video',null,'canvaBrief');
-    video.controls=true; video.playsInline=true; video.preload='metadata';
+    const video=el('video',null,'missionVideo');
+    video.controls=true;
+    video.playsInline=true;
+    video.preload='metadata';
     video.src=(individualPage?'':'logistique/')+mediaFile;
-    video.setAttribute('aria-label','Capsule de briefing');
-    block.append(el('h3','Capsule vidéo'),video);
+    video.setAttribute('aria-label','Capsule vidéo de briefing');
+    const directLink=el('a','Ouvrir le fichier vidéo','missionVideoLink');
+    directLink.href=video.src;
+    directLink.target='_blank';
+    directLink.rel='noopener';
+    block.append(el('h3','Capsule vidéo NotebookLM'),video,directLink);
   }
   if (mission.id==='CEL-LOG-01') {
     const notes=el('details',null,'notebookNotes');
