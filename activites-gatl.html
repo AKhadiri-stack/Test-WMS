@@ -704,6 +704,15 @@ function render(mission) {
     section.append(stepTitle);
     if (step.brief) section.append(el('p',step.brief));
     if (mission.id === 'CEL-LOG-01' && i < 4) section.append(rackResourceLinks(i));
+    if (mission.id === 'CEL-LOG-01' && i === 2) {
+      const practice = el('div', null, 'info screen-only');
+      const launch = el('a','Ouvrir la conduite en entrepôt · Noroît','jobReference');
+      launch.href = (individualPage ? '' : 'logistique/') + 'noroit-rangement-palettes.html';
+      launch.target = '_blank';
+      launch.rel = 'noopener';
+      practice.append(launch, el('p','Prépare d’abord ton journal. Tu pourras vérifier et exécuter les quatre transferts avec le chariot, puis revenir ici pour compléter ta copie.'));
+      section.append(practice);
+    }
     for (const q of step.questions || []) {
       const field = question(q,++position);
       if (i === 3 && mission.bank) field.classList.add('report');
