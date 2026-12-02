@@ -51,6 +51,7 @@ body{font-family:Arial,sans-serif}a{color:#174a7b}.work h2{margin-top:1.65rem}.w
 @media print{.missionDiagram{background:white;color:#111;border:1px solid #7b8a94;break-inside:avoid}.diagramHead p,.flowStep,.flowStep svg,.flowStep small,.stationIcon{color:#222}.flowStep,.planCell,.evidenceCard,.resourceLink{background:white;color:#111;border-color:#777}.resourceLinks,.evidenceOriginal{display:none!important}.logMark{background:white;color:black;border:1px solid #777}.sectorPlan,.evidenceDiagram{break-inside:avoid}}
 
 .missionVideo{display:block;width:auto;max-width:100%;height:auto;max-height:min(68vh,36rem);object-fit:contain;margin:.75rem 0;border-radius:.65rem;background:#0b2035}.missionBrief .missionVideoLink{color:#e4f1fc;text-underline-offset:.16rem;font-size:.92rem}
+.rackPlan{margin:1rem 0;padding:clamp(.65rem,2vw,1.2rem);background:#ecf3f8;border:1px solid #9eb4c9;border-radius:.75rem;color:#15304a}.rackPlan figcaption{font-size:1.15rem;font-weight:750;margin-bottom:.6rem}.rackPlan figcaption small{font-weight:500;display:block}.rackMapScroll{overflow-x:auto}.rackMap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;min-width:36rem}.rackArea,.rackTraffic,.rackDock,.rackPedestrian{padding:.55rem;border-radius:.4rem;border:1px solid #9aaec0}.rackArea{background:#fff}.rackArea strong,.rackDock strong{display:block}.rackArea small,.rackDock small{display:block}.rackBays{display:grid;grid-template-columns:repeat(4,1fr);gap:.2rem;margin:.5rem 0 0;padding:0;list-style:none}.rackBays li{text-align:center;background:#dce7f1;border:1px solid #9bb1c4;border-radius:.2rem;padding:.25rem .05rem;font-weight:750;font-size:.95rem}.rackTraffic,.rackPedestrian{grid-column:1/-1;text-align:center}.rackTraffic{background:#23435f;color:#fff}.rackDock{grid-column:1/-1;background:#fff2dc;border-color:#c99549;display:flex;justify-content:space-between;gap:.45rem;align-items:center}.rackPedestrian{background:repeating-linear-gradient(120deg,#e1f4e9,#e1f4e9 10px,#cde9d9 10px,#cde9d9 20px);color:#163d2f;border-color:#659881}.rackElevation{display:grid;grid-template-columns:auto minmax(0,20rem);align-items:stretch;gap:.35rem;margin-top:.85rem}.rackElevation strong{grid-column:1/-1}.rackElevation span{padding:.25rem .45rem;border:1px solid #9bb1c4;background:white;border-radius:.2rem}.rackElevation span:nth-last-child(-n+2){border-bottom:3px solid #446381}.rackPlan p{margin:.65rem 0 0}.rackSources{margin:.8rem 0;display:flex;flex-wrap:wrap;gap:.45rem}.rackSources a{padding:.28rem .55rem;border:1px solid #9bb1c4;border-radius:.3rem;background:white}.rackPlan abbr{text-decoration:none}.jobReference{display:inline-block;margin:.4rem 0}.workDoc details{margin:.55rem 0}@media print{.rackMap{min-width:0}.rackPlan,.rackMap{break-inside:avoid}.rackTraffic,.rackPedestrian{background:white;color:black}.rackPlan{margin:.5rem 0}.rackSources{display:none}}
 </style>
 </head>
 <body class="portal">
@@ -491,6 +492,57 @@ function sectorPlan(map) {
   return figure;
 }
 
+function rackWorkPlan() {
+  const figure = el('figure', null, 'rackPlan');
+  const caption = el('figcaption', 'DR1 · Plan d’implantation du secteur');
+  caption.append(el('small', 'Vue de dessus · nord en haut · schéma pédagogique, sans échelle'));
+  figure.append(caption);
+  const scroll = el('div', null, 'rackMapScroll');
+  scroll.tabIndex = 0;
+  scroll.setAttribute('role', 'region');
+  scroll.setAttribute('aria-label', 'Plan du secteur, défilement horizontal si nécessaire');
+  const map = el('div', null, 'rackMap');
+  for (const [letter, name, levels] of [
+    ['C', 'Réserve transfert', 'Niveau 0 · sol'],
+    ['A', 'Sec lourd', 'Niveaux 0 et 1'],
+    ['B', 'Sec standard', 'Niveaux 0 et 1'],
+  ]) {
+    const area = el('div', null, 'rackArea');
+    const bays = el('ul', null, 'rackBays');
+    bays.setAttribute('aria-label', 'Travées du secteur ' + letter);
+    for (const bay of ['01', '02', '03', '04']) bays.append(el('li', bay));
+    area.append(el('strong', letter + ' · ' + name), el('small', levels), bays);
+    map.append(area);
+  }
+  map.append(el('div', '↔ Voie centrale · circulation des chariots', 'rackTraffic'));
+  const dock = el('div', null, 'rackDock');
+  const quai = el('div');
+  quai.append(el('strong', 'Q1 · Quai de réception'), el('small', 'Zone de départ des trois palettes'));
+  dock.append(quai, el('span', '→ Voie sud → accès à la voie centrale'));
+  map.append(dock, el('div', 'P · Chemin piéton le long du quai · interdit aux chariots', 'rackPedestrian'));
+  scroll.append(map);
+  figure.append(scroll);
+  const elevation = el('div', null, 'rackElevation');
+  elevation.append(el('strong', 'Lire une adresse sur le rack · exemple B-01-1'),
+    el('span','Niveau 1'), el('span','B-01-1 · premier niveau en hauteur'),
+    el('span','Niveau 0'), el('span','B-01-0 · emplacement au sol'));
+  figure.append(elevation, el('p','Une adresse se lit dans l’ordre allée → travée → niveau. Pour connaître l’état réel d’une adresse, compare le relevé terrain au WMS.'));
+  return figure;
+}
+
+function rackResourceLinks(index) {
+  const refs = {
+    dr1:'DR1 · Plan', dr2:'DR2 · État WMS', dr3:'DR3 · Procédure',
+    dr4:'DR4 · Journal', 'preuve-1':'Étiquettes du quai', 'preuve-2':'Relevé terrain',
+  };
+  const nav = el('nav', null, 'rackSources');
+  nav.setAttribute('aria-label', 'Documents utiles pour cette annexe');
+  for (const id of [['dr1','preuve-1'],['dr2','dr3','preuve-2'],['dr1','dr3','dr4'],['dr4','preuve-2']][index] || []) {
+    nav.append(resourceLink(refs[id], id, id === 'dr1' ? 'map' : 'list'));
+  }
+  return nav;
+}
+
 function briefing(mission) {
   const intro=mission.intro?.[0]?.text || mission.summary;
   const titles=['Prise de poste','Documents de travail','Remise au responsable'];
@@ -611,7 +663,11 @@ function render(mission) {
     if (proof && mission.bank) disclosure.id='preuve-'+(++proofIndex);
     disclosure.append(el('summary',doc.title));
     if (proof && doc.rows?.length && doc.columns?.length && mission.bank) disclosure.append(evidenceDiagram(doc,proofIndex===1?'label':'list'));
-    if (doc.map) {
+    if (mission.id === 'CEL-LOG-01' && ref === 'dr1') {
+      disclosure.open = true;
+      disclosure.append(rackWorkPlan());
+    }
+    else if (doc.map) {
       const map = table(['Repère','Ouest','Centre','Est'],doc.map,v => document.createTextNode(v));
       map.classList.add('plan');
       if (mission.bank) disclosure.append(sectorPlan(doc.map));
@@ -627,6 +683,13 @@ function render(mission) {
     }
     else if (doc.html) disclosure.append(safeDocument(doc.html));
     else if (doc.text) disclosure.append(el('p',doc.text));
+    if (mission.id === 'CEL-LOG-01' && ref === 'dr3') {
+      const inrs = el('a','INRS · Les rayonnages métalliques (ED 771)','jobReference');
+      inrs.href = 'https://www.inrs.fr/dam/inrs/CataloguePapier/ED/TI-ED-771.pdf';
+      inrs.target = '_blank';
+      inrs.rel = 'noopener';
+      disclosure.append(inrs);
+    }
     if (doc.note) disclosure.append(el('p',doc.note,'muted'));
     if (mission.bank) disclosure.classList.add('paginated','workDoc');
     docs.append(disclosure);
@@ -640,6 +703,7 @@ function render(mission) {
     if (mission.bank) {stepTitle.classList.add('annexHeading'); stepTitle.prepend(pictogram(['label','scan','moves','message'][i] || 'list'));}
     section.append(stepTitle);
     if (step.brief) section.append(el('p',step.brief));
+    if (mission.id === 'CEL-LOG-01' && i < 4) section.append(rackResourceLinks(i));
     for (const q of step.questions || []) {
       const field = question(q,++position);
       if (i === 3 && mission.bank) field.classList.add('report');
