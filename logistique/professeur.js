@@ -232,7 +232,7 @@ async function loadLive() {
         const activity=state+(row.total>0?' · '+row.answered+'/'+row.total+' questions renseignées':'');
         const flags=el('div',null,'signalCell');
         if (row.blocked_paste>0) flags.append(el('span',row.blocked_paste+' collage(s) bloqué(s)','signal'));
-        if (row.bulk_insert>0) flags.append(el('span','IA à vérifier · '+row.bulk_insert+' ajout(s) de texte','signal'));
+        if (row.bulk_insert>0) flags.append(el('span','À vérifier · '+row.bulk_insert+' insertion(s) de texte','signal'));
         const button=el('button',row.state==='submitted'?'Corriger':'Voir le brouillon','secondary');
         button.type='button'; button.disabled=!row.attempt_id;
         button.onclick=()=>openCopy(rows.find(x=>x.id===row.attempt_id) || {
@@ -298,9 +298,13 @@ async function openCopy(row) {
       if (flagged.length) {
         const note=el('div',null,'scroll');
         note.append(el('p','À vérifier avec l’élève. Un signal de saisie peut avoir plusieurs causes et ne permet pas de conclure à un usage de l’IA.'));
-        note.append(grid(['Heure','Question','Signal','Taille du bloc'],flagged.map(event=>[
-          date(event.at),questions(mission.content).find(q=>q.id===event.detail?.question)?.label || event.detail?.question || '—',
-          signalText(event.kind),event.detail?.characters ? event.detail.characters+' caractères':'—'
+        const labelOf = id => {
+          const index = /^bilan[1-9]\d*$/.test(id || '') ? Number(id.slice(5))-1 : -1;
+          return mission.content.reflection?.[index] || questions(mission.content).find(q=>q.id===id)?.label || id || '—';
+        };
+        note.append(grid(['Heure','Question','Signal observé','Taille du bloc'],flagged.map(event=>[
+          date(event.at),labelOf(event.detail?.question),signalText(event.kind),
+          event.detail?.characters ? event.detail.characters+' caractères':'—'
         ])));
         const eventPanel=expandable('Signaux de saisie · '+flagged.length,note);
         eventPanel.open=true; form.append(eventPanel);
