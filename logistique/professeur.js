@@ -143,7 +143,7 @@ async function resource() {
     test.disabled=!c.steps?.length;
     test.onclick=()=>{
       if (preview.firstChild) {preview.replaceChildren(); test.textContent='Tester en mode élève'; return;}
-      const frame=el('iframe'); frame.title='Aperçu élève sans sauvegarde'; frame.src='activites-gatl.html?apercu='+encodeURIComponent(m.id);
+      const frame=el('iframe'); frame.title='Aperçu élève sans sauvegarde'; frame.src=m.id==='CAP-BUS-27'?'cap-bus-ligne-27.html?apercu=1':'activites-gatl.html?apercu='+encodeURIComponent(m.id);
       preview.append(frame); test.textContent='Fermer l’aperçu';
     };
     const assign = el('form',null,'work screen-only');
@@ -173,6 +173,21 @@ async function resource() {
     assign.onsubmit=event=>{event.preventDefault();assignToClass(true);}; lock.onclick=()=>assignToClass(false);
     const corrigé = el('div',null,'scroll');
     corrigé.append(grid(['Annexe et question','Corrigé et critères','Points'],questions(c).map(q=>[q.annex+' · '+q.label,info.corrections?.[q.id] || expected(mark[q.id]),mark[q.id]?.points ?? 0])));
+    if (m.id==='CAP-BUS-27') {
+      const guide=el('a','Déroulé et sujet imprimable');
+      guide.href='cap-bus-ligne-27.html?guide=1'; guide.target='_blank'; guide.rel='noopener';
+      const print=el('button','Imprimer le corrigé','secondary'); print.type='button';
+      print.onclick=()=>{
+        const doc=window.open('','_blank');
+        if (!doc) { status('Autorisez l’ouverture de la fenêtre d’impression.'); return; }
+        doc.document.title='Corrigé · Ligne 27';
+        const style=el('style','@page{size:A4;margin:13mm}body{font:11pt/1.35 Arial,sans-serif;color:#14243b}table{border-collapse:collapse;width:100%}td,th{border:1px solid #8a9ab1;padding:5px;text-align:left}tr{break-inside:avoid}');
+        doc.document.head.append(style);
+        doc.document.body.append(el('h1',m.title),el('p','Corrigé professeur · 1 point par décision · Total sur 20'),corrigé.cloneNode(true));
+        doc.focus(); doc.print();
+      };
+      tools.append(guide,print);
+    }
     const hints = el('div',null,'scroll');
     if (c.hints) hints.append(grid(['Annexe','Premier indice','Deuxième indice'],c.hints));
     if (info.images) hints.append(expandable('Cadrage des deux preuves visuelles',el('p',info.images.join('\n\n'),'prompt')));
@@ -188,6 +203,8 @@ async function resource() {
 }
 $('mission').onchange=resource;
 function signalText(kind) {
+  if (kind==='focus_lost') return 'Écran quitté';
+  if (kind==='focus_gained') return 'Retour à la page';
   return kind==='bulk_insert' ? 'Insertion volumineuse · à vérifier' : 'Collage ou dépôt bloqué';
 }
 async function loadLive() {
@@ -270,6 +287,13 @@ async function openCopy(row) {
     form.append(heading,el('p',labels([row.class_code,row.owner_name||row.owner_label,'Remise '+date(attempt.submitted_at)]),'identity'));
     const isBankCopy=Boolean(mission.content.bank);
     if (isBankCopy) {
+      const activity=(result.events || []).filter(event=>['focus_lost','focus_gained'].includes(event.kind));
+      if (activity.length) {
+        const timeline=grid(['Heure','Événement observé','Durée'],activity.map(event=>[
+          date(event.at),signalText(event.kind),Number.isFinite(event.detail?.seconds)?event.detail.seconds+' s':'—'
+        ]));
+        form.append(expandable('Activité de la page · '+activity.length,timeline));
+      }
       const flagged=(result.events || []).filter(event=>['bulk_insert','paste_blocked'].includes(event.kind));
       if (flagged.length) {
         const note=el('div',null,'scroll');
@@ -287,7 +311,11 @@ async function openCopy(row) {
     const grading = attempt.auto_detail?.items || {};
     const table=grid(['Question','Réponse de l’élève','Points auto','Relecture','Points retenus'],data.map(q=>{
       const item=grading[q.id];
-      const answer=el('div',response(attempt.answers[q.id]),'monosmall');
+      const raw=attempt.answers[q.id];
+      const choices=q.options || q.items || [];
+      const label=value=>choices.find(item=>item.v===value)?.label || value;
+      const answerText=mission.id==='CAP-BUS-27' && raw!=null ? (Array.isArray(raw)?raw.map(label).join(' → '):label(raw)) : response(raw);
+      const answer=el('div',answerText,'monosmall');
       const input=el('input'); input.type='number'; input.step='.01'; input.min=0; input.max=item?.max ?? 0; input.required=true;
       input.disabled=!canEdit || !item || !isBankCopy;
       input.value=grade?.item_points?.[q.id] ?? item?.score ?? 0;

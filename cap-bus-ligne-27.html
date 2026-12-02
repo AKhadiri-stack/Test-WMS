@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ligne 27 · À toi de jouer</title>
+<style>
+:root{color-scheme:light;--ink:#17243b;--muted:#4e5e72;--paper:#f0f3f8;--card:#fff;--line:#d6deea;--accent:#f9c961;--nav:#16243b;--blue:#204f81;--green:#185c42}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.53 system-ui,sans-serif}[hidden]{display:none!important}
+:focus-visible{outline:3px solid #477fdb;outline-offset:3px}h1,h2,h3,p,ol{margin-top:0}h1,h2,h3{line-height:1.13}
+.shell{width:min(1120px,100% - 36px);margin:auto}.mast{background:var(--nav);color:white}.mast .shell{min-height:75px;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;align-items:center;gap:13px;font-weight:840}.badge{display:inline-grid;place-items:center;background:var(--accent);color:var(--ink);font-weight:900;border-radius:12px;padding:4px 11px}.points{color:#ffe09a;font-weight:850;font-variant-numeric:tabular-nums}.main{padding:26px 0 42px}.hero{color:white;background:radial-gradient(ellipse at 86% 30%,#387990,transparent 58%),linear-gradient(120deg,#17263e,#204865);border-radius:24px;padding:clamp(22px,5vw,56px);display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:center}.hero h1{font-size:clamp(2.4rem,5vw,4.7rem);line-height:.98;letter-spacing:-.06em;margin-bottom:16px}.hero p{max-width:48ch;color:#e4edf7;margin-bottom:0}.hero .badge{margin-bottom:16px}.street{height:150px;position:relative;display:grid;place-items:center;border-bottom:5px solid #79a2b3;background:repeating-linear-gradient(90deg,transparent 0 21px,#acc8d022 22px 40px),linear-gradient(transparent 35%,#104058 35%);border-radius:20px;overflow:hidden}.bus{width:205px;max-width:95%;height:77px;position:relative;border-radius:15px 20px 10px 10px;background:#ffca66;border-bottom:10px solid #d99029;border-top:8px solid #fff0b8;box-shadow:0 12px 0 #0e23395e;display:flex;align-items:start;padding:7px;gap:5px}.bus i{flex:1;background:#18384f;height:32px;border-radius:4px}.bus i:last-of-type{background:#18384f;height:49px}.bus::before,.bus::after{content:'';position:absolute;bottom:-22px;border-radius:50%;width:28px;height:28px;background:#8096a7;border:7px solid #142337}.bus::before{left:24px}.bus::after{right:25px}.bus b{color:#fff;font-size:.85rem;position:absolute;left:12px;top:8px}.panel{background:var(--card);border:1px solid var(--line);border-radius:19px;padding:clamp(17px,3vw,30px);box-shadow:0 8px 26px #1f406410}.entry{max-width:640px;margin:20px auto}.entry label{display:block;font-weight:750}.entry input:not([type=radio]){width:min(100%,290px);padding:11px 12px;border:1px solid #788aa3;border-radius:9px;font:inherit;text-transform:uppercase;letter-spacing:.06em}.entry form fieldset{margin:12px 0;padding:8px 11px;border:1px solid var(--line);border-radius:8px}.entry form legend{font-weight:750}.entry form #partnerBox{margin:0 0 12px}.entry form #partnerBox .hint{flex-basis:100%}.entry form div,.actions,.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.button,button{font:inherit;font-weight:750;border:1px solid transparent;border-radius:9px;padding:10px 16px;cursor:pointer;background:var(--ink);color:white;text-decoration:none}.secondary{background:white;color:var(--ink);border-color:#a6b5c8}.mast .secondary{font-size:.85rem;padding:6px 11px}.primary{background:var(--accent);color:#18273e;border-color:#c69124}button:disabled{opacity:.55;cursor:default}.hint{color:var(--muted);font-size:.93rem;margin:10px 0 0}.notice{min-height:1.55em;margin:10px 0 0;color:#7a3426;font-weight:650}.hint a,details a{color:var(--blue)}.layout{display:grid;gap:18px;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);align-items:start}.track{overflow:auto;list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,minmax(120px,1fr));margin:0 0 19px;border-radius:14px;background:white;border:1px solid var(--line)}.track li{padding:9px 10px;border-right:1px solid var(--line);font-size:.8rem;color:var(--muted);font-weight:730}.track li:last-child{border:0}.track [aria-current]{background:#e8f2fd;color:#183d62;box-shadow:inset 0 -4px #3768a0}.track .done{background:#e4f4eb;color:#17533d}.station{display:flex;align-items:center;gap:13px;margin-bottom:12px}.station span:first-child{font-size:1.7rem}.station p{margin:0;color:var(--muted);font-weight:650}.station h1{margin:0;font-size:clamp(1.7rem,4vw,2.4rem);letter-spacing:-.035em}.brief{background:#eef4fc;border-left:4px solid #3768a0;border-radius:0 9px 9px 0;padding:11px 14px;margin:0 0 17px}.meta{font-size:.86rem;color:var(--muted);font-weight:750;margin:0 0 7px}.choices{display:grid;gap:8px;margin-bottom:13px}.choice{text-align:left;background:white;color:var(--ink);border-color:#b3c0d0;display:flex;gap:11px;align-items:center;min-height:47px}.choice em{font-style:normal;background:#eaf0f8;border-radius:6px;padding:0 7px;font-size:.8rem}.choice:hover:not(:disabled),.choice[aria-pressed=true]{background:#e6f0ff;border-color:#356294}.choice:disabled{opacity:1}.choice.correct{background:#e8f7ed;border-color:#428763}.choice.incorrect{background:#fff0eb;border-color:#b0654c}.feedback{background:#edf5ff;border-radius:10px;padding:12px 15px;margin-bottom:13px}.feedback strong{display:block}.route{list-style:none;margin:0;padding:0 0 0 11px}.route li{border-left:4px solid var(--blue);position:relative;padding:0 0 12px 17px}.route li:last-child{border-left-color:transparent;padding-bottom:0}.route li::before{content:'';position:absolute;left:-9px;top:5px;width:10px;height:10px;border-radius:50%;background:white;border:2px solid var(--blue)}.route .here{font-weight:820;color:#183e65}.route .here::before{background:var(--accent)}.route small{display:block;color:var(--muted)}.route .suspended{text-decoration:line-through}.side h2{font-size:1.18rem;margin-bottom:12px}.side section+section{margin-top:22px;border-top:1px solid var(--line);padding-top:17px}.departure{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;font-weight:800}.departure time{padding:5px;border-radius:7px;background:#eaf0f8;text-align:center}.progress{height:8px;border-radius:8px;background:#dce7f1;overflow:hidden;margin:5px 0 10px}.progress span{height:100%;display:block;background:var(--green)}details{border:1px solid var(--line);border-radius:10px;margin-bottom:14px;padding:8px 12px}summary{cursor:pointer;font-weight:780}.capsule{display:grid;grid-template-columns:minmax(90px,1fr) 2fr;align-items:center;gap:12px;background:#ecf4ff;border-radius:10px;padding:11px;margin:10px 0}.capsule span{font-size:2rem;text-align:center}.capsule p{margin:0}.finish{text-align:center}.finish .actions{justify-content:center}.finish h1{margin-bottom:8px}.score{font-size:clamp(2rem,7vw,4.5rem);color:var(--green);font-weight:900;letter-spacing:-.05em;line-height:1;margin:14px 0}.pause{padding:14px;background:#ffefc7;border-radius:10px;margin:14px 0}.pause p{margin-bottom:0}.scoreparts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0;text-align:left}.scoreparts div{background:#edf3f9;padding:10px;border-radius:8px}.scoreparts b{display:block}footer{margin-top:18px}.ordered{font-weight:700;color:var(--blue)}@media(max-width:780px){.hero,.layout{grid-template-columns:1fr}.street{height:95px}.side{grid-row:1}.route{display:flex;gap:14px;flex-wrap:wrap;padding:0}.route li,.route li:last-child{border:0;padding:0 0 0 15px;font-size:.86rem}.route li::before{left:0;width:7px;height:7px}.side section+section{margin-top:12px;padding-top:10px}.mast .brand span:last-child{display:none}}@media(prefers-reduced-motion:no-preference){.anim{animation:appear .24s ease-out}@keyframes appear{from{opacity:.45;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}}
+.video{width:100%;aspect-ratio:16/9;border:0;border-radius:8px;margin:9px 0}.capsule+button{margin-bottom:8px}.side{background:#1d3557;color:#fff}.side .hint,.side .route small{color:#d7e4f6}.side .route li{border-left-color:#8fb4dd}.side .route li:last-child{border-left-color:transparent}.side .route .here{color:#ffdc94}.side .departure time{color:var(--ink)}.badge,.primary{background:#ffbb53}.paper{display:none}@page{size:A4;margin:13mm}@media print{body{background:white;color:#111;font:11pt/1.35 Arial,sans-serif}.mast,main>section:not(.paper){display:none!important}.shell,.main{width:auto;margin:0;padding:0}.paper{display:block}.paper h2{color:#1d3557}.paper section,.paper li{break-inside:avoid}.paper .choices-print{margin-bottom:7px}}</style>
+</head>
+<body>
+<header class="mast"><div class="shell"><div class="brand"><span class="badge">27</span><strong>Réseau Vallée</strong><span>Relation clientèle · CAP</span></div><div class="row"><span id="points" class="points" hidden>0 / 20 pts</span><button id="leave" class="secondary" hidden>Quitter</button></div></div></header>
+<main class="shell main">
+<section id="welcome">
+<div class="hero"><div><span class="badge">Mission conducteur</span><h1>Ligne 27<br>À toi de jouer</h1><p>Prends ton service, accueille les voyageurs et gère les imprévus. Chaque décision juste rapporte un point.</p></div><div class="street" aria-hidden="true"><div class="bus"><i></i><i></i><i></i><i></i><b>27</b></div></div></div>
+<div class="panel entry"><h2>Prendre le service</h2><form id="login"><label for="code">Ton code individuel</label><input id="code" required maxlength="20" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX"><fieldset><legend>Comment joues-tu ?</legend><div class="row"><label><input type="radio" name="mode" value="solo" checked> En solo</label><label><input type="radio" name="mode" value="pair"> En binôme</label></div></fieldset><div id="partnerBox" hidden><label for="partnerCode">Code de ton partenaire</label><input id="partnerCode" maxlength="20" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX"><p class="hint">Jouez sur un seul Chromebook. Ton partenaire saisit son propre code.</p></div><button id="loginButton" class="primary">Démarrer</button></form><p class="hint">20 décisions, des défis à deux et une discussion finale. Garde le même code pour reprendre ta partie.</p><p id="loginStatus" class="notice" role="status"></p></div>
+</section>
+<section id="guide" class="panel" hidden><h1>Animer la Ligne 27</h1><p>Séance de 90 minutes · Relation clientèle · CAP</p><ol><li><strong>10 min · Lancement collectif.</strong> Connecter les élèves et présenter le plan de la ligne. Demander ce qu’un voyageur attend en montant.</li><li><strong>12 min · Premier départ.</strong> Faire jouer le premier arrêt. En binômes, alterner conducteur et voyageur.</li><li><strong>15 min · Accessibilité.</strong> Projeter la capsule ou la scène en images. Demander quelles informations vérifier pour la montée et la descente. Jouer ensuite les décisions.</li><li><strong>15 min · Déviation.</strong> À deux, préparer puis jouer une annonce de 15 secondes. L’auditeur doit restituer les deux arrêts.</li><li><strong>13 min · Tension à bord.</strong> Jouer la reformulation et comparer deux annonces au groupe.</li><li><strong>15 min · Dernière rotation.</strong> Terminer le score et remettre la copie. Interroger deux élèves sur leurs choix.</li><li><strong>10 min · Débrief.</strong> Faire dire trois réflexes à garder. Écouter, vérifier, annoncer clairement la suite.</li></ol><div class="actions"><a class="button primary" href="cap-bus-ligne-27.html?apercu=1">Jouer en démo</a><a class="button" href="professeur.html">Ouvrir le suivi professeur</a><button type="button" class="secondary" onclick="window.print()">Imprimer le sujet</button></div></section>
+<section id="game" hidden>
+<ol id="track" class="track" aria-label="Étapes de la ligne"></ol>
+<div class="layout"><article class="panel" id="work"></article><aside class="panel side" id="side"></aside></div>
+<footer><span id="sync" class="hint" role="status"></span> <button id="retry" class="secondary" hidden>Réessayer la sauvegarde</button></footer>
+</section>
+<section class="paper" id="paper" aria-label="Sujet imprimable"></section>
+</main>
+<script>
+'use strict';
+const stages = [{"title":"Premier départ","place":"Gare de la Vallée","time":"12 min","icon":"🚌","brief":"Tu remplaces une collègue sur la ligne 27. Les premiers voyageurs arrivent au terminus.","lab":"À deux, jouez l’accueil d’un voyageur qui ne connaît pas la ligne. Changez de rôle après 30 secondes.","qs":[["accueil","Accueillir","Un voyageur hésite devant la porte. Quelle première phrase choisis-tu ?",["« Montez vite, on part. »","« Bonjour, je peux vous renseigner ? »","« Vous devriez regarder l’application. »"],false],["destination","Informer","« Je vais au lycée. Ce bus y va ? » Consulte le plan de la ligne.",["« Oui, descendez à Lycée des Épluches. »","« Descendez à Mairie, c’est le terminus. »","« Non, la ligne 27 ne passe pas au lycée. »"],false],["horaire","Informer","Il est 13 h 34. Le tableau indique des départs à 13 h 32, 13 h 39 et 13 h 46. Sans alerte, combien de minutes avant le prochain départ ?",["2 minutes","12 minutes","5 minutes"],false],["validation","Accueillir","Dans ce scénario, un voyageur doit valider et ne trouve pas le lecteur. Quelle réponse l’aide ?",["« Vous voyez bien qu’il y a un lecteur ! »","« Le lecteur est juste à droite de la porte avant. Je vous le montre. »","« Laissez tomber, il y a du monde. »"],false]]},{"title":"Un trajet accessible","place":"Mairie","time":"15 min","icon":"♿","brief":"À l’arrêt Mairie, une personne en fauteuil veut aller au lycée. Elle te demande si elle peut monter et descendre aux arrêts prévus.","lab":"En binôme, formulez une réponse qui vérifie les besoins de la personne et propose une suite concrète.","video":true,"qs":[["besoin","Accueillir","Dans la situation de la capsule, quelle information faut-il vérifier avant de répondre ?",["La destination, l’accès à l’arrêt de montée et l’accès à l’arrêt de descente.","Seulement le numéro du bus.","Seulement si le bus est vide."],false],["aide","Accueillir","La personne indique qu’elle peut manœuvrer seule. Que fais-tu ?",["Tu saisis les poignées pour gagner du temps.","Tu demandes à quelqu’un de pousser.","Tu respectes son choix et lui indiques comment accéder à l’espace prévu."],false],["espace","Gérer un aléa","L’espace réservé est encombré par des sacs. Quelle annonce passes-tu ?",["« Les gens au fond, bougez ! »","« Merci de déplacer vos sacs pour libérer l’espace réservé. »","« On verra au prochain arrêt. »"],false],["alternative","Gérer un aléa","La rampe est signalée indisponible sur ton bus. Dans le scénario, la régulation peut rechercher une alternative. Quelle action prends-tu ?",["Tu expliques la situation et contactes la régulation pour vérifier une solution.","Tu promets un autre bus dans deux minutes.","Tu demandes aux voyageurs de soulever le fauteuil."],false]]},{"title":"Déviation en cours","place":"Marché","time":"15 min","icon":"🚧","brief":"La régulation annonce que l’arrêt Marché est suspendu. Les Écoles sert d’arrêt de report. L’heure de reprise est inconnue.","lab":"Jouez l’annonce au micro. Votre auditeur doit retenir l’arrêt suspendu et l’arrêt de report du premier coup.","qs":[["source","Informer","Un voyageur dit que Marché vient de rouvrir. Quelle source vérifies-tu en priorité ?",["Le fil de discussion d’un groupe de voyageurs.","Le message actualisé de la régulation.","Une photo de l’arrêt prise hier."],false],["report","Informer","Un voyageur voulait descendre à Marché. Quel arrêt lui proposes-tu ?",["Gare de la Vallée","Mairie","Les Écoles"],false],["annonce","Informer","Compose l’annonce dans un ordre logique. Sélectionne les trois blocs en commençant par l’information principale.",["« L’arrêt Marché n’est pas desservi. »","« Veuillez descendre à l’arrêt Les Écoles. »","« Merci de votre compréhension. »"],true],["retard","Gérer un aléa","« Je vais rater mon rendez-vous ! » Quelle réponse fais-tu ?",["« Je comprends votre inquiétude. Je vérifie ce que la régulation peut nous confirmer. »","« On rattrapera forcément le retard. »","« Ce n’est pas mon problème. »"],false]]},{"title":"La tension monte","place":"Les Écoles","time":"13 min","icon":"💬","brief":"Deux voyageurs se disputent à propos du retard. À l’arrêt, tu dois maintenir un échange professionnel et donner une information simple.","lab":"Rejouez la scène en binôme. Le voyageur hausse le ton. Le conducteur reformule le problème en une phrase et propose une action.","qs":[["ton","Gérer un aléa","Un voyageur te parle sèchement. Quelle première réaction est professionnelle ?",["Tu hausses la voix pour reprendre le dessus.","Tu réponds d’un ton calme et reformules sa demande.","Tu commentes la scène avec les autres passagers."],false],["fait","Informer","Quel message à la régulation décrit un fait observable ?",["« L’ambiance est horrible. »","« Ils cherchent tous des ennuis. »","« À 14 h 02, arrêt Les Écoles, deux voyageurs crient dans l’allée. »"],false],["limite","Gérer un aléa","L’échange s’envenime et gêne le service. Que prévois-tu ?",["Tu appliques la procédure du réseau et signales la situation à la régulation dès que possible en sécurité.","Tu demandes aux autres voyageurs de trancher le conflit.","Tu entres dans la dispute pour savoir qui a commencé."],false],["objet","Accueillir","Une voyageuse signale un sac oublié. Quelles informations lui demandes-tu pour le signalement ?",["Le prix du sac et celui de son contenu.","La ligne, l’heure approximative et une description du sac, puis tu indiques la démarche.","Uniquement son prénom."],false]]},{"title":"Dernière rotation","place":"Lycée des Épluches","time":"15 min","icon":"🏁","brief":"Tu termines le service. Il faut guider les derniers voyageurs et donner à ta relève les informations utiles.","lab":"Sans écran, présentez chacun un conseil à un nouveau conducteur. Donnez un exemple de phrase à dire à un voyageur.","qs":[["enigme","Informer","Je suis situé entre Marché et Lycée des Épluches. Qui suis-je ?",["Mairie","Les Écoles","Gare de la Vallée"],false],["reformuler","Accueillir","« Je dois descendre où, finalement ? » Quelle réponse est la plus claire pour une personne qui allait à Marché ?",["« Vous descendez au prochain arrêt, Les Écoles. Il remplace Marché aujourd’hui. »","« C’est comme dans l’annonce. »","« À l’arrêt de report temporaire. »"],false],["releve","Informer","Quel message prépare le mieux ta relève ?",["« Tout roule. »","« Plusieurs personnes se sont plaintes. »","« Marché suspendu, report Les Écoles, reprise à confirmer auprès de la régulation. »"],false],["final","Gérer un aléa","Plusieurs personnes te posent la même question sur la déviation. Que fais-tu ?",["Tu attends que tout le monde redemande.","Tu fais une courte annonce collective à l’arrêt puis réponds aux besoins particuliers.","Tu donnes des horaires au hasard pour accélérer."],false]]}];
+const stops = ['Gare de la Vallée','Mairie','Marché','Les Écoles','Lycée des Épluches'];
+const mission = 'CAP-BUS-27';
+const sessionKey = 'gatl-portail-session';
+const pairKey = 'cap-bus-27-pair';
+const params = new URLSearchParams(location.search);
+const preview = params.get('apercu') === '1';
+const guide = params.get('guide') === '1';
+const endpoint = 'https://vcrodgslfonzcwfoaqsg.supabase.co/rest/v1/rpc/';
+const publicKey = 'sb_publishable_ikYImUebaJgUTjz_dMKZmA_7rzbBfYj';
+const questions = stages.flatMap(stage => stage.qs);
+const $ = id => document.getElementById(id);
+let user, state, selected, reviewing, saving = Promise.resolve(true), busy = false;
+let signals=[], awayAt=0;
+const flags = {focus_lost:'Écran quitté',focus_gained:'Retour à la page'};
+
+function el(tag, label, cls) {
+  const node = document.createElement(tag);
+  if (label != null) node.textContent = label;
+  if (cls) node.className = cls;
+  return node;
+}
+function button(label, fn, cls) {
+  const control = el('button',label,cls);
+  control.type = 'button';
+  control.onclick = fn;
+  return control;
+}
+function count() { return questions.filter(q => state.answers[q[0]] != null).length; }
+function score() { return Object.values(state.results).reduce((sum,item)=>sum+item.points,0); }
+function progressStage() { return Math.min(stages.length,Math.floor(count()/4)+1); }
+function sync(label, retry = false) { $('sync').textContent = label; $('retry').hidden = !retry; }
+function draft() {
+  try {
+    localStorage.setItem(state.storage,JSON.stringify({rev: state.rev, answers: state.answers}));
+  } catch {}
+}
+async function rpc(name, payload) {
+  const response = await fetch(endpoint+name,{method:'POST',headers:{apikey:publicKey,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(12000)});
+  const data = await response.json();
+  if (!response.ok || data?.error) throw new Error(data?.error || data?.message || 'SERVICE');
+  return data;
+}
+async function connect(profile,pair=false,partnerCode='') {
+  if (profile.demo) { user=profile; start(null); return; }
+  const access = await rpc('cel_student_dashboard',{p_token:profile.token});
+  if (!access.assignments?.some(a => a.mission_id === mission && a.unlocked)) throw new Error('ACCES');
+  if (pair) {
+    profile.team=await rpc('cap_bus_partner',{p_token:profile.token,p_code:partnerCode || null});
+    if (!profile.team?.id) throw new Error('PARTENAIRE_INVALIDE');
+  }
+  const copy = await rpc('cel_load_attempt',{p_token:profile.token,p_mission:mission,p_team:profile.team?.id || null});
+  const results = copy?.id ? await rpc('cap_bus_progress',{p_token:profile.token,p_attempt:copy.id}) : {};
+  user=profile;
+  sessionStorage.setItem(sessionKey,profile.token);
+  if (profile.team) sessionStorage.setItem(pairKey,'1');
+  else sessionStorage.removeItem(pairKey);
+  start(copy,results);
+}
+function start(copy,results = {}) {
+  const storage = 'cap-bus-27:'+(user.student?.id || user.token || 'demo')+':'+(user.team?.id || 'solo');
+  signals=[]; awayAt=0;
+  let pending;
+  if (!user.demo && copy?.status !== 'submitted') {
+    try { pending = JSON.parse(localStorage.getItem(storage)); } catch {}
+  }
+  const rev = copy?.rev || 0;
+  const restored = pending && pending.rev >= rev;
+  state={storage,rev,results,id:copy?.id,closed:copy?.status === 'submitted',answers:{...copy?.answers,...(restored ? pending.answers : {})},dirty:Boolean(restored || !copy)};
+  selected=null;
+  reviewing=null;
+  $('welcome').hidden=true;
+  $('game').hidden=false;
+  $('points').hidden=false;
+  $('leave').hidden=preview;
+  sync(user.demo?'Mode démo · aucune copie transmise.':state.closed?'Copie reçue.':copy?'Partie récupérée.':'Ouverture de la copie…');
+  render();
+  if (state.dirty) save();
+}
+function save() {
+  const run = async () => {
+    if (!state || user.demo || state.closed) return true;
+    if (!state.dirty) { await sendSignals(); return true; }
+    const active = state;
+    const answers = {...active.answers};
+    active.dirty=false;
+    sync('Enregistrement en cours…');
+    try {
+      const result = await rpc('cel_save_attempt',{p_token:user.token,p_mission:mission,p_version:1,p_team:user.team?.id || null,p_answers:answers,p_step:progressStage(),p_steps_done:stages.map((_,i)=>i+1).slice(0,Math.floor(count()/4)),p_base_rev:active.rev});
+      if (!result.attempt_id || !Number.isInteger(result.rev)) throw new Error('SAUVEGARDE');
+      active.id=result.attempt_id;
+      active.rev=result.rev;
+      if (result.merged && result.answers) active.answers={...result.answers,...active.answers};
+      await sendSignals();
+      let pointsReady = true;
+      try { await refreshPoints(); } catch { pointsReady = false; }
+      if (active.dirty) draft();
+      else {
+        try { localStorage.removeItem(active.storage); } catch {}
+      }
+      sync(active.dirty?'Enregistrement en cours…':pointsReady?'Réponses enregistrées.':'Réponses enregistrées. Les points sont en attente.',!pointsReady);
+      return true;
+    } catch (error) {
+      active.dirty=true;
+      draft();
+      sync(/SESSION_INVALIDE/.test(error.message)?'Session expirée. Quitte la partie puis reconnecte-toi avec ton code.':'Sauvegarde en attente. Tes choix restent sur ce Chromebook.',true);
+      return false;
+    }
+  };
+  saving=saving.then(run,run);
+  return saving;
+}
+async function refreshPoints() {
+  if (!state?.id || user.demo) return;
+  const active=state;
+  active.results=await rpc('cap_bus_progress',{p_token:user.token,p_attempt:state.id});
+  $('points').textContent=score()+' / 20 pts';
+  const feedback=$('feedback');
+  if (feedback && active.results[feedback.dataset.question]) {
+    const item=active.results[feedback.dataset.question];
+    feedback.firstChild.textContent=item.points?'Bien joué · +1 point':'À retenir · 0 point';
+    feedback.lastChild.textContent=item.feedback;
+  }
+  if ($('work').classList.contains('finish')) render();
+}
+async function sendSignals() {
+  if (!state?.id || user.demo || !signals.length) return;
+  const list=signals.splice(0,30);
+  try { await rpc('cel_log_events',{p_token:user.token,p_attempt:state.id,p_events:list}); }
+  catch { signals.unshift(...list); }
+}
+function observeAway(away) {
+  if (!state || user.demo || state.closed || signals.length >= 50) return;
+  const at=Date.now();
+  if (away && !awayAt) {
+    awayAt=at;
+    signals.push({kind:'focus_lost',at:new Date(at).toISOString(),detail:{label:flags.focus_lost}});
+  } else if (!away && awayAt) {
+    signals.push({kind:'focus_gained',at:new Date(at).toISOString(),detail:{label:flags.focus_gained,seconds:Math.round((at-awayAt)/1000)}});
+    awayAt=0;
+  } else return;
+  save();
+}
+document.addEventListener('visibilitychange',()=>observeAway(document.hidden));
+window.addEventListener('blur',()=>observeAway(true));
+window.addEventListener('focus',()=>observeAway(document.hidden));
+function renderTrack(stage) {
+  $('track').replaceChildren(...stages.map((s,i)=>{
+    const done=s.qs.every(q => state.answers[q[0]] != null);
+    const item=el('li',s.icon+' '+s.title,done?'done':'');
+    if (i===stage) item.setAttribute('aria-current','step');
+    return item;
+  }));
+}
+function printSubject() {
+  const paper=$('paper');
+  paper.append(el('h1','Ligne 27 · À toi de jouer'),el('p','CAP · Relation clientèle · 90 min'),el('p','Trajet : '+stops.join(' → ')),el('p','Départs de la gare : 13 h 32, 13 h 39, 13 h 46.'));
+  for (const stage of stages) {
+    const section=el('section');
+    section.append(el('h2',stage.title),el('p',stage.brief));
+    const list=el('ol');
+    for (const [,,prompt,options,order] of stage.qs) {
+      const row=el('li',prompt);
+      const opts=el('ul',null,'choices-print');
+      for (const i of order?[2,0,1]:[0,1,2]) opts.append(el('li',(order?'___ ':'☐ ')+options[i]));
+      row.append(opts); list.append(row);
+    }
+    section.append(list,el('p','Défi à deux · '+stage.lab));
+    paper.append(section);
+  }
+  for(const section of paper.querySelectorAll('section')) section.style.breakInside='auto';
+}
+printSubject();
+function renderSide(index) {
+  const side=$('side');
+  const route=el('ol',null,'route');
+  stops.forEach((name,i)=>{
+    const item=el('li',name,i===index?'here':'');
+    if (i===2 && index>=2) {
+      item.firstChild.replaceWith(el('span',name,'suspended'));
+      item.append(el('small','Arrêt suspendu'));
+    }
+    if (i===3 && index>=2) item.append(el('small','Arrêt de report'));
+    route.append(item);
+  });
+  const a=el('section'); a.append(el('h2','Plan de la ligne'),route);
+  if (index===0) {
+    const b=el('section'); const times=el('div',null,'departure');
+    for (const t of ['13:32','13:39','13:46']) times.append(el('time',t.replace(':',' h ')));
+    b.append(el('h2','Départs de la gare'),times); a.append(b);
+  }
+  const c=el('section');
+  const bar=el('div',null,'progress'); const fill=el('span'); fill.style.width=(count()*5)+'%'; bar.append(fill);
+  c.append(el('h2','Progression'),bar,el('p',count()+' décisions sur 20','hint'));
+  if (user.team) c.append(el('p','Binôme · '+user.team.label,'hint'));
+  side.replaceChildren(a,c);
+}
+function videoButton(id,title) {
+  const box=el('div');
+  box.append(button('Lire la vidéo ici',()=>{
+    const player=el('iframe');
+    player.className='video'; player.title=title; player.allowFullscreen=true;
+    player.referrerPolicy='strict-origin-when-cross-origin';
+    player.src='https://www.youtube-nocookie.com/embed/'+id;
+    box.replaceChildren(player);
+  },'secondary'));
+  return box;
+}
+function addVideo(target) {
+  const details=el('details');
+  const card=el('div',null,'capsule');
+  const icon=el('span','♿'); icon.setAttribute('aria-hidden','true');
+  card.append(icon,el('p','Camille attend à Mairie. L’accès à l’arrêt de montée est possible, mais l’accès à l’arrêt de destination reste à vérifier.'));
+  const frames=[
+    ['🪧','Camille attend à Mairie et souhaite descendre au lycée.'],
+    ['🚌','Le bus peut accueillir Camille à Mairie.'],
+    ['📍','L’accès à l’arrêt du lycée reste à vérifier.']
+  ];
+  let frame=-1; const caption=card.querySelector('p'); caption.setAttribute('aria-live','polite');
+  const play=button('Image suivante',()=>{
+    frame=(frame+1)%frames.length;
+    icon.textContent=frames[frame][0]; caption.textContent=frames[frame][1];
+  },'secondary');
+  const link=el('a','Voir la vidéo Île-de-France Mobilités');
+  link.href='https://www.youtube.com/watch?v=7owTgw4C2v0'; link.target='_blank'; link.rel='noopener noreferrer';
+  const p=el('p',null,'hint'); p.append(link,' · La scène ci-dessus suffit pour jouer si YouTube est bloqué.');
+  details.append(el('summary','Capsule sur l’accessibilité'),card,play,videoButton('7owTgw4C2v0','L’accessibilité dans les transports en commun d’Île-de-France'),p);
+  target.append(details);
+  return details;
+}
+function render(focus = false) {
+  const work=$('work');
+  const position=questions.findIndex(q => state.answers[q[0]] == null);
+  const index=Math.max(0,position);
+  const stageIndex=reviewing != null?Math.floor(reviewing/4):position<0?4:Math.floor(index/4);
+  const stage=stages[stageIndex];
+  $('points').textContent=user.demo?count()+' / 20 décisions':score()+' / 20 pts';
+  renderTrack(stageIndex);
+  renderSide(stageIndex);
+  work.replaceChildren();
+  work.classList.toggle('finish',position<0 && reviewing==null);
+  if ((position<0 || state.closed) && reviewing==null) {
+    renderFinish(work);
+  } else {
+    const questionNumber=reviewing ?? index;
+    const q=questions[questionNumber];
+    const [id,skill,prompt,options,order]=q;
+    const recorded=state.answers[id];
+    const graded=recorded!=null;
+    const head=el('div',null,'station');
+    const icon=el('span',stage.icon); icon.setAttribute('aria-hidden','true');
+    const title=el('div'); title.append(el('p',stage.place+' · '+stage.time),el('h1',stage.title)); head.append(icon,title);
+    work.append(head,el('p',stage.brief,'brief'));
+    if (stage.video) addVideo(work).open=questionNumber%4===0&&!graded;
+    if (questionNumber===0 && !graded) {
+      const capsule=el('details');
+      const link=el('a','En cabine dans le bus 73 · RATP');
+      link.href='https://www.youtube.com/watch?v=Wniby1epw64'; link.target='_blank'; link.rel='noopener noreferrer';
+      capsule.append(el('summary','Vidéo d’ouverture · Un départ en bus'),el('p','Regarde le début et repère ce qui distingue un terminus d’un arrêt ordinaire. Compare ensuite avec le plan de la ligne 27. Si la vidéo est bloquée, cherche directement le premier et le dernier arrêt sur le plan.','hint'),videoButton('Wniby1epw64','En cabine dans le bus 73'),link);
+      work.append(capsule);
+    }
+    const heading=el('h2',prompt); heading.tabIndex=-1;
+    work.append(el('p','Décision '+(questionNumber+1)+' / 20 · '+skill,'meta'),heading);
+    const choices=el('div',null,'choices');
+    const display=order?[2,0,1]:[0,1,2];
+    let validate;
+    const orderStatus=el('p',null,'ordered'); orderStatus.setAttribute('aria-live','polite');
+    const refresh=()=>{
+      for(const node of choices.children) {
+        const v=node.dataset.value;
+        const rank=order?selected.indexOf(v):-1;
+        node.setAttribute('aria-pressed',String(order?rank>=0:selected===v));
+        node.firstChild.textContent=order?(rank>=0?String(rank+1):'·'):String.fromCharCode(65+Number(v));
+      }
+      if(order) orderStatus.textContent=selected.length+' / '+options.length+' blocs placés';
+      validate.disabled=order?selected.length!==options.length:selected===null;
+    };
+    if (!graded && order && !Array.isArray(selected)) selected=[];
+    for(const i of display) {
+      const value=String(i);
+      const pick=button(null,()=>{
+        if (order) selected=selected.includes(value)?selected.filter(v=>v!==value):[...selected,value];
+        else selected=value;
+        refresh();
+      },'choice');
+      pick.dataset.value=value;
+      pick.append(el('em',order?'·':String.fromCharCode(65+i)),el('span',options[i]));
+      if (graded) {
+        pick.disabled=true;
+        const mark=pick.firstChild;
+        if (order) mark.textContent=String(recorded.indexOf(value)+1);
+        if (!order && recorded===value) pick.setAttribute('aria-pressed','true');
+      }
+      choices.append(pick);
+    }
+    work.append(choices);
+    if (!graded) {
+      validate=button('Valider ma décision',()=>{
+        state.answers[id]=selected;
+        state.dirty=true;
+        if (!user.demo) draft();
+        reviewing=questionNumber; selected=null;
+        save(); render(true);
+      },'primary');
+      if(order) work.append(orderStatus);
+      work.append(validate);
+      refresh();
+    } else {
+      const item=state.results[id];
+      const feedback=el('div',null,'feedback');
+      feedback.id='feedback'; feedback.dataset.question=id; feedback.tabIndex=-1;
+      feedback.setAttribute('aria-live','polite');
+      feedback.append(el('strong',user.demo?'Choix enregistré dans la démo':item?(item.points?'Bien joué · +1 point':'À retenir · 0 point'):'Décision enregistrée sur ce Chromebook'),el('span',user.demo?'Les points et les explications s’affichent avec un code élève.':item?.feedback || 'Calcul des points dès la synchronisation.'));
+      work.append(feedback);
+      if (questionNumber%4===3) {
+        const pause=el('div',null,'pause');
+        pause.append(el('strong','Défi à deux'),el('p',stage.lab)); work.append(pause);
+      }
+      work.append(button(questionNumber===19?'Voir mon bilan':questionNumber%4===3?'Rejoindre le prochain arrêt':'Continuer',()=>{
+        reviewing=null; selected=null; render(true);
+      },'primary'));
+    }
+  }
+  if (focus) {
+    const focusTarget=work.querySelector('.feedback, h2[tabindex], h1[tabindex]');
+    focusTarget?.focus({preventScroll:true});
+    work.scrollIntoView({block:'nearest'});
+  }
+}
+function renderFinish(work) {
+  const title=el('h1',state.closed?'Copie remise':'Fin de service'); title.tabIndex=-1;
+  work.append(title,el('p',user.demo?count()+' / 20 décisions':score()+' / 20','score'));
+  const detail=el('div',null,'scoreparts');
+  for(const skill of ['Accueillir','Informer','Gérer un aléa']) {
+    const set=questions.filter(q=>q[1]===skill);
+    const box=el('div'); box.append(el('b',skill),el('span',set.filter(q=>state.results[q[0]]?.points===1).length+' / '+set.length)); detail.append(box);
+  }
+  const pause=el('div',null,'pause');
+  pause.append(el('strong','Débrief avec le groupe'),el('p','Quelle phrase a le mieux aidé un voyageur ? Quelle information fallait-il vérifier avant de répondre ?'));
+  if (!user.demo) work.append(detail);
+  work.append(pause);
+  if (user.demo) work.append(el('p','Aperçu professeur · aucune réponse transmise.','hint'),button('Rejouer',()=>start(null),'secondary'));
+  else if (!state.closed) work.append(button('Remettre ma copie',submit,'primary'));
+  else work.append(el('p','Tes réponses et ton score sont disponibles pour ton professeur.','hint'));
+}
+async function submit(event) {
+  const control=event.currentTarget;
+  control.disabled=true;
+  busy=true;
+  try {
+    if (!await save()) return;
+    const receipt=await rpc('cel_submit_attempt',{p_token:user.token,p_attempt:state.id});
+    if (receipt.status!=='submitted') throw new Error('REMISE');
+    state.closed=true;
+    await refreshPoints().catch(()=>{});
+    sync('Copie reçue à '+new Date(receipt.submitted_at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'.');
+    render(true);
+  } catch {
+    sync('Remise non confirmée. Réessaie avec le bouton « Remettre ma copie ».');
+  } finally { control.disabled=false; busy=false; }
+}
+for(const control of $('login').querySelectorAll('[name=mode]')) control.onchange=()=>{
+  const pair=$('login').elements.mode.value==='pair';
+  $('partnerBox').hidden=!pair;
+  $('partnerCode').required=pair;
+};
+$('login').onsubmit=async event=>{
+  event.preventDefault();
+  $('loginButton').disabled=true;
+  $('loginStatus').textContent='Vérification du code…';
+  try {
+    const profile=await rpc('gatl_portal_login',{p_code:$('code').value});
+    if (profile.demo) throw new Error('ACCES');
+    await connect(profile,$('login').elements.mode.value==='pair',$('partnerCode').value);
+    $('code').value=''; $('partnerCode').value='';
+    $('loginStatus').textContent='';
+  } catch (error) {
+    $('loginStatus').textContent=/CODE_INCORRECT/.test(error.message)?'Code incorrect ou expiré. Vérifie ton code.':error.message==='ACCES'?'Cette activité n’est pas attribuée à ce code.':error.message==='PARTENAIRE_INVALIDE'?'Vérifie le code du partenaire. Il doit être différent du tien.':error.message==='BINOME_EXISTANT'?'Un des deux codes appartient déjà à un autre binôme. Reprenez avec les mêmes partenaires ou jouez en solo.':'Connexion impossible. Réessaie dans un instant.';
+  } finally { $('loginButton').disabled=false; }
+};
+$('leave').onclick=async()=>{
+  if (busy) return;
+  if (!await save() && !confirm('La sauvegarde en ligne est en attente. Reviens avec le même code sur ce Chromebook pour retrouver tes choix. Quitter ?')) return;
+  const token=user?.token;
+  $('leave').disabled=true;
+  try { if (token) await rpc('cel_student_logout',{p_token:token}); } catch {}
+  sessionStorage.removeItem(sessionKey);
+  sessionStorage.removeItem(pairKey);
+  user=state=null;
+  $('game').hidden=true; $('points').hidden=true; $('leave').hidden=true; $('leave').disabled=false;
+  $('welcome').hidden=false; $('code').focus();
+};
+async function retry() {
+  if (await save() && state?.id) {
+    try { await refreshPoints(); sync('Réponses enregistrées.'); }
+    catch { sync('Réponses enregistrées. Les points sont en attente.',true); }
+  }
+}
+$('retry').onclick=retry;
+window.addEventListener('online',retry);
+if (guide) { $('welcome').hidden=true; $('guide').hidden=false; }
+else if (preview) {user={demo:true}; start(null);}
+else {
+  const token=sessionStorage.getItem(sessionKey);
+  if (token) {
+    $('loginButton').disabled=true;
+    rpc('cel_student_me',{p_token:token}).then(profile=>connect({...profile,token},sessionStorage.getItem(pairKey)==='1')).catch(()=>{}).finally(()=>{$('loginButton').disabled=false;});
+  }
+}
+</script>
+</body></html>

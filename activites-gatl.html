@@ -180,6 +180,7 @@ async function catalog() {
       const button = el('button', record?.status === 'submitted' ? 'Voir ma copie' : (record ? 'Reprendre' : 'Ouvrir la mission'));
       button.disabled = Boolean(access && !access.unlocked);
       button.addEventListener('click', () => {
+        if (item.id==='CAP-BUS-27') { location.href='cap-bus-ligne-27.html'+(user.demo?'?apercu=1':''); return; }
         openMission(item, access, button);
       });
       card.append(button);
@@ -1057,6 +1058,7 @@ window.addEventListener('online', () => flush());
 
 async function entry() {
   if (!direct) return catalog();
+  if (direct==='CAP-BUS-27') { location.replace('cap-bus-ligne-27.html'+(user.demo?'?apercu=1':'')); return; }
   const button = document.createElement('button');
   const [listing,dashboard] = await Promise.all([
     rpc('cel_catalog'),
