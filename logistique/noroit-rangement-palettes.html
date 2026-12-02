@@ -6601,6 +6601,7 @@ if(G.ready)legacyPost('ready');
 
   function start(moves) {
     const engine = window.GATL;
+    const view = get('view');
     engine.stopRun();
     const markers = Object.entries(addresses).map(([label, location]) => {
       const {x} = engine.slot(location.ri,location.b,location.p,location.lv);
@@ -6615,6 +6616,8 @@ if(G.ready)legacyPost('ready');
     ];
     const stages = moves.map(({ref,to}) => ({type:'deliver',ref,label:ref + ' → ' + to}));
     stages.push({type:'park',zone:0,label:'Stationner, fourches au sol'});
+    view.style.display = 'block';
+    view.classList.add('running');
     engine.runCustom({id:'CEL-LOG-01-NOROIT',ordered:true,strict:true,noHint:true,
       start:{x:19,z:9.5,th:Math.PI},zones,barriers:[[blockedX,-15,1.4]],fixed,stages,
       pallets:moves.map(({ref,to}, index) => ({
@@ -6626,11 +6629,12 @@ if(G.ready)legacyPost('ready');
     window.NoroitViewport.setMission('Rangement des trois palettes', 'Exécute le journal AC3 dans l’ordre validé, puis stationne.', instructions);
     reset.hidden = false;
     status.textContent = 'Journal validé. Exécute les quatre mouvements puis stationne sur la zone PARKING.';
-    const canvas = get('view').querySelector('canvas');
+    const canvas = view.querySelector('canvas');
     canvas.tabIndex = 0;
     canvas.setAttribute('aria-label','Conduite du chariot Noroît');
     canvas.focus({preventScroll:true});
-    get('view').scrollIntoView({block:'nearest'});
+    view.scrollIntoView({block:'nearest'});
+    window.dispatchEvent(new Event('resize'));
   }
 
   get('rack-order').addEventListener('submit', event => {
@@ -6640,6 +6644,9 @@ if(G.ready)legacyPost('ready');
   });
   reset.addEventListener('click', () => {
     window.GATL.stopRun();
+    const view = get('view');
+    view.classList.remove('running');
+    view.style.display = 'none';
     reset.hidden = true;
     get('intro').textContent = 'Vérifie le journal AC3 pour reprendre la conduite.';
     status.textContent = 'Manœuvre réinitialisée. Le journal reste disponible pour un nouvel essai.';

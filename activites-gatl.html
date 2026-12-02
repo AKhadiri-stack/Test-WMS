@@ -620,7 +620,7 @@ function rackDrivingPractice() {
     }
     const frame = el('iframe');
     frame.title = 'Conduite 3D · Rangement des trois palettes';
-    frame.src = (individualPage ? '' : 'logistique/') + 'noroit-rangement-palettes.html';
+    frame.src = (individualPage ? '' : 'logistique/') + 'noroit-rangement-palettes.html?v=scene-2';
     frame.allowFullscreen = true;
     bay.append(frame);
     launch.textContent = 'Fermer la conduite 3D';
@@ -791,12 +791,12 @@ function render(mission) {
     section.append(stepTitle);
     if (step.brief) section.append(el('p',step.brief));
     if (mission.id === 'CEL-LOG-01' && i < 4) section.append(rackResourceLinks(i),rackAnnexAid(i));
-    if (mission.id === 'CEL-LOG-01' && i === 2) section.append(rackDrivingPractice());
     for (const q of step.questions || []) {
       const field = question(q,++position);
       if (i === 3 && mission.bank) field.classList.add('report');
       section.append(field);
     }
+    if (mission.id === 'CEL-LOG-01' && i === 2) section.append(rackDrivingPractice());
     if (mission.hints?.[i]) {
       for (const [index,text] of mission.hints[i].slice(1).entries()) {
         const hint = el('details',null,'screen-only');
