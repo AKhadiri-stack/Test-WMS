@@ -521,10 +521,26 @@ function briefing(mission) {
   }
   if ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) {
     audio.onclick=()=>{
-      stopAudio(); const msg=new SpeechSynthesisUtterance(scripts[selected]);
-      msg.lang='fr-FR'; msg.rate=.92;
-      msg.onend=msg.onerror=()=>{stop.hidden=true;};
-      window.speechSynthesis.speak(msg); stop.hidden=false;
+      stopAudio();
+      const synth = window.speechSynthesis;
+      const numbers = ['un', 'deux', 'trois', 'quatre'];
+      const spoken = scripts[selected]
+        .replace(/\b(DR|AC)([1-4])\b/g, (_, prefix, number) =>
+          (prefix === 'DR' ? 'dé erre ' : 'a cé ') + numbers[Number(number) - 1])
+        .replace(/\bWMS\b/g, 'logiciel de gestion d’entrepôt');
+      const msg = new SpeechSynthesisUtterance(spoken);
+      const voices = synth.getVoices().filter(voice => /^fr(?:[-_]|$)/i.test(voice.lang));
+      msg.voice = voices.find(voice => /^fr[-_]FR$/i.test(voice.lang) && /natural|online|neural|premium|enhanced|google/i.test(voice.name))
+        || voices.find(voice => /^fr[-_]FR$/i.test(voice.lang) && voice.default)
+        || voices.find(voice => /^fr[-_]FR$/i.test(voice.lang))
+        || voices.find(voice => voice.default)
+        || voices[0]
+        || null;
+      msg.lang = msg.voice?.lang || 'fr-FR';
+      msg.rate = 1;
+      msg.onend = msg.onerror = () => { stop.hidden = true; };
+      synth.speak(msg);
+      stop.hidden = false;
     };
     stop.onclick=()=>{stopAudio();stop.hidden=true;};
     controls.append(audio,stop);
