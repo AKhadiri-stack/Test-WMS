@@ -5,6 +5,8 @@
   const endpoint = 'https://vcrodgslfonzcwfoaqsg.supabase.co/rest/v1/rpc/gatl_student_hours';
   const apiKey = 'sb_publishable_ikYImUebaJgUTjz_dMKZmA_7rzbBfYj';
   const refreshMs = 120000;
+  const parisDate = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'full', timeStyle: 'short' });
+  let vacation = null;
   let timer, pending, deadline, hasOpened = false, firstClosed = false;
   const pausedFrames = new Map();
   const state = window.GATLHours = { closed: false };
@@ -32,8 +34,11 @@
       document.body.append(section);
     }
     const mode = root.dataset.gatlStudentHours;
-    const label = mode === 'closed' ? 'Accès élèves fermé' : 'Disponibilité des exercices';
-    const detail = mode === 'closed'
+    const vacationClosed = mode === 'closed' && vacation;
+    const label = vacationClosed ? 'Vacances scolaires' : mode === 'closed' ? 'Accès élèves fermé' : 'Disponibilité des exercices';
+    const detail = vacationClosed
+      ? (Number.isFinite(vacation.reopens) ? `Les exercices rouvriront le ${parisDate.format(vacation.reopens)} (heure de Paris).` : 'Les exercices sont fermés pendant les vacances scolaires.')
+      : mode === 'closed'
       ? 'Tu peux consulter les exercices et reprendre ton travail du lundi au vendredi, de 8 h 30 à 18 h, heure de Paris.'
       : mode === 'unavailable'
         ? 'La vérification des horaires est momentanément indisponible. Une nouvelle tentative se fera automatiquement.'
@@ -94,6 +99,9 @@
       // En cas de latence, fermer un peu plus tôt et ouvrir un peu plus tard.
       deadline = { open: status.open, time: (status.open ? started : performance.now()) + elapsedUntilChange };
       const mode = status.open && performance.now() < deadline.time ? 'open' : 'closed';
+      vacation = mode === 'closed' && status.closure_reason === 'school_holiday'
+        ? { reopens: Date.parse(status.reopens_at) }
+        : null;
       if (mode === 'open' && firstClosed && !hasOpened) {
         location.reload();
         return;
