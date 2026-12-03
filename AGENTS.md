@@ -32,4 +32,4 @@ Avant livraison, comparer la page à la référence sur grand écran et en large
 
 ## Horaires d’accès aux exercices élèves
 
-- Appliquer l’accès quotidien de 8 h 30 incluses à 18 h exclues, heure de Paris, aux catalogues élèves, liens directs, aperçus publics et simulateurs. Réutiliser `horaires-eleves.js` pour l’affichage et le verrouillage d’une page déjà ouverte. Pour toute nouvelle API élève, faire appliquer la même plage côté serveur à l’ouverture des énoncés, à la connexion, aux sauvegardes et aux remises. Les espaces professeur authentifiés restent disponibles.
+- Ouvrir les catalogues élèves, liens directs, aperçus publics et simulateurs du lundi au vendredi de 8 h 30 incluses à 18 h exclues, heure de Paris. Fermer l’accès du vendredi à 18 h au lundi à 8 h 30. Réutiliser `horaires-eleves.js` pour l’affichage et le verrouillage d’une page déjà ouverte. Pour toute nouvelle API élève, faire appliquer les mêmes jours et horaires côté serveur à l’ouverture des énoncés, à la connexion, aux sauvegardes et aux remises. Les espaces professeur authentifiés restent disponibles.
