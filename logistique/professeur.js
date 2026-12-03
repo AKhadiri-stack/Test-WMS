@@ -7,7 +7,15 @@ const keyName = 'gatl-session-professeur';
 let session = null;
 let missions = [], classes = [], rows = [];
 let detailSeq = 0, listingSeq = 0, resourceSeq = 0, liveSeq = 0;
-let liveTimer, liveSignature, liveCopiesSignature;
+let liveTimer, liveSignature;
+const views = {
+  direct:{button:'adminBtn',title:'Suivi en direct'},
+  copies:{button:'copiesBtn',title:'Copies rendues'},
+  correction:{button:'correctionBtn',title:'Correction'},
+  bibliotheque:{button:'libraryBtn',title:'Bibliothèque'}
+};
+let view='direct';
+let displayedRows=[];
 const fmt = new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2});
 const labels = values => values.filter(Boolean).join(' · ');
 const date = value => value ? new Date(value).toLocaleString('fr-FR') : '—';
@@ -43,7 +51,8 @@ function clear() {
   sessionStorage.removeItem(keyName);
   session = null;
   ++detailSeq; ++listingSeq; ++resourceSeq; ++liveSeq;
-  clearInterval(liveTimer); $('liveRows').replaceChildren(); liveSignature = null; liveCopiesSignature = null;
+  clearTimeout(liveTimer); $('liveRows').replaceChildren(); liveSignature = null;
+  rows=[]; displayedRows=[];
   $('resource').replaceChildren(); $('results').replaceChildren(); $('copy').replaceChildren();
   $('app').hidden = true; $('logout').hidden = true; $('login').hidden = false;
 }
@@ -72,7 +81,12 @@ async function enter() {
   setOptions($('taskFilter'),missions.map(m=>[m.id,m.title]),'Tous les exercices');
   setOptions($('classFilter'),classes.map(c=>[c.id,c.label]),'Toutes mes classes');
   $('login').hidden = true; $('logout').hidden = false; $('app').hidden = false;
-  tab(new URLSearchParams(location.search).get('vue') !== 'direct');
+  const params=new URLSearchParams(location.search);
+  const preferred=classes.find(c=>c.id===params.get('classe') || c.code===params.get('classe'));
+  if (preferred) $('classFilter').value=preferred.id;
+  const exercise=params.get('exercice');
+  if (missions.some(m=>m.id===exercise)) $('taskFilter').value=exercise;
+  tab(Object.hasOwn(views,params.get('vue')) ? params.get('vue') : 'direct');
 }
 $('login').addEventListener('submit',async event => {
   event.preventDefault();
@@ -92,22 +106,36 @@ $('logout').addEventListener('click',async () => {
   clear();
   if (token) {try {await call(authUrl+'logout?scope=local',{},token);} catch {}}
 });
-function tab(library) {
-  $('library').hidden = !library; $('admin').hidden = library;
-  for (const [id,selected] of [['libraryBtn',library],['adminBtn',!library]]) {
-    $(id).classList.toggle('secondary',!selected); $(id).setAttribute('aria-pressed',String(selected));
+function scheduleRefresh() {
+  clearTimeout(liveTimer);
+  if (!session || view==='bibliotheque') return;
+  liveTimer=setTimeout(async ()=>{
+    if (!document.hidden) await refreshDashboard();
+    scheduleRefresh();
+  },5000);
+}
+function tab(name) {
+  view=name;
+  const library=name==='bibliotheque';
+  $('library').hidden=!library;
+  $('admin').hidden=library;
+  $('live').hidden=name!=='direct';
+  $('copy').hidden=name!=='correction';
+  $('dashboardTitle').textContent=views[name].title;
+  $('resultsTitle').textContent=name==='direct'?'Copies enregistrées':name==='copies'?'Remises de la sélection':'Choisir une copie à corriger';
+  for (const [id,config] of Object.entries(views)) {
+    const selected=id===name;
+    $(config.button).classList.toggle('secondary',!selected);
+    $(config.button).setAttribute('aria-pressed',String(selected));
   }
   status('');
-  clearInterval(liveTimer);
-  ++liveSeq;
   if (!library) {
-    loadRows();
-    loadLive();
-    liveTimer = setInterval(() => { if (!document.hidden) loadLive(); },5000);
+    renderRows();
+    refreshDashboard();
   }
+  scheduleRefresh();
 }
-$('libraryBtn').onclick = () => tab(true);
-$('adminBtn').onclick = () => tab(false);
+for (const [name,config] of Object.entries(views)) $(config.button).onclick=()=>tab(name);
 const bank = id => missions.some(m=>m.id===id && m.bank);
 function expandable(label, content) {
   const details = el('details');
@@ -208,27 +236,25 @@ function signalText(kind) {
   return kind==='bulk_insert' ? 'Insertion volumineuse · à vérifier' : 'Collage ou dépôt bloqué';
 }
 async function loadLive() {
-  if (!session || $('admin').hidden) return;
+  if (!session || view!=='direct') return;
   const seq=++liveSeq, selected=$('taskFilter').value;
   try {
-    const entries=selected && !bank(selected) ? [] : await rpc('cel_t_live_bank',{p_class:$('classFilter').value||null,p_mission:selected||null});
-    if (seq!==liveSeq || !session || $('admin').hidden) return;
-    const copies=JSON.stringify(entries.filter(row=>row.attempt_id).map(row=>[row.attempt_id,row.state]));
-    if (copies!==liveCopiesSignature) {
-      liveCopiesSignature=copies;
-      loadRows({preserveCopy:true,silent:true});
-    }
+    const entries=selected && !bank(selected) ? rows.map(row=>({
+      class_code:row.class_code,student:row.owner_name||row.owner_label,attempt_id:row.id,
+      mission_id:row.mission_id,mission:row.mission_title,state:row.status,updated_at:row.updated_at,current_step:row.current_step
+    })) : await rpc('cel_t_live_bank',{p_class:$('classFilter').value||null,p_mission:selected||null});
+    if (seq!==liveSeq || !session || view!=='direct') return;
     const signature=JSON.stringify(entries);
     if (signature!==liveSignature) {
       liveSignature=signature;
       const match=entries.filter(r=>r.state!=='not_started');
-      const remises=entries.filter(r=>r.state==='submitted');
+      const remises=new Set(entries.filter(r=>r.state==='submitted').map(r=>r.attempt_id));
       const alerts=entries.filter(r=>Number(r.blocked_paste)+Number(r.bulk_insert)>0);
-      $('liveSummary').textContent=entries.length ? match.length+' / '+entries.length+' ont ouvert un TP · '+remises.length+' copie(s) remise(s) · '+alerts.length+' élève(s) avec un signal de saisie' : 'Aucun exercice de la banque sur cette sélection.';
+      $('liveSummary').textContent=entries.length ? match.length+' / '+entries.length+' ont ouvert un TP · '+remises.size+' copie(s) remise(s) · '+alerts.length+' élève(s) avec un signal de saisie' : 'Aucune activité enregistrée pour cette sélection.';
       const box=$('liveRows');
       box.replaceChildren();
       if (entries.length) box.append(grid(['Élève','Exercice','Avancement','Dernière sauvegarde','Signaux de saisie','Copie'],entries.map(row=>{
-        const state=row.state==='submitted' ? 'Remis' : row.state==='not_started' ? 'À commencer' : Number(row.current_step)>0 ? 'AC'+row.current_step : 'Briefing ouvert';
+        const state=row.state==='submitted' ? 'Remis' : row.state==='not_started' ? 'À commencer' : Number(row.current_step)>0 ? 'Étape '+row.current_step : 'Briefing ouvert';
         const activity=state+(row.total>0?' · '+row.answered+'/'+row.total+' questions renseignées':'');
         const flags=el('div',null,'signalCell');
         if (row.blocked_paste>0) flags.append(el('span',row.blocked_paste+' collage(s) bloqué(s)','signal'));
@@ -248,26 +274,55 @@ async function loadLive() {
 }
 function reviewText(row) {return row.released?'Validée': row.score != null?'À valider':row.status==='submitted'?'Remise':'Brouillon';}
 function listing(row) {return [row.class_code,row.owner_name||row.owner_label,row.mission_title,reviewText(row),date(row.submitted_at),row.auto_score == null ? '—' : fmt.format(row.auto_score)+' / '+row.auto_max,row.score == null ? '—' : fmt.format(row.score)+' / '+row.max];}
-async function loadRows({preserveCopy=false,silent=false}={}) {
+function renderRows() {
+  displayedRows=view==='direct'?rows:rows.filter(row=>row.status==='submitted');
+  $('resultsSummary').textContent=displayedRows.length?displayedRows.length+' copie(s) dans cette vue':
+    (view==='direct'?'Aucune sauvegarde pour cette sélection.':'Aucune copie rendue pour cette sélection. Les brouillons restent visibles dans Suivi en direct.');
+  $('results').replaceChildren();
+  if (displayedRows.length) $('results').append(grid(['Classe','Élève','Exercice','État','Remise','Auto','Note','Copie'],displayedRows.map(row=>{
+    const button=el('button',row.status==='submitted'?'Corriger':'Voir le brouillon','secondary screen-only');
+    button.type='button'; button.onclick=()=>openCopy(row);
+    return [...listing(row),button];
+  })));
+}
+async function loadRows() {
   const version=++listingSeq;
-  if (!preserveCopy) { ++detailSeq; $('copy').replaceChildren(); }
-  if (!silent) status('Chargement des copies…');
   const p_filter={};
   if ($('classFilter').value) p_filter.class_id=$('classFilter').value;
   if ($('taskFilter').value) p_filter.mission_id=$('taskFilter').value;
   try {
     const result=await rpc('cel_t_attempts',{p_filter});
-    if (!session || version!==listingSeq) return;
-    rows=result;
-    $('results').replaceChildren(grid(['Classe','Élève','Exercice','État','Remise','Auto','Note','Copie'],rows.map(row=>{
-      const button=el('button','Ouvrir','secondary screen-only'); button.onclick=()=>openCopy(row);
-      return [...listing(row),button];
-    })));
-    if (!silent) status(rows.length?rows.length+' copie(s)':'Aucune copie pour cette sélection.');
-  } catch { if (version===listingSeq && !silent) status('Impossible de lire les copies.'); }
+    if (!session || version!==listingSeq || view==='bibliotheque') return;
+    if (!Array.isArray(result)) throw new Error('Résultat indisponible');
+    if (JSON.stringify(rows)!==JSON.stringify(result) || /^(Impossible|Chargement)/.test($('resultsSummary').textContent)) {
+      rows=result; renderRows();
+    }
+  } catch {
+    if (version===listingSeq && view!=='bibliotheque') $('resultsSummary').textContent='Impossible d’actualiser les copies. Réessayez avec Actualiser.';
+  }
 }
-function refreshDashboard() {loadRows();loadLive();}
-$('classFilter').onchange=refreshDashboard; $('taskFilter').onchange=refreshDashboard; $('refresh').onclick=refreshDashboard;
+async function refreshDashboard() {
+  if (!session || view==='bibliotheque') return;
+  const selected=$('taskFilter').value;
+  if (selected && !bank(selected)) {
+    await loadRows();
+    if (selected===$('taskFilter').value) await loadLive();
+  } else {
+    await Promise.all([loadRows(),loadLive()]);
+  }
+}
+function changeFilters() {
+  ++detailSeq; ++liveSeq; ++listingSeq;
+  rows=[]; liveSignature=null;
+  $('copy').replaceChildren();
+  $('liveRows').replaceChildren();
+  $('liveSummary').textContent='Chargement de l’avancement…';
+  renderRows();
+  $('resultsSummary').textContent='Chargement des copies…';
+  refreshDashboard();
+}
+$('classFilter').onchange=changeFilters; $('taskFilter').onchange=changeFilters;
+$('refresh').onclick=refreshDashboard;
 function response(a) {
   if (a == null || a === '') return 'Sans réponse';
   if (Array.isArray(a)) return a.join(' → ');
@@ -275,6 +330,7 @@ function response(a) {
   return String(a);
 }
 async function openCopy(row) {
+  if (view!=='correction') tab('correction');
   const version=++detailSeq;
   const box=$('copy'); box.replaceChildren();
   status('Lecture de la copie…');
@@ -284,7 +340,7 @@ async function openCopy(row) {
     const {attempt,mission,grade}=result, fields=new Map();
     const form=el('form',null,'work');
     const heading=el('h2',row.mission_title); heading.tabIndex=-1;
-    form.append(heading,el('p',labels([row.class_code,row.owner_name||row.owner_label,'Remise '+date(attempt.submitted_at)]),'identity'));
+    form.append(heading,el('p',labels([row.class_code,row.owner_name||row.owner_label,attempt.submitted_at?'Remise '+date(attempt.submitted_at):'Brouillon · dernière sauvegarde '+date(attempt.updated_at)]),'identity'));
     const isBankCopy=Boolean(mission.content.bank);
     if (isBankCopy) {
       const activity=(result.events || []).filter(event=>['focus_lost','focus_gained'].includes(event.kind));
@@ -311,6 +367,7 @@ async function openCopy(row) {
       }
     }
     const canEdit=attempt.status==='submitted';
+    if (!canEdit) form.append(el('p','Ce brouillon est consultable. La notation s’ouvre quand l’élève remet sa copie.','muted'));
     const data=questions(mission.content);
     const grading = attempt.auto_detail?.items || {};
     const table=grid(['Question','Réponse de l’élève','Points auto','Relecture','Points retenus'],data.map(q=>{
@@ -328,7 +385,7 @@ async function openCopy(row) {
       return [q.annex+' · '+q.label,answer,item?fmt.format(item.score)+' / '+item.max:'—',item?.manual?'À relire':'',isBankCopy && item?input:'—'];
     }));
     const answers=el('div',null,'scroll'); answers.append(table); form.append(answers);
-    if (mission.content.reflection) form.append(expandable('Retour réflexif de l’élève',grid(['Question','Réponse'],mission.content.reflection.map((question,i)=>[question,response(attempt.answers['bilan'+(i+1)])]))));
+    if (mission.content.reflection?.length) form.append(expandable(mission.id==='CAP-BUS-27'?'Réponses écrites de l’élève':'Retour réflexif de l’élève',grid(['Question','Réponse'],mission.content.reflection.map((question,i)=>[question,response(attempt.answers['bilan'+(i+1)])]))));
     if (canEdit) {
       const points=el('p',null,'status'); points.setAttribute('aria-live','polite');
       const final = el('input'); final.id='final'; final.className='notefield'; final.type='number'; final.min=0; final.max=20; final.step='.01'; final.required=!isBankCopy;
@@ -358,8 +415,7 @@ async function openCopy(row) {
           updated=record.updated_at; row.score=record.score; row.max=record.max; row.released=record.released;
           const position=rows.findIndex(entry=>entry.id===row.id);
           if (position>=0) Object.assign(rows[position],{score:record.score,max:record.max,released:record.released});
-          const tr=$('results').querySelector('tbody')?.rows[position];
-          if (tr) {tr.cells[3].textContent=reviewText(row);tr.cells[6].textContent=fmt.format(row.score)+' / '+row.max;}
+          renderRows();
           line.textContent=released?'Correction validée. La note est visible dans l’Atelier élève.':'Correction enregistrée.';
         } catch (error) {
           line.textContent=error.message.includes('CORRECTION_MODIFIEE')?'Une autre correction a été enregistrée. Rouvrez la copie.':'Correction non enregistrée. Vérifiez les points et réessayez.';
@@ -377,7 +433,7 @@ $('csv').onclick=()=>{
     if (/^[\s]*[=+@-]/.test(text)) text="'"+text;
     return '"'+text.replaceAll('"','""')+'"';
   };
-  const body=[headings,...rows.map(listing)].map(cols=>cols.map(quote).join(';')).join('\r\n');
+  const body=[headings,...displayedRows.map(listing)].map(cols=>cols.map(quote).join(';')).join('\r\n');
   const url=URL.createObjectURL(new Blob(['\uFEFF'+body],{type:'text/csv;charset=utf-8'}));
   const a=el('a'); a.href=url; a.download='resultats-atelier-gatl.csv'; a.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);

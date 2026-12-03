@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Espace professeur · Atelier GATL</title>
 <link rel="stylesheet" href="logistique/atelier.css?v=suivi">
-<script src="logistique/professeur.js?v=cap-ligne-27-suivi-ecrit" defer></script>
+<script src="logistique/professeur.js?v=suivi-copies-correction" defer></script>
 </head>
 <body>
 <header><div><span><strong>Atelier GATL · Espace professeur</strong><small>Château d’Épluches Log</small></span><button id="logout" type="button" class="secondary" hidden>Se déconnecter</button></div></header>
@@ -17,15 +17,20 @@
 <p id="loginStatus" role="status" class="status"></p>
 </form>
 <section id="app" hidden>
-<div class="toolbar screen-only"><button id="libraryBtn" type="button" aria-pressed="true">Bibliothèque</button><button id="adminBtn" type="button" class="secondary" aria-pressed="false">Administration</button></div>
+<nav class="toolbar screen-only" aria-label="Vues de l’espace professeur">
+<button id="adminBtn" type="button" aria-controls="live" aria-pressed="true">Suivi en direct</button>
+<button id="copiesBtn" type="button" class="secondary" aria-controls="submissions" aria-pressed="false">Copies rendues</button>
+<button id="correctionBtn" type="button" class="secondary" aria-controls="submissions copy" aria-pressed="false">Correction</button>
+<button id="libraryBtn" type="button" class="secondary" aria-controls="library" aria-pressed="false">Bibliothèque</button>
+</nav>
 <p id="status" class="status screen-only" role="status"></p>
-<section id="library">
+<section id="library" hidden>
 <h1>Bibliothèque</h1>
 <label for="mission">Exercice</label><select id="mission"></select>
 <div id="resource"></div>
 </section>
 <section id="admin" hidden>
-<h1>Copies et résultats</h1>
+<h1 id="dashboardTitle">Suivi en direct</h1>
 <div class="toolbar screen-only">
 <div><label for="classFilter">Classe</label><select id="classFilter"><option value="">Toutes mes classes</option></select></div>
 <div><label for="taskFilter">Exercice</label><select id="taskFilter"><option value="">Tous les exercices</option></select></div>
@@ -33,13 +38,17 @@
 <button id="csv" type="button" class="secondary">Exporter CSV</button>
 <button id="pdf" type="button" class="secondary">Exporter PDF</button>
 </div>
-<section class="livePanel screen-only" aria-labelledby="liveTitle">
-<div class="liveHeading"><div><h2 id="liveTitle">Suivi en direct</h2><p id="liveSummary">Les ouvertures de TP, les brouillons et les remises apparaissent ici.</p></div><span id="liveStatus">Actualisation toutes les 5 s</span></div>
+<section id="live" class="livePanel screen-only" aria-labelledby="liveTitle">
+<div class="liveHeading"><div><h2 id="liveTitle">Avancement des élèves</h2><p id="liveSummary">Les ouvertures de TP, les brouillons et les remises apparaissent ici.</p></div><span id="liveStatus">Actualisation toutes les 5 s</span></div>
 <div id="liveRows" class="scroll"></div>
 <p class="muted">Les signaux de saisie servent à orienter une vérification. Ils ne prouvent pas l’usage de l’IA.</p>
 </section>
-<h2>Copies enregistrées</h2><div id="results" class="scroll"></div>
-<section id="copy"></section>
+<section id="submissions" aria-labelledby="resultsTitle">
+<h2 id="resultsTitle">Copies enregistrées</h2>
+<p id="resultsSummary" class="muted" aria-live="polite"></p>
+<div id="results" class="scroll"></div>
+</section>
+<section id="copy" aria-label="Détail de la copie" hidden></section>
 </section>
 </section>
 </main>
