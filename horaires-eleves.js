@@ -34,7 +34,7 @@
     const mode = root.dataset.gatlStudentHours;
     const label = mode === 'closed' ? 'Accès élèves fermé' : 'Disponibilité des exercices';
     const detail = mode === 'closed'
-      ? 'Les exercices sont accessibles tous les jours de 8 h 30 à 18 h, heure de Paris. Tu pourras reprendre à partir de 8 h 30.'
+      ? 'Tu peux consulter les exercices et reprendre ton travail du lundi au vendredi, de 8 h 30 à 18 h, heure de Paris.'
       : mode === 'unavailable'
         ? 'La vérification des horaires est momentanément indisponible. Une nouvelle tentative se fera automatiquement.'
         : 'Vérification des horaires…';
