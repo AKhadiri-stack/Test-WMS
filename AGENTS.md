@@ -33,3 +33,7 @@ Avant livraison, comparer la page à la référence sur grand écran et en large
 ## Horaires d’accès aux exercices élèves
 
 - Ouvrir les catalogues élèves, liens directs, aperçus publics et simulateurs du lundi au vendredi de 8 h 30 incluses à 18 h exclues, heure de Paris. Fermer l’accès du vendredi à 18 h au lundi à 8 h 30. Réutiliser `horaires-eleves.js` pour l’affichage et le verrouillage d’une page déjà ouverte. Pour toute nouvelle API élève, faire appliquer les mêmes jours et horaires côté serveur à l’ouverture des énoncés, à la connexion, aux sauvegardes et aux remises. Les espaces professeur authentifiés restent disponibles.
+
+## Signaux de saisie et de visibilité
+
+Pour tout nouvel exercice élève ou quiz, réutiliser `integrite-reponses.js` sur les champs de réponse uniquement et relier les compteurs ou événements à la remise ou à la salle authentifiée. Informer les élèves dans la page. Dans la vue professeur, afficher le nombre de sorties de l’onglet, leur durée, les collages bloqués et les ajouts soudains (« IA à vérifier »). Les signaux servent à vérifier une situation, sans déduction de fraude ni sanction automatique. Aucun contenu d’un autre onglet et aucune application externe ne sont collectés.

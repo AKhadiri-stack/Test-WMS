@@ -4,6 +4,8 @@
   guard.src = new URL('../horaires-eleves.js', document.currentScript.src).href;
   document.head.append(guard);
 }
+const responseGuardReady = import(new URL('../integrite-reponses.js', document.currentScript.src).href);
+let responseGuard = null, settleExerciseTab = null;
 
 'use strict';
 const endpoint = 'https://vcrodgslfonzcwfoaqsg.supabase.co/rest/v1/rpc/';
@@ -129,12 +131,15 @@ function filled(value) {
   if (typeof value === 'object') return Object.values(value).some(filled);
   return String(value).trim() !== '';
 }
-function inputSignal(kind,question,cells) {
-  if (!current || !current.bank || current.closed || user?.demo) return;
-  if (current.events.length >= 30) return;
-  current.events.push({kind,detail:{question,...(cells ? {characters:cells} : {})}});
+function queueSignal(kind, detail) {
+  if (!current || current.closed || user?.demo || current.events.length >= 100) return;
+  if (!current.id) current.dirty = true;
+  current.events.push({kind,detail,at:new Date().toISOString()});
   clearTimeout(timer);
   timer=setTimeout(flush,650);
+}
+function inputSignal(kind, question, chars) {
+  queueSignal(kind,{question,...(chars ? {characters:chars} : {})});
 }
 async function saveSignals(state,token) {
   if (!state.id || !state.events.length) return;
@@ -200,22 +205,11 @@ function question(q, position) {
     const control = mark(el(type === 'long' ? 'textarea' : 'input'),name);
     if (type === 'number') control.inputMode = 'decimal';
     control.value = value ?? '';
-    let previous = String(control.value);
-    control.addEventListener('input', event => {
-      const inserted = typeof event.data === 'string' ? event.data.length : 0;
-      const increase = control.value.length - previous.length;
-      if (type === 'long' && !event.isComposing && event.inputType !== 'insertCompositionText' && Math.max(inserted,increase)>=90) {
-        inputSignal('bulk_insert',q.id,Math.max(inserted,increase));
-      }
-      previous=control.value;
-      update(control.value);
+    responseGuard.protectResponse(control, {
+      threshold: type === 'long' ? 60 : 20,
+      onSignal: (kind, chars) => inputSignal(kind, q.id, chars),
     });
-    function blockTransfer(event) { event.preventDefault(); inputSignal('paste_blocked',q.id); }
-    control.addEventListener('paste',blockTransfer);
-    control.addEventListener('drop',blockTransfer);
-    control.addEventListener('copy', event=>event.preventDefault());
-    control.addEventListener('cut', event=>event.preventDefault());
-    control.addEventListener('contextmenu', event => event.preventDefault());
+    control.addEventListener('input', () => update(control.value));
     return control;
   };
   if (q.type === 'multi' || q.type === 'choice') {
@@ -262,6 +256,13 @@ async function openMission(item, access, button) {
   button.disabled = true;
   $('catalogStatus').textContent = 'Ouverture de la mission…';
   try {
+    responseGuard ||= await responseGuardReady;
+    settleExerciseTab ||= responseGuard.observeTab({
+      active: () => current && !current.closed && !user?.demo,
+      onExit: () => queueSignal('focus_lost', {}),
+      onReturn: ms => queueSignal('focus_gained', {seconds:Math.round(ms / 1000)}),
+    });
+    settleExerciseTab();
     const saved = user.demo ? null : await rpc('cel_load_attempt',{p_token:user.token,p_mission:item.id,p_team:null});
     const version = saved?.mission_version || access?.version || item.version;
     let mission;
@@ -484,6 +485,7 @@ function render(mission) {
   const pageTitle = el('h1',mission.title);
   pageTitle.tabIndex=-1;
   sheet.replaceChildren(pageTitle,el('p',mission.summary));
+  if (!user.demo && !current.closed) sheet.append(el('p','Pendant le TP, les sorties de cette page, leur durée, les collages bloqués et les ajouts soudains de texte sont signalés au professeur.','muted'));
   if (mission.bank) {
     const cls = user.class?.code || user.student?.class_code || mission.levels.join(' / ');
     const titleBar=el('div',null,'missionBrandBar');
@@ -603,6 +605,7 @@ async function flush() {
   return queue;
 }
 $('back').addEventListener('click', async () => {
+  settleExerciseTab?.();
   if (!await flush()) return;
   stopAudio();
   if (direct) { location.href = baseHref; return; }
@@ -617,6 +620,7 @@ window.addEventListener('afterprint', () => {
 });
 $('imprimer').addEventListener('click', () => window.print());
 $('submit').addEventListener('click', async () => {
+  settleExerciseTab?.();
   if (!current) return;
   if (!Object.values(current.answers).some(filled)) { $('saveStatus').textContent = 'Saisis au moins une réponse avant de remettre ta copie.'; return; }
   if (!confirm('Veux-tu remettre ta copie ? Elle deviendra non modifiable.')) return;

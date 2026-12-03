@@ -231,9 +231,9 @@ async function resource() {
 }
 $('mission').onchange=resource;
 function signalText(kind) {
-  if (kind==='focus_lost') return 'Écran quitté';
-  if (kind==='focus_gained') return 'Retour à la page';
-  return kind==='bulk_insert' ? 'Insertion volumineuse · à vérifier' : 'Collage ou dépôt bloqué';
+  if (kind==='focus_lost' || kind==='blur') return 'Écran quitté';
+  if (['focus_gained','return','blur_long'].includes(kind)) return 'Retour à la page';
+  return kind==='bulk_insert' ? 'Ajout soudain · IA à vérifier' : 'Collage ou dépôt bloqué';
 }
 async function loadLive() {
   if (!session || view!=='direct') return;
@@ -249,16 +249,17 @@ async function loadLive() {
       liveSignature=signature;
       const match=entries.filter(r=>r.state!=='not_started');
       const remises=new Set(entries.filter(r=>r.state==='submitted').map(r=>r.attempt_id));
-      const alerts=entries.filter(r=>Number(r.blocked_paste)+Number(r.bulk_insert)>0);
-      $('liveSummary').textContent=entries.length ? match.length+' / '+entries.length+' ont ouvert un TP · '+remises.size+' copie(s) remise(s) · '+alerts.length+' élève(s) avec un signal de saisie' : 'Aucune activité enregistrée pour cette sélection.';
+      const alerts=entries.filter(r=>(Number(r.blocked_paste)||0)+(Number(r.bulk_insert)||0)+(Number(r.tab_exits)||0)>0);
+      $('liveSummary').textContent=entries.length ? match.length+' / '+entries.length+' ont ouvert un TP · '+remises.size+' copie(s) remise(s) · '+alerts.length+' élève(s) avec un signal de suivi' : 'Aucune activité enregistrée pour cette sélection.';
       const box=$('liveRows');
       box.replaceChildren();
-      if (entries.length) box.append(grid(['Élève','Exercice','Avancement','Dernière sauvegarde','Signaux de saisie','Copie'],entries.map(row=>{
+      if (entries.length) box.append(grid(['Élève','Exercice','Avancement','Dernière sauvegarde','Signaux de suivi','Copie'],entries.map(row=>{
         const state=row.state==='submitted' ? 'Remis' : row.state==='not_started' ? 'À commencer' : Number(row.current_step)>0 ? 'Étape '+row.current_step : 'Briefing ouvert';
         const activity=state+(row.total>0?' · '+row.answered+'/'+row.total+' questions renseignées':'');
         const flags=el('div',null,'signalCell');
         if (row.blocked_paste>0) flags.append(el('span',row.blocked_paste+' collage(s) bloqué(s)','signal'));
         if (row.bulk_insert>0) flags.append(el('span','À vérifier · '+row.bulk_insert+' insertion(s) de texte','signal'));
+        if (row.tab_exits > 0) flags.append(el('span',row.tab_exits+' sortie(s) de l’onglet · '+Math.round(row.hidden_seconds || 0)+' s','signal'));
         const button=el('button',row.state==='submitted'?'Corriger':'Voir le brouillon','secondary');
         button.type='button'; button.disabled=!row.attempt_id;
         button.onclick=()=>openCopy(rows.find(x=>x.id===row.attempt_id) || {
@@ -342,13 +343,15 @@ async function openCopy(row) {
     const heading=el('h2',row.mission_title); heading.tabIndex=-1;
     form.append(heading,el('p',labels([row.class_code,row.owner_name||row.owner_label,attempt.submitted_at?'Remise '+date(attempt.submitted_at):'Brouillon · dernière sauvegarde '+date(attempt.updated_at)]),'identity'));
     const isBankCopy=Boolean(mission.content.bank);
-    if (isBankCopy) {
-      const activity=(result.events || []).filter(event=>['focus_lost','focus_gained'].includes(event.kind));
+    {
+      const activity=(result.events || []).filter(event=>['focus_lost','focus_gained','blur','return','blur_long'].includes(event.kind));
       if (activity.length) {
         const timeline=grid(['Heure','Événement observé','Durée'],activity.map(event=>[
           date(event.at),signalText(event.kind),Number.isFinite(event.detail?.seconds)?event.detail.seconds+' s':'—'
         ]));
-        form.append(expandable('Activité de la page · '+activity.length,timeline));
+        const exits=activity.filter(e=>['focus_lost','blur'].includes(e.kind)).length;
+        const seconds=activity.reduce((sum,e)=>sum+(Number(e.detail?.seconds)||0),0);
+        form.append(expandable('Activité de la page · '+exits+' sortie(s) · '+Math.round(seconds)+' s',timeline));
       }
       const flagged=(result.events || []).filter(event=>['bulk_insert','paste_blocked'].includes(event.kind));
       if (flagged.length) {
@@ -360,7 +363,7 @@ async function openCopy(row) {
         };
         note.append(grid(['Heure','Question','Signal observé','Taille du bloc'],flagged.map(event=>[
           date(event.at),labelOf(event.detail?.question),signalText(event.kind),
-          event.detail?.characters ? event.detail.characters+' caractères':'—'
+          (event.detail?.characters ?? event.detail?.chars) ? event.detail.characters+' caractères':'—'
         ])));
         const eventPanel=expandable('Signaux de saisie · '+flagged.length,note);
         eventPanel.open=true; form.append(eventPanel);
