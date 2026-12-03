@@ -1,3 +1,9 @@
+// Fermeture commune à tous les dossiers élève, y compris les liens directs.
+{
+  const guard = document.createElement('script');
+  guard.src = new URL('../horaires-eleves.js', document.currentScript.src).href;
+  document.head.append(guard);
+}
 
 'use strict';
 const endpoint = 'https://vcrodgslfonzcwfoaqsg.supabase.co/rest/v1/rpc/';

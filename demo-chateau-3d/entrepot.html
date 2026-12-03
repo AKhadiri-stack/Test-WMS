@@ -38,8 +38,11 @@
   // Render each original page as a full document to preserve the app's lifecycle.
   setTimeout(() => {
     const importMap = '<script type="importmap">' + JSON.stringify({ imports }) + '</' + 'script>';
+    const teacherPages = ['prof.html', 'studio.html', 'referentiels.html'];
+    const studentPage = !teacherPages.includes(localPath(page));
+    const guard = studentPage ? '<script src="' + new URL('../horaires-eleves.js', base).href + '"></' + 'script>' : '';
     document.open();
-    document.write(entry.replace(/<head\b[^>]*>/i, head => head + importMap));
+    document.write(entry.replace(/<head\b[^>]*>/i, head => head + guard + importMap));
     const rewriteLinks = () => {
       for (const link of document.querySelectorAll("a[href]")) {
         const href = link.getAttribute("href");

@@ -29,3 +29,7 @@ Applique ces consignes à chaque nouveau TP HTML destiné à être utilisé par 
 La page `eco-droit-contrat-institutions.html` est la référence visuelle. Pour tout nouveau support, partir de son HTML et de son CSS. Pour une mise à jour, conserver la structure et les styles de la page existante en les comparant à cette référence. Reprendre le menu latéral bleu nuit, les accents orange, la hiérarchie des titres, les cartes d’activité, les pictogrammes et les schémas intégrés. Ajouter les nouveaux exercices, lecteurs et espaces Élève et Professeur dans cette même structure et avec les mêmes composants visuels.
 
 Avant livraison, comparer la page à la référence sur grand écran et en largeur Chromebook. Vérifier la navigation, la lisibilité des encadrés, les zones de réponse et l’impression. Modifier l’identité visuelle uniquement sur demande explicite d’Alix.
+
+## Horaires d’accès aux exercices élèves
+
+- Appliquer l’accès quotidien de 8 h 30 incluses à 18 h exclues, heure de Paris, aux catalogues élèves, liens directs, aperçus publics et simulateurs. Réutiliser `horaires-eleves.js` pour l’affichage et le verrouillage d’une page déjà ouverte. Pour toute nouvelle API élève, faire appliquer la même plage côté serveur à l’ouverture des énoncés, à la connexion, aux sauvegardes et aux remises. Les espaces professeur authentifiés restent disponibles.
