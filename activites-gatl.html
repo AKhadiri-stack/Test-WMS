@@ -64,7 +64,7 @@ body{font-family:Arial,sans-serif}a{color:#174a7b}.work h2{margin-top:1.65rem}.w
 <section class="accessIntro"><span class="overline">Château d’Épluches Log</span><h1>Exercices GATL</h1><p>Prends ton poste à l’entrepôt, choisis une mission et rends ton travail dans l’Atelier.</p></section>
 <form class="login" id="login">
 <h2>Accès élève</h2><p>Entre ton code personnel reçu sur Pronote.</p>
-<label for="code">Code personnel</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="18" placeholder="XXXX-XXXX-XXXX">
+<label for="code">Code personnel</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" required autocorrect="off" placeholder="XXXX-XXXX-XXXX">
 <button type="submit">Accéder aux exercices</button><p id="loginStatus" class="status" role="status"></p>
 </form>
 </div>
@@ -119,13 +119,19 @@ function show(id) {
   $('logout').hidden = id === 'login';
 }
 function errText() { return 'Connexion au serveur impossible. Réessaie dans un instant.'; }
+const normalizeAccessCode = value => value.replace(/[\s\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF\u2010-\u2015\u2212-]/g, '').toUpperCase();
 $('login').addEventListener('submit', async event => {
   event.preventDefault();
+  const code = normalizeAccessCode($('code').value);
+  if (!/^[A-HJ-NP-Z2-9]{12}$/.test(code)) {
+    $('loginStatus').textContent = 'Colle les 12 caractères du code personnel reçu sur Pronote.';
+    return;
+  }
   const button = event.currentTarget.querySelector('button');
   button.disabled = true;
   $('loginStatus').textContent = 'Vérification du code…';
   try {
-    const result = await rpc('gatl_portal_login', {p_code: $('code').value});
+    const result = await rpc('gatl_portal_login', {p_code: code});
     if (result.error) { $('loginStatus').textContent = 'Code incorrect ou expiré. Vérifie le message reçu sur Pronote.'; return; }
     if (!result.demo) sessionStorage.setItem(sessionKey, result.token);
     user = result;
