@@ -70,6 +70,7 @@ body{font-family:Arial,sans-serif}a{color:#174a7b}.work h2{margin-top:1.65rem}.w
 </div>
 <section id="catalog" hidden>
 <div class="catalogTitle"><div><h1 id="welcome">Tes activités</h1><p>Choisis un exercice attribué à ta classe ou reprends ton brouillon.</p></div></div>
+<p><a id="chateau3dLink" hidden class="resourceLink" href="logistique/chateau-epluches-log-3d.html#!monde3d.html">Visiter Château d’Épluches Log 3D</a></p>
 <p id="catalogStatus" class="status" role="status"></p>
 <section class="hero" id="featured" hidden>
 <div class="heroCopy"><p class="overline">Rangement · 2 h</p><h2>Le rack est plein, où ranger les trois palettes&nbsp;?</h2><p>Lis le plan, contrôle les emplacements et trace les transferts.</p><button type="button" id="startPilot">Commencer le TP</button></div>
@@ -90,10 +91,15 @@ const endpoint = 'https://vcrodgslfonzcwfoaqsg.supabase.co/rest/v1/rpc/';
 const key = "sb_publishable_ikYImUebaJgUTjz_dMKZmA_7rzbBfYj";
 const $ = id => document.getElementById(id);
 const sessionKey = 'gatl-portail-session';
-const previewParam = new URLSearchParams(location.search).get('apercu') || '';
+const routeParams = new URLSearchParams(location.search);
+const previewParam = routeParams.get('apercu') || '';
+const missionParam = routeParams.get('mission') || '';
+const assignedMission = /^[A-Z0-9-]{2,60}$/.test(missionParam) ? missionParam : '';
+const from3d = assignedMission && routeParams.get('from') === 'chateau3d' && window.parent !== window;
 const individualPage = Boolean(document.body.dataset.exercise);
-const direct = document.body.dataset.exercise || (/^[A-Z0-9-]{2,60}$/.test(previewParam) ? previewParam : '');
-const preview = Boolean(direct && (previewParam === '1' || previewParam === direct));
+const direct = document.body.dataset.exercise || assignedMission || (/^[A-Z0-9-]{2,60}$/.test(previewParam) ? previewParam : '');
+const preview = Boolean(!assignedMission && direct && (previewParam === '1' || previewParam === direct));
+if (from3d) $('back').textContent = 'Retour au monde 3D';
 const baseHref = individualPage ? '../activites-gatl.html' : 'activites-gatl.html';
 const printState = new Map();
 let user = null, current = null, queue = Promise.resolve(), timer;
@@ -161,6 +167,9 @@ async function catalog() {
       return rank(a) - rank(b);
     });
     if ($('courseFilter')) $('courseFilter').hidden = !modules.length;
+    const world = $('chateau3dLink');
+    world.hidden = !user.demo && !modules.some(item => ['CEL-LOG-01','CMD150-04','CMD150-05','CMD150-06','LOG-INV-01'].includes(item.id));
+    world.href = 'logistique/chateau-epluches-log-3d.html' + (user.demo ? '?demo=1' : '') + '#!monde3d.html';
     const featured = $('featured');
     if (featured) {
       const pilot = modules.find(m => m.id === 'CEL-LOG-01' && (user.demo || assigned.get(m.id)?.unlocked));
@@ -1014,6 +1023,7 @@ for (const kind of ['copy','cut','paste','drop']) {
 $('back').addEventListener('click', async () => {
   if (!await flush()) return;
   stopAudio();
+  if (from3d) { window.parent.postMessage({type:'cel:close'},location.origin); return; }
   if (direct) { location.href = baseHref; return; }
   current = null; await catalog(); window.scrollTo(0,0);
 });
