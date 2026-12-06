@@ -248,6 +248,30 @@ const legacyGroup=item=>item.id.startsWith('CEL-LOG-')?'Dossiers de logistique h
   item.id.startsWith('CMD150-')?'Parcours Commande 150':item.id.startsWith('CAP-')?'Relation clientèle · CAP':item.service||'Autres activités';
 const moduleName=item=>portalId(item.id)?item.module||(item.id.startsWith('PORT-WMS-')?'WMS · Château d’Épluches 3D':'Portail élèves'):legacyGroup(item);
 const wmsModule='WMS · Château d’Épluches 3D';
+const carnetIds=['CMD150-01','CMD150-02','CMD150-03','CMD150-04','CMD150-05','CMD150-06','CMD150-07','CMD150-08','CMD150-09','RH-ACCUEIL-01','ECO-CONTRAT-01','LOG-INV-01'];
+function carnetSection(forAssignment){
+  const lessons=carnetIds.map(id=>library.find(item=>item.id===id)).filter(Boolean);
+  const section=node('details');
+  const list=node('ul');
+  section.append(node('summary','Missions du carnet de stage · '+lessons.length),node('p',forAssignment
+    ? 'Ces missions utilisent les règles d’ouverture historiques, par classe.'
+    : 'Ces missions font partie du V34. Le carnet contient aussi des activités à découvrir en jeu.'));
+  for(const item of lessons){
+    const row=node('li'),button=node('button',item.title);
+    button.type='button';
+    button.onclick=()=>{
+      if(!forAssignment){lesson(item).catch(reportError);return;}
+      $('availabilityMode').value='legacy';
+      $('assignmentSearch').value=item.id;
+      selectedAssignments.clear();
+      selectedAssignments.add(item.id);
+      catalog();showTab('catalog');
+    };
+    row.append(button);list.append(row);
+  }
+  section.append(list);
+  return section;
+}
 const pendingWms=[{"id":"PORT-WMS-CONDUITE-1","title":"Conduite à vide","service":"Simulation 3D","summary":"Parcours balisé, arrêt au passage piéton, marche arrière jusqu’au repère, stationnement.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-CONDUITE-2","title":"Conduite en charge","service":"Simulation 3D","summary":"Le même parcours avec une palette sur les fourches : charge basse, vitesse adaptée.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-ENGIN-1","title":"Dépose au sol au chariot frontal","service":"Simulation 3D","summary":"Identifier la palette au quai, la prendre et la déposer dans la zone de stockage au sol demandée.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-ENGIN-2","title":"Rangement en rack au chariot frontal","service":"Simulation 3D","summary":"Ranger la palette au niveau 1 de l’adresse WMS, sans toucher la lisse.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-ENGIN-3","title":"Rangement en hauteur au chariot rétractable","service":"Simulation 3D","summary":"Avancer le mât, ranger au niveau 2 puis rétracter avant de repartir.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-PIED-1","title":"Rangement à pied d’un carton","service":"Simulation 3D","summary":"Scanner la référence, trouver l’adresse, déposer sur l’emplacement bas et confirmer le mouvement.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-DEFI-RISQUES","title":"Chasse aux risques","service":"Simulation 3D","summary":"Repérer trois situations dangereuses et proposer une mesure de prévention.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-DEFI-INVENTAIRE","title":"Inventaire surprise","service":"Simulation 3D","summary":"Compter le stock physique, le rapprocher du WMS et expliquer l’écart.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-DEFI-COMMANDE","title":"Commande à sauver","service":"Simulation 3D","summary":"Palette bloquée, article manquant : décider quoi expédier, corriger le document, prévenir.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-BONUS-RECEPTION","title":"Réception express","service":"Simulation 3D","summary":"Un camion est à quai : contrôler les colis avec le bon de livraison et émettre les réserves.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-BONUS-CHARGEMENT","title":"Chargement de tournée","service":"Simulation 3D","summary":"Charger les palettes d’une tournée dans le bon ordre : la dernière livrée entre la première.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-BONUS-OEIL","title":"L’œil du cariste","service":"Simulation 3D","summary":"Depuis le poste de conduite, signaler chaque danger dès qu’il apparaît.","module":"WMS · Château d’Épluches 3D","version":1}];
 const wmsTeacherUrl='demo-chateau-3d/entrepot-v34-portail.html#!prof.html';
 const isWms=id=>String(id).startsWith('PORT-WMS-');
@@ -299,7 +323,7 @@ function groupedModules(items,term){
 function moduleCard(name,count,index){
   const box=node('article');box.className='module-card';
   box.style.setProperty('--module-accent',accents[index%accents.length]);
-  const countTag=node('span',count+' exercice'+(count===1?'':'s'));countTag.className='chip';
+  const countTag=node('span',name===wmsModule?count+' parcours 3D notés':count+' exercice'+(count===1?'':'s'));countTag.className='chip';
   box.append(node('h3',name),countTag);return box;
 }
 function updateAssignmentItems(){
@@ -352,7 +376,9 @@ function updateAssignmentItems(){
     if(unavailable){
       article.append(node('p','Accès élèves en préparation.'));const link=node('a','Ouvrir le WMS professeur');link.href=wmsTeacherUrl;article.append(link);
     }
-    article.append(actions);$('items').append(article);
+    article.append(actions);
+    if(name===wmsModule)article.append(carnetSection(true));
+    $('items').append(article);
   }
   if(!groups.size)$('items').append(node('p','Aucun module ou exercice correspondant.'));
 }
@@ -514,7 +540,9 @@ function lessons(){
       $('availabilityMode').value=portalId(group[0].id)?'portal':'legacy';
       $('assignmentSearch').value=name;selectedAssignments.clear();catalog();showTab('catalog');
     };
-    article.append(action);cards.append(article);
+    article.append(action);
+    if(name===wmsModule)article.append(carnetSection(false));
+    cards.append(article);
   }
   if(!groups.size)cards.append(node('p','Aucun module ou exercice correspondant.'));
 }
