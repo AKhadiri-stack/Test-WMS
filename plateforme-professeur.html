@@ -98,6 +98,17 @@ body.claude-layout{margin:0;min-height:100vh;background:linear-gradient(180deg,#
 .dash-overview strong{display:block;color:var(--b700);font-size:1.55rem;font-variant-numeric:tabular-nums;line-height:1.2}
 .dash-overview span{display:block;font-size:.81rem;margin-top:3px}
 #dash .nav-open{font-weight:750}
+.dashboard-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0}
+.chart-card{background:#fff;border:1px solid #cfe2f5;border-radius:14px;padding:14px;min-width:0;box-shadow:0 4px 12px #0d47a110}
+.chart-card h2{margin:0 0 3px;font-size:1.04rem}.chart-card p{margin:0 0 10px}
+.chart-bars{list-style:none;padding:0;margin:0;display:grid;gap:8px}.chart-bars li{display:grid;grid-template-columns:minmax(0,11rem) 1fr 3.1rem;align-items:center;gap:7px;font-size:.81rem;min-width:0}
+.chart-bars li span:first-child{overflow-wrap:anywhere}.chart-bars strong,.chart-week strong{font-variant-numeric:tabular-nums;color:#0a2f6b;text-align:right}
+.chart-track{height:9px;background:#e8f2fd;border-radius:999px;overflow:hidden}.chart-track i{display:block;height:100%;background:#1e78cc;border-radius:inherit}
+.chart-week{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.chart-week li{min-width:0;display:grid;text-align:center;justify-items:center;grid-template-rows:1.15rem 57px 1.15rem;gap:3px;font-size:.75rem}
+.chart-week .chart-track{height:57px;width:min(22px,73%);display:flex;align-items:end;border-radius:6px}.chart-week .chart-track i{width:100%;background:#128178;border-radius:5px}.chart-week strong{text-align:center}
+@media(max-width:700px){.dashboard-charts{grid-template-columns:1fr}}
+
 
 
 #dash nav{position:sticky;top:66px;z-index:4;padding:8px;background:#f4f9ffed;border-radius:14px;box-shadow:0 3px 12px #0d47a115}
@@ -138,6 +149,10 @@ body.claude-layout{margin:0;min-height:100vh;background:linear-gradient(180deg,#
 <div class="teacher-hero"><div><h1>Tableau de bord professeur</h1><p>Activités, classes et suivi des élèves</p></div><div class="service-links no-print"><a class="open-shortcut" id="openShortcut" href="#ouvertures">Ouvrir / fermer les exercices</a><a href="professeur.html">Atelier historique</a><a href="demo-chateau-3d/entrepot.html#!prof.html">Espace 3D existant</a></div></div>
 <div class="row no-print"><label>Classe <select id="classes"></select></label><button id="refresh" type="button" class="secondary">Actualiser</button><button id="logout" type="button" class="secondary">Se déconnecter</button></div>
 <div class="dash-overview no-print" id="dashOverview" aria-label="Chiffres clés de la classe"></div>
+<div class="dashboard-charts" aria-label="Graphiques de la classe">
+<section class="chart-card"><h2>Réponses renseignées par module</h2><p class="subtle">Part des questions renseignées dans les copies suivies.</p><div id="moduleChart"></div></section>
+<section class="chart-card"><h2>Copies remises sur 7 jours</h2><p class="subtle" id="submissionRange"></p><div id="submissionChart"></div></section>
+</div>
 <nav id="tabs" aria-label="Espace professeur"></nav>
 <section id="catalog" class="card" hidden>
 <h2>Ouvrir ou fermer des exercices</h2>
@@ -403,7 +418,58 @@ function copies(){
   }),'Aucune copie pour cette sélection.');
 }
 function openReview(row){showTab('copies');review(row).catch(reportError);}
+const parisDay=new Intl.DateTimeFormat('fr-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'});
+const shortDay=new Intl.DateTimeFormat('fr-FR',{timeZone:'UTC',day:'2-digit',month:'2-digit'});
+function dayKey(date){
+  const parts=Object.fromEntries(parisDay.formatToParts(date).map(part=>[part.type,part.value]));
+  return parts.year+'-'+parts.month+'-'+parts.day;
+}
+function barTrack(value,vertical=false){
+  const track=node('div'),fill=node('i');
+  track.className='chart-track';track.setAttribute('aria-hidden','true');
+  fill.style[vertical?'height':'width']=Math.min(100,Math.max(0,value))+'%';track.append(fill);
+  return track;
+}
+function charts(){
+  const metrics=new Map(activity.progress.map(entry=>[entry.id,entry]));
+  const grouped=new Map();
+  for(const copy of attempts){
+    const value=metrics.get(copy.id),item=library.find(m=>m.id===copy.mission_id);
+    if(!value?.total||!item)continue;
+    const name=moduleName(item),sum=grouped.get(name)||{total:0,answered:0};
+    sum.total+=Number(value.total);sum.answered+=Number(value.answered);grouped.set(name,sum);
+  }
+  $('moduleChart').replaceChildren();
+  if(!grouped.size)$('moduleChart').append(node('p','Aucune réponse enregistrée pour cette classe.'));
+  else{
+    const list=node('ul');list.className='chart-bars';
+    for(const [label,{total,answered}] of [...grouped].sort(([a],[b])=>a.localeCompare(b,'fr'))){
+      const percent=Math.round(100*answered/total);
+      const row=node('li'),count=node('strong',percent+' %');
+      count.title=answered+' réponses sur '+total+' questions';
+      row.append(node('span',label),barTrack(percent),count);list.append(row);
+    }
+    $('moduleChart').append(list);
+  }
+  const today=new Date(dayKey(new Date())+'T12:00:00Z');
+  const days=Array.from({length:7},(_,i)=>new Date(today.getTime()-(6-i)*86400000));
+  const counts=new Map(days.map(date=>[date.toISOString().slice(0,10),0]));
+  const submitted=[...attempts,...wmsRuns].filter(row=>row.status==='submitted'&&row.submitted_at);
+  for(const row of submitted){
+    const key=dayKey(new Date(row.submitted_at));
+    if(counts.has(key))counts.set(key,counts.get(key)+1);
+  }
+  const list=node('ol');list.className='chart-week';
+  const max=Math.max(1,...counts.values());
+  for(const day of days){
+    const count=counts.get(day.toISOString().slice(0,10)),row=node('li');
+    row.append(node('strong',count),barTrack(100*count/max,true),node('span',shortDay.format(day)));list.append(row);
+  }
+  $('submissionRange').textContent=shortDay.format(days[0])+' au '+shortDay.format(days[6])+' · '+[...counts.values()].reduce((a,b)=>a+b,0)+' remise(s)';
+  $('submissionChart').replaceChildren(list);
+}
 function overview(){
+  charts();
   const cls=selectedClass();if(!cls)return;
   const openRules=new Set([...details.assignments.filter(rule=>rule.enabled).map(rule=>rule.mission_id),...(cls.assignments||[]).filter(rule=>rule.unlocked).map(rule=>rule.mission_id)]);
   const alertsCount=(activity.alerts||details.alerts||[]).filter(item=>['paste_blocked','bulk_insert','blur_long','duplicate_window','focus_lost','blur'].includes(item.kind)).length;
