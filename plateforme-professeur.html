@@ -139,7 +139,7 @@ const paris=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'
 const date=value=>value?paris.format(new Date(value)):'—';
 const updateClock=()=>{$('clock').textContent=date(Date.now())+' · Paris';};
 updateClock();setInterval(updateClock,1000);
-const messages={CLASSE_INACCESSIBLE:'Cette classe est gérée par un autre compte.',CRENEAU_INVALIDE:'La fermeture doit suivre l’ouverture.',ACCES_PROFESSEUR_REQUIS:'Ce compte ne dispose pas d’un accès professeur.',MISSION_INCONNUE:'Cet exercice est indisponible.',NOTE_INVALIDE:'La note doit être comprise entre 0 et 20.'};
+const messages={CLASSE_INACCESSIBLE:'Cette classe est gérée par un autre compte.',CRENEAU_INVALIDE:'La fermeture doit suivre l’ouverture.',ACCES_PROFESSEUR_REQUIS:'Ce compte ne dispose pas d’un accès professeur.',MISSION_INCONNUE:'Cet exercice est indisponible.',NOTE_INVALIDE:'La note doit être comprise entre 0 et 20.',invalid_credentials:'Adresse e-mail ou mot de passe incorrect.',email_not_confirmed:'Cette adresse e-mail doit être confirmée avant la connexion.',SESSION_INVALIDE:'La connexion n’a pas pu être confirmée.',over_request_rate_limit:'Trop de tentatives. Attends un instant puis réessaie.'};
 const notice=message=>{$('status').textContent=message||'';$('status').hidden=!message;};
 const explain=error=>Object.keys(messages).find(code=>String(error.message).includes(code));
 const reportError=error=>notice(messages[explain(error)]||'Impossible de terminer cette action. Vérifie la connexion puis réessaie.');
@@ -149,8 +149,8 @@ async function request(path,data,authorization){
   const headers={apikey:key,'Content-Type':'application/json'};
   if(authorization)headers.Authorization='Bearer '+authorization;
   const response=await fetch(base+path,{method:'POST',headers,body:JSON.stringify(data),cache:'no-store'});
-  const result=await response.json();
-  if(!response.ok)throw new Error(result.message||result.error_description||'ERREUR');
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error([result.error_code||result.code,result.msg||result.message||result.error_description].filter(Boolean).join(' · ')||'ERREUR');
   return result;
 }
 const rpc=(name,data={},auth=token)=>request('/rest/v1/rpc/'+name,data,auth);
@@ -325,21 +325,42 @@ function clearSession(){
 }
 $('logout').onclick=async()=>{try{await request('/auth/v1/logout',{},token);}catch{}clearSession();notice('Session fermée.');};
 $('login').onsubmit=async event=>{
-  event.preventDefault();const button=event.currentTarget.querySelector('button');button.disabled=true;
-  const form=new FormData(event.currentTarget);
+  event.preventDefault();
+  const loginForm=event.currentTarget;
+  const button=loginForm.querySelector('button');
+  const credentials=new FormData(loginForm);
+  button.disabled=true;
+  let authenticated=false;
   try{
-    const session=await request('/auth/v1/token?grant_type=password',{email:form.get('email'),password:form.get('password')});
-    token=session.access_token;sessionStorage.setItem('gatl-plateforme-prof',token);
-    event.currentTarget.reset();await loadDashboard();notice('');
-  }catch(error){clearSession();reportError(error);}finally{button.disabled=false;}
+    const session=await request('/auth/v1/token?grant_type=password',{
+      email:String(credentials.get('email')||'').trim(),password:credentials.get('password')
+    });
+    if(!session.access_token)throw new Error('SESSION_INVALIDE');
+    token=session.access_token;
+    sessionStorage.setItem('gatl-plateforme-prof',token);
+    authenticated=true;
+    loginForm.reset();
+    notice('');
+    await loadDashboard();
+  }catch(error){
+    if (!authenticated || /ACCES_PROFESSEUR_REQUIS/.test(error.message)) clearSession();
+    if (authenticated && !explain(error)) notice('Connexion acceptée, mais le tableau de bord ne s’est pas chargé. Actualise la page pour réessayer.');
+    else reportError(error);
+  }finally{button.disabled=false;}
 };
 (async()=>{
   try{
     if(await rpc('gatl_platform_status',{},null)!==true)throw new Error('EN_ATTENTE');
     $('login').querySelector('button').disabled=false;
-    if(token)await loadDashboard();
-    notice('');
-  }catch{clearSession();notice('Le portail est publié. L’activation de la base des nouvelles activités est en attente.');}
+    if(token) {
+      try { await loadDashboard(); }
+      catch(error) {
+        clearSession();
+        if(explain(error))reportError(error);
+        else notice('Ta session a expiré ou le tableau de bord est indisponible. Reconnecte-toi pour réessayer.');
+      }
+    }
+  }catch{clearSession();notice('La vérification du portail est momentanément indisponible. Actualise la page.');}
 })();
 </script>
 </body></html>
