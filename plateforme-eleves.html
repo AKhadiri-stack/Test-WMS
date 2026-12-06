@@ -115,6 +115,16 @@ body.claude-layout{margin:0;min-height:100vh;background:linear-gradient(180deg,#
 .claude-layout .work,.claude-layout .courseFilter{border-color:var(--line)}
 .claude-layout .saveStrip{background:#f4f9ff;border-color:var(--line)}
 </style>
+<style id="modules-distincts">
+.claude-layout #cards{display:flex;flex-direction:column;gap:20px}
+.claude-layout #cards .student-module{background:#fff;border:1px solid var(--b100);border-top:5px solid var(--module-accent,#1e88e5);border-radius:16px;box-shadow:0 6px 20px #0d47a119;padding:16px}
+.student-module>.module-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.student-module>.module-heading h2{margin:0}.student-module>.module-heading span{background:var(--b50);color:var(--b800);border-radius:20px;padding:4px 10px;font-size:.83rem;font-weight:650}
+.student-module>.module-exercises{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:12px}
+.claude-layout #cards .student-module .card{min-height:0;border:1px solid #cfe2f5;border-bottom:3px solid var(--module-accent,#1e88e5);box-shadow:none;background:#f8fbff}
+.claude-layout #cards .student-module .card p{margin:6px 0 10px}
+@media print{.claude-layout #cards{display:none!important}}
+</style>
 </head>
 <body class="portal claude-layout">
 <header><div class="claude-top"><a class="claude-brand" href="plateforme-eleves.html"><svg viewBox="0 0 120 120" class="logo" aria-label="Logo Château d'Épluches Logistique">
@@ -175,6 +185,7 @@ const el = (name, value, className) => {
 };
 const printState = new Map();
 let workTeams = [];
+const isWms = id => String(id).startsWith('PORT-WMS-');
 let channel;
 let lastDuplicate = 0;
 const clock = new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'medium'});
@@ -251,12 +262,24 @@ async function catalog() {
     }
     const total = listing.missions.length;
     $('courseFilter').hidden = !total;
+    const scores3d = listing.missions.some(item => isWms(item.id))
+      ? await rpc('cel_game_progress',{p_token:user.token}).catch(()=>null) : null;
+    const gameStatus = new Map((scores3d?.activities || []).map(result=>['PORT-WMS-'+result.id,result]));
+    const accent = ['#1e88e5','#12786f','#bd6017','#69439d'];
+    let index = 0;
     for (const [module, items] of modules) {
-      $('cards').append(el('h2',module,'catalogModule'));
+      const section = el('section',null,'student-module');
+      section.style.setProperty('--module-accent',accent[index++ % accent.length]);
+      const head = el('div',null,'module-heading');
+      head.append(el('h2',module),el('span',items.length + (items.length===1 ? ' exercice' : ' exercices')));
+      const container = el('div',null,'module-exercises');
+      section.append(head,container);
       for (const item of items) {
         const card = el('article',null,'card');
+        const game = gameStatus.get(item.id);
+        const wms = isWms(item.id);
         card.dataset.title = [item.title,item.service,item.summary,module].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-        if (item.bank) {
+        if (item.bank || wms) {
           const {work:[icon]} = stationFor(item.service,item.title);
           card.append(pictogram(icon));
         }
@@ -264,10 +287,16 @@ async function catalog() {
         const team = el('select');
         team.setAttribute('aria-label','Mode de travail pour '+item.title);
         team.append(new Option('En solo',''));
-        workTeams.forEach(group => team.append(new Option('Binôme · '+group.label,group.id)));
-        if (workTeams.length) card.append(team);
+        if (!wms) workTeams.forEach(group => team.append(new Option('Binôme · '+group.label,group.id)));
+        if (!wms && workTeams.length) card.append(team);
         const button = el('button');
         const refresh = () => {
+          if (wms) {
+            button.textContent = game?.unlocked===false ? 'Prérequis à valider' : 'Ouvrir en 3D';
+            button.disabled = game?.unlocked===false;
+            grade.textContent = game?.best ? 'Meilleur résultat · '+game.best.score+'/'+game.best.max : '';
+            return;
+          }
           const work = attempts.find(a => a.mission_id === item.id && a.mission_version === item.version && (a.team_id || '') === team.value);
           button.textContent = work?.status === 'submitted' ? 'Voir ma copie' : work ? 'Reprendre' : 'Ouvrir l’exercice';
           grade.textContent = work?.grade ? 'Note publiée · '+work.grade.score+'/'+work.grade.max+(work.grade.comment ? ' · '+work.grade.comment : '') : '';
@@ -277,8 +306,9 @@ async function catalog() {
         button.onclick = () => openMission(item,team.value || null,button);
         card.append(grade,button);
         refresh();
-        $('cards').append(card);
+        container.append(card);
       }
+      $('cards').append(section);
     }
     $('courseSearch').value = '';
     $('courseCount').textContent = total + ' exercice(s)';
@@ -291,9 +321,14 @@ async function catalog() {
 $('courseSearch')?.addEventListener('input',event=>{
   const term=event.target.value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   let visible=0;
-  for (const card of $('cards').children) {
-    card.hidden=card.dataset.title ? !card.dataset.title.includes(term) : Boolean(term);
-    if (!card.hidden && card.dataset.title) visible++;
+  for (const group of $('cards').children) {
+    let count=0;
+    for (const card of group.querySelectorAll('[data-title]')) {
+      card.hidden=!card.dataset.title.includes(term);
+      if(!card.hidden)count++;
+    }
+    group.hidden=!count;
+    visible+=count;
   }
   $('courseCount').textContent=visible+' exercice(s)';
 });
@@ -430,6 +465,13 @@ async function openMission(item, team, button) {
   $('catalogStatus').textContent = 'Ouverture de l’exercice…';
   try {
     const mission = await rpc('gatl_platform_open',{p_token:user.token,p_mission:item.id,p_version:item.version,p_team:team});
+    if(isWms(item.id)){
+      const activity=mission.activity;
+      if (!/^[A-Z0-9-]+$/.test(activity) || item.id!=='PORT-WMS-'+activity) throw new Error('ACTIVITE_INCONNUE');
+      sessionStorage.setItem('cel:student:chateau-3d',user.token);
+      location.href='demo-chateau-3d/entrepot-v34-portail.html#!monde3d.html?jeu='+encodeURIComponent(activity);
+      return;
+    }
     const saved = await rpc('cel_load_attempt',{p_token:user.token,p_mission:item.id,p_team:team});
     if (!mission?.steps || (saved && saved.mission_version !== item.version)) throw new Error('VERSION_INVALIDE');
     const storage = 'gatl-brouillon:' + user.student.id + ':' + item.id + ':' + item.version + ':' +(team || 'solo');
