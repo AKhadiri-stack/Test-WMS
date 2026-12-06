@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portail professeur · Château d’Épluches</title>
+<style>
+:root{color-scheme:light;--ink:#132a3c;--navy:#112841;--paper:#edf3f7;--line:#cbd9e4;--orange:#f1a648}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{background:var(--navy);color:white;border-bottom:4px solid var(--orange)}header>div{max-width:1180px;margin:auto;padding:1rem 1.4rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+header a{color:white}main{max-width:1180px;margin:auto;padding:1.75rem 1.25rem 3rem}h1,h2,h3{line-height:1.18}
+.card{background:#fff;border:1px solid var(--line);border-radius:.9rem;margin:0 0 1rem;padding:1rem 1.25rem}.login{max-width:32rem;margin:2rem auto}.row{display:flex;gap:.7rem;align-items:end;flex-wrap:wrap}.row>label{flex:1;min-width:12rem}
+button,input,textarea,select{font:inherit}input:not([type=checkbox]),textarea,select{width:100%;padding:.55rem;border:1px solid #879eb1;border-radius:.45rem;background:white;color:var(--ink)}
+label{display:block;font-weight:600;margin:.4rem 0}button{border:0;border-radius:.45rem;padding:.62rem .85rem;background:#184365;color:white;font-weight:650;cursor:pointer}button:disabled{opacity:.55;cursor:default}
+button.secondary{color:var(--navy);background:#dce9f1}button.close{background:#8c2f2c}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #b45c00;outline-offset:3px}
+nav{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}nav button[aria-pressed=false]{background:#dce9f1;color:var(--navy)}.notice{border-left:4px solid var(--orange);padding:.6rem .85rem;background:#fff2df}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.94rem}td,th{padding:.52rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#e8f0f7}summary{cursor:pointer;font-weight:700}fieldset{border:1px solid var(--line);border-radius:.45rem;margin-top:.7rem}#items label{display:flex;gap:.6rem;align-items:center;font-weight:500}.answers{white-space:pre-wrap;overflow-wrap:anywhere}
+[hidden]{display:none!important}.subtle{font-size:.92rem;color:#405a6b}
+@media print{body{background:#fff}header,nav,button,select,.no-print{display:none!important}main{padding:0}.card{border:0;padding:0}tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div><strong>Château d’Épluches · Espace professeur</strong><time id="clock"></time><a href="plateforme-eleves.html">Page élèves</a></div></header>
+<main>
+<h1>Gérer les activités et le suivi CPro</h1>
+<p id="status" role="status" class="notice"></p>
+<form id="login" class="card login"><h2>Se connecter</h2>
+<label>Adresse e-mail <input name="email" type="email" autocomplete="username" required></label>
+<label>Mot de passe <input name="password" type="password" autocomplete="current-password" required></label>
+<button disabled>Connexion professeur</button></form>
+<div id="dash" hidden>
+<div class="row no-print"><label>Classe <select id="classes"></select></label><button id="refresh" type="button" class="secondary">Actualiser</button><button id="logout" type="button" class="secondary">Se déconnecter</button></div>
+<nav id="tabs" aria-label="Espace professeur"></nav>
+<section id="catalog" class="card" hidden>
+<h2>Ouvrir des exercices</h2>
+<div class="row">
+<label>Destinataires <select id="target"></select></label>
+<label>Ouverture, heure de Paris <input id="opens" type="datetime-local"></label>
+<label>Fermeture, heure de Paris <input id="closes" type="datetime-local"></label>
+</div>
+<p class="subtle">Une règle individuelle prime sur celle du groupe ou de la classe. L’exercice doit aussi être dans les horaires élèves.</p>
+<div id="items"></div>
+<div class="row"><button id="open" type="button">Ouvrir la sélection</button><button id="close" type="button" class="close">Fermer la sélection</button></div>
+<h3>Ouvertures enregistrées</h3><div id="assignments"></div>
+<details><summary>Ajouter au catalogue une activité déjà publiée dans la bibliothèque</summary>
+<form id="add"><label>Activité existante <select id="source" required></select></label><label>Nom du module <input id="module" maxlength="80" required></label><button>Ajouter</button></form></details>
+</section>
+<section id="tracking" class="card" hidden><h2>Suivi de la classe</h2><h3>Consultations</h3><div id="visits"></div>
+<h3>Brouillons et copies remises</h3><div id="submissions"></div><article id="review" hidden></article>
+<h3>Alertes pendant les exercices</h3><div id="alerts"></div></section>
+<section id="cpro" class="card" hidden><h2>Bilan CPro</h2><label class="no-print">Élève <select id="pupil"></select></label>
+<p class="subtle">Les propositions automatiques sont identifiées. Les modifications du professeur apparaissent dans le même bilan.</p>
+<div id="report"></div><div class="row no-print"><button id="pdf" type="button" class="secondary">Imprimer / PDF</button><button id="csv" type="button" class="secondary">Exporter CSV</button></div></section>
+</div>
+</main>
+<script>
+'use strict';
+const base='https://vcrodgslfonzcwfoaqsg.supabase.co';
+const key='sb_publishable_ikYImUebaJgUTjz_dMKZmA_7rzbBfYj';
+const $=id=>document.getElementById(id);
+const node=(tag,value)=>{const element=document.createElement(tag);if(value!=null)element.textContent=value;return element;};
+const paris=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'medium'});
+const date=value=>value?paris.format(new Date(value)):'—';
+const updateClock=()=>{$('clock').textContent=date(Date.now())+' · Paris';};
+updateClock();setInterval(updateClock,1000);
+const messages={CLASSE_INACCESSIBLE:'Cette classe est gérée par un autre compte.',CRENEAU_INVALIDE:'La fermeture doit suivre l’ouverture.',ACCES_PROFESSEUR_REQUIS:'Ce compte ne dispose pas d’un accès professeur.',MISSION_INCONNUE:'Cet exercice est indisponible.',NOTE_INVALIDE:'La note doit être comprise entre 0 et 20.'};
+const notice=message=>{$('status').textContent=message||'';$('status').hidden=!message;};
+const explain=error=>Object.keys(messages).find(code=>String(error.message).includes(code));
+const reportError=error=>notice(messages[explain(error)]||'Impossible de terminer cette action. Vérifie la connexion puis réessaie.');
+let token=sessionStorage.getItem('gatl-plateforme-prof');
+let roster=[],library=[],activities=[],details={},attempts=[],competences=[],currentTab='catalog',refreshId=0;
+async function request(path,data,authorization){
+  const headers={apikey:key,'Content-Type':'application/json'};
+  if(authorization)headers.Authorization='Bearer '+authorization;
+  const response=await fetch(base+path,{method:'POST',headers,body:JSON.stringify(data),cache:'no-store'});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.message||result.error_description||'ERREUR');
+  return result;
+}
+const rpc=(name,data={},auth=token)=>request('/rest/v1/rpc/'+name,data,auth);
+const portalId=id=>typeof id==='string'&&id.startsWith('PORT-');
+const title=id=>activities.find(x=>x.id===id)?.title||id;
+const table=(container,headers,rows,empty)=>{
+  container.replaceChildren();
+  if(!rows.length){container.append(node('p',empty||'Aucune donnée.'));return;}
+  const wrap=node('div'), t=node('table'), head=node('thead'), hr=node('tr'), body=node('tbody');
+  wrap.className='scroll';
+  for(const name of headers){const th=node('th',name);th.scope='col';hr.append(th);}
+  head.append(hr);
+  for(const row of rows){const tr=node('tr');for(const value of row){const cell=node('td');cell.append(value instanceof Node?value:document.createTextNode(String(value??'—')));tr.append(cell);}body.append(tr);}
+  t.append(head,body);wrap.append(t);container.append(wrap);
+};
+const selectedClass=()=>roster.find(c=>c.id===$('classes').value);
+const studentName=(cls,id)=>cls.students.find(s=>s.id===id)?.display_name||'Élève';
+function showTab(id){
+  currentTab=id;
+  for(const pane of ['catalog','tracking','cpro'])$(pane).hidden=pane!==id;
+  for(const button of $('tabs').children)button.setAttribute('aria-pressed',String(button.dataset.pane===id));
+}
+for(const [id,label] of [['catalog','Catalogue'],['tracking','Suivi et copies'],['cpro','Bilan CPro']]){
+  const button=node('button',label);button.dataset.pane=id;button.type='button';button.onclick=()=>showTab(id);$('tabs').append(button);
+}
+function catalog(){
+  const cls=selectedClass();if(!cls)return;
+  $('target').replaceChildren(new Option('Toute la classe','class:'+cls.id));
+  for(const team of cls.teams)$('target').append(new Option(team.label,'team:'+team.id));
+  for(const student of cls.students.filter(s=>s.active))$('target').append(new Option(student.display_name,'student:'+student.id));
+  $('source').replaceChildren(new Option('Choisir une activité',''));
+  for(const item of library.filter(x=>!portalId(x.id)))$('source').append(new Option(item.title,item.id));
+  $('items').replaceChildren();
+  const grouped=Object.groupBy?Object.groupBy(activities,item=>item.module||'Exercices'):
+    activities.reduce((groups,item)=>{(groups[item.module||'Exercices']??=[]).push(item);return groups;},Object.create(null));
+  for(const [name,items] of Object.entries(grouped)){
+    const set=node('fieldset');set.append(node('legend',name));
+    const all=node('input');all.type='checkbox';const label=node('label');label.append(all,' Tout le module');set.append(label);
+    const checks=items.map(item=>{
+      const check=node('input');check.type='checkbox';check.value=item.id;check.dataset.mission='true';
+      const row=node('label');row.append(check,item.title);set.append(row);return check;
+    });
+    all.onchange=()=>checks.forEach(check=>{check.checked=all.checked;});
+    for(const check of checks)check.onchange=()=>{
+      all.checked=checks.every(input=>input.checked);
+      all.indeterminate=!all.checked&&checks.some(input=>input.checked);
+    };
+    $('items').append(set);
+  }
+  if(!activities.length)$('items').append(node('p','Le catalogue est vide.'));
+  const targets=new Map([...$('target').options].map(option=>[option.value,option.textContent]));
+  table($('assignments'),['Exercice','Destinataires','Autorisation','Début','Fin'],details.assignments.map(a=>[title(a.mission_id),targets.get(a.scope+':'+a.target)||'Groupe ou élève archivé',a.enabled?'Ouverture':'Fermeture',date(a.opens_at),date(a.closes_at)]));
+}
+function tracking(){
+  const cls=selectedClass();if(!cls)return;
+  table($('visits'),['Élève','Activité','Consultations','Dernière ouverture'],details.visits.map(v=>[studentName(cls,v.student_id),title(v.mission_id),v.views,date(v.last_at)]),'Aucune consultation.');
+  table($('submissions'),['Élève ou binôme','Activité','État','Mise à jour','Copie'],attempts.map(a=>{
+    const button=node('button',a.status==='submitted'?'Corriger':'Consulter');
+    button.onclick=()=>review(a).catch(reportError);
+    return [a.owner_name,a.mission_title,a.status==='submitted'?'Remise':'En cours',date(a.updated_at),button];
+  }));
+  const kinds={paste_blocked:'Collage bloqué',bulk_insert:'Insertion volumineuse',blur_long:'Page masquée',duplicate_window:'Autre fenêtre du portail'};
+  table($('alerts'),['Élève','Activité','Événement','Longueur','Temps masqué','Date'],details.alerts.map(a=>[studentName(cls,a.student_id),title(a.mission_id),kinds[a.kind]||a.kind,a.characters??'—',a.duration_ms==null?'—':Math.round(a.duration_ms/1000)+' s',date(a.at)]),'Aucune alerte enregistrée.');
+}
+const reportsHeader=['Élève','Compétence','Niveau','Origine','Activité','Date','Appréciation'];
+function reportRows(){
+  const identifier=$('pupil').value;
+  return competences.filter(e=>!identifier||e.identifier===identifier).map(e=>[e.display_name,e.competence,e.level,e.source==='teacher'?'Professeur':'Proposition automatique',title(e.mission_id),date(e.at),e.comment]);
+}
+function cpro(){
+  const cls=selectedClass();if(!cls)return;
+  const previous=$('pupil').value;
+  $('pupil').replaceChildren(new Option('Toute la classe',''));
+  for(const student of cls.students)$('pupil').append(new Option(student.display_name,student.identifier));
+  if([...$('pupil').options].some(o=>o.value===previous))$('pupil').value=previous;
+  table($('report'),reportsHeader,reportRows());
+}
+async function loadClass(full=true){
+  const cls=selectedClass();
+  if(!cls)return;
+  const requestId=++refreshId;
+  const [detail, copies, scores]=await Promise.all([
+    rpc('gatl_platform_teacher_detail',{p_class:cls.id}),
+    rpc('cel_t_attempts',{p_filter:{class_id:cls.id}}),
+    rpc('cel_t_competence_report',{p_class:cls.id})
+  ]);
+  if(requestId!==refreshId)return;
+  details=detail;attempts=copies.filter(a=>portalId(a.mission_id));competences=scores.filter(e=>portalId(e.mission_id));
+  if(full){catalog();$('review').hidden=true;}
+  tracking();cpro();showTab(currentTab);
+}
+async function loadDashboard(){
+  await rpc('cel_t_me');
+  [roster,library]=await Promise.all([rpc('cel_t_classes'),rpc('cel_catalog')]);
+  roster=roster.filter(c=>!c.archived);activities=library.filter(m=>portalId(m.id));
+  const moduleMap=await rpc('gatl_platform_teacher_modules');
+  activities.forEach(item=>{item.module=moduleMap[item.id]||'Exercices';});
+  $('classes').replaceChildren(...roster.map(c=>new Option(c.label,c.id)));
+  $('login').hidden=true;$('dash').hidden=false;
+  if(!roster.length){notice('Aucune classe active n’est associée à ce compte.');return;}
+  await loadClass();
+}
+async function assign(enabled){
+  const ids=[...$('items').querySelectorAll('[data-mission]:checked')].map(input=>input.value);
+  const cls=selectedClass();
+  if(!ids.length||!cls){notice('Sélectionne les exercices et les destinataires.');return;}
+  const [scope,target]=$('target').value.split(':');
+  const buttons=[$('open'),$('close')];buttons.forEach(b=>b.disabled=true);
+  try{
+    await rpc('gatl_platform_teacher_assign',{p_class:cls.id,p_ids:ids,p_scope:scope,p_target:target,p_enabled:enabled,p_opens:enabled?$('opens').value:null,p_closes:enabled?$('closes').value:null});
+    await loadClass();notice(ids.length+' exercice(s) mis à jour.');
+  }finally{buttons.forEach(b=>b.disabled=false);}
+}
+async function review(summary){
+  const copy=await rpc('cel_t_attempt',{p_attempt:summary.id});
+  const article=$('review');article.hidden=false;
+  article.replaceChildren(node('h3',summary.owner_name+' · '+summary.mission_title));
+  const labels=new Map(copy.mission.content.steps.flatMap(step=>step.questions||[]).map(q=>[q.id,q.label]));
+  const answerKey=copy.mission.answer_key||{};
+  const answerRows=Object.entries(copy.attempt.answers||{}).map(([id,value])=>{
+    const expected=answerKey[id];
+    const hint=expected?.criteria?.join(' · ') || (expected?.value!=null?String(expected.value):expected?.values?.join(' → '));
+    return [labels.get(id)||id,typeof value==='object'?JSON.stringify(value):value,hint||'Voir le barème de l’activité'];
+  });
+  const answers=node('div');answers.className='answers';article.append(answers);
+  table(answers,['Question','Réponse de l’élève','Corrigé / critères'],answerRows);
+  if(summary.status!=='submitted')return;
+  const form=node('form'), grade=node('input'), comment=node('textarea'), release=node('input');
+  grade.type='number';grade.min='0';grade.max='20';grade.step='0.1';
+  grade.value=copy.grade?.score??'';
+  comment.maxLength=4000;comment.value=copy.grade?.comment||'';
+  release.type='checkbox';release.checked=Boolean(copy.grade?.released);
+  for(const [labelText,input] of [['Note sur 20',grade],['Appréciation',comment],['Publier la note à l’élève',release]]){
+    const label=node('label',labelText+' ');label.append(input);form.append(label);
+  }
+  const selects=new Map();
+  for(const code of copy.mission.content.competences||[]){
+    const position=node('select');position.append(new Option('Conserver le niveau actuel',''));
+    for(let i=1;i<=4;i++)position.append(new Option('Niveau '+i,String(i)));
+    const existing=copy.evaluations.find(e=>e.competence===code&&!e.superseded);
+    const label=node('label',code+(existing?' · niveau actuel '+existing.level+' ('+(existing.source==='teacher'?'professeur':'proposition')+')':''));
+    label.append(position);form.append(label);selects.set(code,position);
+  }
+  const save=node('button','Enregistrer la correction');form.append(save);article.append(form);
+  form.onsubmit=async event=>{
+    event.preventDefault();save.disabled=true;
+    try{
+      const changed=[...selects].filter(([,select])=>select.value).map(([competence,select])=>({competence,level:Number(select.value)}));
+      await rpc('gatl_platform_teacher_review',{p_attempt:summary.id,p_grade:grade.value===''?null:Number(grade.value),p_comment:comment.value,p_release:release.checked,p_levels:changed});
+      await loadClass(false);await review(summary);notice('Correction enregistrée.');
+    }catch(error){reportError(error);}finally{save.disabled=false;}
+  };
+  article.scrollIntoView({block:'start'});
+}
+$('open').onclick=()=>assign(true).catch(reportError);
+$('close').onclick=()=>assign(false).catch(reportError);
+$('classes').onchange=()=>loadClass().catch(reportError);
+$('refresh').onclick=()=>loadClass().catch(reportError);
+$('pupil').onchange=()=>table($('report'),reportsHeader,reportRows());
+$('pdf').onclick=()=>window.print();
+$('csv').onclick=()=>{
+  const cell=value=>{let text=String(value??'');if(/^\s*[=+\-@]/.test(text))text="'"+text;return '"'+text.replaceAll('"','""')+'"';};
+  const blob=new Blob(['\uFEFF'+[reportsHeader,...reportRows()].map(row=>row.map(cell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const link=node('a');link.href=URL.createObjectURL(blob);link.download='bilan-cpro.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+$('add').onsubmit=async event=>{
+  event.preventDefault();
+  try{await rpc('gatl_platform_teacher_add',{p_source:$('source').value,p_module:$('module').value});await loadDashboard();notice('Activité ajoutée au catalogue.');}catch(error){reportError(error);}
+};
+function clearSession(){
+  token=null;sessionStorage.removeItem('gatl-plateforme-prof');$('dash').hidden=true;$('login').hidden=false;
+}
+$('logout').onclick=async()=>{try{await request('/auth/v1/logout',{},token);}catch{}clearSession();notice('Session fermée.');};
+$('login').onsubmit=async event=>{
+  event.preventDefault();const button=event.currentTarget.querySelector('button');button.disabled=true;
+  const form=new FormData(event.currentTarget);
+  try{
+    const session=await request('/auth/v1/token?grant_type=password',{email:form.get('email'),password:form.get('password')});
+    token=session.access_token;sessionStorage.setItem('gatl-plateforme-prof',token);
+    event.currentTarget.reset();await loadDashboard();notice('');
+  }catch(error){clearSession();reportError(error);}finally{button.disabled=false;}
+};
+(async()=>{
+  try{
+    if(await rpc('gatl_platform_status',{},null)!==true)throw new Error('EN_ATTENTE');
+    $('login').querySelector('button').disabled=false;
+    if(token)await loadDashboard();
+    notice('');
+  }catch{clearSession();notice('Le portail est publié. L’activation de la base des nouvelles activités est en attente.');}
+})();
+</script>
+</body></html>
