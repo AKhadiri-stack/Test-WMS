@@ -74,6 +74,16 @@ body.claude-layout{margin:0;min-height:100vh;background:linear-gradient(180deg,#
 .claude-layout #review:not([hidden]){margin:16px 0;background:#f4f9ff;padding:14px;border:1px solid var(--b100);border-radius:12px}
 @media print{.claude-layout #dash>h1{color:#111;background:none;padding:0;box-shadow:none}.claude-layout #dash>section{border:0;box-shadow:none;padding:0}}
 </style>
+<style id="dashboard-global">
+.claude-layout .teacher-hero{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:linear-gradient(110deg,var(--b800),var(--b600));color:#fff;padding:19px 24px;border-radius:18px;margin-bottom:16px;box-shadow:0 10px 26px rgba(13,71,161,.22)}
+.teacher-hero h1,.teacher-hero p{color:#fff;margin:0}.teacher-hero p{opacity:.94}.service-links{display:flex;gap:8px;flex-wrap:wrap}.service-links a{color:#fff;border:1px solid #fff9;border-radius:9px;padding:5px 9px;text-decoration:none}
+.section-top{display:flex;justify-content:space-between;align-items:start;gap:10px;flex-wrap:wrap}.section-top h2{margin-top:0}.chip{display:inline-block;background:var(--b50);color:var(--b800);padding:4px 11px;border-radius:99px;font-size:.83rem;font-weight:650}
+.progress-cell{min-width:9rem;font-variant-numeric:tabular-nums}.progress-cell progress{display:block;width:100%;height:.65rem;accent-color:var(--b700)}
+#dash nav{position:sticky;top:66px;z-index:4;padding:8px;background:#f4f9ffed;border-radius:14px;box-shadow:0 3px 12px #0d47a115}
+#items label[hidden],#dash [hidden]{display:none!important}.claude-layout #items input[type=checkbox]{accent-color:var(--b700)}
+#lesson:not([hidden]){margin-top:14px;padding:14px;border:1px solid var(--b100);border-radius:12px;background:#f4f9ff}
+@media(max-width:740px){#dash nav{position:static}}@media print{.teacher-hero{background:none!important;color:#111!important;box-shadow:none!important;padding:0!important}.teacher-hero h1,.teacher-hero p{color:#111!important}}
+</style>
 </head>
 <body class="claude-layout">
 <header><div class="claude-top"><a class="claude-brand" href="plateforme-professeur.html"><svg viewBox="0 0 120 120" class="logo" aria-label="Logo Château d'Épluches Logistique">
@@ -104,27 +114,50 @@ body.claude-layout{margin:0;min-height:100vh;background:linear-gradient(180deg,#
 <button disabled>Se connecter</button></form>
 </div>
 <div id="dash" hidden>
-<h1>Gérer les activités et le suivi CPro</h1>
+<div class="teacher-hero"><div><h1>Tableau de bord professeur</h1><p>Activités, classes et suivi des élèves</p></div><div class="service-links no-print"><a href="professeur.html">Atelier historique</a><a href="demo-chateau-3d/entrepot.html#!prof.html">Espace 3D existant</a></div></div>
 <div class="row no-print"><label>Classe <select id="classes"></select></label><button id="refresh" type="button" class="secondary">Actualiser</button><button id="logout" type="button" class="secondary">Se déconnecter</button></div>
 <nav id="tabs" aria-label="Espace professeur"></nav>
 <section id="catalog" class="card" hidden>
-<h2>Ouvrir des exercices</h2>
+<h2>Ouvrir ou fermer des exercices</h2>
 <div class="row">
+<label>Catalogue <select id="availabilityMode"><option value="portal">Portail élèves unique</option><option value="legacy">Activités historiques</option></select></label>
+<label>Module <select id="availabilityModule"></select></label>
 <label>Destinataires <select id="target"></select></label>
 <label>Ouverture, heure de Paris <input id="opens" type="datetime-local"></label>
 <label>Fermeture, heure de Paris <input id="closes" type="datetime-local"></label>
 </div>
-<p class="subtle">Une règle individuelle prime sur celle du groupe ou de la classe. L’exercice doit aussi être dans les horaires élèves.</p>
+<p id="assignmentHelp" class="subtle"></p><label>Rechercher un exercice <input id="assignmentSearch" type="search" placeholder="Titre, thème ou référence"></label>
 <div id="items"></div>
 <div class="row"><button id="open" type="button">Ouvrir la sélection</button><button id="close" type="button" class="close">Fermer la sélection</button></div>
 <h3>Ouvertures enregistrées</h3><div id="assignments"></div>
 <details><summary>Ajouter au catalogue une activité déjà publiée dans la bibliothèque</summary>
 <form id="add"><label>Activité existante <select id="source" required></select></label><label>Nom du module <input id="module" maxlength="80" required></label><button>Ajouter</button></form></details>
 </section>
-<section id="tracking" class="card" hidden><h2>Suivi de la classe</h2><h3>Consultations</h3><div id="visits"></div>
-<h3>Brouillons et copies remises</h3><div id="submissions"></div><article id="review" hidden></article>
-<h3>Alertes pendant les exercices</h3><div id="alerts"></div></section>
-<section id="cpro" class="card" hidden><h2>Bilan CPro</h2><label class="no-print">Élève <select id="pupil"></select></label>
+<section id="tracking" class="card" hidden>
+<div class="section-top"><div><h2>Suivi en direct</h2><p id="liveSummary" class="subtle"></p></div><span id="liveStatus" class="chip">Actualisation toutes les 5 s</span></div>
+<div class="row"><label>Élève ou binôme <input type="search" id="liveStudent" placeholder="Nom de l’élève"></label><label>Exercice <select id="liveMission"></select></label></div>
+<div id="liveProgress"></div><h3>Consultations du portail</h3><div id="visits"></div>
+</section>
+<section id="copies" class="card" hidden>
+<h2>Copies et corrections</h2>
+<div class="row"><label>Élève ou exercice <input id="copySearch" type="search"></label><label>État <select id="copyFilter"><option value="">Tous</option><option value="submitted">Remises</option><option value="draft">Brouillons</option></select></label></div>
+<div id="submissions"></div><article id="review" hidden></article>
+</section>
+<section id="libraryPane" class="card" hidden>
+<h2>Modules et exercices</h2>
+<div class="row"><label>Module <select id="libraryModule"></select></label><label>Rechercher un exercice <input id="librarySearch" type="search"></label></div>
+<div id="libraryList"></div><article id="lesson" hidden></article>
+</section>
+<section id="codes" class="card" hidden>
+<h2>Codes élèves</h2><p class="subtle">Les codes existants sont protégés. Tu peux vérifier leur validité ou en remplacer un si nécessaire. Le nouveau code s’affiche une seule fois après la création.</p>
+<div id="newCode" class="notice" hidden></div><div id="codeList"></div>
+</section>
+<section id="alertsPane" class="card" hidden>
+<div class="section-top"><div><h2>Alertes</h2><p class="subtle">Signaux à vérifier, sans incidence automatique sur la note.</p></div></div>
+<label>Type d’alerte <select id="alertFilter"><option value="">Toutes</option><option value="text">IA à vérifier · bloc de texte</option><option value="paste">Collages bloqués</option><option value="browser">Navigateur · onglets et fenêtres</option></select></label>
+<div id="alerts"></div>
+</section>
+<section id="cpro" class="card" hidden><h2>Notes et compétences CPro</h2><h3>Notes enregistrées</h3><div id="gradesList"></div><h3>Compétences</h3><label class="no-print">Élève <select id="pupil"></select></label>
 <p class="subtle">Les propositions automatiques sont identifiées. Les modifications du professeur apparaissent dans le même bilan.</p>
 <div id="report"></div><div class="row no-print"><button id="pdf" type="button" class="secondary">Imprimer / PDF</button><button id="csv" type="button" class="secondary">Exporter CSV</button></div></section>
 </div>
@@ -143,8 +176,14 @@ const messages={CLASSE_INACCESSIBLE:'Cette classe est gérée par un autre compt
 const notice=message=>{$('status').textContent=message||'';$('status').hidden=!message;};
 const explain=error=>Object.keys(messages).find(code=>String(error.message).includes(code));
 const reportError=error=>notice(messages[explain(error)]||'Impossible de terminer cette action. Vérifie la connexion puis réessaie.');
-let token=sessionStorage.getItem('gatl-plateforme-prof');
-let roster=[],library=[],activities=[],details={},attempts=[],competences=[],currentTab='catalog',refreshId=0;
+const sharedKey='gatl-session-professeur';
+let teacherSession;
+try { teacherSession=JSON.parse(sessionStorage.getItem(sharedKey)||'null'); } catch {}
+let token=teacherSession?.access_token||sessionStorage.getItem('gatl-plateforme-prof');
+let refreshSession;
+let roster=[],library=[],activities=[],details={},attempts=[],competences=[],activity={progress:[],codes:[],alerts:[]};
+let currentTab='tracking',refreshId=0,liveTimer,loadingClass=false,lastLiveSignature='';
+const panes=[['tracking','Suivi en direct'],['libraryPane','Modules et exercices'],['catalog','Ouvrir / fermer'],['copies','Copies et corrections'],['codes','Codes élèves'],['alertsPane','Alertes'],['cpro','Notes et compétences']];
 async function request(path,data,authorization){
   const headers={apikey:key,'Content-Type':'application/json'};
   if(authorization)headers.Authorization='Bearer '+authorization;
@@ -153,9 +192,28 @@ async function request(path,data,authorization){
   if(!response.ok)throw new Error([result.error_code||result.code,result.msg||result.message||result.error_description].filter(Boolean).join(' · ')||'ERREUR');
   return result;
 }
-const rpc=(name,data={},auth=token)=>request('/rest/v1/rpc/'+name,data,auth);
+function saveTeacherSession(session){
+  teacherSession={...session,expires:Date.now()+session.expires_in*1000};
+  token=teacherSession.access_token;
+  sessionStorage.setItem(sharedKey,JSON.stringify(teacherSession));
+  sessionStorage.setItem('gatl-plateforme-prof',token);
+}
+async function rpc(name,data={},auth=undefined){
+  if(auth===undefined&&teacherSession?.refresh_token&&teacherSession.expires<Date.now()+30000){
+    refreshSession ||= request('/auth/v1/token?grant_type=refresh_token',{refresh_token:teacherSession.refresh_token})
+      .then(saveTeacherSession).finally(()=>{refreshSession=null;});
+    await refreshSession;
+  }
+  return request('/rest/v1/rpc/'+name,data,auth===undefined?token:auth);
+}
 const portalId=id=>typeof id==='string'&&id.startsWith('PORT-');
-const title=id=>activities.find(x=>x.id===id)?.title||id;
+const title=id=>library.find(x=>x.id===id)?.title||id;
+const legacyGroup=item=>item.id.startsWith('CEL-LOG-')?'Dossiers de logistique historiques':
+  item.id.startsWith('CMD150-')?'Parcours Commande 150':item.id.startsWith('CAP-')?'Relation clientèle · CAP':item.service||'Autres activités';
+const moduleName=item=>portalId(item.id)?item.module||'Portail élèves':legacyGroup(item);
+const norm=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const matches=(search,...values)=>norm(values.join(' ')).includes(norm(search).trim());
+const noteLabel=row=>row.score==null?'—':row.score+' / '+(row.max??20)+(row.released?' · Publiée':' · À publier');
 const table=(container,headers,rows,empty)=>{
   container.replaceChildren();
   if(!rows.length){container.append(node('p',empty||'Aucune donnée.'));return;}
@@ -170,50 +228,185 @@ const selectedClass=()=>roster.find(c=>c.id===$('classes').value);
 const studentName=(cls,id)=>cls.students.find(s=>s.id===id)?.display_name||'Élève';
 function showTab(id){
   currentTab=id;
-  for(const pane of ['catalog','tracking','cpro'])$(pane).hidden=pane!==id;
+  for(const [pane] of panes)$(pane).hidden=pane!==id;
   for(const button of $('tabs').children)button.setAttribute('aria-pressed',String(button.dataset.pane===id));
 }
-for(const [id,label] of [['catalog','Catalogue'],['tracking','Suivi et copies'],['cpro','Bilan CPro']]){
-  const button=node('button',label);button.dataset.pane=id;button.type='button';button.onclick=()=>showTab(id);$('tabs').append(button);
+for(const [id,label] of panes){
+  const button=node('button',label);button.dataset.pane=id;button.type='button';
+  button.onclick=()=>{showTab(id);if(id==='tracking'||id==='alertsPane')refreshLive();};
+  $('tabs').append(button);
+}
+function options(select,optionsList,placeholder,preferred=select.value){
+  select.replaceChildren(new Option(placeholder,''),...optionsList.map(([label,value])=>new Option(label,value)));
+  if([...select.options].some(option=>option.value===preferred))select.value=preferred;
+}
+function moduleOptions(select,items){
+  const names=[...new Set(items.map(moduleName))].sort((a,b)=>a.localeCompare(b,'fr'));
+  options(select,names.map(name=>[name,name]),'Tous les modules');
+}
+function selectedItems(){
+  const isLegacy=$('availabilityMode').value==='legacy';
+  return library.filter(item=>portalId(item.id)!==isLegacy);
+}
+function updateAssignmentItems(){
+  const moduleSelect=$('availabilityModule');
+  const chosen=moduleSelect.value;
+  const items=selectedItems();
+  moduleOptions(moduleSelect,items);
+  if([...moduleSelect.options].some(x=>x.value===chosen))moduleSelect.value=chosen;
+  const term=$('assignmentSearch').value, module=moduleSelect.value;
+  const previous=new Set([...$('items').querySelectorAll('[data-mission]:checked')].map(input=>input.value));
+  $('items').replaceChildren();
+  const grouped=new Map();
+  for(const item of items.filter(x=>(!module||moduleName(x)===module)&&matches(term,x.title,x.id,x.service))){
+    const label=moduleName(item);if(!grouped.has(label))grouped.set(label,[]);grouped.get(label).push(item);
+  }
+  for(const [name,itemsInGroup] of grouped){
+    const set=node('fieldset');set.append(node('legend',name));
+    const all=node('input');all.type='checkbox';const label=node('label');label.append(all,term?' Tout sélectionner dans les résultats':' Tout le module');set.append(label);
+    const checks=itemsInGroup.map(item=>{
+      const check=node('input');check.type='checkbox';check.value=item.id;check.dataset.mission='true';check.checked=previous.has(item.id);
+      const row=node('label');row.append(check,item.title);set.append(row);return check;
+    });
+    const sync=()=>{all.checked=checks.every(input=>input.checked);all.indeterminate=!all.checked&&checks.some(input=>input.checked);};
+    all.onchange=()=>{checks.forEach(check=>{check.checked=all.checked;});sync();};
+    for(const check of checks)check.onchange=sync;
+    sync();$('items').append(set);
+  }
+  if(!grouped.size)$('items').append(node('p','Aucun exercice correspondant.'));
 }
 function catalog(){
   const cls=selectedClass();if(!cls)return;
+  const previous=$('target').value;
+  const isLegacy=$('availabilityMode').value==='legacy';
   $('target').replaceChildren(new Option('Toute la classe','class:'+cls.id));
-  for(const team of cls.teams)$('target').append(new Option(team.label,'team:'+team.id));
-  for(const student of cls.students.filter(s=>s.active))$('target').append(new Option(student.display_name,'student:'+student.id));
-  $('source').replaceChildren(new Option('Choisir une activité',''));
-  for(const item of library.filter(x=>!portalId(x.id)))$('source').append(new Option(item.title,item.id));
-  $('items').replaceChildren();
-  const grouped=Object.groupBy?Object.groupBy(activities,item=>item.module||'Exercices'):
-    activities.reduce((groups,item)=>{(groups[item.module||'Exercices']??=[]).push(item);return groups;},Object.create(null));
-  for(const [name,items] of Object.entries(grouped)){
-    const set=node('fieldset');set.append(node('legend',name));
-    const all=node('input');all.type='checkbox';const label=node('label');label.append(all,' Tout le module');set.append(label);
-    const checks=items.map(item=>{
-      const check=node('input');check.type='checkbox';check.value=item.id;check.dataset.mission='true';
-      const row=node('label');row.append(check,item.title);set.append(row);return check;
-    });
-    all.onchange=()=>checks.forEach(check=>{check.checked=all.checked;});
-    for(const check of checks)check.onchange=()=>{
-      all.checked=checks.every(input=>input.checked);
-      all.indeterminate=!all.checked&&checks.some(input=>input.checked);
-    };
-    $('items').append(set);
+  if(!isLegacy){
+    for(const team of cls.teams||[])$('target').append(new Option(team.label,'team:'+team.id));
+    for(const student of (cls.students||[]).filter(s=>s.active))$('target').append(new Option(student.display_name,'student:'+student.id));
   }
-  if(!activities.length)$('items').append(node('p','Le catalogue est vide.'));
-  const targets=new Map([...$('target').options].map(option=>[option.value,option.textContent]));
-  table($('assignments'),['Exercice','Destinataires','Autorisation','Début','Fin'],details.assignments.map(a=>[title(a.mission_id),targets.get(a.scope+':'+a.target)||'Groupe ou élève archivé',a.enabled?'Ouverture':'Fermeture',date(a.opens_at),date(a.closes_at)]));
+  if([...$('target').options].some(o=>o.value===previous))$('target').value=previous;
+  ['opens','closes'].forEach(id=>{$(id).disabled=isLegacy;});
+  $('assignmentHelp').textContent=isLegacy
+    ? 'Ces activités restent accessibles à leur adresse d’origine. Les ouvertures historiques s’appliquent à toute la classe.'
+    : 'Tu peux ouvrir un module entier ou choisir des exercices, puis sélectionner une classe, un groupe ou un élève. Une règle individuelle est prioritaire.';
+  const suggestions=library.filter(x=>!portalId(x.id));
+  options($('source'),suggestions.map(x=>[x.title,x.id]),'Choisir une activité');
+  updateAssignmentItems();
+  const targetName=a=>{
+    if(a.scope==='class')return cls.label;
+    if(a.scope==='student')return studentName(cls,a.target);
+    return cls.teams.find(x=>x.id===a.target)?.label||'Groupe archivé';
+  };
+  if(isLegacy){
+    table($('assignments'),['Exercice','Destinataires','Autorisation','Échéance'],(cls.assignments||[]).map(a=>[title(a.mission_id),cls.label,a.unlocked?'Ouvert':'Fermé',date(a.due_at)]));
+  }else{
+    table($('assignments'),['Exercice','Destinataires','Autorisation','Début','Fin'],details.assignments.map(a=>[title(a.mission_id),targetName(a),a.enabled?'Ouverture':'Fermeture',date(a.opens_at),date(a.closes_at)]));
+  }
+}
+function progressCell(row,counts){
+  const box=node('div');box.className='progress-cell';
+  if(!counts?.total){box.textContent=row.status==='submitted'?'Remis · barème sans décompte':'—';return box;}
+  const percent=Math.round(100*counts.answered/counts.total);
+  const meter=node('progress');meter.value=percent;meter.max=100;meter.setAttribute('aria-label','Questions renseignées');
+  box.append(document.createTextNode(percent+' % · '+counts.answered+'/'+counts.total),meter);
+  return box;
 }
 function tracking(){
   const cls=selectedClass();if(!cls)return;
-  table($('visits'),['Élève','Activité','Consultations','Dernière ouverture'],details.visits.map(v=>[studentName(cls,v.student_id),title(v.mission_id),v.views,date(v.last_at)]),'Aucune consultation.');
-  table($('submissions'),['Élève ou binôme','Activité','État','Mise à jour','Copie'],attempts.map(a=>{
+  const ids=[...new Set(attempts.map(row=>row.mission_id))];
+  options($('liveMission'),ids.map(id=>[title(id),id]),'Tous les exercices');
+  const progressById=new Map(activity.progress.map(row=>[row.id,row]));
+  const search=$('liveStudent').value, mission=$('liveMission').value;
+  const rows=attempts.filter(row=>(!mission||row.mission_id===mission)&&matches(search,row.owner_name,row.owner_label));
+  $('liveSummary').textContent=rows.length+' activité(s) suivie(s) · '+rows.filter(row=>row.status==='submitted').length+' copie(s) remise(s)';
+  table($('liveProgress'),['Élève ou binôme','Exercice','Avancement','État','Dernière activité','Copie'],rows.map(row=>{
+    const button=node('button',row.status==='submitted'?'Corriger':'Voir le brouillon');
+    button.onclick=()=>openReview(row);
+    return [row.owner_name||row.owner_label,row.mission_title,progressCell(row,progressById.get(row.id)),row.status==='submitted'?'Remis':'En cours',date(row.updated_at),button];
+  }),'Aucune activité pour cette sélection.');
+  table($('visits'),['Élève','Activité','Consultations','Dernière ouverture'],details.visits.filter(v=>(!mission||v.mission_id===mission)&&matches(search,studentName(cls,v.student_id))).map(v=>[studentName(cls,v.student_id),title(v.mission_id),v.views,date(v.last_at)]),'Aucune consultation du nouveau portail pour cette sélection.');
+}
+function copies(){
+  const term=$('copySearch').value,state=$('copyFilter').value;
+  const rows=attempts.filter(row=>(!state||(state==='submitted')===(row.status==='submitted'))&&matches(term,row.owner_name,row.owner_label,row.mission_title));
+  table($('submissions'),['Élève ou binôme','Activité','État','Note','Mise à jour','Copie'],rows.map(a=>{
     const button=node('button',a.status==='submitted'?'Corriger':'Consulter');
-    button.onclick=()=>review(a).catch(reportError);
-    return [a.owner_name,a.mission_title,a.status==='submitted'?'Remise':'En cours',date(a.updated_at),button];
-  }));
-  const kinds={paste_blocked:'Collage bloqué',bulk_insert:'Insertion volumineuse',blur_long:'Page masquée',duplicate_window:'Autre fenêtre du portail'};
-  table($('alerts'),['Élève','Activité','Événement','Longueur','Temps masqué','Date'],details.alerts.map(a=>[studentName(cls,a.student_id),title(a.mission_id),kinds[a.kind]||a.kind,a.characters??'—',a.duration_ms==null?'—':Math.round(a.duration_ms/1000)+' s',date(a.at)]),'Aucune alerte enregistrée.');
+    button.onclick=()=>openReview(a);
+    return [a.owner_name||a.owner_label,a.mission_title,a.status==='submitted'?'Remise':'En cours',noteLabel(a),date(a.updated_at),button];
+  }),'Aucune copie pour cette sélection.');
+}
+function openReview(row){showTab('copies');review(row).catch(reportError);}
+function lessons(){
+  moduleOptions($('libraryModule'),library);
+  const module=$('libraryModule').value, term=$('librarySearch').value;
+  table($('libraryList'),['Module','Exercice','Compétences','Dossier'],library.filter(item=>(!module||moduleName(item)===module)&&matches(term,item.title,item.id,item.service)).map(item=>{
+    const button=node('button','Ouvrir le dossier');
+    button.onclick=()=>lesson(item).catch(reportError);
+    return [moduleName(item),item.title,(item.competences||[]).join(' · ')||'—',button];
+  }),'Aucun exercice correspondant.');
+}
+function correctAnswer(key){
+  if(!key)return '—';
+  if(key.criteria?.length)return key.criteria.join(' · ');
+  if(key.value!=null)return String(key.value);
+  if(key.values?.length)return key.values.join(' → ');
+  if(key.cells)return Object.entries(key.cells).map(([field,value])=>field+' : '+value.value).join(' · ');
+  if(key.variants)return key.variants.map(value=>correctAnswer({cells:value})).join(' / ');
+  if(key.keywords?.length)return key.keywords.map(group=>group.join(' / ')).join(' · ');
+  return key.manual?'Réponse à relire':'—';
+}
+async function lesson(item){
+  const version=await rpc('cel_t_get_mission',{p_id:item.id,p_version:item.version});
+  const data=version.content||{};
+  const box=$('lesson');
+  box.replaceChildren(node('h3',item.title),node('p',data.summary||''));
+  const keys=version.answer_key||{};
+  const steps=(data.steps||[]).flatMap(step=>(step.questions||[]).map(q=>[step.title,q.label,correctAnswer(keys[q.id]),keys[q.id]?.points??'—']));
+  const wrap=node('div');box.append(wrap);table(wrap,['Étape','Question','Corrigé / critères','Points'],steps,'Ce module utilise sa propre interface de correction.');
+  const buttons=node('div');buttons.className='row';box.append(buttons);
+  const assignment=node('button','Gérer l’ouverture');assignment.onclick=()=>{
+    $('availabilityMode').value=portalId(item.id)?'portal':'legacy';$('assignmentSearch').value=item.id;
+    $('availabilityModule').value='';catalog();showTab('catalog');
+    const input=[...$('items').querySelectorAll('[data-mission]')].find(field=>field.value===item.id);
+    if(input){input.checked=true;input.dispatchEvent(new Event('change'));}
+  };buttons.append(assignment);
+  if(!portalId(item.id)){
+    const link=node('a','Voir dans l’Atelier historique');link.href='professeur.html?exercice='+encodeURIComponent(item.id);buttons.append(link);
+  }
+  box.hidden=false;box.scrollIntoView({block:'start'});
+}
+const alertKinds={bulk_insert:['text','IA à vérifier · bloc de texte'],paste_blocked:['paste','Collage bloqué'],blur_long:['browser','Page masquée'],duplicate_window:['browser','Deuxième fenêtre du portail'],focus_lost:['browser','Onglet quitté'],blur:['browser','Page masquée'],focus_gained:['browser','Retour à la page'],return:['browser','Retour à la page']};
+function alerts(){
+  const cls=selectedClass(), filter=$('alertFilter').value;if(!cls)return;
+  const list=(activity.alerts||details.alerts).filter(event=>!filter||alertKinds[event.kind]?.[0]===filter);
+  table($('alerts'),['Élève','Activité','Signal observé','Taille du bloc','Temps masqué','Date'],list.map(a=>[
+    studentName(cls,a.student_id),title(a.mission_id),alertKinds[a.kind]?.[1]||a.kind,a.characters==null?'—':a.characters+' caractères',a.duration_ms==null?'—':Math.round(a.duration_ms/1000)+' s',date(a.at)
+  ]),'Aucune alerte de ce type pour cette classe.');
+}
+function codes(){
+  const cls=selectedClass();if(!cls)return;
+  const known=new Map(activity.codes.map(entry=>[entry.id,entry]));
+  const list=(cls.students||[]).map(pupil=>{
+    const entry=known.get(pupil.id);
+    const status=!entry?'Indisponible':!entry.active?'Inactif':entry.portal_code_expires?'Code actif':'Aucun code actif';
+    const button=node('button',entry?.portal_code_expires?'Remplacer le code':'Créer un code');
+    button.disabled=!entry?.active;
+    button.onclick=()=>replaceCode(pupil,button).catch(reportError);
+    return [pupil.display_name,pupil.identifier,status,date(entry?.portal_code_expires),button];
+  });
+  table($('codeList'),['Élève','Identifiant','Accès portail','Expiration','Action'],list,'Aucun élève dans cette classe.');
+}
+async function replaceCode(pupil,button){
+  if(!confirm('Créer un nouveau code de 120 jours pour '+pupil.display_name+' ? Son ancien code ne pourra plus servir à se connecter.'))return;
+  button.disabled=true;
+  try {
+    const result=await rpc('gatl_platform_teacher_replace_code',{p_student:pupil.id});
+    const box=$('newCode'), value=node('strong',result.code), copy=node('button','Copier le nouveau code');
+    box.replaceChildren(node('p','Nouveau code de '+pupil.display_name+' · valable jusqu’au '+date(result.expires_at)),value,document.createTextNode(' '),copy);
+    copy.onclick=async()=>{try{await navigator.clipboard.writeText(result.code);copy.textContent='Copié';}catch{notice('Sélectionne le code affiché pour le copier manuellement.');}};
+    box.hidden=false;
+    await loadClass(false);
+  } finally {button.disabled=false;}
 }
 const reportsHeader=['Élève','Compétence','Niveau','Origine','Activité','Date','Appréciation'];
 function reportRows(){
@@ -226,21 +419,42 @@ function cpro(){
   $('pupil').replaceChildren(new Option('Toute la classe',''));
   for(const student of cls.students)$('pupil').append(new Option(student.display_name,student.identifier));
   if([...$('pupil').options].some(o=>o.value===previous))$('pupil').value=previous;
+  grades();
   table($('report'),reportsHeader,reportRows());
+}
+function grades(){
+  const pupil=selectedClass()?.students?.find(student=>student.identifier===$('pupil').value);
+  table($('gradesList'),['Élève ou binôme','Exercice','Note','Remise','Copie'],attempts.filter(row=>row.score!=null&&(!pupil||matches(pupil.display_name,row.owner_name))).map(row=>{
+    const button=node('button','Voir la correction');button.onclick=()=>openReview(row);
+    return [row.owner_name||row.owner_label,row.mission_title,noteLabel(row),date(row.submitted_at),button];
+  }),'Aucune note pour cette sélection.');
 }
 async function loadClass(full=true){
   const cls=selectedClass();
   if(!cls)return;
   const requestId=++refreshId;
-  const [detail, copies, scores]=await Promise.all([
-    rpc('gatl_platform_teacher_detail',{p_class:cls.id}),
-    rpc('cel_t_attempts',{p_filter:{class_id:cls.id}}),
-    rpc('cel_t_competence_report',{p_class:cls.id})
-  ]);
-  if(requestId!==refreshId)return;
-  details=detail;attempts=copies.filter(a=>portalId(a.mission_id));competences=scores.filter(e=>portalId(e.mission_id));
-  if(full){catalog();$('review').hidden=true;}
-  tracking();cpro();showTab(currentTab);
+  loadingClass=true;
+  try {
+    const [detail,copiesRead,scores,metrics]=await Promise.all([
+      rpc('gatl_platform_teacher_detail',{p_class:cls.id}),
+      rpc('cel_t_attempts',{p_filter:{class_id:cls.id}}),
+      rpc('cel_t_competence_report',{p_class:cls.id}),
+      rpc('gatl_platform_teacher_activity',{p_class:cls.id})
+    ]);
+    if(requestId!==refreshId)return;
+    const signature=JSON.stringify([detail,copiesRead,scores,metrics]);
+    if(full||signature!==lastLiveSignature){
+      lastLiveSignature=signature;
+      details=detail;attempts=copiesRead;competences=scores;activity=metrics;
+      if(full){catalog();lessons();$('review').hidden=true;$('lesson').hidden=true;$('newCode').hidden=true;$('newCode').replaceChildren();}
+      tracking();copies();codes();alerts();cpro();showTab(currentTab);
+    }
+    $('liveStatus').textContent='Actualisé à '+new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',timeStyle:'medium'}).format(new Date());
+  }finally{if(requestId===refreshId)loadingClass=false;}
+}
+function refreshLive(){
+  if(!token||loadingClass||document.hidden||!['tracking','alertsPane'].includes(currentTab))return;
+  loadClass(false).catch(()=>{$('liveStatus').textContent='Actualisation en attente';});
 }
 async function loadDashboard(){
   await rpc('cel_t_me');
@@ -248,10 +462,14 @@ async function loadDashboard(){
   roster=roster.filter(c=>!c.archived);activities=library.filter(m=>portalId(m.id));
   const moduleMap=await rpc('gatl_platform_teacher_modules');
   activities.forEach(item=>{item.module=moduleMap[item.id]||'Exercices';});
+  const previous=$('classes').value;
   $('classes').replaceChildren(...roster.map(c=>new Option(c.label,c.id)));
+  if(roster.some(item=>item.id===previous))$('classes').value=previous;
   $('login').hidden=true;$('dash').hidden=false;
+  clearInterval(liveTimer);
   if(!roster.length){notice('Aucune classe active n’est associée à ce compte.');return;}
   await loadClass();
+  liveTimer=setInterval(refreshLive,5000);
 }
 async function assign(enabled){
   const ids=[...$('items').querySelectorAll('[data-mission]:checked')].map(input=>input.value);
@@ -260,8 +478,23 @@ async function assign(enabled){
   const [scope,target]=$('target').value.split(':');
   const buttons=[$('open'),$('close')];buttons.forEach(b=>b.disabled=true);
   try{
-    await rpc('gatl_platform_teacher_assign',{p_class:cls.id,p_ids:ids,p_scope:scope,p_target:target,p_enabled:enabled,p_opens:enabled?$('opens').value:null,p_closes:enabled?$('closes').value:null});
-    await loadClass();notice(ids.length+' exercice(s) mis à jour.');
+    if($('availabilityMode').value==='legacy'){
+      let written=0;
+      for(let offset=0;offset<ids.length;offset+=5){
+        const values=await Promise.allSettled(ids.slice(offset,offset+5).map(id=>{
+          const exercise=library.find(item=>item.id===id);
+          const old=cls.assignments.find(item=>item.mission_id===id);
+          return rpc('cel_t_assign',{p_class:cls.id,p_mission:id,p_version:old?.version||exercise.version,p_unlocked:enabled,p_due:old?.due_at||null});
+        }));
+        written+=values.filter(value=>value.status==='fulfilled').length;
+      }
+      roster=(await rpc('cel_t_classes')).filter(c=>!c.archived);
+      await loadClass();
+      notice(written+' / '+ids.length+' exercice(s) mis à jour.');
+    }else{
+      await rpc('gatl_platform_teacher_assign',{p_class:cls.id,p_ids:ids,p_scope:scope,p_target:target,p_enabled:enabled,p_opens:enabled?$('opens').value:null,p_closes:enabled?$('closes').value:null});
+      await loadClass();notice(ids.length+' exercice(s) mis à jour.');
+    }
   }finally{buttons.forEach(b=>b.disabled=false);}
 }
 async function review(summary){
@@ -272,12 +505,16 @@ async function review(summary){
   const answerKey=copy.mission.answer_key||{};
   const answerRows=Object.entries(copy.attempt.answers||{}).map(([id,value])=>{
     const expected=answerKey[id];
-    const hint=expected?.criteria?.join(' · ') || (expected?.value!=null?String(expected.value):expected?.values?.join(' → '));
+    const hint=correctAnswer(expected);
     return [labels.get(id)||id,typeof value==='object'?JSON.stringify(value):value,hint||'Voir le barème de l’activité'];
   });
   const answers=node('div');answers.className='answers';article.append(answers);
   table(answers,['Question','Réponse de l’élève','Corrigé / critères'],answerRows);
   if(summary.status!=='submitted')return;
+  if(!portalId(summary.mission_id)){
+    const link=node('a','Ouvrir la correction détaillée dans l’Atelier historique');
+    link.href='professeur.html?exercice='+encodeURIComponent(summary.mission_id);article.append(link);
+  }
   const form=node('form'), grade=node('input'), comment=node('textarea'), release=node('input');
   grade.type='number';grade.min='0';grade.max='20';grade.step='0.1';
   grade.value=copy.grade?.score??'';
@@ -299,7 +536,13 @@ async function review(summary){
     event.preventDefault();save.disabled=true;
     try{
       const changed=[...selects].filter(([,select])=>select.value).map(([competence,select])=>({competence,level:Number(select.value)}));
-      await rpc('gatl_platform_teacher_review',{p_attempt:summary.id,p_grade:grade.value===''?null:Number(grade.value),p_comment:comment.value,p_release:release.checked,p_levels:changed});
+      const score=grade.value===''?null:Number(grade.value);
+      if(portalId(summary.mission_id)){
+        await rpc('gatl_platform_teacher_review',{p_attempt:summary.id,p_grade:score,p_comment:comment.value,p_release:release.checked,p_levels:changed});
+      }else{
+        if(score!=null)await rpc('cel_t_grade',{p_attempt:summary.id,p_score:score,p_max:20,p_comment:comment.value,p_released:release.checked});
+        if(changed.length)await rpc('cel_t_evaluate',{p_attempt:summary.id,p_evals:changed});
+      }
       await loadClass(false);await review(summary);notice('Correction enregistrée.');
     }catch(error){reportError(error);}finally{save.disabled=false;}
   };
@@ -309,7 +552,18 @@ $('open').onclick=()=>assign(true).catch(reportError);
 $('close').onclick=()=>assign(false).catch(reportError);
 $('classes').onchange=()=>loadClass().catch(reportError);
 $('refresh').onclick=()=>loadClass().catch(reportError);
-$('pupil').onchange=()=>table($('report'),reportsHeader,reportRows());
+$('pupil').onchange=()=>{grades();table($('report'),reportsHeader,reportRows());};
+$('availabilityMode').onchange=()=>{$('assignmentSearch').value='';$('availabilityModule').value='';$('items').replaceChildren();catalog();};
+$('availabilityModule').onchange=updateAssignmentItems;
+$('assignmentSearch').oninput=updateAssignmentItems;
+$('libraryModule').onchange=lessons;
+$('librarySearch').oninput=lessons;
+$('liveMission').onchange=tracking;
+$('liveStudent').oninput=tracking;
+$('copySearch').oninput=copies;
+$('copyFilter').onchange=copies;
+$('alertFilter').onchange=alerts;
+document.addEventListener('visibilitychange',refreshLive);
 $('pdf').onclick=()=>window.print();
 $('csv').onclick=()=>{
   const cell=value=>{let text=String(value??'');if(/^\s*[=+\-@]/.test(text))text="'"+text;return '"'+text.replaceAll('"','""')+'"';};
@@ -321,7 +575,7 @@ $('add').onsubmit=async event=>{
   try{await rpc('gatl_platform_teacher_add',{p_source:$('source').value,p_module:$('module').value});await loadDashboard();notice('Activité ajoutée au catalogue.');}catch(error){reportError(error);}
 };
 function clearSession(){
-  token=null;sessionStorage.removeItem('gatl-plateforme-prof');$('dash').hidden=true;$('login').hidden=false;
+  token=null;teacherSession=null;++refreshId;clearInterval(liveTimer);sessionStorage.removeItem('gatl-plateforme-prof');sessionStorage.removeItem(sharedKey);$('dash').hidden=true;$('login').hidden=false;
 }
 $('logout').onclick=async()=>{try{await request('/auth/v1/logout',{},token);}catch{}clearSession();notice('Session fermée.');};
 $('login').onsubmit=async event=>{
@@ -336,8 +590,7 @@ $('login').onsubmit=async event=>{
       email:String(credentials.get('email')||'').trim(),password:credentials.get('password')
     });
     if(!session.access_token)throw new Error('SESSION_INVALIDE');
-    token=session.access_token;
-    sessionStorage.setItem('gatl-plateforme-prof',token);
+    saveTeacherSession(session);
     authenticated=true;
     loginForm.reset();
     notice('');
