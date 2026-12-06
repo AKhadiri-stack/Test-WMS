@@ -79,6 +79,27 @@ body.claude-layout{margin:0;min-height:100vh;background:linear-gradient(180deg,#
 .teacher-hero h1,.teacher-hero p{color:#fff;margin:0}.teacher-hero p{opacity:.94}.service-links{display:flex;gap:8px;flex-wrap:wrap}.service-links a{color:#fff;border:1px solid #fff9;border-radius:9px;padding:5px 9px;text-decoration:none}
 .section-top{display:flex;justify-content:space-between;align-items:start;gap:10px;flex-wrap:wrap}.section-top h2{margin-top:0}.chip{display:inline-block;background:var(--b50);color:var(--b800);padding:4px 11px;border-radius:99px;font-size:.83rem;font-weight:650}
 .progress-cell{min-width:9rem;font-variant-numeric:tabular-nums}.progress-cell progress{display:block;width:100%;height:.65rem;accent-color:var(--b700)}
+.claude-layout .open-shortcut{background:#ffcf41;color:#0a2f6b;font-weight:750;border-color:#ffcf41}
+.claude-layout #items,.module-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin:16px 0;align-items:start}
+.claude-layout .module-card{margin:0;padding:16px;border:1px solid var(--b100);border-top:5px solid var(--module-accent,#1e88e5);border-radius:14px;background:#fff;box-shadow:0 4px 14px #0d47a116;min-width:0}
+.module-card h3{margin:0 0 4px}.module-card p{margin:5px 0 10px}.module-card .chip{margin-bottom:10px}
+.claude-layout .module-card details{margin:0 0 10px;background:#f4f9ff}
+.module-card summary{padding:1px 0}.module-card ul{margin:.5rem 0 0;padding:0;list-style:none}
+.module-card li{padding:5px 0;border-top:1px solid #dce9f7}.module-card li:first-child{border-top:0}
+.module-card li button{margin:2px 0;text-align:left;background:#fff;color:var(--b800);box-shadow:none;padding:4px 2px}
+.module-card li button:hover:not(:disabled){background:var(--b50)}
+.module-card .row{gap:7px;align-items:stretch}.module-card .row button{font-size:.84rem;padding:7px 10px}
+.module-card label.select-module{display:flex;gap:.45rem;align-items:center;margin:.55rem 0}
+.module-card .availability-badge{font-size:.76rem;color:#395b77;margin-inline-start:auto;white-space:nowrap}
+.batch-actions{margin-top:12px}
+.dash-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:12px 0}
+.claude-layout .dash-overview button{background:#fff;color:var(--b900);border:1px solid #cfe2f5;border-radius:12px;box-shadow:0 4px 12px #0d47a116;text-align:left;padding:10px 12px}
+.claude-layout .dash-overview button:hover:not(:disabled){background:var(--b50)}
+.dash-overview strong{display:block;color:var(--b700);font-size:1.55rem;font-variant-numeric:tabular-nums;line-height:1.2}
+.dash-overview span{display:block;font-size:.81rem;margin-top:3px}
+#dash .nav-open{font-weight:750}
+
+
 #dash nav{position:sticky;top:66px;z-index:4;padding:8px;background:#f4f9ffed;border-radius:14px;box-shadow:0 3px 12px #0d47a115}
 #items label[hidden],#dash [hidden]{display:none!important}.claude-layout #items input[type=checkbox]{accent-color:var(--b700)}
 #lesson:not([hidden]){margin-top:14px;padding:14px;border:1px solid var(--b100);border-radius:12px;background:#f4f9ff}
@@ -114,21 +135,21 @@ body.claude-layout{margin:0;min-height:100vh;background:linear-gradient(180deg,#
 <button disabled>Se connecter</button></form>
 </div>
 <div id="dash" hidden>
-<div class="teacher-hero"><div><h1>Tableau de bord professeur</h1><p>Activités, classes et suivi des élèves</p></div><div class="service-links no-print"><a href="professeur.html">Atelier historique</a><a href="demo-chateau-3d/entrepot.html#!prof.html">Espace 3D existant</a></div></div>
+<div class="teacher-hero"><div><h1>Tableau de bord professeur</h1><p>Activités, classes et suivi des élèves</p></div><div class="service-links no-print"><a class="open-shortcut" id="openShortcut" href="#ouvertures">Ouvrir / fermer les exercices</a><a href="professeur.html">Atelier historique</a><a href="demo-chateau-3d/entrepot.html#!prof.html">Espace 3D existant</a></div></div>
 <div class="row no-print"><label>Classe <select id="classes"></select></label><button id="refresh" type="button" class="secondary">Actualiser</button><button id="logout" type="button" class="secondary">Se déconnecter</button></div>
+<div class="dash-overview no-print" id="dashOverview" aria-label="Chiffres clés de la classe"></div>
 <nav id="tabs" aria-label="Espace professeur"></nav>
 <section id="catalog" class="card" hidden>
 <h2>Ouvrir ou fermer des exercices</h2>
 <div class="row">
 <label>Catalogue <select id="availabilityMode"><option value="portal">Portail élèves unique</option><option value="legacy">Activités historiques</option></select></label>
-<label>Module <select id="availabilityModule"></select></label>
 <label>Destinataires <select id="target"></select></label>
 <label>Ouverture, heure de Paris <input id="opens" type="datetime-local"></label>
 <label>Fermeture, heure de Paris <input id="closes" type="datetime-local"></label>
 </div>
-<p id="assignmentHelp" class="subtle"></p><label>Rechercher un exercice <input id="assignmentSearch" type="search" placeholder="Titre, thème ou référence"></label>
+<p id="assignmentHelp" class="subtle"></p><label>Rechercher un module ou un exercice <input id="assignmentSearch" type="search" placeholder="Titre, thème ou référence"></label>
 <div id="items"></div>
-<div class="row"><button id="open" type="button">Ouvrir la sélection</button><button id="close" type="button" class="close">Fermer la sélection</button></div>
+<div class="row batch-actions"><button id="open" type="button">Ouvrir les exercices cochés</button><button id="close" type="button" class="close">Fermer les exercices cochés</button></div>
 <h3>Ouvertures enregistrées</h3><div id="assignments"></div>
 <details><summary>Ajouter au catalogue une activité déjà publiée dans la bibliothèque</summary>
 <form id="add"><label>Activité existante <select id="source" required></select></label><label>Nom du module <input id="module" maxlength="80" required></label><button>Ajouter</button></form></details>
@@ -136,7 +157,7 @@ body.claude-layout{margin:0;min-height:100vh;background:linear-gradient(180deg,#
 <section id="tracking" class="card" hidden>
 <div class="section-top"><div><h2>Suivi en direct</h2><p id="liveSummary" class="subtle"></p></div><span id="liveStatus" class="chip">Actualisation toutes les 5 s</span></div>
 <div class="row"><label>Élève ou binôme <input type="search" id="liveStudent" placeholder="Nom de l’élève"></label><label>Exercice <select id="liveMission"></select></label></div>
-<div id="liveProgress"></div><h3>Consultations du portail</h3><div id="visits"></div>
+<div id="liveProgress"></div><h3>Consultations du portail</h3><div id="visits"></div><h3>Parcours WMS 3D</h3><div id="wmsLive"></div>
 </section>
 <section id="copies" class="card" hidden>
 <h2>Copies et corrections</h2>
@@ -145,7 +166,7 @@ body.claude-layout{margin:0;min-height:100vh;background:linear-gradient(180deg,#
 </section>
 <section id="libraryPane" class="card" hidden>
 <h2>Modules et exercices</h2>
-<div class="row"><label>Module <select id="libraryModule"></select></label><label>Rechercher un exercice <input id="librarySearch" type="search"></label></div>
+<label>Rechercher un module ou un exercice <input id="librarySearch" type="search"></label>
 <div id="libraryList"></div><article id="lesson" hidden></article>
 </section>
 <section id="codes" class="card" hidden>
@@ -181,8 +202,8 @@ let teacherSession;
 try { teacherSession=JSON.parse(sessionStorage.getItem(sharedKey)||'null'); } catch {}
 let token=teacherSession?.access_token||sessionStorage.getItem('gatl-plateforme-prof');
 let refreshSession;
-let roster=[],library=[],activities=[],details={},attempts=[],competences=[],activity={progress:[],codes:[],alerts:[]};
-let currentTab='tracking',refreshId=0,liveTimer,loadingClass=false,lastLiveSignature='';
+let roster=[],library=[],activities=[],details={},attempts=[],competences=[],wmsRuns=[],activity={progress:[],codes:[],alerts:[]};
+let currentTab=location.hash==='#ouvertures'?'catalog':'tracking',refreshId=0,liveTimer,loadingClass=false,lastLiveSignature='';
 const panes=[['tracking','Suivi en direct'],['libraryPane','Modules et exercices'],['catalog','Ouvrir / fermer'],['copies','Copies et corrections'],['codes','Codes élèves'],['alertsPane','Alertes'],['cpro','Notes et compétences']];
 async function request(path,data,authorization){
   const headers={apikey:key,'Content-Type':'application/json'};
@@ -210,7 +231,13 @@ const portalId=id=>typeof id==='string'&&id.startsWith('PORT-');
 const title=id=>library.find(x=>x.id===id)?.title||id;
 const legacyGroup=item=>item.id.startsWith('CEL-LOG-')?'Dossiers de logistique historiques':
   item.id.startsWith('CMD150-')?'Parcours Commande 150':item.id.startsWith('CAP-')?'Relation clientèle · CAP':item.service||'Autres activités';
-const moduleName=item=>portalId(item.id)?item.module||'Portail élèves':legacyGroup(item);
+const moduleName=item=>portalId(item.id)?item.module||(item.id.startsWith('PORT-WMS-')?'WMS · Château d’Épluches 3D':'Portail élèves'):legacyGroup(item);
+const wmsModule='WMS · Château d’Épluches 3D';
+const pendingWms=[{"id":"PORT-WMS-CONDUITE-1","title":"Conduite à vide","service":"Simulation 3D","summary":"Parcours balisé, arrêt au passage piéton, marche arrière jusqu’au repère, stationnement.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-CONDUITE-2","title":"Conduite en charge","service":"Simulation 3D","summary":"Le même parcours avec une palette sur les fourches : charge basse, vitesse adaptée.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-ENGIN-1","title":"Dépose au sol au chariot frontal","service":"Simulation 3D","summary":"Identifier la palette au quai, la prendre et la déposer dans la zone de stockage au sol demandée.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-ENGIN-2","title":"Rangement en rack au chariot frontal","service":"Simulation 3D","summary":"Ranger la palette au niveau 1 de l’adresse WMS, sans toucher la lisse.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-ENGIN-3","title":"Rangement en hauteur au chariot rétractable","service":"Simulation 3D","summary":"Avancer le mât, ranger au niveau 2 puis rétracter avant de repartir.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-PIED-1","title":"Rangement à pied d’un carton","service":"Simulation 3D","summary":"Scanner la référence, trouver l’adresse, déposer sur l’emplacement bas et confirmer le mouvement.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-DEFI-RISQUES","title":"Chasse aux risques","service":"Simulation 3D","summary":"Repérer trois situations dangereuses et proposer une mesure de prévention.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-DEFI-INVENTAIRE","title":"Inventaire surprise","service":"Simulation 3D","summary":"Compter le stock physique, le rapprocher du WMS et expliquer l’écart.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-DEFI-COMMANDE","title":"Commande à sauver","service":"Simulation 3D","summary":"Palette bloquée, article manquant : décider quoi expédier, corriger le document, prévenir.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-BONUS-RECEPTION","title":"Réception express","service":"Simulation 3D","summary":"Un camion est à quai : contrôler les colis avec le bon de livraison et émettre les réserves.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-BONUS-CHARGEMENT","title":"Chargement de tournée","service":"Simulation 3D","summary":"Charger les palettes d’une tournée dans le bon ordre : la dernière livrée entre la première.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-BONUS-OEIL","title":"L’œil du cariste","service":"Simulation 3D","summary":"Depuis le poste de conduite, signaler chaque danger dès qu’il apparaît.","module":"WMS · Château d’Épluches 3D","version":1}];
+const wmsTeacherUrl='demo-chateau-3d/entrepot-v34-portail.html#!prof.html';
+const isWms=id=>String(id).startsWith('PORT-WMS-');
+const accents=['#1e88e5','#12786f','#bd6017','#69439d'];
+const selectedAssignments=new Set();
 const norm=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const matches=(search,...values)=>norm(values.join(' ')).includes(norm(search).trim());
 const noteLabel=row=>row.score==null?'—':row.score+' / '+(row.max??20)+(row.released?' · Publiée':' · À publier');
@@ -232,7 +259,7 @@ function showTab(id){
   for(const button of $('tabs').children)button.setAttribute('aria-pressed',String(button.dataset.pane===id));
 }
 for(const [id,label] of panes){
-  const button=node('button',label);button.dataset.pane=id;button.type='button';
+  const button=node('button',label);button.dataset.pane=id;button.type='button';if(id==='catalog')button.classList.add('nav-open');
   button.onclick=()=>{showTab(id);if(id==='tracking'||id==='alertsPane')refreshLive();};
   $('tabs').append(button);
 }
@@ -240,40 +267,79 @@ function options(select,optionsList,placeholder,preferred=select.value){
   select.replaceChildren(new Option(placeholder,''),...optionsList.map(([label,value])=>new Option(label,value)));
   if([...select.options].some(option=>option.value===preferred))select.value=preferred;
 }
-function moduleOptions(select,items){
-  const names=[...new Set(items.map(moduleName))].sort((a,b)=>a.localeCompare(b,'fr'));
-  options(select,names.map(name=>[name,name]),'Tous les modules');
-}
 function selectedItems(){
   const isLegacy=$('availabilityMode').value==='legacy';
   return library.filter(item=>portalId(item.id)!==isLegacy);
 }
-function updateAssignmentItems(){
-  const moduleSelect=$('availabilityModule');
-  const chosen=moduleSelect.value;
-  const items=selectedItems();
-  moduleOptions(moduleSelect,items);
-  if([...moduleSelect.options].some(x=>x.value===chosen))moduleSelect.value=chosen;
-  const term=$('assignmentSearch').value, module=moduleSelect.value;
-  const previous=new Set([...$('items').querySelectorAll('[data-mission]:checked')].map(input=>input.value));
-  $('items').replaceChildren();
-  const grouped=new Map();
-  for(const item of items.filter(x=>(!module||moduleName(x)===module)&&matches(term,x.title,x.id,x.service))){
-    const label=moduleName(item);if(!grouped.has(label))grouped.set(label,[]);grouped.get(label).push(item);
+function groupedModules(items,term){
+  const groups=new Map();
+  for(const item of items){
+    const name=moduleName(item);
+    if(!matches(term,item.title,item.id,item.service,name))continue;
+    if(!groups.has(name))groups.set(name,[]);
+    groups.get(name).push(item);
   }
-  for(const [name,itemsInGroup] of grouped){
-    const set=node('fieldset');set.append(node('legend',name));
-    const all=node('input');all.type='checkbox';const label=node('label');label.append(all,term?' Tout sélectionner dans les résultats':' Tout le module');set.append(label);
-    const checks=itemsInGroup.map(item=>{
-      const check=node('input');check.type='checkbox';check.value=item.id;check.dataset.mission='true';check.checked=previous.has(item.id);
-      const row=node('label');row.append(check,item.title);set.append(row);return check;
+  return groups;
+}
+function moduleCard(name,count,index){
+  const box=node('article');box.className='module-card';
+  box.style.setProperty('--module-accent',accents[index%accents.length]);
+  const countTag=node('span',count+' exercice'+(count===1?'':'s'));countTag.className='chip';
+  box.append(node('h3',name),countTag);return box;
+}
+function updateAssignmentItems(){
+  const items=selectedItems(),term=$('assignmentSearch').value,cls=selectedClass(), legacy=$('availabilityMode').value==='legacy';
+  const wmsAvailable=library.some(item=>isWms(item.id));
+  const groups=groupedModules(!legacy&&!wmsAvailable?items.concat(pendingWms):items,term);
+  const target=$('target').value.split(':');
+  const scopeRules=new Map((legacy?(cls.assignments||[]):details.assignments.filter(a=>a.scope===target[0]&&a.target===target[1])).map(a=>[a.mission_id,a]));
+  $('items').replaceChildren();
+  let index=0;
+  for(const [name,group] of groups){
+    const article=moduleCard(name,group.length,index++);
+    const unavailable=name===wmsModule&&!wmsAvailable;
+    const all=node('input');all.type='checkbox';all.disabled=unavailable;
+    const label=node('label');label.className='select-module';label.append(all,term?' Sélectionner les exercices affichés':' Tout le module');
+    article.append(label);
+    const list=node('details');list.open=groups.size===1||group.length<=12;
+    list.append(node('summary','Exercices'));
+    const checks=group.map(item=>{
+      const check=node('input');check.type='checkbox';check.value=item.id;check.dataset.mission='true';check.checked=selectedAssignments.has(item.id);check.disabled=unavailable;
+      const row=node('label');row.append(check,item.title);
+      const rule=scopeRules.get(item.id);
+      if(rule){
+        const badge=node('span',(legacy?rule.unlocked:rule.enabled)?'Ouverture':'Fermeture');badge.className='availability-badge';row.append(badge);
+      }
+      list.append(row);return check;
     });
     const sync=()=>{all.checked=checks.every(input=>input.checked);all.indeterminate=!all.checked&&checks.some(input=>input.checked);};
-    all.onchange=()=>{checks.forEach(check=>{check.checked=all.checked;});sync();};
-    for(const check of checks)check.onchange=sync;
-    sync();$('items').append(set);
+    all.onchange=()=>{
+      for(const check of checks){
+        check.checked=all.checked;
+        if(check.checked)selectedAssignments.add(check.value);else selectedAssignments.delete(check.value);
+      }
+      sync();
+    };
+    for(const check of checks)check.onchange=()=>{
+      if(check.checked)selectedAssignments.add(check.value);else selectedAssignments.delete(check.value);
+      sync();
+    };
+    sync();article.append(list);
+    const actions=node('div');actions.className='row';
+    const groupIds=group.map(item=>item.id);
+    if(name===wmsModule&&!unavailable)article.append(node('p','Certains exercices demandent de valider un parcours précédent.'));
+    for(const [labelText,enabled] of [['Ouvrir le module',true],['Fermer le module',false]]){
+      const button=node('button',term?(enabled?'Ouvrir les résultats':'Fermer les résultats'):labelText);
+      button.type='button';button.disabled=unavailable;
+      if(!enabled)button.className='close';
+      button.onclick=()=>assign(enabled,groupIds).catch(reportError);actions.append(button);
+    }
+    if(unavailable){
+      article.append(node('p','Accès élèves en préparation.'));const link=node('a','Ouvrir le WMS professeur');link.href=wmsTeacherUrl;article.append(link);
+    }
+    article.append(actions);$('items').append(article);
   }
-  if(!grouped.size)$('items').append(node('p','Aucun exercice correspondant.'));
+  if(!groups.size)$('items').append(node('p','Aucun module ou exercice correspondant.'));
 }
 function catalog(){
   const cls=selectedClass();if(!cls)return;
@@ -313,7 +379,7 @@ function progressCell(row,counts){
 }
 function tracking(){
   const cls=selectedClass();if(!cls)return;
-  const ids=[...new Set(attempts.map(row=>row.mission_id))];
+  const ids=[...new Set([...attempts.map(row=>row.mission_id), ...wmsRuns.map(row=>'PORT-WMS-'+row.activity_id)])];
   options($('liveMission'),ids.map(id=>[title(id),id]),'Tous les exercices');
   const progressById=new Map(activity.progress.map(row=>[row.id,row]));
   const search=$('liveStudent').value, mission=$('liveMission').value;
@@ -325,6 +391,7 @@ function tracking(){
     return [row.owner_name||row.owner_label,row.mission_title,progressCell(row,progressById.get(row.id)),row.status==='submitted'?'Remis':'En cours',date(row.updated_at),button];
   }),'Aucune activité pour cette sélection.');
   table($('visits'),['Élève','Activité','Consultations','Dernière ouverture'],details.visits.filter(v=>(!mission||v.mission_id===mission)&&matches(search,studentName(cls,v.student_id))).map(v=>[studentName(cls,v.student_id),title(v.mission_id),v.views,date(v.last_at)]),'Aucune consultation du nouveau portail pour cette sélection.');
+  table($('wmsLive'),['Élève','Exercice 3D','État','Résultat','Dernière activité'],wmsRuns.filter(run=>matches(search,run.display_name)&&(!mission||'PORT-WMS-'+run.activity_id===mission)).map(run=>[run.display_name,title('PORT-WMS-'+run.activity_id),run.status==='submitted'?'Remis':'En cours',run.score==null?'—':run.score+' / '+run.max,date(run.submitted_at||run.started_at)]),'Aucune partie 3D pour cette sélection.');
 }
 function copies(){
   const term=$('copySearch').value,state=$('copyFilter').value;
@@ -336,14 +403,54 @@ function copies(){
   }),'Aucune copie pour cette sélection.');
 }
 function openReview(row){showTab('copies');review(row).catch(reportError);}
+function overview(){
+  const cls=selectedClass();if(!cls)return;
+  const openRules=new Set([...details.assignments.filter(rule=>rule.enabled).map(rule=>rule.mission_id),...(cls.assignments||[]).filter(rule=>rule.unlocked).map(rule=>rule.mission_id)]);
+  const alertsCount=(activity.alerts||details.alerts||[]).filter(item=>['paste_blocked','bulk_insert','blur_long','duplicate_window','focus_lost','blur'].includes(item.kind)).length;
+  const blocks=[
+    ['Exercices avec une ouverture',openRules.size,'catalog'],
+    ['Élèves avec un code actif',activity.codes.filter(entry=>entry.active&&entry.portal_code_expires).length,'codes'],
+    ['Copies rendues',attempts.filter(row=>row.status==='submitted').length,'copies'],
+    ['Notes enregistrées',attempts.filter(row=>row.score!=null).length,'cpro'],
+    ['Signaux à consulter',alertsCount,'alertsPane']
+  ];
+  const row=$('dashOverview');row.replaceChildren();
+  for(const [label,value,pane] of blocks){
+    const button=node('button');button.type='button';button.append(node('strong',value),node('span',label));
+    button.onclick=()=>showTab(pane);row.append(button);
+  }
+}
 function lessons(){
-  moduleOptions($('libraryModule'),library);
-  const module=$('libraryModule').value, term=$('librarySearch').value;
-  table($('libraryList'),['Module','Exercice','Compétences','Dossier'],library.filter(item=>(!module||moduleName(item)===module)&&matches(term,item.title,item.id,item.service)).map(item=>{
-    const button=node('button','Ouvrir le dossier');
-    button.onclick=()=>lesson(item).catch(reportError);
-    return [moduleName(item),item.title,(item.competences||[]).join(' · ')||'—',button];
-  }),'Aucun exercice correspondant.');
+  const wmsAvailable=library.some(item=>isWms(item.id));
+  const term=$('librarySearch').value;
+  const cards=$('libraryList');
+  cards.className='module-grid';
+  cards.replaceChildren();
+  const groups=groupedModules(wmsAvailable?library:library.concat(pendingWms),term);
+  let index=0;
+  for(const [name,group] of groups){
+    const article=moduleCard(name,group.length,index++);
+    const menu=node('details');menu.open=Boolean(term)||name===wmsModule;
+    menu.append(node('summary','Voir les exercices'));
+    const list=node('ul');
+    for(const item of group){
+      const row=node('li');
+      if(!wmsAvailable&&isWms(item.id))row.append(item.title);
+      else {
+        const button=node('button',item.title);button.onclick=()=>lesson(item).catch(reportError);row.append(button);
+      }
+      list.append(row);
+    }
+    menu.append(list);article.append(menu);
+    const action=node('button',!wmsAvailable&&name===wmsModule?'Ouvrir le WMS professeur':'Gérer les ouvertures');
+    action.onclick=()=>{
+      if(!wmsAvailable&&name===wmsModule){location.href=wmsTeacherUrl;return;}
+      $('availabilityMode').value=portalId(group[0].id)?'portal':'legacy';
+      $('assignmentSearch').value=name;selectedAssignments.clear();catalog();showTab('catalog');
+    };
+    article.append(action);cards.append(article);
+  }
+  if(!groups.size)cards.append(node('p','Aucun module ou exercice correspondant.'));
 }
 function correctAnswer(key){
   if(!key)return '—';
@@ -361,14 +468,17 @@ async function lesson(item){
   const box=$('lesson');
   box.replaceChildren(node('h3',item.title),node('p',data.summary||''));
   const keys=version.answer_key||{};
+  if(isWms(item.id)){
+    const link=node('a','Ouvrir les parcours et les scores dans l’espace professeur 3D');link.href=wmsTeacherUrl;
+    box.append(node('p','Barème · '+data.gamePoints+' points'),link);
+    if(data.requires?.length)box.append(node('p','Prérequis · '+data.requires.map(id=>title('PORT-WMS-'+id)).join(', ')));
+  }
   const steps=(data.steps||[]).flatMap(step=>(step.questions||[]).map(q=>[step.title,q.label,correctAnswer(keys[q.id]),keys[q.id]?.points??'—']));
   const wrap=node('div');box.append(wrap);table(wrap,['Étape','Question','Corrigé / critères','Points'],steps,'Ce module utilise sa propre interface de correction.');
   const buttons=node('div');buttons.className='row';box.append(buttons);
   const assignment=node('button','Gérer l’ouverture');assignment.onclick=()=>{
     $('availabilityMode').value=portalId(item.id)?'portal':'legacy';$('assignmentSearch').value=item.id;
-    $('availabilityModule').value='';catalog();showTab('catalog');
-    const input=[...$('items').querySelectorAll('[data-mission]')].find(field=>field.value===item.id);
-    if(input){input.checked=true;input.dispatchEvent(new Event('change'));}
+    selectedAssignments.clear();selectedAssignments.add(item.id);catalog();showTab('catalog');
   };buttons.append(assignment);
   if(!portalId(item.id)){
     const link=node('a','Voir dans l’Atelier historique');link.href='professeur.html?exercice='+encodeURIComponent(item.id);buttons.append(link);
@@ -435,19 +545,20 @@ async function loadClass(full=true){
   const requestId=++refreshId;
   loadingClass=true;
   try {
-    const [detail,copiesRead,scores,metrics]=await Promise.all([
+    const [detail,copiesRead,scores,metrics,games]=await Promise.all([
       rpc('gatl_platform_teacher_detail',{p_class:cls.id}),
       rpc('cel_t_attempts',{p_filter:{class_id:cls.id}}),
       rpc('cel_t_competence_report',{p_class:cls.id}),
-      rpc('gatl_platform_teacher_activity',{p_class:cls.id})
+      rpc('gatl_platform_teacher_activity',{p_class:cls.id}),
+      library.some(item=>isWms(item.id))?rpc('cel_t_game_runs',{p_class:cls.id,p_student:null}).catch(()=>[]):[]
     ]);
     if(requestId!==refreshId)return;
-    const signature=JSON.stringify([detail,copiesRead,scores,metrics]);
+    const signature=JSON.stringify([detail,copiesRead,scores,metrics,games]);
     if(full||signature!==lastLiveSignature){
       lastLiveSignature=signature;
-      details=detail;attempts=copiesRead;competences=scores;activity=metrics;
+      details=detail;attempts=copiesRead;competences=scores;activity=metrics;wmsRuns=games;
       if(full){catalog();lessons();$('review').hidden=true;$('lesson').hidden=true;$('newCode').hidden=true;$('newCode').replaceChildren();}
-      tracking();copies();codes();alerts();cpro();showTab(currentTab);
+      tracking();copies();codes();alerts();cpro();overview();showTab(currentTab);
     }
     $('liveStatus').textContent='Actualisé à '+new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',timeStyle:'medium'}).format(new Date());
   }finally{if(requestId===refreshId)loadingClass=false;}
@@ -471,12 +582,11 @@ async function loadDashboard(){
   await loadClass();
   liveTimer=setInterval(refreshLive,5000);
 }
-async function assign(enabled){
-  const ids=[...$('items').querySelectorAll('[data-mission]:checked')].map(input=>input.value);
+async function assign(enabled,ids=[...selectedAssignments]){
   const cls=selectedClass();
   if(!ids.length||!cls){notice('Sélectionne les exercices et les destinataires.');return;}
   const [scope,target]=$('target').value.split(':');
-  const buttons=[$('open'),$('close')];buttons.forEach(b=>b.disabled=true);
+  const buttons=[$('open'),$('close'),...$('items').querySelectorAll('button:not(:disabled)')];buttons.forEach(b=>b.disabled=true);
   try{
     if($('availabilityMode').value==='legacy'){
       let written=0;
@@ -488,12 +598,12 @@ async function assign(enabled){
         }));
         written+=values.filter(value=>value.status==='fulfilled').length;
       }
-      roster=(await rpc('cel_t_classes')).filter(c=>!c.archived);
+      selectedAssignments.clear();roster=(await rpc('cel_t_classes')).filter(c=>!c.archived);
       await loadClass();
       notice(written+' / '+ids.length+' exercice(s) mis à jour.');
     }else{
       await rpc('gatl_platform_teacher_assign',{p_class:cls.id,p_ids:ids,p_scope:scope,p_target:target,p_enabled:enabled,p_opens:enabled?$('opens').value:null,p_closes:enabled?$('closes').value:null});
-      await loadClass();notice(ids.length+' exercice(s) mis à jour.');
+      selectedAssignments.clear();await loadClass();notice(ids.length+' exercice(s) mis à jour.');
     }
   }finally{buttons.forEach(b=>b.disabled=false);}
 }
@@ -550,13 +660,13 @@ async function review(summary){
 }
 $('open').onclick=()=>assign(true).catch(reportError);
 $('close').onclick=()=>assign(false).catch(reportError);
-$('classes').onchange=()=>loadClass().catch(reportError);
+$('classes').onchange=()=>{selectedAssignments.clear();loadClass().catch(reportError);};
 $('refresh').onclick=()=>loadClass().catch(reportError);
 $('pupil').onchange=()=>{grades();table($('report'),reportsHeader,reportRows());};
-$('availabilityMode').onchange=()=>{$('assignmentSearch').value='';$('availabilityModule').value='';$('items').replaceChildren();catalog();};
-$('availabilityModule').onchange=updateAssignmentItems;
+$('availabilityMode').onchange=()=>{$('assignmentSearch').value='';selectedAssignments.clear();catalog();};
+$('target').onchange=updateAssignmentItems;
+$('openShortcut').onclick=()=>showTab('catalog');
 $('assignmentSearch').oninput=updateAssignmentItems;
-$('libraryModule').onchange=lessons;
 $('librarySearch').oninput=lessons;
 $('liveMission').onchange=tracking;
 $('liveStudent').oninput=tracking;
