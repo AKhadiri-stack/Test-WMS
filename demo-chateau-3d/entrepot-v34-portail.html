@@ -55,8 +55,14 @@
     // Le professeur connecté n'est pas soumis aux horaires élèves (le serveur reste seul juge pour les données élèves).
     let teacherSession = false; try { teacherSession = !!(sessionStorage.getItem("cel:teacher") || sessionStorage.getItem("cel:demo:teacher")); } catch {}
     const guard = studentPage && hosted && !teacherSession ? '<script src="' + new URL('../horaires-eleves.js', base).href + '"></' + 'script>' : '';
+    const clockTag="\u003ctime id=\"portal-v34-clock\" title=\"Date et heure de Paris\">\u003c/time>";
+    const clockScript="\u003cscript>(()=>{const time=document.getElementById('portal-v34-clock');if(!time)return;const format=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'medium'});const tick=()=>{const now=new Date();time.dateTime=now.toISOString();time.textContent=format.format(now)+' · Paris';};tick();setInterval(tick,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});})();\u003c/script>";
+    const clockStyle="\u003cstyle>.portal-v34-clockbar{padding:4px 12px;text-align:right;background:#0f2a44;color:#fff;font-size:.8rem}#portal-v34-clock{font-variant-numeric:tabular-nums}.sim3d #portal-v34-clock{display:block;text-align:center}@media print{.portal-v34-clockbar{display:none}}\u003c/style>";
+    const clockEntry=entry.includes('class="sim3d"')
+      ? entry.replace(/(<div class="sim3d">)([^<]*)(<\/div>)/,(_,begin,content,end)=>begin+content+clockTag+end)
+      : entry.replace(/(<body\b[^>]*>)/i,'$1<div class="portal-v34-clockbar">'+clockTag+'</div>');
     document.open();
-    document.write(entry.replace(/<head\b[^>]*>/i, head => head + guard + importMap));
+    document.write(clockEntry.replace(/<head\b[^>]*>/i,head=>head+guard+importMap+clockStyle).replace(/<\/body>/i,clockScript+'</body>'));
     const rewriteLinks = () => {
       for (const link of document.querySelectorAll("a[href]")) {
         const href = link.getAttribute("href");
