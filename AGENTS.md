@@ -24,6 +24,16 @@ Applique ces consignes à chaque nouveau TP HTML destiné à être utilisé par 
 - **Recette avant diffusion.** Depuis les URLs qui seront envoyées, utilise un code fictif par rôle et un compte professeur de test. Saisis une réponse partielle, vérifie qu’elle arrive côté professeur avant validation, recharge la page et vérifie la reprise. Simule une coupure puis une reconnexion. Teste le collage autorisé du code, le collage bloqué dans une réponse et l’alerte sur ajout soudain sans événement de collage. Termine l’exercice, retrouve la copie par code, saisis une note, modifie-la puis recharge l’espace professeur et vérifie la valeur enregistrée. Pour Achat-Vente, vérifie aussi la transmission dans les deux sens et l’attribution à la bonne équipe. Consigne les résultats avant de diffuser les liens.
 - **Seconde vérification.** Gemini peut relire le scénario de recette ou un cas fictif anonymisé. La validation de l’édition, de l’enregistrement et de la réception exige un essai réel dans le navigateur et dans Supabase.
 
+## Règle permanente pour les exercices élèves
+
+Appliquer cette règle à chaque création ou révision d’exercice élève, en HTML, en ligne, imprimable ou dans un autre format. Prendre comme références la mise en page de `eco-droit-contrat-institutions.html` et le parcours de `tp-stock-disponible.html`.
+
+- Commencer par une situation professionnelle courte et donner une mission claire. Varier les interactions avec des calculs, des mises en ordre, des décisions justifiées et des réponses rédigées. Prévoir des indices, une progression visible et des retours utiles.
+- Préparer une courte vidéo descriptive pour présenter le contexte et la mission. Produire le brief avec NotebookLM lorsque l’accès est disponible. Donner des sous-titres ou un script lisible et tester la lecture dans le format destiné aux élèves.
+- Soigner la présentation avec la palette bleu nuit et orange, des logos de l’univers pédagogique, des illustrations et des schémas qui aident à lire les documents. Prévoir des animations discrètes et respecter la préférence de réduction des mouvements.
+- Joindre les pièces professionnelles nécessaires, par exemple un bon de livraison ou un relevé de stock. Identifier les documents fictifs comme pédagogiques. Ajouter, quand c’est utile, une référence institutionnelle vérifiée et datée. Utiliser Canva pour préparer les pièces pédagogiques et Qwen pour explorer des visuels ou schémas, puis vérifier les données et le contenu avant intégration.
+- L’aperçu professeur affiche le même exercice et les mêmes médias que l’espace élève. Vérifier séparément l’ouverture des copies et des corrigés. Si un outil, un média ou un essai est indisponible, proposer un équivalent utilisable et signaler précisément la différence à Alix.
+
 ## Mise en page à conserver
 
 La page `eco-droit-contrat-institutions.html` est la référence visuelle. Pour tout nouveau support, partir de son HTML et de son CSS. Pour une mise à jour, conserver la structure et les styles de la page existante en les comparant à cette référence. Reprendre le menu latéral bleu nuit, les accents orange, la hiérarchie des titres, les cartes d’activité, les pictogrammes et les schémas intégrés. Ajouter les nouveaux exercices, lecteurs et espaces Élève et Professeur dans cette même structure et avec les mêmes composants visuels.
