@@ -116,6 +116,7 @@ body.claude-layout{margin:0;min-height:100vh;background:linear-gradient(180deg,#
 #lesson:not([hidden]){margin-top:14px;padding:14px;border:1px solid var(--b100);border-radius:12px;background:#f4f9ff}
 @media(max-width:740px){#dash nav{position:static}}@media print{.teacher-hero{background:none!important;color:#111!important;box-shadow:none!important;padding:0!important}.teacher-hero h1,.teacher-hero p{color:#111!important}}
 </style>
+<style>.v34-inventory{margin-top:12px}.v34-inventory details{margin:8px 0}.v34-inventory .v34-kind{display:block;color:#395b77;font-size:.81rem}.module-card .v34-inventory label{margin:0}.v34-inventory a{display:inline-block;margin-top:8px}</style>
 </head>
 <body class="claude-layout">
 <header><div class="claude-top"><a class="claude-brand" href="plateforme-professeur.html"><svg viewBox="0 0 120 120" class="logo" aria-label="Logo Château d'Épluches Logistique">
@@ -248,29 +249,61 @@ const legacyGroup=item=>item.id.startsWith('CEL-LOG-')?'Dossiers de logistique h
   item.id.startsWith('CMD150-')?'Parcours Commande 150':item.id.startsWith('CAP-')?'Relation clientèle · CAP':item.service||'Autres activités';
 const moduleName=item=>portalId(item.id)?item.module||(item.id.startsWith('PORT-WMS-')?'WMS · Château d’Épluches 3D':'Portail élèves'):legacyGroup(item);
 const wmsModule='WMS · Château d’Épluches 3D';
-const carnetIds=['CMD150-01','CMD150-02','CMD150-03','CMD150-04','CMD150-05','CMD150-06','CMD150-07','CMD150-08','CMD150-09','RH-ACCUEIL-01','ECO-CONTRAT-01','LOG-INV-01'];
-function carnetSection(forAssignment){
-  const lessons=carnetIds.map(id=>library.find(item=>item.id===id)).filter(Boolean);
-  const section=node('details');
-  const list=node('ul');
-  section.append(node('summary','Missions du carnet de stage · '+lessons.length),node('p',forAssignment
-    ? 'Ces missions utilisent les règles d’ouverture historiques, par classe.'
-    : 'Ces missions font partie du V34. Le carnet contient aussi des activités à découvrir en jeu.'));
-  for(const item of lessons){
-    const row=node('li'),button=node('button',item.title);
-    button.type='button';
-    button.onclick=()=>{
-      if(!forAssignment){lesson(item).catch(reportError);return;}
-      $('availabilityMode').value='legacy';
-      $('assignmentSearch').value=item.id;
-      selectedAssignments.clear();
-      selectedAssignments.add(item.id);
-      catalog();showTab('catalog');
-    };
-    row.append(button);list.append(row);
+
+const v34Competences={"relation":["Relation client, devis, facturation et litiges",["CMD150-01","CMD150-02","CMD150-08","CMD150-09"]],"achats":["Achats et approvisionnement",["CMD150-03"]],"reception":["Réception, contrôle des BL et réserves",["CMD150-04","PORT-WMS-BONUS-RECEPTION"]],"stocks":["Adressage, rangement et inventaire",["CMD150-05","LOG-INV-01","PORT-WMS-PIED-1","PORT-WMS-DEFI-INVENTAIRE"]],"expedition":["Préparation, expédition et transport",["CMD150-06","CMD150-07","PORT-WMS-DEFI-COMMANDE","PORT-WMS-BONUS-CHARGEMENT"]],"engins":["Conduite, manutention et sécurité",["PORT-WMS-CONDUITE-1","PORT-WMS-CONDUITE-2","PORT-WMS-ENGIN-1","PORT-WMS-ENGIN-2","PORT-WMS-ENGIN-3","PORT-WMS-DEFI-RISQUES","PORT-WMS-BONUS-OEIL"]],"stage":["Ressources humaines, droit et suivi de stage",["RH-ACCUEIL-01","ECO-CONTRAT-01"]],"pilotage":["Organisation et pilotage logistiques",[]]};
+const v34World=[["D-BL","reception","Défi Commande ↔ BL · rapprocher les quantités","Défi bonus"],["D-ADRESSE","stocks","Défi Lecture d’adresses","Défi bonus"],["D-PALETTE","expedition","Défi Palettisation","Défi bonus"],["D-SECU","engins","Défi Sécurité CACES","Défi bonus"],["D-SURFACE","pilotage","Dimensionner l’entrepôt","Défi bonus"],["D-IMPLANT","pilotage","Implantation d’un site","Défi bonus"],["D-RETOURS","pilotage","Retours · comparer le coût interne et celui d’un prestataire","Défi bonus"],["ST-ENTRETIEN","stage","Entretien avec la direction","Carnet de stage"],["ST-BILAN","stage","Rapport et bilan de stage · appel ou visite","Carnet de stage"],["ST-AIDE","stage","Poser une question ou demander de l’aide","Carnet de stage"],["ST-QUIZ","engins","Quiz de la cafétéria · sécurité et gestes professionnels","Carnet de stage"],["ST-HYGIENE","engins","Lavage des mains · respecter l’ordre des étapes","Carnet de stage"],["ST-TRI","engins","Trier les déchets du quai","Carnet de stage"],["ST-BADGE","stage","Badger à l’heure et suivre sa ponctualité","Carnet de stage"],["ST-POSTE","engins","Contrôle de prise de poste de l’engin","Carnet de stage"],["ST-RF","expedition","Préparer une commande au terminal RF puis la déposer en expédition","Carnet de stage"],["ST-CALCUL","pilotage","Calculs d’exploitation","Carnet de stage"],["NOR-RANGEMENT","stocks","Rangement Noroît","Poste Noroît"],["NOR-ACHATS","achats","Réapprovisionnement Noroît","Poste Noroît"],["NOR-INVENTAIRE","stocks","Inventaire tournant Noroît","Poste Noroît"],["NOR-RECEPTION","reception","Contrôle de réception d’une commande interentreprises","Poste Noroît"],["QUAI-LOAD","expedition","Charger un camion au quai","Entraînement au quai"],["QUAI-UNLOAD","reception","Décharger un camion au quai","Entraînement au quai"],["ALEA-WMS","pilotage","Panne du WMS","Aléa d’exploitation"],["ALEA-CHARIOT","engins","Chariot en panne","Aléa d’exploitation"],["ALEA-RETARD","relation","Camion en retard · informer le client","Aléa d’exploitation"],["ALEA-QUAI","expedition","Quai bloqué","Aléa d’exploitation"],["ALEA-RUPTURE","achats","Rupture de stock","Aléa d’exploitation"],["ALEA-PRESQUE","engins","Presque-accident · signalement","Aléa d’exploitation"]];
+const v34MissionHints={"CMD150-02":"Devis · calcul des prestations, transport et TVA","CMD150-03":"BC · établir le bon de commande fournisseur","CMD150-04":"BL · contrôler la livraison, émettre des réserves et mettre à jour le stock","CMD150-09":"Réclamation · analyser, calculer l’avoir, répondre au client"};
+const v34GroupOf=id=>Object.keys(v34Competences).find(key=>v34Competences[key][1].includes(id));
+const v34Name=id=>v34Competences[v34GroupOf(id)]?.[0]||'';
+function v34Matches(term,item){
+  return matches(term,item.title,item.id,item.service,wmsModule,v34MissionHints[item.id])||norm(term).trim()===norm(v34Name(item.id));
+}
+function v34Inventory(forAssignment,term='',renderControls=null){
+  const indexed=new Map(library.filter(item=>v34GroupOf(item.id)).map(item=>[item.id,item]));
+  for(const item of pendingWms)if(!indexed.has(item.id))indexed.set(item.id,item);
+  const known=[...indexed.values()];
+  const content=node('div');content.className='v34-inventory';
+  const wms=known.filter(item=>isWms(item.id)).length;
+  content.append(node('p',known.length+v34World.length+' activités recensées · '+wms+' parcours 3D · '+(known.length-wms)+' missions avec dossier · '+v34World.length+' activités en simulation'));
+  if(forAssignment)content.append(node('p','Les boutons du module commandent les parcours 3D. Chaque mission avec dossier mène à son ouverture par classe. Les activités en simulation se déclenchent dans le V34.'));
+  for(const [key,[label,ids]] of Object.entries(v34Competences)){
+    const entries=ids.map(id=>indexed.get(id)).filter(item=>item&&v34Matches(term,item));
+    const local=v34World.filter(([,skill,title,type])=>skill===key&&(matches(term,title,type,wmsModule)||norm(term).trim()===norm(label)));
+    if(!entries.length&&!local.length)continue;
+    const section=node('details');
+    section.open=Boolean(term);
+    section.append(node('summary',label+' · '+(entries.length+local.length)));
+    const list=node('ul');
+    for(const entry of entries){
+      const row=node('li');
+      if(forAssignment&&isWms(entry.id)&&renderControls){
+        const control=renderControls.get(entry.id);
+        if(control)row.append(control);
+        else row.append(node('span',entry.title));
+      }else{
+        const button=node('button',entry.title);button.type='button';
+        button.onclick=()=>{
+          if(!forAssignment||isWms(entry.id)){lesson(entry).catch(reportError);return;}
+          $('availabilityMode').value='legacy';
+          $('assignmentSearch').value=entry.id;
+          selectedAssignments.clear();
+          selectedAssignments.add(entry.id);
+          catalog();showTab('catalog');
+        };
+        row.append(button);
+      }
+      const note=v34MissionHints[entry.id]||(isWms(entry.id)?'Parcours 3D':'Mission avec dossier');
+      const subtitle=node('small',note);subtitle.className='v34-kind';row.append(subtitle);list.append(row);
+    }
+    for(const [, ,title,type] of local){
+      const row=node('li');
+      const subtitle=node('small',type+' · dans la simulation');subtitle.className='v34-kind';
+      row.append(node('span',title),subtitle);list.append(row);
+    }
+    section.append(list);content.append(section);
   }
-  section.append(list);
-  return section;
+  const link=node('a','Ouvrir le V34');link.href=wmsTeacherUrl;content.append(link);
+  return content;
 }
 const pendingWms=[{"id":"PORT-WMS-CONDUITE-1","title":"Conduite à vide","service":"Simulation 3D","summary":"Parcours balisé, arrêt au passage piéton, marche arrière jusqu’au repère, stationnement.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-CONDUITE-2","title":"Conduite en charge","service":"Simulation 3D","summary":"Le même parcours avec une palette sur les fourches : charge basse, vitesse adaptée.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-ENGIN-1","title":"Dépose au sol au chariot frontal","service":"Simulation 3D","summary":"Identifier la palette au quai, la prendre et la déposer dans la zone de stockage au sol demandée.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-ENGIN-2","title":"Rangement en rack au chariot frontal","service":"Simulation 3D","summary":"Ranger la palette au niveau 1 de l’adresse WMS, sans toucher la lisse.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-ENGIN-3","title":"Rangement en hauteur au chariot rétractable","service":"Simulation 3D","summary":"Avancer le mât, ranger au niveau 2 puis rétracter avant de repartir.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-PIED-1","title":"Rangement à pied d’un carton","service":"Simulation 3D","summary":"Scanner la référence, trouver l’adresse, déposer sur l’emplacement bas et confirmer le mouvement.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-DEFI-RISQUES","title":"Chasse aux risques","service":"Simulation 3D","summary":"Repérer trois situations dangereuses et proposer une mesure de prévention.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-DEFI-INVENTAIRE","title":"Inventaire surprise","service":"Simulation 3D","summary":"Compter le stock physique, le rapprocher du WMS et expliquer l’écart.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-DEFI-COMMANDE","title":"Commande à sauver","service":"Simulation 3D","summary":"Palette bloquée, article manquant : décider quoi expédier, corriger le document, prévenir.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-BONUS-RECEPTION","title":"Réception express","service":"Simulation 3D","summary":"Un camion est à quai : contrôler les colis avec le bon de livraison et émettre les réserves.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-BONUS-CHARGEMENT","title":"Chargement de tournée","service":"Simulation 3D","summary":"Charger les palettes d’une tournée dans le bon ordre : la dernière livrée entre la première.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-BONUS-OEIL","title":"L’œil du cariste","service":"Simulation 3D","summary":"Depuis le poste de conduite, signaler chaque danger dès qu’il apparaît.","module":"WMS · Château d’Épluches 3D","version":1}];
 const wmsTeacherUrl='demo-chateau-3d/entrepot-v34-portail.html#!prof.html';
@@ -314,7 +347,7 @@ function groupedModules(items,term){
   const groups=new Map();
   for(const item of items){
     const name=moduleName(item);
-    if(!matches(term,item.title,item.id,item.service,name))continue;
+    if(!(name===wmsModule?v34Matches(term,item):matches(term,item.title,item.id,item.service,name)))continue;
     if(!groups.has(name))groups.set(name,[]);
     groups.get(name).push(item);
   }
@@ -323,13 +356,14 @@ function groupedModules(items,term){
 function moduleCard(name,count,index){
   const box=node('article');box.className='module-card';
   box.style.setProperty('--module-accent',accents[index%accents.length]);
-  const countTag=node('span',name===wmsModule?count+' parcours 3D notés':count+' exercice'+(count===1?'':'s'));countTag.className='chip';
+  const countTag=node('span',name===wmsModule?'Inventaire par compétence':count+' exercice'+(count===1?'':'s'));countTag.className='chip';
   box.append(node('h3',name),countTag);return box;
 }
 function updateAssignmentItems(){
   const items=selectedItems(),term=$('assignmentSearch').value,cls=selectedClass(), legacy=$('availabilityMode').value==='legacy';
   const wmsAvailable=library.some(item=>isWms(item.id));
   const groups=groupedModules(!legacy&&!wmsAvailable?items.concat(pendingWms):items,term);
+  if(!legacy&&!groups.has(wmsModule)&&(library.some(item=>v34GroupOf(item.id)&&v34Matches(term,item))||v34World.some(([,key,title,type])=>(matches(term,title,type,wmsModule)||norm(term).trim()===norm(v34Competences[key][0])))))groups.set(wmsModule,[]);
   const target=$('target').value.split(':');
   const scopeRules=new Map((legacy?(cls.assignments||[]):details.assignments.filter(a=>a.scope===target[0]&&a.target===target[1])).map(a=>[a.mission_id,a]));
   $('items').replaceChildren();
@@ -337,11 +371,12 @@ function updateAssignmentItems(){
   for(const [name,group] of groups){
     const article=moduleCard(name,group.length,index++);
     const unavailable=name===wmsModule&&!wmsAvailable;
-    const all=node('input');all.type='checkbox';all.disabled=unavailable;
+    const all=node('input');all.type='checkbox';all.disabled=unavailable||!group.length;
     const label=node('label');label.className='select-module';label.append(all,term?' Sélectionner les exercices affichés':' Tout le module');
     article.append(label);
     const list=node('details');list.open=groups.size===1||group.length<=12;
     list.append(node('summary','Exercices'));
+    const controls=new Map();
     const checks=group.map(item=>{
       const check=node('input');check.type='checkbox';check.value=item.id;check.dataset.mission='true';check.checked=selectedAssignments.has(item.id);check.disabled=unavailable;
       const row=node('label');row.append(check,item.title);
@@ -349,9 +384,9 @@ function updateAssignmentItems(){
       if(rule){
         const badge=node('span',(legacy?rule.unlocked:rule.enabled)?'Ouverture':'Fermeture');badge.className='availability-badge';row.append(badge);
       }
-      list.append(row);return check;
+      if(name===wmsModule)controls.set(item.id,row);else list.append(row);return check;
     });
-    const sync=()=>{all.checked=checks.every(input=>input.checked);all.indeterminate=!all.checked&&checks.some(input=>input.checked);};
+    const sync=()=>{all.checked=Boolean(checks.length)&&checks.every(input=>input.checked);all.indeterminate=!all.checked&&checks.some(input=>input.checked);};
     all.onchange=()=>{
       for(const check of checks){
         check.checked=all.checked;
@@ -363,13 +398,13 @@ function updateAssignmentItems(){
       if(check.checked)selectedAssignments.add(check.value);else selectedAssignments.delete(check.value);
       sync();
     };
-    sync();article.append(list);
+    sync();if(name!==wmsModule)article.append(list);
     const actions=node('div');actions.className='row';
     const groupIds=group.map(item=>item.id);
     if(name===wmsModule&&!unavailable)article.append(node('p','Certains exercices demandent de valider un parcours précédent.'));
     for(const [labelText,enabled] of [['Ouvrir le module',true],['Fermer le module',false]]){
       const button=node('button',term?(enabled?'Ouvrir les résultats':'Fermer les résultats'):labelText);
-      button.type='button';button.disabled=unavailable;
+      button.type='button';button.disabled=unavailable||!group.length;
       if(!enabled)button.className='close';
       button.onclick=()=>assign(enabled,groupIds).catch(reportError);actions.append(button);
     }
@@ -377,7 +412,7 @@ function updateAssignmentItems(){
       article.append(node('p','Accès élèves en préparation.'));const link=node('a','Ouvrir le WMS professeur');link.href=wmsTeacherUrl;article.append(link);
     }
     article.append(actions);
-    if(name===wmsModule)article.append(carnetSection(true));
+    if(name===wmsModule)article.append(v34Inventory(true,term,controls));
     $('items').append(article);
   }
   if(!groups.size)$('items').append(node('p','Aucun module ou exercice correspondant.'));
@@ -519,6 +554,7 @@ function lessons(){
   cards.className='module-grid';
   cards.replaceChildren();
   const groups=groupedModules(wmsAvailable?library:library.concat(pendingWms),term);
+  if(!groups.has(wmsModule)&&(library.some(item=>v34GroupOf(item.id)&&v34Matches(term,item))||v34World.some(([,key,title,type])=>(matches(term,title,type,wmsModule)||norm(term).trim()===norm(v34Competences[key][0])))))groups.set(wmsModule,[]);
   let index=0;
   for(const [name,group] of groups){
     const article=moduleCard(name,group.length,index++);
@@ -533,15 +569,15 @@ function lessons(){
       }
       list.append(row);
     }
-    menu.append(list);article.append(menu);
+    menu.append(list);if(name!==wmsModule)article.append(menu);
     const action=node('button',!wmsAvailable&&name===wmsModule?'Ouvrir le WMS professeur':'Gérer les ouvertures');
     action.onclick=()=>{
       if(!wmsAvailable&&name===wmsModule){location.href=wmsTeacherUrl;return;}
-      $('availabilityMode').value=portalId(group[0].id)?'portal':'legacy';
+      $('availabilityMode').value=(name===wmsModule||portalId(group[0]?.id))?'portal':'legacy';
       $('assignmentSearch').value=name;selectedAssignments.clear();catalog();showTab('catalog');
     };
     article.append(action);
-    if(name===wmsModule)article.append(carnetSection(false));
+    if(name===wmsModule)article.append(v34Inventory(false,term));
     cards.append(article);
   }
   if(!groups.size)cards.append(node('p','Aucun module ou exercice correspondant.'));
