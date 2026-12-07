@@ -172,8 +172,11 @@ body.claude-layout{margin:0;min-height:100vh;background:linear-gradient(180deg,#
 </section>
 <section id="tracking" class="card" hidden>
 <div class="section-top"><div><h2>Suivi en direct</h2><p id="liveSummary" class="subtle"></p></div><span id="liveStatus" class="chip">Actualisation toutes les 5 s</span></div>
-<div class="row"><label>Élève ou binôme <input type="search" id="liveStudent" placeholder="Nom de l’élève"></label><label>Exercice <select id="liveMission"></select></label></div>
-<h3>Élèves actifs sur les deux dernières minutes</h3><div id="livePresence"></div><div id="liveProgress"></div><h3>Consultations du portail</h3><div id="visits"></div><h3>Parcours WMS 3D</h3><div id="wmsLive"></div>
+<div class="row"><label>Élève ou binôme <input type="search" id="liveStudent" placeholder="Nom de l’élève"></label><label>Exercice <select id="liveMission"></select></label><label>Période <select id="livePeriod"><option value="today">Aujourd’hui</option><option value="all">Tout l’historique</option></select></label></div>
+<h3>Élèves actifs sur les deux dernières minutes</h3><div id="livePresence"></div>
+<h3>Parcours WMS 3D</h3><div id="wmsLive"></div>
+<h3>Brouillons et copies remises</h3><div id="liveProgress"></div>
+<h3>Consultations du portail</h3><div id="visits"></div>
 </section>
 <section id="copies" class="card" hidden>
 <h2>Copies et corrections</h2>
@@ -454,7 +457,9 @@ function progressCell(row,counts){
   return box;
 }
 let livePresence = null;
+let wmsUnavailable = false;
 let trackedClass;
+const wmsLastActivity = run => run.submitted_at || run.saved_at || run.started_at;
 function tracking(){
   const cls=selectedClass();if(!cls)return;
   if(trackedClass!==cls.id){
@@ -463,21 +468,36 @@ function tracking(){
     options($('liveMission'),[],'Tous les exercices');
     return;
   }
-  const ids=[...new Set([...details.visits.map(row=>row.mission_id),...attempts.map(row=>row.mission_id),...wmsRuns.map(row=>'PORT-WMS-'+row.activity_id)])];
+  const today=dayKey(new Date());
+  const all=$('livePeriod').value==='all';
+  const inPeriod=stamp=>all||Boolean(stamp&&dayKey(new Date(stamp))===today);
+  const copiesInPeriod=attempts.filter(row=>inPeriod(row.updated_at));
+  const visitsInPeriod=details.visits.filter(row=>inPeriod(row.last_at));
+  const gamesInPeriod=wmsRuns.filter(run=>inPeriod(wmsLastActivity(run)));
+  const ids=[...new Set([...visitsInPeriod.map(row=>row.mission_id),...copiesInPeriod.map(row=>row.mission_id),...gamesInPeriod.map(row=>'PORT-WMS-'+row.activity_id)])];
   options($('liveMission'),ids.map(id=>[title(id),id]),'Tous les exercices');
   const progressById=new Map(activity.progress.map(row=>[row.id,row]));
   const search=$('liveStudent').value, mission=$('liveMission').value;
-  const rows=attempts.filter(row=>(!mission||row.mission_id===mission)&&matches(search,row.owner_name,row.owner_label));
-  $('liveSummary').textContent=cls.label+' · '+(livePresence===null?'Présences indisponibles':livePresence.length+' élève(s) actif(s)')+' · '+rows.length+' copie(s) suivie(s) · '+rows.filter(row=>row.status==='submitted').length+' remise(s)';
+  const rows=copiesInPeriod.filter(row=>(!mission||row.mission_id===mission)&&matches(search,row.owner_name,row.owner_label));
+  const games=gamesInPeriod.filter(run=>matches(search,run.display_name)&&(!mission||'PORT-WMS-'+run.activity_id===mission));
+  const summary=[cls.label];
+  if(activity.sessions_open!=null)summary.push(activity.sessions_open+' session(s) ouverte(s)');
+  summary.push(livePresence===null?'Présences indisponibles':livePresence.length+' élève(s) actif(s)');
+  if(!wmsUnavailable)summary.push(games.length+' partie(s) 3D');
+  summary.push(rows.length+' brouillon(s) ou copie(s)');
+  $('liveSummary').textContent=summary.join(' · ');
   const presences=(livePresence||[]).filter(row=>matches(search,studentName(cls,row.student_id)));
   table($('livePresence'),['Élève','Dernier signal'],presences.map(row=>[studentName(cls,row.student_id),date(row.last_at)]),livePresence===null?'Suivi des connexions indisponible.':'Aucun élève actif pour cette sélection.');
+  table($('wmsLive'),['Élève','Exercice 3D','État','Résultat','Dernière activité'],games.map(run=>[
+    run.display_name,title('PORT-WMS-'+run.activity_id),run.status==='submitted'?'Remis':'Non remis',
+    run.score==null?'—':run.score+' / '+run.max,date(wmsLastActivity(run))
+  ]),wmsUnavailable?'Parcours 3D temporairement indisponibles.':'Aucune partie 3D pour cette sélection.');
   table($('liveProgress'),['Élève ou binôme','Exercice','Avancement','État','Dernière activité','Copie'],rows.map(row=>{
     const button=node('button',row.status==='submitted'?'Corriger':'Voir le brouillon');
     button.onclick=()=>openReview(row);
-    return [row.owner_name||row.owner_label,row.mission_title,progressCell(row,progressById.get(row.id)),row.status==='submitted'?'Remis':'En cours',date(row.updated_at),button];
-  }),'Aucune activité pour cette sélection.');
-  table($('visits'),['Élève','Activité','Consultations','Dernière ouverture'],details.visits.filter(v=>(!mission||v.mission_id===mission)&&matches(search,studentName(cls,v.student_id))).map(v=>[studentName(cls,v.student_id),title(v.mission_id),v.views,date(v.last_at)]),'Aucune consultation du nouveau portail pour cette sélection.');
-  table($('wmsLive'),['Élève','Exercice 3D','État','Résultat','Dernière activité'],wmsRuns.filter(run=>matches(search,run.display_name)&&(!mission||'PORT-WMS-'+run.activity_id===mission)).map(run=>[run.display_name,title('PORT-WMS-'+run.activity_id),run.status==='submitted'?'Remis':'En cours',run.score==null?'—':run.score+' / '+run.max,date(run.submitted_at||run.started_at)]),'Aucune partie 3D pour cette sélection.');
+    return [row.owner_name||row.owner_label,row.mission_title,progressCell(row,progressById.get(row.id)),row.status==='submitted'?'Remis':'Brouillon',date(row.updated_at),button];
+  }),'Aucun brouillon ni copie pour cette sélection.');
+  table($('visits'),['Élève','Activité','Consultations','Dernière ouverture'],visitsInPeriod.filter(v=>(!mission||v.mission_id===mission)&&matches(search,studentName(cls,v.student_id))).map(v=>[studentName(cls,v.student_id),title(v.mission_id),v.views,date(v.last_at)]),'Aucune consultation du portail pour cette sélection.');
 }
 function copies(){
   const term=$('copySearch').value,state=$('copyFilter').value;
@@ -690,16 +710,16 @@ async function loadClass(full=true){
       rpc('cel_t_attempts',{p_filter:{class_id:cls.id}}),
       rpc('cel_t_competence_report',{p_class:cls.id}),
       rpc('gatl_platform_teacher_activity',{p_class:cls.id}),
-      library.some(item=>isWms(item.id))?rpc('cel_t_game_runs',{p_class:cls.id,p_student:null}).catch(()=>[]):[],
+      library.some(item=>isWms(item.id))?rpc('cel_t_game_runs',{p_class:cls.id,p_student:null}).catch(()=>null):[],
       rpc('gatl_platform_teacher_presence',{p_class:cls.id}).catch(()=>null)
     ]);
     if(requestId!==refreshId)return;
-    const signature=JSON.stringify([cls.id,detail,copiesRead,scores,metrics,games,presence]);
+    const signature=JSON.stringify([cls.id,dayKey(new Date()),detail,copiesRead,scores,metrics,games,presence]);
     if(full||signature!==lastLiveSignature){
       lastLiveSignature=signature;
       trackedClass=cls.id;
       livePresence=presence;
-      details=detail;attempts=copiesRead;competences=scores;activity=metrics;wmsRuns=games;
+      details=detail;attempts=copiesRead;competences=scores;activity=metrics;wmsRuns=games||[];wmsUnavailable=games===null;
       if(full){catalog();lessons();$('review').hidden=true;$('lesson').hidden=true;$('newCode').hidden=true;$('newCode').replaceChildren();}
       tracking();copies();codes();alerts();cpro();overview();showTab(currentTab);
     }
@@ -716,7 +736,7 @@ async function loadDashboard(){
   roster=roster.filter(c=>!c.archived);activities=library.filter(m=>portalId(m.id));
   const moduleMap=await rpc('gatl_platform_teacher_modules');
   activities.forEach(item=>{item.module=moduleMap[item.id]||'Exercices';});
-  const previous=$('classes').value;
+  const previous=$('classes').value||sessionStorage.getItem('gatl-prof-classe');
   $('classes').replaceChildren(...roster.map(c=>new Option(c.label,c.id)));
   if(roster.some(item=>item.id===previous))$('classes').value=previous;
   $('login').hidden=true;$('dash').hidden=false;
@@ -803,7 +823,7 @@ async function review(summary){
 }
 $('open').onclick=()=>assign(true).catch(reportError);
 $('close').onclick=()=>assign(false).catch(reportError);
-$('classes').onchange=()=>{selectedAssignments.clear();tracking();loadClass().catch(reportError);};
+$('classes').onchange=()=>{sessionStorage.setItem('gatl-prof-classe',$('classes').value);selectedAssignments.clear();tracking();loadClass().catch(reportError);};
 $('refresh').onclick=()=>loadClass().catch(reportError);
 $('pupil').onchange=()=>{grades();table($('report'),reportsHeader,reportRows());};
 $('availabilityMode').onchange=()=>{$('assignmentSearch').value='';selectedAssignments.clear();catalog();};
@@ -812,6 +832,7 @@ $('openShortcut').onclick=()=>showTab('catalog');
 $('assignmentSearch').oninput=updateAssignmentItems;
 $('librarySearch').oninput=lessons;
 $('liveMission').onchange=tracking;
+$('livePeriod').onchange=tracking;
 $('liveStudent').oninput=tracking;
 $('copySearch').oninput=copies;
 $('copyFilter').onchange=copies;
