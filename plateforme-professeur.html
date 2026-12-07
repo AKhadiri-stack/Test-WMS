@@ -172,6 +172,7 @@ body.claude-layout{margin:0;min-height:100vh;background:linear-gradient(180deg,#
 </section>
 <section id="tracking" class="card" hidden>
 <div class="section-top"><div><h2>Suivi en direct</h2><p id="liveSummary" class="subtle"></p></div><span id="liveStatus" class="chip">Actualisation toutes les 5 s</span></div>
+<div class="row" id="liveClasses" role="group" aria-label="Choisir la classe à suivre"></div>
 <div class="row"><label>Élève ou binôme <input type="search" id="liveStudent" placeholder="Nom de l’élève"></label><label>Exercice <select id="liveMission"></select></label><label>Période <select id="livePeriod"><option value="today">Aujourd’hui</option><option value="all">Tout l’historique</option></select></label></div>
 <h3>Élèves actifs sur les deux dernières minutes</h3><div id="livePresence"></div>
 <h3>Parcours WMS 3D</h3><div id="wmsLive"></div>
@@ -457,11 +458,36 @@ function progressCell(row,counts){
   return box;
 }
 let livePresence = null;
+let liveClassTotals = [];
+const readLiveClassTotals = () => rpc('gatl_platform_teacher_live_classes').catch(()=>[]);
+function renderLiveClasses(selectedId){
+  const host=$('liveClasses');
+  if(host.children.length!==roster.length||roster.some((c,i)=>host.children[i].dataset.classId!==c.id)){
+    host.replaceChildren(...roster.map(c=>{
+      const button=node('button');
+      button.type='button';
+      button.dataset.classId=c.id;
+      button.onclick=()=>{
+        if($('classes').value===c.id)return;
+        $('classes').value=c.id;
+        $('classes').dispatchEvent(new Event('change'));
+      };
+      return button;
+    }));
+  }
+  const totals=new Map(liveClassTotals.map(row=>[row.id,row]));
+  roster.forEach((c,i)=>{
+    const button=host.children[i], counts=totals.get(c.id);
+    button.textContent=counts ? c.label+' · '+counts.sessions_open+' session(s) · '+counts.games_today+' partie(s) 3D aujourd’hui' : c.label;
+    button.setAttribute('aria-pressed',String(c.id===selectedId));
+  });
+}
 let wmsUnavailable = false;
 let trackedClass;
 const wmsLastActivity = run => run.submitted_at || run.saved_at || run.started_at;
 function tracking(){
   const cls=selectedClass();if(!cls)return;
+  renderLiveClasses(cls.id);
   if(trackedClass!==cls.id){
     for(const id of ['livePresence','liveProgress','visits','wmsLive'])$(id).replaceChildren();
     $('liveSummary').textContent=cls.label+' · Chargement…';
@@ -705,20 +731,22 @@ async function loadClass(full=true){
   const requestId=++refreshId;
   loadingClass=true;
   try {
-    const [detail,copiesRead,scores,metrics,games,presence]=await Promise.all([
+    const [detail,copiesRead,scores,metrics,games,presence,classTotals]=await Promise.all([
       rpc('gatl_platform_teacher_detail',{p_class:cls.id}),
       rpc('cel_t_attempts',{p_filter:{class_id:cls.id}}),
       rpc('cel_t_competence_report',{p_class:cls.id}),
       rpc('gatl_platform_teacher_activity',{p_class:cls.id}),
       library.some(item=>isWms(item.id))?rpc('cel_t_game_runs',{p_class:cls.id,p_student:null}).catch(()=>null):[],
-      rpc('gatl_platform_teacher_presence',{p_class:cls.id}).catch(()=>null)
+      rpc('gatl_platform_teacher_presence',{p_class:cls.id}).catch(()=>null),
+      readLiveClassTotals()
     ]);
     if(requestId!==refreshId)return;
-    const signature=JSON.stringify([cls.id,dayKey(new Date()),detail,copiesRead,scores,metrics,games,presence]);
+    const signature=JSON.stringify([cls.id,dayKey(new Date()),detail,copiesRead,scores,metrics,games,presence,classTotals]);
     if(full||signature!==lastLiveSignature){
       lastLiveSignature=signature;
       trackedClass=cls.id;
       livePresence=presence;
+      liveClassTotals=classTotals;
       details=detail;attempts=copiesRead;competences=scores;activity=metrics;wmsRuns=games||[];wmsUnavailable=games===null;
       if(full){catalog();lessons();$('review').hidden=true;$('lesson').hidden=true;$('newCode').hidden=true;$('newCode').replaceChildren();}
       tracking();copies();codes();alerts();cpro();overview();showTab(currentTab);
@@ -732,13 +760,18 @@ function refreshLive(){
 }
 async function loadDashboard(){
   await rpc('cel_t_me');
-  [roster,library]=await Promise.all([rpc('cel_t_classes'),rpc('cel_catalog')]);
+  [roster,library,liveClassTotals]=await Promise.all([rpc('cel_t_classes'),rpc('cel_catalog'),readLiveClassTotals()]);
   roster=roster.filter(c=>!c.archived);activities=library.filter(m=>portalId(m.id));
   const moduleMap=await rpc('gatl_platform_teacher_modules');
   activities.forEach(item=>{item.module=moduleMap[item.id]||'Exercices';});
   const previous=$('classes').value||sessionStorage.getItem('gatl-prof-classe');
   $('classes').replaceChildren(...roster.map(c=>new Option(c.label,c.id)));
   if(roster.some(item=>item.id===previous))$('classes').value=previous;
+  else {
+    const activeClass=liveClassTotals.filter(row=>row.sessions_open>0&&roster.some(c=>c.id===row.id))
+      .sort((a,b)=>b.sessions_open-a.sessions_open||b.games_today-a.games_today)[0];
+    if(activeClass)$('classes').value=activeClass.id;
+  }
   $('login').hidden=true;$('dash').hidden=false;
   clearInterval(liveTimer);
   if(!roster.length){notice('Aucune classe active n’est associée à ce compte.');return;}
