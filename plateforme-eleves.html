@@ -156,7 +156,7 @@ body.claude-layout{margin:0;min-height:100vh;background:linear-gradient(180deg,#
 </form>
 </div>
 <section id="catalog" hidden>
-<div class="catalogTitle"><div><h1 id="welcome">Tes activités</h1><p>Choisis un exercice attribué à ta classe ou reprends ton brouillon.</p></div></div>
+<div class="catalogTitle"><div><h1 id="welcome">Tes activités</h1><p>Choisis un exercice attribué à ta classe ou reprends ton brouillon.</p></div><button id="refreshCatalog" class="secondary" type="button">Actualiser les exercices</button></div>
 <p id="catalogStatus" class="status" role="status"></p>
 
 <div class="courseFilter" id="courseFilter" hidden><label for="courseSearch">Rechercher un exercice<input id="courseSearch" type="search" placeholder="Ex. réception, inventaire…" autocomplete="off"></label><output id="courseCount" for="courseSearch"></output></div>
@@ -241,17 +241,34 @@ $('login').addEventListener('submit', async event => {
   } catch { $('loginStatus').textContent = errText(); }
   finally { button.disabled = false; }
 });
-async function catalog() {
-  show('catalog');
-  $('welcome').textContent = 'Tes activités';
-  $('cards').replaceChildren();
-  $('catalogStatus').textContent = 'Chargement…';
-  $('courseFilter').hidden = true;
+let catalogRequest = 0;
+let catalogLoading = false;
+let catalogSnapshot = '';
+let openingMission = false;
+async function catalog({background = false} = {}) {
+  const token = user?.token;
+  if (!token || (background && (document.hidden || !enabledForStudents ||
+      $('catalog').hidden || catalogLoading || openingMission))) return;
+  const request = ++catalogRequest;
+  catalogLoading = true;
+  $('refreshCatalog').disabled = true;
+  const isCurrent = () => request === catalogRequest && user?.token === token && !$('catalog').hidden;
+  if (!background) {
+    show('catalog');
+    $('catalogStatus').textContent = 'Chargement…';
+  }
   try {
-    const [listing, dashboard] = await Promise.all([
-      rpc('gatl_platform_catalog',{p_token:user.token}),
-      rpc('cel_student_dashboard',{p_token:user.token})
+    const listing = await rpc('gatl_platform_catalog',{p_token:token});
+    if (!isCurrent() || (background && openingMission)) return;
+    const snapshot = JSON.stringify(listing);
+    if (background && catalogSnapshot === snapshot) return;
+    const [dashboard, scores3d] = await Promise.all([
+      rpc('cel_student_dashboard',{p_token:token}),
+      listing.missions.some(item => isWms(item.id))
+        ? rpc('cel_game_progress',{p_token:token}).catch(()=>null) : null
     ]);
+    if (!isCurrent() || (background && openingMission)) return;
+    const cards = document.createDocumentFragment();
     const attempts = dashboard.attempts || [];
     workTeams = listing.teams || [];
     const modules = new Map();
@@ -261,9 +278,6 @@ async function catalog() {
       modules.get(module).push(item);
     }
     const total = listing.missions.length;
-    $('courseFilter').hidden = !total;
-    const scores3d = listing.missions.some(item => isWms(item.id))
-      ? await rpc('cel_game_progress',{p_token:user.token}).catch(()=>null) : null;
     const gameStatus = new Map((scores3d?.activities || []).map(result=>['PORT-WMS-'+result.id,result]));
     const accent = ['#1e88e5','#12786f','#bd6017','#69439d'];
     let index = 0;
@@ -308,16 +322,28 @@ async function catalog() {
         refresh();
         container.append(card);
       }
-      $('cards').append(section);
+      cards.append(section);
     }
-    $('courseSearch').value = '';
-    $('courseCount').textContent = total + ' exercice(s)';
+    $('cards').replaceChildren(cards);
+    $('courseFilter').hidden = !total;
+    $('courseSearch').dispatchEvent(new Event('input'));
+    catalogSnapshot = snapshot;
     $('catalogStatus').textContent = total ? '' : 'Ton professeur n’a ouvert aucun exercice pour le moment.';
   } catch (error) {
+    if (!isCurrent()) return;
     if (/SESSION_INVALIDE/.test(error.message)) { await logout(); $('loginStatus').textContent = 'Session expirée. Entre de nouveau ton code.'; }
-    else $('catalogStatus').textContent = errText();
+    else if (!background) $('catalogStatus').textContent = errText();
+  } finally {
+    if (request === catalogRequest) {
+      catalogLoading = false;
+      $('refreshCatalog').disabled = false;
+    }
   }
 }
+$('refreshCatalog').addEventListener('click', () => { if (!openingMission) catalog(); });
+const refreshVisibleCatalog = () => catalog({background:true});
+window.setInterval(refreshVisibleCatalog, 15000);
+document.addEventListener('visibilitychange', refreshVisibleCatalog);
 $('courseSearch')?.addEventListener('input',event=>{
   const term=event.target.value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   let visible=0;
@@ -461,6 +487,8 @@ function question(q, position) {
   return field;
 }
 async function openMission(item, team, button) {
+  if (openingMission) return;
+  openingMission = true;
   button.disabled = true;
   $('catalogStatus').textContent = 'Ouverture de l’exercice…';
   try {
@@ -490,7 +518,10 @@ async function openMission(item, team, button) {
   } catch (error) {
     $('catalogStatus').textContent = /MISSION_NON_AFFECTEE|BINOME_NON_AFFECTE/.test(error.message)
       ? 'Cet exercice est fermé pour toi ou pour ton binôme.' : 'Impossible d’ouvrir cet exercice.';
-  } finally { button.disabled = false; }
+  } finally {
+    openingMission = false;
+    button.disabled = false;
+  }
 }
 function stopAudio() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
 
@@ -1190,6 +1221,9 @@ async function logout() {
   user = current = null;
   $('sheet').replaceChildren();
   $('cards').replaceChildren();
+  $('courseSearch').value = '';
+  $('courseFilter').hidden = true;
+  catalogSnapshot = '';
   show('login');
 }
 $('logout').addEventListener('click', logout);
