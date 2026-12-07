@@ -1244,7 +1244,17 @@ function announceTab() {
   }
   channel.postMessage('active');
 }
-async function entry() { return catalog(); }
+function reportPresence() {
+  if (user?.token && enabledForStudents && !document.hidden) {
+    rpc('gatl_platform_presence',{p_token:user.token}).catch(()=>{});
+  }
+}
+window.setInterval(reportPresence,30000);
+document.addEventListener('visibilitychange',reportPresence);
+async function entry() {
+  reportPresence();
+  return catalog();
+}
 let availabilityTimer;
 let availabilityGeneration = 0;
 async function checkAvailability() {
