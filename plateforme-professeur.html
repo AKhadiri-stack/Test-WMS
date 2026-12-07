@@ -173,7 +173,7 @@ body.claude-layout{margin:0;min-height:100vh;background:linear-gradient(180deg,#
 <section id="tracking" class="card" hidden>
 <div class="section-top"><div><h2>Suivi en direct</h2><p id="liveSummary" class="subtle"></p></div><span id="liveStatus" class="chip">Actualisation toutes les 5 s</span></div>
 <div class="row"><label>Élève ou binôme <input type="search" id="liveStudent" placeholder="Nom de l’élève"></label><label>Exercice <select id="liveMission"></select></label></div>
-<div id="liveProgress"></div><h3>Consultations du portail</h3><div id="visits"></div><h3>Parcours WMS 3D</h3><div id="wmsLive"></div>
+<h3>Élèves actifs sur les deux dernières minutes</h3><div id="livePresence"></div><div id="liveProgress"></div><h3>Consultations du portail</h3><div id="visits"></div><h3>Parcours WMS 3D</h3><div id="wmsLive"></div>
 </section>
 <section id="copies" class="card" hidden>
 <h2>Copies et corrections</h2>
@@ -453,14 +453,24 @@ function progressCell(row,counts){
   box.append(document.createTextNode(percent+' % · '+counts.answered+'/'+counts.total),meter);
   return box;
 }
+let livePresence = null;
+let trackedClass;
 function tracking(){
   const cls=selectedClass();if(!cls)return;
-  const ids=[...new Set([...attempts.map(row=>row.mission_id), ...wmsRuns.map(row=>'PORT-WMS-'+row.activity_id)])];
+  if(trackedClass!==cls.id){
+    for(const id of ['livePresence','liveProgress','visits','wmsLive'])$(id).replaceChildren();
+    $('liveSummary').textContent=cls.label+' · Chargement…';
+    options($('liveMission'),[],'Tous les exercices');
+    return;
+  }
+  const ids=[...new Set([...details.visits.map(row=>row.mission_id),...attempts.map(row=>row.mission_id),...wmsRuns.map(row=>'PORT-WMS-'+row.activity_id)])];
   options($('liveMission'),ids.map(id=>[title(id),id]),'Tous les exercices');
   const progressById=new Map(activity.progress.map(row=>[row.id,row]));
   const search=$('liveStudent').value, mission=$('liveMission').value;
   const rows=attempts.filter(row=>(!mission||row.mission_id===mission)&&matches(search,row.owner_name,row.owner_label));
-  $('liveSummary').textContent=rows.length+' activité(s) suivie(s) · '+rows.filter(row=>row.status==='submitted').length+' copie(s) remise(s)';
+  $('liveSummary').textContent=cls.label+' · '+(livePresence===null?'Présences indisponibles':livePresence.length+' élève(s) actif(s)')+' · '+rows.length+' copie(s) suivie(s) · '+rows.filter(row=>row.status==='submitted').length+' remise(s)';
+  const presences=(livePresence||[]).filter(row=>matches(search,studentName(cls,row.student_id)));
+  table($('livePresence'),['Élève','Dernier signal'],presences.map(row=>[studentName(cls,row.student_id),date(row.last_at)]),livePresence===null?'Suivi des connexions indisponible.':'Aucun élève actif pour cette sélection.');
   table($('liveProgress'),['Élève ou binôme','Exercice','Avancement','État','Dernière activité','Copie'],rows.map(row=>{
     const button=node('button',row.status==='submitted'?'Corriger':'Voir le brouillon');
     button.onclick=()=>openReview(row);
@@ -675,17 +685,20 @@ async function loadClass(full=true){
   const requestId=++refreshId;
   loadingClass=true;
   try {
-    const [detail,copiesRead,scores,metrics,games]=await Promise.all([
+    const [detail,copiesRead,scores,metrics,games,presence]=await Promise.all([
       rpc('gatl_platform_teacher_detail',{p_class:cls.id}),
       rpc('cel_t_attempts',{p_filter:{class_id:cls.id}}),
       rpc('cel_t_competence_report',{p_class:cls.id}),
       rpc('gatl_platform_teacher_activity',{p_class:cls.id}),
-      library.some(item=>isWms(item.id))?rpc('cel_t_game_runs',{p_class:cls.id,p_student:null}).catch(()=>[]):[]
+      library.some(item=>isWms(item.id))?rpc('cel_t_game_runs',{p_class:cls.id,p_student:null}).catch(()=>[]):[],
+      rpc('gatl_platform_teacher_presence',{p_class:cls.id}).catch(()=>null)
     ]);
     if(requestId!==refreshId)return;
-    const signature=JSON.stringify([detail,copiesRead,scores,metrics,games]);
+    const signature=JSON.stringify([cls.id,detail,copiesRead,scores,metrics,games,presence]);
     if(full||signature!==lastLiveSignature){
       lastLiveSignature=signature;
+      trackedClass=cls.id;
+      livePresence=presence;
       details=detail;attempts=copiesRead;competences=scores;activity=metrics;wmsRuns=games;
       if(full){catalog();lessons();$('review').hidden=true;$('lesson').hidden=true;$('newCode').hidden=true;$('newCode').replaceChildren();}
       tracking();copies();codes();alerts();cpro();overview();showTab(currentTab);
@@ -790,7 +803,7 @@ async function review(summary){
 }
 $('open').onclick=()=>assign(true).catch(reportError);
 $('close').onclick=()=>assign(false).catch(reportError);
-$('classes').onchange=()=>{selectedAssignments.clear();loadClass().catch(reportError);};
+$('classes').onchange=()=>{selectedAssignments.clear();tracking();loadClass().catch(reportError);};
 $('refresh').onclick=()=>loadClass().catch(reportError);
 $('pupil').onchange=()=>{grades();table($('report'),reportsHeader,reportRows());};
 $('availabilityMode').onchange=()=>{$('assignmentSearch').value='';selectedAssignments.clear();catalog();};
