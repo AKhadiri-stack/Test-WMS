@@ -177,6 +177,7 @@ const sessionKey = 'gatl-plateforme-eleve';
 let user, current, timer, queue = Promise.resolve();
 let enabledForStudents = false;
 const individualPage = false;
+const teacherPreview = window.parent !== window && location.hash === '#apercu-professeur';
 const el = (name, value, className) => {
   const item = document.createElement(name);
   if (value != null) item.textContent = value;
@@ -1169,7 +1170,7 @@ observeTab({
   onReturn:duration=>inputSignal('blur_long','',0,duration)
 });
 document.addEventListener('visibilitychange',()=>{
-  if (!document.hidden) checkAvailability();
+  if (!teacherPreview && !document.hidden) checkAvailability();
 });
 for (const kind of ['copy','cut','paste','drop']) {
   $('sheet').addEventListener(kind,event=>event.preventDefault());
@@ -1189,7 +1190,7 @@ window.addEventListener('afterprint', () => {
 });
 $('imprimer').addEventListener('click', () => window.print());
 $('submit').addEventListener('click', async () => {
-  if (!current) return;
+  if (!current || user?.demo) return;
   if (!Object.values(current.answers).some(filled)) { $('saveStatus').textContent = 'Saisis au moins une réponse avant de remettre ta copie.'; return; }
   if (!confirm('Veux-tu remettre ta copie ? Elle deviendra non modifiable.')) return;
   const button = $('submit');
@@ -1304,7 +1305,28 @@ async function checkAvailability() {
     return false;
   }
 }
-checkAvailability().then(async allowed => {
+if (teacherPreview) {
+  show('activity');
+  $('back').hidden = $('submit').hidden = $('logout').hidden = true;
+  $('saveStatus').textContent = 'Chargement de l’aperçu professeur…';
+  window.addEventListener('message', event => {
+    if (event.origin !== location.origin || event.source !== window.parent || current) return;
+    if (event.data?.type !== 'gatl:teacher-preview') return;
+    const mission = event.data.mission;
+    if (!mission || !Array.isArray(mission.steps)) return;
+    try {
+      user = {demo:true, class:{code:'Aperçu professeur'}};
+      current = {answers:{}, closed:false, step:0};
+      render(mission);
+      $('saveStatus').textContent = 'Aperçu professeur · Les réponses saisies ici sont temporaires.';
+      window.parent.postMessage({type:'gatl:teacher-preview-ready'}, location.origin);
+    } catch {
+      $('sheet').replaceChildren();
+      $('saveStatus').textContent = 'Aperçu indisponible pour cette version du dossier.';
+      window.parent.postMessage({type:'gatl:teacher-preview-error'}, location.origin);
+    }
+  });
+} else checkAvailability().then(async allowed => {
   if (!allowed) return;
   const token = sessionStorage.getItem(sessionKey);
   if (!token) return;
