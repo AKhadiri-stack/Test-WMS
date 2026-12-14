@@ -19,7 +19,7 @@ const GATLPortfolio=(()=>{
     ['4','Conduite en sécurité','Engins de manutention : apprentissages et évaluations en situation réelle']
   ];
   const MOTS_MAX=150;
-  const nombreMots=v=>(String(v||'').trim().match(/\\S+/g)||[]).length;
+  const nombreMots=v=>(String(v||'').trim().match(/\S+/g)||[]).length;
 
   const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e;};
   const vide=()=>({profil:{},competences:{},missions:[],stages:[]});
@@ -37,7 +37,7 @@ const GATLPortfolio=(()=>{
     x+='<section class="couv"><p>Portfolio de compétences</p><h1>'+h(nom||'Nom et prénom')+'</h1><p>'+h(classe)+'</p><p>Lycée Château d’Épluches · Saint-Ouen-l’Aumône</p></section>';
     x+='<h2>Mon profil</h2>'+(PROFIL.map(([k,t])=>bloc(t,d.profil[k])).join('')||'<p>À compléter.</p>');
     x+='<h2>Mes compétences</h2>'+(comps.length?'<table><thead><tr><th>Compétence</th><th>Mon avis</th><th>Ma preuve</th>'+(positions.size?'<th>Avis du professeur</th>':'')+'</tr></thead><tbody>'+comps.map(c=>'<tr><td><b>'+h(c)+'</b> '+h(lib(c))+'</td><td>'+h(AUTO[d.competences[c].niveau-1]||'—')+'</td><td>'+h(d.competences[c].preuve||'')+'</td>'+(positions.size?'<td>'+h(positions.has(c)?CPRO.niv(positions.get(c))?.label||'':'')+'</td>':'')+'</tr>').join('')+'</tbody></table>':'<p>À compléter.</p>');
-    x+='<h2>Mes missions</h2>'+(d.missions.map(m=>'<section class="fiche"><h3>'+h(m.titre||'Mission')+(m.date?' · '+h(m.date):'')+'</h3>'+((m.codes||[]).length?'<p class="note">Compétences : '+h(m.codes.join(', '))+'</p>':'')+MISSION.map(([k,t])=>bloc(t,m[k])).join('')+'</section>').join('')||'<p>À compléter.</p>');
+    x+='<h2>Mes missions</h2>'+(d.missions.map(m=>'<section class="fiche"><h3>'+h(m.titre||'Mission')+(m.date?' · '+h(m.date):'')+'</h3>'+((m.codes||[]).length?'<p class="note">Compétences : '+h(m.codes.join(', '))+'</p>':'')+MISSION.map(([k,t])=>bloc(t,m[k])).join('')+(m.supplyChain||m.difficultes||m.appuis||m.bilan150?'<h4>Bilan professionnel · E31</h4>'+bloc('Ma place dans la supply chain',m.supplyChain)+bloc('Difficultés rencontrées',m.difficultes)+bloc('Mes points d’appui',m.appuis)+bloc('Découvertes et apprentissages',m.bilan150):'')+'</section>').join('')||'<p>À compléter.</p>');
     if(d.stages.length)x+='<h2>Mes périodes en entreprise</h2>'+d.stages.map(s=>'<section class="fiche"><h3>'+h(s.entreprise||'Entreprise')+'</h3><p>'+h(s.dates||'')+'</p>'+bloc('Mes tâches',s.taches)+'</section>').join('');
     return x+'</body></html>';
   }
