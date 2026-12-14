@@ -324,7 +324,7 @@ async function catalog({background = false} = {}) {
     const modules = new Map();
     for (const item of listing.missions) {
       // RC7.6 · les simulations 3D restent toutes dans leur module, jamais ailleurs
-      const module = isWms(item.id) ? 'Conduite d’engins et manutention (simulations 3D)' : (item.module || 'Exercices');
+      const module = item.id === 'ECO-CONTRAT-01' ? 'Économie-Droit · Contrat de travail' : (isWms(item.id) ? 'Conduite d’engins et manutention (simulations 3D)' : (item.module || 'Exercices'));
       if (!modules.has(module)) modules.set(module, []);
       modules.get(module).push(item);
     }
@@ -670,7 +670,7 @@ function question(q, position) {
 }
 async function openMission(item, team, button) {
   if (openingMission) return;
-  if (verrous.get(item.id) && !user?.demo) { $('catalogStatus').textContent = 'Exercice verrouillé : remets d’abord « ' + verrous.get(item.id) + ' ».'; return; }
+  if (verrous.get(item.id) && item.id !== 'ECO-CONTRAT-01' && !user?.demo) { $('catalogStatus').textContent = 'Exercice verrouillé : remets d’abord « ' + verrous.get(item.id) + ' ».'; return; }
   openingMission = true;
   button.disabled = true;
   $('catalogStatus').textContent = 'Ouverture de l’exercice…';
