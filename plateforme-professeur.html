@@ -196,7 +196,7 @@ table.cg-grid td.cg-nm{font-weight:700;white-space:nowrap;cursor:pointer}
     message.textContent = text;
   }
   async function enter(session) {
-    const response = await fetch(api + '/rest/v1/gatl_teacher_interface?release=eq.rc79&select=bundle', {
+    const response = await fetch(api + '/rest/v1/gatl_teacher_interface?release=eq.rc79-pfmp-1612&select=bundle', {
       headers: {apikey, Authorization: 'Bearer ' + session.access_token}, cache: 'no-store'
     });
     if (!response.ok) throw Error('Chargement du portail impossible. Reconnecte-toi.');
@@ -205,7 +205,7 @@ table.cg-grid td.cg-nm{font-weight:700;white-space:nowrap;cursor:pointer}
     const bytes = Uint8Array.from(atob(item.bundle), c => c.charCodeAt(0));
     const hash = new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
     const digest = Array.from(hash, n => n.toString(16).padStart(2,'0')).join('');
-    if (digest !== 'eb06fcc064b80e3812acc66d5aa85e6fde80ec2eaab073601c53dada11d21079') throw Error('Version du tableau de bord inattendue. Actualise la page.');
+    if (digest !== 'ce28679c505d8a6b19258971250206da19c31451a7f03ed942f185f63e0388a1') throw Error('Version du tableau de bord inattendue. Actualise la page.');
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
     const html = await new Response(stream).text();
     sessionStorage.setItem(sessionKey,JSON.stringify(session));
