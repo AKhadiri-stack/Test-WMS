@@ -9,6 +9,18 @@ const GATLPortfolio=(()=>{
   const PROFIL=[['presentation','Qui suis-je ?','Ton parcours, ta classe, ce qui te motive.'],['projet','Mon projet','Métier visé, poursuite d’études, envies.'],['qualites','Mes qualités','Trois qualités utiles en logistique, avec un exemple.'],['habilitations','Mes formations et habilitations','Ex. sécurité, gestes et postures, SST, conduite de chariot.']];
   const MISSION=[['contexte','Le contexte','Où ? Pour qui ? Avec quels documents ou quel matériel ?'],['fait','Ce que j’ai fait','Les étapes de ton travail.'],['appris','Ce que j’ai appris','Une notion, un geste, une méthode.'],['progres','Ce que je veux améliorer','Une difficulté et comment tu peux progresser.']];
   const STAGE=[['entreprise','Entreprise et lieu'],['dates','Dates'],['taches','Mes tâches']];
+  // Référentiel Bac Pro Métiers de la logistique (arrêté du 8 janvier 2025).
+  // Le parcours de seconde GATL est une découverte ; les attendus certificatifs E31
+  // concernent les élèves engagés dans la spécialité, en première et terminale.
+  const BLOCS=[
+    ['1','Opérations logistiques en sécurité','Supply chain, prévention des risques, réception, mise en stock et suivi des stocks'],
+    ['2','Satisfaction du client','Coordination des activités logistiques et qualité de service'],
+    ['3','Efficacité logistique responsable','Amélioration des opérations et responsabilité environnementale'],
+    ['4','Conduite en sécurité','Engins de manutention : apprentissages et évaluations en situation réelle']
+  ];
+  const MOTS_MAX=150;
+  const nombreMots=v=>(String(v||'').trim().match(/\\S+/g)||[]).length;
+
   const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e;};
   const vide=()=>({profil:{},competences:{},missions:[],stages:[]});
   const normal=d=>({profil:{...(d?.profil||{})},competences:{...(d?.competences||{})},missions:Array.isArray(d?.missions)?d.missions:[],stages:Array.isArray(d?.stages)?d.stages:[]});
@@ -73,12 +85,25 @@ const GATLPortfolio=(()=>{
     if(proposees.length){const b=el('div',null,'pf-choix');b.append(el('p','Compétences que tu as travaillées :'));for(const c of proposees)b.append(bouton('+ '+c+' · '+lib(c),()=>{d.competences[c]={niveau:0,preuve:''};changer();dessiner();}));s2.append(b);}
     const l2=el('label','Ajouter une autre compétence '),s=el('select');s.append(new Option('Choisir dans la liste…',''));for(const c of Object.keys(CPRO.REF).filter(c=>CPRO.estCode(c)&&!d.competences[c]).sort(CPRO.ordre))s.append(new Option(c+' · '+lib(c),c));
     s.onchange=()=>{if(!s.value)return;d.competences[s.value]={niveau:0,preuve:''};changer();dessiner();};l2.append(s);s2.append(l2);
+    // Repères du référentiel : ne jamais transformer automatiquement un score en compétence validée.
+    const ref=sec('Repères du référentiel · Métiers de la logistique','Les compétences sont positionnées par le professeur. Tes exercices et ton autoévaluation servent de preuves, pas de validation automatique.',false);
+    for(const [code,titre,description] of BLOCS){const bloc=el('div',null,'pf-comp');bloc.append(el('strong','Bloc '+code+' · '+titre),el('p',description));ref.append(bloc);}
     // missions
     const s3=sec('3. Mes missions réalisées','Choisis les missions dont tu es fier et raconte-les avec tes mots.',true);
     d.missions.forEach((m,i)=>{const f=el('fieldset',null,'pf-mission');f.append(el('legend',m.titre||'Mission'));
       if(!m.source)f.append(zone(m,'titre','Titre de la mission','Ex. : réception d’un camion au lycée',true));
       f.append(zone(m,'date','Date','',true));if(m.codes?.length)f.append(el('p','Compétences : '+m.codes.join(', '),'muted'));
       for(const [k,t,a] of MISSION)f.append(zone(m,k,t,a));
+      const bilan=el('fieldset',null,'pf-bilan');bilan.append(el('legend','Bilan professionnel · E31 (première / terminale)'));
+      bilan.append(el('p','Situe ta mission dans la supply chain, indique tes difficultés, tes points d’appui et tes apprentissages. Pour l’épreuve E31, le bilan des découvertes et apprentissages est limité à 150 mots.'));
+      bilan.append(zone(m,'supplyChain','Ma place dans la supply chain','Ex. fournisseur → réception → stockage → préparation → client'));
+      bilan.append(zone(m,'difficultes','Difficultés rencontrées','Ex. écart de quantité sur le bon de livraison'));
+      bilan.append(zone(m,'appuis','Mes points d’appui','Ex. procédure de contrôle et aide du responsable'));
+      const apprentissage=zone(m,'bilan150','Mes découvertes et apprentissages (150 mots maximum)','Ce que cette situation m’a appris…');
+      const compteur=el('small',nombreMots(m.bilan150)+' / '+MOTS_MAX+' mots');
+      const champ=apprentissage.querySelector('textarea');
+      if(champ)champ.addEventListener('input',()=>{compteur.textContent=nombreMots(champ.value)+' / '+MOTS_MAX+' mots';compteur.style.color=nombreMots(champ.value)>MOTS_MAX?'#a21d32':'';});
+      bilan.append(apprentissage,compteur);f.append(bilan);
       f.append(bouton('Retirer cette mission',()=>{if(!confirm('Retirer cette mission de ton portfolio ?'))return;d.missions.splice(i,1);changer();dessiner();}));s3.append(f);});
     const reste=faites().filter(m=>!d.missions.some(x=>x.source===m.id));
     if(reste.length){const b=el('div',null,'pf-choix');b.append(el('p','Exercices que tu as faits :'));for(const m of reste)b.append(bouton('+ '+m.title,()=>{const a=ctx.attempts.find(x=>x.mission_id===m.id),q=a?.submitted_at||a?.updated_at;d.missions.push({id:uid(),source:m.id,titre:m.title,date:q?new Date(q).toLocaleDateString('fr-FR'):'',codes:codesDe(m.id)});changer();dessiner();}));s3.append(b);}
