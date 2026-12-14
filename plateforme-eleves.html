@@ -313,7 +313,7 @@ async function catalog({background = false} = {}) {
     const snapshot = JSON.stringify(listing);
     if (background && catalogSnapshot === snapshot) return;
     const [dashboard, scores3d] = await Promise.all([
-      rpc('cel_student_dashboard',{p_token:token}),
+      rpc('cel_student_dashboard',{p_token:token}).catch(error=>{console.warn('Suivi facultatif indisponible',error);return {attempts:[]};}),
       listing.missions.some(item => isWms(item.id))
         ? rpc('cel_game_progress',{p_token:token}).catch(()=>null) : null
     ]);
@@ -1193,12 +1193,12 @@ function render(mission) {
   sheet.append(el('p','Saisis tes propres réponses. Le copier-coller est bloqué et les insertions inhabituelles peuvent être signalées au professeur.','muted screen-only'));
   if (mission.bank || mission.module === 'Atelier logistique V4') {
     const isWorkshop = mission.module === 'Atelier logistique V4';
-    const cls = user.class?.code || user.student?.class_code || mission.levels.join(' / ');
+    const cls = user.class?.code || user.student?.class_code || (Array.isArray(mission.levels) ? mission.levels.join(' / ') : '');
     const titleBar=el('div',null,'missionBrandBar');
     titleBar.append(brand(stationFor(mission.service,mission.title).work[0]),el('span',[mission.service,cls,mission.duration+' min'].filter(Boolean).join(' · '),'identity'));
     sheet.prepend(titleBar);
     if (user.student) sheet.append(el('p', [user.student.display_name || user.student.identifier, new Date().toLocaleDateString('fr-FR')].filter(Boolean).join(' · '),'identity'));
-    if(!window.GATLPresentation)sheet.append(el('p','Compétences · ' + mission.competences.join(' / '),'info'));
+    if(!window.GATLPresentation)sheet.append(el('p','Compétences · ' + (Array.isArray(mission.competences) ? mission.competences.map(v=>typeof v==='string'?v:(v?.label||v?.code||'')).filter(Boolean).join(' / ') : ''),'info'));
     if (!window.GATLPresentation && mission.objectives) {
       const list = el('ul');
       mission.objectives.forEach(goal => list.append(el('li',goal)));
