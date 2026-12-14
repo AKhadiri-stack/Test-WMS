@@ -331,7 +331,8 @@ async function catalog({background = false} = {}) {
     const total = listing.missions.length;
     const gameStatus = new Map((scores3d?.activities || []).map(result=>['PORT-WMS-'+result.id,result]));
     // RC7.6 · Verrouillage progressif : dans chaque module, un exercice s'ouvre seulement quand les précédents sont remis.
-    verrous = gatlVerrous(modules, attempts, gameStatus);
+    // Les ouvertures professeur priment : pas de verrouillage automatique entre exercices.
+    verrous = new Map();
     const accent = ['#1e88e5','#12786f','#bd6017','#69439d'];
     let index = 0;
     for (const [module, items] of modules) {
@@ -693,7 +694,7 @@ async function openMission(item, team, button) {
     }
     current = {item,team,version:item.version,storage,closed,id:saved?.id,rev:saved?.rev || 0,answers:{...saved?.answers,...pending},dirty:Object.keys(pending).length > 0,step:saved?.current_step || 0,events:[]};
     current.mission = mission;
-    window.GATLAlertes?.eleve(closed || user.demo ? '' : storage);
+    try { window.GATLAlertes?.eleve(closed || user.demo ? '' : storage); } catch (optionalError) { console.warn('Alertes facultatives',optionalError); }
     render(mission);
     if (!closed) announceTab();
     show('activity');
