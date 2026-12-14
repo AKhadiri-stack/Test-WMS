@@ -369,7 +369,7 @@ async function catalog({background = false} = {}) {
           }
           const work = attempts.find(a => a.mission_id === item.id && a.mission_version === item.version && (a.team_id || '') === team.value);
           const lock = verrous.get(item.id);
-          if (lock && !work) { button.textContent = '🔒 Valide d’abord : ' + lock; button.disabled = true; card.classList.add('locked'); grade.textContent = ''; return; }
+          // Un exercice affecté et visible reste ouvrable, indépendamment des autres copies.
           button.disabled = false;
           button.textContent = work?.status === 'submitted' ? 'Voir ma copie' : work ? 'Reprendre' : 'Ouvrir l’exercice';
           grade.textContent = work?.grade ? 'Note publiée · '+work.grade.score+'/'+work.grade.max+(work.grade.comment ? ' · '+work.grade.comment : '') : '';
@@ -685,7 +685,8 @@ async function openMission(item, team, button) {
       return;
     }
     const saved = await rpc('cel_load_attempt',{p_token:user.token,p_mission:item.id,p_team:team});
-    if (!mission?.steps || (saved && saved.mission_version !== item.version)) throw new Error('VERSION_INVALIDE');
+    if (!Array.isArray(mission?.steps) || !mission.steps.length) throw new Error('MISSION_SANS_ETAPES');
+    if (saved && saved.mission_version !== item.version) throw new Error('VERSION_COPIE_DIFFERENTE');
     const storage = 'gatl-brouillon:' + user.student.id + ':' + item.id + ':' + item.version + ':' +(team || 'solo');
     const closed = saved?.status === 'submitted';
     let pending = {};
