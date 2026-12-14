@@ -1544,4 +1544,5 @@ async function gatlLoadCatalogue(){
   catch(error){const n=document.getElementById('catalogue-inline');if(!n)throw error;return {data:JSON.parse(n.textContent),source:'copie intégrée',cause:(location.protocol==='file:'?'page ouverte directement depuis le disque (lancez LANCER-TEST.bat)':String(error.message||error))};}
 }
 </script>
+<script src="pedagogie/visionneuse-flottante.js" defer></script>
 </body></html>
