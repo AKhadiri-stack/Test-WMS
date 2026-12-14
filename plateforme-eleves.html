@@ -702,7 +702,8 @@ async function openMission(item, team, button) {
     if (current.dirty) flush();
   } catch (error) {
     $('catalogStatus').textContent = /MISSION_NON_AFFECTEE|BINOME_NON_AFFECTE/.test(error.message)
-      ? 'Cet exercice est fermé pour toi ou pour ton binôme.' : 'Impossible d’ouvrir cet exercice.';
+      ? 'Cet exercice est fermé pour toi ou pour ton binôme.' : 'Impossible d’ouvrir cet exercice (' + (String(error.message||'erreur inconnue').slice(0,120)) + ').';
+    console.error('GATL ouverture mission',item.id,error);
   } finally {
     openingMission = false;
     button.disabled = false;
@@ -1185,7 +1186,7 @@ function render(mission) {
   const pageTitle = el('h1',mission.title);
   pageTitle.tabIndex=-1;
   sheet.replaceChildren(pageTitle);
-  if(window.GATLPresentation)window.GATLPresentation.fromMission(pageTitle,mission);
+  if(window.GATLPresentation){try{window.GATLPresentation.fromMission(pageTitle,mission);}catch(err){console.warn('Présentation facultative indisponible',err);sheet.append(el('p',mission.summary||''));}}
   else sheet.append(el('p',mission.summary));
   sheet.append(el('p','Saisis tes propres réponses. Le copier-coller est bloqué et les insertions inhabituelles peuvent être signalées au professeur.','muted screen-only'));
   if (mission.bank || mission.module === 'Atelier logistique V4') {
