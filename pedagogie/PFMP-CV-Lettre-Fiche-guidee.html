@@ -20,6 +20,30 @@ textarea,input:not([type=checkbox]),select{padding:3px;border-radius:0}.matrix t
 @media screen{.print-value{display:none}}
 </style><link rel="stylesheet" href="charte-gatl.css"><style>
 .guide-nav{display:flex;flex-wrap:wrap;gap:8px}.guide-nav a,.guide-link{display:inline-block;background:#08696a;color:white!important;padding:9px 13px;border-radius:9px;text-decoration:none;margin:4px 3px}.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.guide-box{background:#f0f7fa;border:1px solid #c5dbe2;border-radius:12px;padding:14px}.guide-box h3{margin:0 0 7px}.guide-box p{font-size:.94rem}.guide-small{font-size:.9rem;color:#405866}.guide-badge{display:inline-block;background:#dbf4eb;color:#08605b;border-radius:50px;padding:4px 10px;font-weight:bold}.guide-table input,.guide-table select{min-width:135px}.guide-prompt{background:#f3f6fa;padding:13px;border-left:4px solid #087172;border-radius:7px;white-space:pre-wrap}.guide-print{background:#184e69}.guide-time{font-weight:bold;color:#08696a}.guide-task{padding:10px;background:#fff9e8;border-left:4px solid #c98d12}.guide-result{font-weight:bold;min-height:1.5em}.guide-btn{margin:4px}.guide-box details{margin-top:8px}.guide-box summary{cursor:pointer;font-weight:700}@media print{.guide-extra,.guide-nav{display:none!important}.guide-table{font-size:9pt}}
+</style><style id="pfmp-refonte-visuelle">
+body{background:linear-gradient(145deg,#e9f4f4,#f8fbff)!important;color:#142d3c}
+main{max-width:1180px!important;padding:22px!important}
+header{background:linear-gradient(115deg,#102d45,#086d70)!important;color:#fff!important;padding:34px!important;border:0!important;border-radius:22px!important;box-shadow:0 18px 40px #133b4d25}
+header h1{font-size:clamp(2rem,4vw,3.2rem)!important;letter-spacing:-.04em;max-width:760px}
+header .brand,header .muted,header p{color:#e0f6f3!important}
+.panel{border:1px solid #d5e5e9!important;border-radius:18px!important;padding:26px!important;box-shadow:0 8px 26px #123c5010}
+.panel h2{font-size:clamp(1.35rem,2.4vw,1.9rem)!important;letter-spacing:-.025em;margin-bottom:16px!important}
+.guide-box{background:white!important;border:1px solid #d4e5e9!important;box-shadow:0 5px 15px #123c500b;padding:20px!important}
+.guide-box h3{color:#075b67;font-size:1.13rem}
+.guide-link,.guide-nav a{background:#08737c!important;transition:transform .2s,box-shadow .2s}
+.guide-link:hover,.guide-nav a:hover{transform:translateY(-2px);box-shadow:0 6px 15px #08696a40}
+.guide-task{border-radius:12px;padding:17px!important}
+.guide-badge{vertical-align:middle;font-size:.8rem}
+#pfmp-topnav{position:sticky;top:8px;z-index:20;background:#fff;border:1px solid #d5e5e9;box-shadow:0 8px 24px #123c5020;border-radius:14px;padding:12px;margin:12px 0 20px;display:flex;gap:7px;flex-wrap:wrap}
+#pfmp-topnav button{background:#e8f3f5;color:#164b58;padding:9px 13px;border-radius:10px;font-size:.92rem}
+#pfmp-topnav button[aria-current="step"]{background:#08696a;color:white}
+#pfmp-topnav .pfmp-counter{margin-left:auto;align-self:center;color:#406272;font-size:.86rem}
+.pfmp-page{display:none!important}.pfmp-page.pfmp-active{display:block!important}
+#pfmp-next{position:sticky;bottom:12px;z-index:19;display:flex;justify-content:space-between;align-items:center;background:#123b51;color:white;padding:13px 18px;border-radius:15px;box-shadow:0 10px 24px #123b5140}
+#pfmp-next button{background:#fff;color:#123b51}#pfmp-next button:disabled{opacity:.4}
+#pfmp-next .pfmp-progress{font-size:.92rem}
+@media(max-width:650px){header{padding:22px!important}.panel{padding:17px!important}#pfmp-topnav button{font-size:.8rem;padding:8px}#pfmp-next{bottom:0;border-radius:10px}}
+@media print{.pfmp-page{display:block!important}#pfmp-topnav,#pfmp-next{display:none!important}header{color:#142d3c!important;background:white!important}}
 </style></head>
 <body><main>
 <header><div class="brand"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
@@ -99,7 +123,40 @@ document.getElementById('print').onclick = () => {syncPrint(); window.print();};
 function pfmpCopy(id){const t=document.getElementById(id).innerText;const status=document.getElementById('pfmp-copy-result');if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(()=>status.textContent='Prompt copié ! Colle-le dans l’IA.',()=>pfmpFallback(t,status))}else pfmpFallback(t,status)}
 function pfmpFallback(t,status){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');status.textContent='Prompt copié !'}catch(e){status.textContent='Sélectionne le texte du prompt et copie-le.'}a.remove()}
 function pfmpSafe(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function pfmpWindow(title,html){const w=window.open('','_blank');if(!w){alert('Autorise les fenêtres pop-up pour exporter, ou utilise Imprimer depuis cette page.');return}w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>'+pfmpSafe(title)+'</title><style>body{font:12pt/1.55 Arial,sans-serif;max-width:780px;margin:35px auto;color:#183047}h1{color:#08696a}pre{white-space:pre-wrap;font:inherit}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:8px;text-align:left}@media print{body{margin:12mm}}</style></head><body>'+html+'<p class="no-print"><button onclick="window.print()">Imprimer / Enregistrer en PDF</button></p></body></html>');w.document.close()}
+function pfmpWindow(title,html){const w=window.open('','_blank');if(!w){alert('Autorise les fenêtres pop-up pour exporter, ou utilise Imprimer depuis cette page.');return}w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>'+pfmpSafe(title)+'</title><style>body{font:12pt/1.55 Arial,sans-serif;max-width:780px;margin:35px auto;color:#183047}h1{color:#08696a}pre{white-space:pre-wrap;font:inherit}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:8px;text-align:left}@media print{body{margin:12mm}}</style></head><body>'+html+'<p class="no-print"><button onclick="window.print()">Imprimer / Enregistrer en PDF</button></p><script id="pfmp-navigation">
+(function(){
+function init(){
+const main=document.querySelector('main');if(!main)return;
+const blocks=[...main.children].filter(e=>e.matches('section.panel,div#atelier-cv'));
+const pages=[
+{title:'Bienvenue',elements:blocks.filter(e=>e.id==='parcours')},
+{title:'Explorer',elements:blocks.filter(e=>e.id==='chercher')},
+{title:'Enquêter',elements:blocks.filter(e=>e.id==='enquete')},
+{title:'IA utile',elements:blocks.filter(e=>e.id==='ia')},
+{title:'CV & lettre',elements:blocks.filter(e=>e.id==='atelier-cv')},
+{title:'Contacter',elements:blocks.filter(e=>e.id==='candidater')},
+{title:'Bilan',elements:blocks.filter(e=>e.id==='bilan'||(e.querySelector('h2')?.textContent||'').includes('Vérifier mes documents'))}
+].filter(p=>p.elements.length);
+if(pages.length<6)return;
+pages.forEach(p=>p.elements.forEach(e=>e.classList.add('pfmp-page')));
+const nav=document.createElement('nav');nav.id='pfmp-topnav';nav.setAttribute('aria-label','Étapes de la mission');
+const foot=document.createElement('div');foot.id='pfmp-next';
+const back=document.createElement('button');back.type='button';back.textContent='← Précédent';
+const label=document.createElement('span');label.className='pfmp-progress';
+const next=document.createElement('button');next.type='button';next.textContent='Suivant →';
+foot.append(back,label,next);
+main.insertBefore(nav,main.firstChild);main.appendChild(foot);
+let current=0;try{const saved=Number(sessionStorage.getItem('pfmp-page-v2'));if(Number.isInteger(saved)&&saved>=0&&saved<pages.length)current=saved}catch(e){}
+const buttons=pages.map((p,i)=>{const b=document.createElement('button');b.type='button';b.textContent=(i+1)+'. '+p.title;b.addEventListener('click',()=>show(i));nav.appendChild(b);return b});
+const count=document.createElement('span');count.className='pfmp-counter';nav.appendChild(count);
+function show(i){current=i;pages.forEach((p,j)=>p.elements.forEach(e=>e.classList.toggle('pfmp-active',j===i)));buttons.forEach((b,j)=>b.setAttribute('aria-current',j===i?'step':'false'));count.textContent=(i+1)+' / '+pages.length;label.textContent='Mission PFMP · étape '+(i+1)+' sur '+pages.length;back.disabled=i===0;next.disabled=i===pages.length-1;try{sessionStorage.setItem('pfmp-page-v2',i)}catch(e){}window.scrollTo({top:0,behavior:'smooth'})}
+back.addEventListener('click',()=>show(Math.max(0,current-1)));next.addEventListener('click',()=>show(Math.min(pages.length-1,current+1)));
+main.querySelectorAll('.guide-nav a[href^="#"]').forEach(a=>a.addEventListener('click',ev=>{const target=document.querySelector(a.getAttribute('href'));const index=pages.findIndex(p=>p.elements.some(e=>e===target||e.contains(target)));if(index>=0){ev.preventDefault();show(index)}}));
+show(current);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script></body></html>');w.document.close()}
 function pfmpExport(){const v=k=>{const e=document.querySelector('[data-pfmp="'+k+'"]');return pfmpSafe(e?.value||'')};let rows='';for(let i=1;i<=3;i++)rows+='<tr><td>'+v('e'+i)+'</td><td>'+v('m'+i)+'</td><td>'+v('c'+i)+'</td><td>'+v('t'+i)+'</td></tr>';pfmpWindow('Fiche recherche PFMP','<h1>Ma recherche de PFMP</h1><table><tr><th>Entreprise</th><th>Mission</th><th>Contact public</th><th>Trajet</th></tr>'+rows+'</table><h2>Mon choix</h2><p>'+v('choix')+'</p><h2>Information vérifiée</h2><p>'+v('verification')+'</p><h2>Mon message</h2><pre>'+v('message')+'</pre>')}
 function pfmpExportDoc(type){const original=[...document.querySelectorAll('.panel')];const section=original.find(x=>x.querySelector('h2')?.textContent.includes(type==='cv'?'Préparer un CV':'Rédiger la lettre'));if(!section){alert('Rubrique introuvable');return}const fields=[...section.querySelectorAll('input:not([type=checkbox]),textarea')];const values=fields.map((x,i)=>({label:x.closest('label')?.childNodes[0]?.textContent?.trim()||'Rubrique '+(i+1),value:x.value.trim()}));const body=type==='cv'?'<h1>Mon CV — brouillon à mettre en page</h1>':'<h1>Ma lettre de motivation — brouillon</h1>';pfmpWindow(type==='cv'?'CV':'Lettre de motivation',body+values.map(x=>'<h3>'+pfmpSafe(x.label)+'</h3><pre>'+pfmpSafe(x.value)+'</pre>').join('')+'<p><small>Relis et personnalise ce brouillon avant toute candidature.</small></p>')}
 </script></body></html>
