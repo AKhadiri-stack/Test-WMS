@@ -1,0 +1,392 @@
+/* Charte commune GATL · bleu ciel et orange · décembre 2026
+   Une seule feuille pour tous les écrans. Elle est chargée en dernier et ne change que l'apparence.
+   Pour revenir à l'ancien aspect d'une page : retirer la ligne <link ... charte-gatl.css> de cette page.
+   Les impressions gardent leurs styles d'origine (tout est dans @media screen). */
+@media screen{
+html[data-g]{
+  --g-ciel:#cfe8fc; --g-ciel2:#e4f2fe; --g-ciel3:#f3f9ff;
+  --g-bleu:#1a73c4; --g-bleu2:#145c9e; --g-encre:#16304a; --g-gris:#4c6479;
+  --g-ligne:#d3e4f3; --g-orange:#ff8a2b; --g-orange2:#b65200; --g-jaune:#ffc928;
+  --g-ok:#1f8a5b; --g-r:14px; --g-ombre:0 1px 0 rgba(22,48,74,.05),0 6px 18px -8px rgba(22,90,150,.28);
+  /* anciens noms de couleurs des pages, ramenés à la charte */
+  --navy:#16304a; --navy2:#1a73c4; --b900:#16304a; --b800:#145c9e; --b700:#1a73c4; --b600:#2f8fe0; --b400:#5fb0f0; --b100:#cfe3f5; --b50:#e4f2fe;
+  --y:#ffc928; --ink:#16304a; --muted:#4c6479; --paper:#f3f9ff; --bg:#f3f9ff; --surface:#f3f9ff; --line:#d3e4f3; --orange:#ff8a2b; --text:#16304a; --txt:#16304a; --mut:#4c6479;
+  --indigo:#1a73c4; --gold:#ff8a2b; --teal:#145c9e; --sky:#f3f9ff; --brand:#1a73c4; --accent:#ff8a2b; --tint:#e4f2fe;
+  --fond:#f3f9ff; --encre:#16304a; --doux:#4c6479; --trait:#d3e4f3; --accent2:#e4f2fe;
+  --guide-ink:#16304a; --guide-muted:#4c6479; --guide-rule:#d3e4f3; --guide-accent:#1a73c4;
+}
+html[data-g] body{background:var(--g-ciel3)!important;color:var(--g-encre);font-family:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,Roboto,sans-serif!important}
+html[data-g] :is(h1,h2,h3,h4){font-family:inherit!important;letter-spacing:-.01em}
+html[data-g] :focus-visible{outline:3px solid var(--g-orange)!important;outline-offset:2px}
+
+/* ---- Bandeau « environnement de test » : même information, aspect commun ---- */
+html[data-g] body>div[style*="b00020"]{background:repeating-linear-gradient(135deg,var(--g-jaune) 0 14px,#16304a 14px 28px) top/100% 4px no-repeat,#fff6dc!important;color:#5c3d00!important;padding:7px 8px 3px!important;font-size:12px!important}
+html[data-g] body{padding-bottom:32px}
+
+/* ---- En-tête commun ---- */
+html[data-g] body>header:not(.hero){background:linear-gradient(90deg,var(--g-ciel),var(--g-ciel2))!important;color:var(--g-encre)!important;border:0!important;border-bottom:3px solid var(--g-orange)!important;box-shadow:0 2px 10px rgba(22,90,150,.12)}
+html[data-g] body>header:not(.hero) :is(strong,small,span,p,h1,b,time,.meta){color:inherit!important}
+html[data-g] body>header:not(.hero) :is(small,time,p,.meta){color:var(--g-gris)!important}
+html[data-g] body>header:not(.hero) :is(.claude-switch,button.secondary){background:#fff!important;color:var(--g-bleu2)!important;border:1px solid var(--g-ligne)!important;border-radius:999px!important;box-shadow:none!important;padding:8px 16px!important;font-weight:700!important}
+
+html[data-g] body>header .claude-brand{color:var(--g-encre)!important}
+html[data-g] .gatl-mission-guide{--guide-ink:#16304a;--guide-muted:#4c6479;--guide-rule:#d3e4f3;--guide-accent:#1a73c4}
+/* ---- Boutons, champs, cartes, tableaux ---- */
+html[data-g] :is(button,.button,.btn){border-radius:10px;transition:background .15s,transform .15s}
+html[data-g] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border:2px solid var(--g-ligne)!important;border-radius:10px!important;background:#fff;color:var(--g-encre)}
+html[data-g] :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus{border-color:var(--g-bleu)!important}
+html[data-g] :is(input[type=checkbox],input[type=radio]){accent-color:var(--g-bleu)}
+html[data-g] :is(.card,.panel,.work,.page,.sheet,.carte){border-color:var(--g-ligne)!important;border-radius:var(--g-r)!important;box-shadow:var(--g-ombre)}
+html[data-g] details{border-color:var(--g-ligne)}
+html[data-g] th{background:var(--g-ciel2)!important;color:var(--g-bleu2)!important;border-color:var(--g-ligne)!important}
+html[data-g] td{border-color:var(--g-ligne)!important}
+html[data-g] .notice{background:#fff6e5!important;color:#5c3d00!important;border-left:4px solid var(--g-orange)!important}
+html[data-g] progress{accent-color:var(--g-orange)}
+
+/* ---- Compétences CPRO et repères de mission : même bloc partout ---- */
+html[data-g] .cpro-bandeau{background:#fff;border:1px solid var(--g-ligne);border-left:5px solid var(--g-orange);border-radius:var(--g-r);color:var(--g-encre);box-shadow:var(--g-ombre)}
+html[data-g] .cpro-bandeau summary{color:var(--g-encre)}
+html[data-g] .cpro-tag{background:var(--g-ciel);color:#0f4a80}
+html[data-g] .cpro-tag.cpro-prog{background:#ffe6cf;color:#7a3a00}
+html[data-g] :is(.cpro-lib,.cpro-note){color:var(--g-gris)}
+html[data-g] .gatl-mission-guide{background:var(--g-ciel2);border-color:var(--g-ligne);border-radius:var(--g-r);color:var(--g-encre)}
+html[data-g] .gatl-mission-guide :is(h2,h3,p){color:inherit}
+html[data-g] .gatl-mission-guide p{max-width:72ch}
+html[data-g] .gatl-guide-objectives>li{border-inline-start-color:var(--g-orange)}
+html[data-g] .top>.gatl-mission-guide{flex:1 1 100%;order:9}
+
+/* ================= PORTAILS (professeur et élèves) ================= */
+html[data-g^=portail] .claude-layout{background:var(--g-ciel3)!important}
+html[data-g^=portail] header>.claude-top{max-width:none!important}
+html[data-g^=portail] .claude-brand strong{font-size:1.08rem!important}
+html[data-g^=portail] .claude-layout button:not(.secondary):not(.close){background:var(--g-bleu);color:#fff;box-shadow:none;border-radius:10px}
+html[data-g^=portail] .claude-layout button:not(.secondary):not(.close):hover:not(:disabled){background:var(--g-bleu2)}
+html[data-g^=portail] .claude-layout button.secondary{background:#fff!important;color:var(--g-bleu2)!important;box-shadow:inset 0 0 0 1px var(--g-ligne)!important}
+html[data-g^=portail] .claude-layout button.secondary:hover:not(:disabled){background:var(--g-ciel2)!important}
+html[data-g^=portail] .claude-layout button.close{background:#fff!important;color:#a8321f!important;box-shadow:inset 0 0 0 1px #efc3bb!important}
+html[data-g^=portail] .claude-panel,html[data-g^=portail] .claude-layout .login.claude-panel{border-top:5px solid var(--g-orange)!important;border-radius:18px;box-shadow:var(--g-ombre)}
+html[data-g^=portail] .claude-panel h2{color:var(--g-encre)!important}
+html[data-g^=portail] .claude-intro h1{color:var(--g-encre)!important}
+html[data-g^=portail] .claude-intro h1 em{color:var(--g-orange2)!important}
+html[data-g^=portail] .claude-layout table{font-size:.9rem}
+html[data-g^=portail] .claude-layout th{background:#fff!important;color:var(--g-gris)!important;text-transform:uppercase;letter-spacing:.04em;font-size:.74rem;border-bottom:2px solid var(--g-ligne)!important}
+html[data-g^=portail] .claude-layout td{border-color:#e6f0f9!important}
+
+/* ---- Portail élèves ---- */
+html[data-g=portail-eleve] .claude-layout main{max-width:1240px}
+html[data-g=portail-eleve] .claude-layout .catalogTitle{background:linear-gradient(100deg,var(--g-ciel),#fff 130%)!important;color:var(--g-encre)!important;box-shadow:var(--g-ombre);border-left:6px solid var(--g-orange)}
+html[data-g=portail-eleve] .claude-layout .catalogTitle :is(h1,p){color:inherit!important}
+html[data-g=portail-eleve] .claude-layout .progress-box{border:0;box-shadow:var(--g-ombre);border-radius:var(--g-r)}
+html[data-g=portail-eleve] .progress-bar{background:#e1eefa}
+html[data-g=portail-eleve] .progress-bar span{background:linear-gradient(90deg,var(--g-orange),var(--g-jaune))!important}
+html[data-g=portail-eleve] .next-step{background:var(--g-ciel2)}
+html[data-g=portail-eleve] .next-step b{color:var(--g-bleu2)}
+html[data-g=portail-eleve] .claude-layout #cards .student-module{border:0;background:none;box-shadow:none;padding:6px 0 0;border-radius:0}
+html[data-g=portail-eleve] .student-module>.module-heading{border-bottom:2px solid var(--g-ligne);padding-bottom:8px}
+html[data-g=portail-eleve] .student-module>.module-heading h2::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--module-accent);margin-right:10px}
+html[data-g=portail-eleve] .student-module>.module-exercises{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
+html[data-g=portail-eleve] .claude-layout #cards .student-module .card{background:#fff;border:0!important;border-top:5px solid var(--module-accent)!important;border-radius:10px!important;box-shadow:var(--g-ombre);padding:16px;transition:transform .15s}
+html[data-g=portail-eleve] .claude-layout #cards .student-module .card:hover{transform:translateY(-2px)}
+html[data-g=portail-eleve] .claude-layout #cards .card>svg{width:58px;height:58px;padding:11px;border-radius:12px;background:color-mix(in srgb,var(--module-accent) 13%,#fff);color:var(--module-accent)}
+html[data-g=portail-eleve] .claude-layout #cards .card small{background:none;padding:0;color:var(--g-gris);font-weight:700;letter-spacing:.03em}
+html[data-g=portail-eleve] .claude-layout #cards .card h3{font-size:1.06rem;line-height:1.25;color:var(--g-encre)}
+html[data-g=portail-eleve] .claude-layout #cards .card p{color:var(--g-gris);font-size:.9rem}
+html[data-g=portail-eleve] .card a.open-activity{background:var(--g-bleu);width:100%}
+
+/* ---- Portail professeur : barre latérale permanente ---- */
+html[data-g=portail-prof] .claude-layout main{max-width:none;padding:0}
+html[data-g=portail-prof] #teacher-entry{max-width:1120px;margin:0 auto;padding:34px 22px}
+html[data-g=portail-prof] #status{margin:12px 22px!important}
+html[data-g=portail-prof] #dash{display:grid;grid-template-columns:244px minmax(0,1fr);align-items:start;min-height:calc(100vh - 67px)}
+html[data-g=portail-prof] #dash>*{grid-column:2;margin-inline:26px!important;min-width:0}
+html[data-g=portail-prof] #dash>#g-side{grid-column:1;grid-row:1/span 60;margin:0!important;align-self:stretch;background:var(--g-ciel2);border-right:1px solid var(--g-ligne)}
+html[data-g=portail-prof] .g-side-in{position:sticky;top:67px;max-height:calc(100vh - 99px);overflow-y:auto;padding:12px 10px 22px;scrollbar-width:thin}
+html[data-g=portail-prof] #dash nav#tabs{position:static;display:flex;flex-direction:column;flex-wrap:nowrap;gap:2px;margin:0;padding:0;background:none;border-radius:0;box-shadow:none}
+html[data-g=portail-prof] .claude-layout #tabs button{position:relative;display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none!important;color:var(--g-encre)!important;box-shadow:none!important;border-radius:10px;padding:8px 10px;font-size:.92rem;font-weight:600;line-height:1.2}
+html[data-g=portail-prof] .claude-layout #tabs button:hover{background:#fff!important}
+html[data-g=portail-prof] .claude-layout #tabs button[aria-pressed=true]{background:var(--g-bleu)!important;color:#fff!important;box-shadow:inset 4px 0 0 var(--g-orange)!important}
+html[data-g=portail-prof] #tabs button svg{width:18px;height:18px;flex:none}
+html[data-g=portail-prof] #tabs button[data-groupe]{margin-top:28px}
+html[data-g=portail-prof] #tabs button[data-groupe]::before{content:attr(data-groupe);position:absolute;left:10px;top:-19px;font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--g-gris)}
+html[data-g=portail-prof] #tabs .g-badge{margin-left:auto;background:var(--g-orange);color:#3a1a00;border-radius:999px;font-size:.74rem;font-weight:800;padding:1px 8px}
+html[data-g=portail-prof] .g-outils{margin-top:16px;padding-top:12px;border-top:1px solid var(--g-ligne);display:grid;gap:2px}
+html[data-g=portail-prof] .g-outils b{font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:var(--g-gris);padding:0 10px 4px}
+html[data-g=portail-prof] .g-outils a{color:var(--g-bleu2);text-decoration:none;padding:7px 10px;border-radius:10px;font-size:.9rem;font-weight:600}
+html[data-g=portail-prof] .g-outils a:hover{background:#fff}
+/* haut de page */
+html[data-g=portail-prof] .claude-layout .teacher-hero{background:none;box-shadow:none;border-radius:0;padding:22px 0 0;margin-bottom:12px!important;align-items:flex-end}
+html[data-g=portail-prof] .teacher-hero :is(h1,p){color:var(--g-encre)!important;opacity:1}
+html[data-g=portail-prof] .teacher-hero h1{font-size:1.65rem;line-height:1.15}
+html[data-g=portail-prof] .teacher-hero p{color:var(--g-gris)!important;font-size:.88rem}
+html[data-g=portail-prof] .g-classes{display:flex;gap:8px;flex-wrap:wrap}
+html[data-g=portail-prof] body.claude-layout .g-classes button:not(.secondary):not(.close){background:#fff!important;color:var(--g-encre)!important;border:1px solid var(--g-ligne);border-radius:999px;padding:7px 15px;font-size:.88rem;font-weight:600}
+html[data-g=portail-prof] body.claude-layout .g-classes button[aria-pressed=true]:not(.secondary):not(.close){background:var(--g-bleu)!important;color:#fff!important;border-color:var(--g-bleu)}
+html[data-g=portail-prof] #dash>.sp-original-controls{justify-content:flex-end;margin-bottom:10px!important}
+html[data-g=portail-prof] #dash>.sp-original-controls button{padding:6px 14px!important;border-radius:999px;font-size:.85rem}
+html[data-g=portail-prof] #dash>.sp-original-controls #refresh{display:inline-block!important}
+html[data-g=portail-prof] body.claude-layout .sp-panel :is(.sp-actions,.sp-card-head) button{border:0;border-radius:999px;padding:6px 14px;font-size:.85rem;font-weight:700}
+html[data-g=portail-prof] body.g-puces #dash>.sp-original-controls label{display:none}
+html[data-g=portail-prof] #dash>:is(.dash-overview,.dashboard-charts){display:none}
+html[data-g=portail-prof] body:is([data-onglet=tracking],[data-onglet=syntheses]) #dash>:is(.dash-overview,.dashboard-charts){display:grid}
+html[data-g=portail-prof] .claude-layout #dash>section{border:0;border-radius:var(--g-r);box-shadow:var(--g-ombre);padding:18px 20px;margin-bottom:24px}
+html[data-g=portail-prof] .claude-layout #dash>section>h2:first-child,html[data-g=portail-prof] .claude-layout #dash>section>.section-top:first-child h2{font-size:1.12rem;margin:0 0 8px;color:var(--g-encre)}
+/* tableau de bord */
+html[data-g=portail-prof] .claude-layout #dash>section#synthesePilotage{background:none;box-shadow:none;padding:0}
+html[data-g=portail-prof] .sp-panel{--sp-navy:var(--g-bleu);--sp-ink:var(--g-encre);--sp-muted:var(--g-gris);--sp-cream:transparent;--sp-edge:var(--g-ligne);--sp-orange:var(--g-orange)}
+html[data-g=portail-prof] .sp-panel .sp-layout{display:block;border-radius:0;overflow:visible}
+html[data-g=portail-prof] .sp-side,html[data-g=portail-prof] .sp-heading>div:first-child,html[data-g=portail-prof] #spClasses,html[data-g=portail-prof] #spRefresh{display:none!important}
+html[data-g=portail-prof] .sp-heading{justify-content:flex-end;margin-top:-42px;margin-right:262px;min-height:32px}
+html[data-g=portail-prof] .sp-main{padding:0}
+html[data-g=portail-prof] .sp-kpis{gap:16px;margin:12px 0 16px}
+html[data-g=portail-prof] .claude-layout .sp-kpis>button{background:#fff!important;color:var(--g-encre)!important;border:0;border-radius:var(--g-r);box-shadow:var(--g-ombre);padding:16px 18px;transition:transform .15s}
+html[data-g=portail-prof] .claude-layout .sp-kpis>button:hover{transform:translateY(-2px)}
+html[data-g=portail-prof] .claude-layout .sp-kpis>button:last-child{border-left:5px solid var(--g-orange)}
+html[data-g=portail-prof] .sp-kpis>button strong{font-size:1.95rem}
+html[data-g=portail-prof] .sp-columns{gap:16px}
+html[data-g=portail-prof] .sp-right{gap:16px}
+html[data-g=portail-prof] .sp-box{border:0;border-radius:var(--g-r);box-shadow:var(--g-ombre);padding:16px 18px}
+html[data-g=portail-prof] .sp-box tbody td{border-color:#e6f0f9!important}
+html[data-g=portail-prof] .claude-layout button:is(.sp-student,.sp-note){background:none!important;color:var(--g-encre)!important}
+html[data-g=portail-prof] .sp-panel progress,html[data-g=portail-prof] .sp-panel progress::-webkit-progress-bar{background:#e1eefa}
+html[data-g=portail-prof] .sp-alerts li{border-color:#e6f0f9}
+html[data-g=portail-prof] .progress-cell progress{appearance:none;height:8px;border:0;border-radius:99px;background:#e1eefa;overflow:hidden}
+html[data-g=portail-prof] .progress-cell progress::-webkit-progress-bar{background:#e1eefa}
+html[data-g=portail-prof] .progress-cell progress::-webkit-progress-value{background:linear-gradient(90deg,var(--g-orange),var(--g-jaune));border-radius:99px}
+html[data-g=portail-prof] .progress-cell progress::-moz-progress-bar{background:var(--g-orange)}
+html[data-g=portail-prof] .chart-track{background:#e1eefa}
+html[data-g=portail-prof] :is(.chart-track i,.rank-bar span.fill){background:var(--g-orange)!important}
+html[data-g=portail-prof] .chart-week .chart-track i{background:var(--g-bleu)!important}
+html[data-g=portail-prof] .claude-layout .dash-overview button{background:#fff!important;color:var(--g-encre)!important;border:0;box-shadow:var(--g-ombre)}
+html[data-g=portail-prof] .chart-card{border:0;box-shadow:var(--g-ombre)}
+html[data-g=portail-prof] .claude-layout .module-card{border:0;border-top:5px solid var(--module-accent);border-radius:10px;box-shadow:var(--g-ombre)}
+html[data-g=portail-prof] .claude-layout .module-card li button{background:none!important;color:var(--g-bleu2)!important}
+html[data-g=portail-prof] .claude-layout details{background:var(--g-ciel3);border-color:var(--g-ligne)}
+html[data-g=portail-prof] :is(.cc-card,.cc-ex){border-color:var(--g-ligne)!important;border-radius:12px;box-shadow:var(--g-ombre)}
+html[data-g=portail-prof] .cc-card{border:0!important;border-top:5px solid var(--cc,var(--g-bleu))!important}
+html[data-g=portail-prof] :is(.cc-acts a,.cc-actions a){background:var(--g-ciel2);color:var(--g-bleu2)}
+html[data-g=portail-prof] .sheet-dialog .sheet-head{background:var(--g-ciel);color:var(--g-encre)}
+html[data-g=portail-prof] .sheet-dialog .sheet-head :is(h2,a,small,p,span){color:var(--g-encre)}
+html[data-g=portail-prof] .sheet-dialog .sheet-nav a{color:var(--g-bleu2)}
+html[data-g=portail-prof] #dstPane .dst-tabs{position:static;background:none;box-shadow:none;padding:0}
+html[data-g=portail-prof] .claude-layout #dstPane .dst-tabs [aria-pressed=true]{background:var(--g-bleu)!important;color:#fff!important}
+html[data-g=portail-prof] #progressionFrame{border:0!important;background:none!important}
+@media(max-width:900px){
+  html[data-g=portail-prof] #dash{display:block}
+  html[data-g=portail-prof] #dash>*{margin-inline:14px!important}
+  html[data-g=portail-prof] .g-side-in{position:static;max-height:none;padding:8px}
+  html[data-g=portail-prof] #dash nav#tabs{flex-direction:row;overflow-x:auto;padding-bottom:6px}
+  html[data-g=portail-prof] .claude-layout #tabs button{width:auto;white-space:nowrap}
+  html[data-g=portail-prof] #tabs button[data-groupe]{margin-top:0}
+  html[data-g=portail-prof] #tabs button[data-groupe]::before{display:none}
+  html[data-g=portail-prof] .g-outils{display:flex;flex-wrap:wrap;margin-top:6px;padding-top:6px}
+  html[data-g=portail-prof] .sp-heading{margin:0}
+  html[data-g=portail-prof] .sp-kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+}
+html[data-g=portail-prof] #dash[hidden]{display:none!important}
+
+/* ================= DOSSIERS DE L'ATELIER (CEL-LOG…) et pages de l'Atelier ================= */
+html[data-g=atelier] main{max-width:1120px}
+html[data-g=atelier] .work{padding:clamp(1rem,3vw,2rem)}
+html[data-g=atelier] button:not(.secondary):not(.ghost){background:var(--g-bleu);color:#fff}
+html[data-g=atelier] button:not(.secondary):not(.ghost):hover:not(:disabled){background:var(--g-bleu2)}
+html[data-g=atelier] :is(button.secondary,button.ghost){background:#fff;color:var(--g-bleu2);box-shadow:inset 0 0 0 1px var(--g-ligne)}
+html[data-g=atelier] .bar{background:var(--g-ciel3)}
+html:is([data-g=atelier],[data-g=portail-eleve]) .logMark{background:var(--g-orange);color:#fff}
+html:is([data-g=atelier],[data-g=portail-eleve]) .missionBrandBar{border-color:var(--g-ligne)}
+html:is([data-g=atelier],[data-g=portail-eleve]) .missionDiagram{--station:var(--g-orange2)!important;background:linear-gradient(120deg,var(--g-ciel),var(--g-ciel2));color:var(--g-encre);border-radius:var(--g-r)}
+html:is([data-g=atelier],[data-g=portail-eleve]) .diagramHead :is(h2,p){color:inherit!important}
+html:is([data-g=atelier],[data-g=portail-eleve]) .stationIcon{background:#fff}
+html:is([data-g=atelier],[data-g=portail-eleve]) .flowStep{background:#fff;border:1px solid var(--g-ligne);color:var(--g-encre)}
+html:is([data-g=atelier],[data-g=portail-eleve]) .flowStep:is(:hover,:focus-visible){background:#fff3e6;color:var(--g-encre)}
+html:is([data-g=atelier],[data-g=portail-eleve]) .flowStep small{color:var(--g-gris)}
+html:is([data-g=atelier],[data-g=portail-eleve]) .missionFlow li:not(:last-child)::after{border-color:var(--g-orange)}
+html:is([data-g=atelier],[data-g=portail-eleve]) .resourceLink{background:#fff;color:var(--g-bleu2)}
+html:is([data-g=atelier],[data-g=portail-eleve]) .missionBrief{background:#fff6e5;color:var(--g-encre);border-left:5px solid var(--g-orange)}
+html:is([data-g=atelier],[data-g=portail-eleve]) .missionBrief :is(h2,h3,p,a){color:inherit!important}
+html:is([data-g=atelier],[data-g=portail-eleve]) .briefTabs button{background:#fff!important;color:var(--g-encre)!important;box-shadow:inset 0 0 0 1px var(--g-ligne)!important}
+html:is([data-g=atelier],[data-g=portail-eleve]) .briefTabs button[aria-pressed=true]{background:var(--g-orange)!important;color:#3a1a00!important}
+html:is([data-g=atelier],[data-g=portail-eleve]) :is(.docs details,.workDoc){background:#fff;border-color:var(--g-ligne);border-radius:12px}
+html:is([data-g=atelier],[data-g=portail-eleve]) .annex{background:#fff;border:1px solid var(--g-ligne);border-top:5px solid var(--g-bleu);border-radius:10px}
+html:is([data-g=atelier],[data-g=portail-eleve]) .annex fieldset{border-color:var(--g-ligne);border-radius:12px}
+html:is([data-g=atelier],[data-g=portail-eleve]) .annexHeading svg{color:var(--g-orange2)}
+html:is([data-g=atelier],[data-g=portail-eleve]) :is(.info,.notebookNotes){background:var(--g-ciel2)}
+html:is([data-g=atelier],[data-g=portail-eleve]) :is(.saveStrip,.portal .saveStrip){background:#fff!important;border-color:var(--g-ligne)!important;box-shadow:var(--g-ombre)}
+html:is([data-g=atelier],[data-g=portail-eleve]) .toc a{background:#fff;border-color:var(--g-ligne);color:var(--g-bleu2)}
+html[data-g=atelier] :is(.accessIntro,.hero){background:linear-gradient(120deg,var(--g-ciel),var(--g-ciel2));color:var(--g-encre)}
+html[data-g=atelier] :is(.accessIntro,.hero) :is(p,h1,h2){color:inherit}
+html[data-g=atelier] :is(.accessIntro,.hero) .overline{color:var(--g-orange2)}
+html[data-g=atelier] .hero button{background:var(--g-orange);color:#3a1a00}
+
+/* ================= TP AVEC COLONNE LATÉRALE (stock, économie-droit, achat-vente) ================= */
+html[data-g=tp-cote] :is(aside,.side){background:var(--g-ciel2)!important;color:var(--g-encre)!important;border-right:1px solid var(--g-ligne)}
+html[data-g=tp-cote] :is(aside,.side) :is(small,p,.side-title,.nav-label){color:var(--g-gris)!important}
+html[data-g=tp-cote] :is(.side-title,.nav-label,.side-info){border-color:var(--g-ligne)!important}
+html[data-g=tp-cote] .side button,html[data-g=tp-cote] .side nav a{background:transparent;border-color:transparent;color:var(--g-encre);border-radius:10px;font-weight:600}
+html[data-g=tp-cote] .side button:hover,html[data-g=tp-cote] .side nav a:is(:hover,:focus-visible){background:#fff;color:var(--g-encre)}
+html[data-g=tp-cote] .side button[aria-pressed=true],html[data-g=tp-cote] aside li[aria-current]{background:var(--g-bleu)!important;color:#fff!important;box-shadow:inset 4px 0 0 var(--g-orange)}
+html[data-g=tp-cote] aside ol{border-color:var(--g-ligne)}
+html[data-g=tp-cote] .mission{background:linear-gradient(120deg,var(--g-ciel),var(--g-ciel2));color:var(--g-encre);border-radius:var(--g-r);border-left:6px solid var(--g-orange)}
+html[data-g=tp-cote] .mission :is(h2,p){color:var(--g-encre)}
+html[data-g=tp-cote] .mission small{color:var(--g-orange2)}
+html[data-g=tp-cote] .page header{border-top:0}
+html[data-g=tp-cote] .page header svg :is(rect,path)[fill="#1d3557"]{fill:var(--g-bleu)}
+html[data-g=tp-cote] :is(.help,.note,.page .note){background:var(--g-ciel2);border-left-color:var(--g-bleu)}
+html[data-g=tp-cote] :is(.choice-flow li,.source-type b){background:var(--g-bleu)}
+html[data-g=tp-cote] .primary{background:var(--g-bleu);border-color:var(--g-bleu);color:#fff}
+html[data-g=tp-cote] .accent{background:var(--g-orange);color:#3a1a00}
+html[data-g=tp-cote] .hero{background:var(--g-ciel);border-radius:18px}
+html[data-g=tp-cote] .hero:before{background:linear-gradient(90deg,#e4f2fe 8%,#e4f2fee8 34%,#e4f2fe10 80%),var(--scene);background-size:cover;background-position:center}
+html[data-g=tp-cote] .hero-copy :is(h1,p){color:var(--g-encre)}
+html[data-g=tp-cote] .role-label{background:#fff;border-color:var(--g-ligne);color:var(--g-bleu2)}
+html[data-g=tp-cote] .flow li{background:var(--g-ciel2)}
+html[data-g=tp-cote] form button:not(.secondary),html[data-g=tp-cote] .panel button:not(.secondary):not(.side button){background:var(--g-bleu);color:#fff;border-color:var(--g-bleu)}
+html[data-g=tp-cote] button.secondary{background:#fff;color:var(--g-bleu2);box-shadow:inset 0 0 0 1px var(--g-ligne)}
+
+/* ================= TP SIMPLES (quai 2, préparation avant départ, révisions) ================= */
+html[data-g=tp] header :is(h1){color:var(--g-encre)!important}
+html[data-g=tp] :is(button.primary,button[aria-pressed=true],.bar button,.bar .button){background:var(--g-bleu);border-color:var(--g-bleu);color:#fff}
+html[data-g=tp] .stage,html[data-g=tp] .caption{background:#24547f}
+html[data-g=tp] .steps{color:var(--g-bleu2)}
+html[data-g=tp] main>.hero{background:linear-gradient(120deg,var(--g-ciel),var(--g-ciel2));color:var(--g-encre)}
+html[data-g=tp] main>.hero :is(h1,p){color:var(--g-encre)}
+html[data-g=tp] main>.hero .meta{color:var(--g-orange2)}
+html[data-g=tp] main>.hero h1{font-size:clamp(1.7rem,3.2vw,2.7rem)}
+html[data-g=tp] .docs caption{background:var(--g-ciel);color:var(--g-encre)}
+html[data-g=tp] .sheet :is(h2,h3){color:var(--g-encre)}
+html[data-g=tp] :is(.answer,.flow li,.flow span){background:var(--g-ciel2)}
+html[data-g=tp] :is(.mark,.logo:not(.case)){background:var(--g-orange);color:#fff}
+html[data-g=tp] .quiz{background:var(--g-ciel);color:var(--g-encre)}
+html[data-g=tp] .quiz code{color:var(--g-orange2)}
+
+/* ================= COURS ET SÉANCES (GATL-eleves) ================= */
+html[data-g=cours] .login{background:linear-gradient(160deg,var(--g-ciel),var(--g-ciel3) 70%)}
+html[data-g=cours] .welcome{box-shadow:0 26px 60px -30px rgba(22,90,150,.5);color:var(--g-encre)}
+html[data-g=cours] .welcome-visual{background:linear-gradient(160deg,var(--g-ciel),var(--g-ciel2));color:var(--g-encre)}
+html[data-g=cours] .welcome-visual :is(p,small,.workflow-label){color:var(--g-gris)}
+html[data-g=cours] .side{background:var(--g-ciel2);color:var(--g-encre);border-right:1px solid var(--g-ligne)}
+html[data-g=cours] .side .school-brand{border-color:var(--g-ligne)}
+html[data-g=cours] .side :is(small,.side-foot){color:var(--g-gris)!important}
+html[data-g=cours] .nav button{color:var(--g-encre);font-weight:600}
+html[data-g=cours] .nav button:hover{background:#fff}
+html[data-g=cours] .nav button.on{background:var(--g-bleu);color:#fff;box-shadow:inset 4px 0 0 var(--g-orange)}
+html[data-g=cours] .nav button span{background:#fff}
+html[data-g=cours] .nav .sepn{background:var(--g-ligne)}
+html[data-g=cours] .brand-mark{background:var(--g-orange)}
+html[data-g=cours] button.primary{background:var(--g-bleu);border-color:var(--g-bleu);color:#fff}
+html[data-g=cours] .teacher-heading{background:linear-gradient(120deg,var(--g-ciel),var(--g-ciel2));color:var(--g-encre)}
+html[data-g=cours] .teacher-heading p{color:var(--g-gris)}
+html[data-g=cours] footer:not(:empty){bottom:38px}
+html[data-g=cours] :is(.today,.lead){background:linear-gradient(90deg,#fff6e5,#fff 46%)}
+
+/* ================= MA PROGRESSION ================= */
+html[data-g=semaine] header :is(h1,p){color:inherit}
+html[data-g=semaine] nav button{font-weight:600}
+html[data-g=semaine] nav button.on{color:var(--g-bleu2);border-bottom-color:var(--g-orange)}
+html[data-g=semaine]{--accent:#1a73c4}
+html[data-g=semaine] .b{border-radius:999px;border-color:var(--g-ligne)}
+html[data-g=semaine] .carte{border:0}
+html[data-g=semaine] .jour{font-size:1.05rem}
+html[data-g=semaine] code{background:var(--g-ciel2);color:var(--g-bleu2)}
+
+/* ================= FICHES PFMP ET RESSOURCES ================= */
+html[data-g=fiche] main>header{border-color:var(--g-ligne);border-top:5px solid var(--g-orange);box-shadow:var(--g-ombre)}
+html[data-g=fiche] .brand{color:var(--g-bleu2)}
+html[data-g=fiche] .note{background:var(--g-ciel2);border-left-color:var(--g-bleu)}
+html[data-g=fiche] .steps li{background:var(--g-ciel2)}
+html[data-g=fiche] button{background:var(--g-bleu)}
+html[data-g=fiche] a{color:var(--g-bleu2)}
+html[data-g=ressources] body{max-width:none;padding:0 0 40px}
+html[data-g=ressources] body>header:not(.hero){padding:20px max(18px,calc((100vw - 1120px)/2))!important}
+html[data-g=ressources] main{max-width:1120px;margin:0 auto;padding:22px 18px}
+html[data-g=ressources] main>h2{margin:26px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--g-ligne);font-size:1.2rem}
+html[data-g=ressources] :is(article,a.card){background:#fff;border:0;border-top:5px solid var(--g-bleu);border-radius:10px;box-shadow:var(--g-ombre);padding:16px}
+html[data-g=ressources] a.card:hover{transform:translateY(-2px)}
+html[data-g=ressources] a.card .svc{background:var(--g-ciel2);color:var(--g-bleu2)}
+html[data-g=ressources] a{color:var(--g-bleu2)}
+html[data-g=ressources] a.card{color:var(--g-encre)}
+html[data-g=ressources] a.card .tags{color:var(--g-gris);margin-top:auto}
+html[data-g=ressources] .note{background:#fff6e5;border:0;border-left:4px solid var(--g-orange)}
+html[data-g=ressources] article{display:flex;flex-direction:column;gap:6px}
+html[data-g=ressources] article p{margin:0}
+html[data-g=ressources] article>p:first-child{color:var(--g-gris);font-size:.82rem;font-weight:700}
+html[data-g=ressources] article>a{margin-top:auto;padding-top:8px}
+}
+@media(prefers-reduced-motion:reduce){html[data-g] *{transition:none!important}}
+@media screen{
+/* Bouton « Mon travail » des TP : mêmes couleurs, au-dessus du bandeau de test */
+html[data-g] #pont-tp{margin-bottom:30px}
+html[data-g] #pont-tp>button{background:#1a73c4;box-shadow:0 4px 14px rgba(22,90,150,.35)}
+html[data-g] #pont-tp .row button{border-color:#d3e4f3;color:#145c9e;border-radius:10px}
+html[data-g] #pont-tp .row button.main{background:#1a73c4;border-color:#1a73c4;color:#fff}
+/* Accueil */
+html[data-g=accueil] body{padding-bottom:0}
+}
+@media screen{
+/* La barre « Rendre mon travail » reste visible au-dessus du bandeau de test */
+html[data-g] :is(.saveStrip,body[data-exercise] .bar){bottom:30px!important}
+}
+@media screen{html[data-g=portail-prof] #dash>.dashboard-charts{order:2;margin-bottom:24px!important}}
+@media screen{
+/* Téléphone et petite fenêtre : les tableaux défilent dans leur cadre, la page ne déborde plus */
+html[data-g] fieldset{min-width:0}
+html[data-g] legend{max-width:100%;overflow-wrap:anywhere}
+html[data-g] :is(select,input){max-width:100%}
+html[data-g=semaine] .barre>*{min-width:0;max-width:100%}
+}
+@media screen{html[data-g] h1{text-wrap:balance}html[data-g] h1:focus{outline:0!important}}
+@media screen{
+html[data-g] .cc-chip.web{background:#e4f2fe;color:#145c9e}
+html[data-g=portail-prof] #gatlRaccord{margin:14px 0;padding:14px 16px}
+html[data-g=portail-prof] #gatlRaccord h3{margin:0}
+html[data-g=portail-prof] #gatlRaccord p{margin:6px 0 10px}
+html[data-g=portail-prof] #gatlRaccord p:empty{display:none}
+html[data-g=portail-prof] .module-card li a{font-weight:600;color:#145c9e}
+}
+@media screen{
+.alertes-note{background:#fff7ea;border:1px solid #f0d3a2;border-radius:12px;padding:12px 14px;margin:10px 0}
+.alertes-note p{margin:6px 0}.alertes-note label{display:inline-block;margin:6px 10px 6px 0}.alertes-note input[type=number]{width:6.5em}
+.alertes-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px 16px;margin:8px 0}
+#alerteNote{margin:0;font-size:.9rem;color:#46607a}#alerteNote.active{color:#9a4b00;font-weight:700}
+#gatlDevoir{border:1px solid #b9dcf6;background:#f3f9fe;border-radius:14px;padding:12px 16px;margin:12px 0}
+#gatlDevoir summary{font-weight:700;cursor:pointer;color:#145c9e}#gatlDevoir fieldset{border:1px solid #cfe3f3;border-radius:12px;background:#fff;margin:12px 0;padding:10px 14px}
+#gatlDevoir legend{font-weight:700}.gd-liste{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.gd-liste button{text-align:left}
+.gd-q{display:grid;grid-template-columns:minmax(0,1fr) 5.5em auto;gap:8px;align-items:center;margin:4px 0;border-top:1px solid #e6f0f8;padding-top:4px}.gd-q label{margin:0}.gd-q input[type=number]{width:100%}
+#gatlDevoir textarea{display:block;width:100%}.gd-total{font-weight:700;font-size:1.05rem}
+}
+@media screen{
+.gd-bloc{background:#f3f9fe;border:1px solid #cfe3f3;border-radius:14px;padding:12px 16px;margin:12px 0}.gd-bloc[hidden]{display:none!important}.gd-bloc label{display:block;margin:8px 0}.gd-bloc :is(input:not([type=checkbox]),textarea,select){display:block;width:100%;max-width:100%}
+#portfolio,#memosEleve,#documentsEleve{display:none}.vue-portfolio>:not(#portfolio,#eleveOnglets),.vue-memos>:not(#memosEleve,#eleveOnglets),.vue-documents>:not(#documentsEleve,#eleveOnglets){display:none!important}.vue-portfolio>#portfolio,.vue-memos>#memosEleve,.vue-documents>#documentsEleve{display:block}.pf dt{font-weight:700;margin-top:8px}.pf dd{margin:0 0 0 14px}.pf-comp>summary{font-weight:700;cursor:pointer}
+#eleveOnglets{display:flex;gap:8px;margin:0 0 16px}#eleveOnglets[hidden]{display:none}#eleveOnglets button{border-radius:999px}#eleveOnglets button[aria-pressed=true]{background:#1d6fb8!important;color:#fff!important;border-color:#1d6fb8!important}
+.pf-tete{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.pf-sec{background:#fff;border:1px solid #cfe3f3;border-radius:16px;padding:14px 18px;margin:14px 0}.pf-sec>summary{font-size:1.2rem;font-weight:700;cursor:pointer;color:#145c9e}
+.pf label{display:block;margin:10px 0;font-weight:600}.pf :is(textarea,input,select){display:block;width:100%;max-width:100%;font:inherit;font-weight:400;margin-top:4px}.pf-comp,.pf-mission{border:1px solid #dbe9f5;border-radius:12px;padding:10px 14px;margin:10px 0;background:#f8fbfe}.pf-comp small{display:block;color:#46607a}.pf-choix{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.pf-choix p{width:100%;margin:0}.pf-choix button{text-align:left}
+}
+html[data-g=portail-prof] #dash>.sp-original-controls{position:relative;z-index:2;pointer-events:none}html[data-g=portail-prof] #dash>.sp-original-controls>*{pointer-events:auto}
+
+@media screen{.gatl-schema{margin:12px 0;padding:10px;background:#fff;border:1px solid #dbe9f5;border-radius:12px}.gatl-schema figcaption{text-align:center;color:#46607a;font-size:.9rem;margin-top:6px}}
+.rep-code{cursor:pointer;border-bottom:1px dotted currentColor}.rep-code:focus-visible{outline:2px solid #e8892b;outline-offset:2px}.rep-nom{font-weight:500}
+.rep-desc{font-size:.92rem;margin:6px 0;line-height:1.45}.rep-desc p{margin:3px 0}
+.rep-bulle{position:fixed;z-index:2147483000;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,92vw);background:#fff;color:#16304a;border:1px solid #8cc4ef;border-radius:16px;box-shadow:0 18px 50px rgba(20,64,107,.3);padding:18px 20px;font:16px/1.5 system-ui,sans-serif;text-align:left}.rep-bulle strong{font-size:1.1rem;color:#145c9e}
+@media print{.rep-bulle{display:none}.rep-code{border:0}}
+
+.rep-inerte{cursor:inherit;border:0}@media screen{#eleveOnglets{flex-wrap:wrap}.rep-sequence{background:#fff;border:1px solid #cfe3f3;border-radius:12px;padding:10px 14px;margin-top:12px}.rep-sequence h3{margin:0}.module-card .rep-desc{font-size:.86rem;color:#46607a}.doc-etapes{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.doc-etapes span{padding:4px 12px;border-radius:999px;background:#e8eff5;color:#46607a;font-weight:600;font-size:.88rem}.doc-etapes .fait{background:#dff3ea;color:#1b7f5c}.doc-codes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:4px 12px;max-height:260px;overflow:auto;border:1px solid #dbe9f5;border-radius:10px;padding:8px 12px;background:#fff}.gd-bloc .doc-codes label{display:block;margin:3px 0;font-weight:400}.doc-vue{display:block;width:100%;height:420px;border:1px solid #cfe3f3;border-radius:10px;background:#fff;object-fit:contain}}
+
+#catalog #items details>ul{display:grid;gap:.45rem;margin:.5rem 0;padding-left:1rem}#catalog #items li small{display:block;margin-left:.4rem}#dstQuickImport{font-weight:750}
+/* RC7.8 · devoirs prêts dans le créateur de devoir */
+.gd-prets{background:#f3f9ff;border:1px solid #d3e4f3;border-radius:12px;padding:10px 14px;margin:8px 0 14px}
+.gd-prets h4{margin:0 0 8px;color:#16304a}
+.gd-prets-liste{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.gd-prets-liste button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border-radius:10px;border:1px solid #d3e4f3;background:#fff;padding:10px 12px;border-left:4px solid #ff8a2b;cursor:pointer}
+.gd-prets-liste button:hover{border-color:#4aa8ff}
+.gd-prets-liste small{color:#4c6479;font-weight:500}
+/* RC7.9 · graphiques du suivi professeur */
+.gs-zone{margin:16px 0}
+.gs-titre{margin:0 0 10px;font-size:1.05rem;color:#16304a}
+.gs-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:14px}
+.gs-carte{margin:0;background:#fff;border:1px solid #d3e4f3;border-radius:14px;padding:12px 14px;box-shadow:0 8px 22px -18px rgba(22,48,74,.5)}
+.gs-carte figcaption{font-weight:700;color:#16304a;margin-bottom:4px}
+.gs-aide{margin:6px 0 0;font-size:.82rem;color:#4c6479}
+@media print{.gs-carte{break-inside:avoid;box-shadow:none}}
+
+/* RC8 · portfolio : preuves et avertissement référentiel */
+.pf-preuve{margin:.5rem 0;padding:.5rem .75rem;border-left:4px solid #1e88e5;background:#eef5fb;border-radius:.4rem}.pf-preuve p{margin:.2rem 0 0}
+.pf-avertissement{margin:.4rem 0;padding:.45rem .7rem;border-left:4px solid #f1a648;background:#fff2df;border-radius:.4rem;font-size:.92rem}

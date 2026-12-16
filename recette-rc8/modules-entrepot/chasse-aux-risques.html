@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GATL · Chasse aux risques dans l'entrepôt</title>
+<style>:root{--navy:#102b48;--navy2:#173b60;--orange:#f07628;--orange2:#f4ad37;--blue:#0d628d;--green:#1f8a52;--red:#c0392b;--ink:#14263c;--muted:#53677b;--line:#dbe3eb;--bg:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+button,input,select,textarea{font:inherit}main{max-width:1320px;margin:auto;padding:14px}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;border-radius:16px;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;opacity:.85;font-size:14px}header a.back{margin-left:auto;color:#fff;font-size:13px;opacity:.85}
+.badge{display:inline-block;background:#e3f2e8;color:#175b38;padding:3px 10px;border-radius:30px;font-size:12px;font-weight:650}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.card h2{margin:0 0 8px;font-size:17px}.card h3{margin:12px 0 6px;font-size:15px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:650}.btn.sec{background:#e8edf2;color:#1b3347}.btn.ok{background:var(--green)}.btn.or{background:var(--orange)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.note{background:#fff5e3;border-left:4px solid #e8a43d;padding:9px 11px;border-radius:6px;margin:6px 0}.info{background:#eef5fb;border-left:4px solid var(--blue);padding:9px 11px;border-radius:6px;margin:6px 0;font-size:14px}
+.good{background:#eaf7ef;border-left:4px solid var(--green);padding:9px 11px;border-radius:6px;margin:6px 0}.bad{background:#fdecea;border-left:4px solid var(--red);padding:9px 11px;border-radius:6px;margin:6px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}.kpi{background:#f6f9fc;border:1px solid var(--line);border-radius:10px;padding:7px 9px}.kpi small{display:block;color:var(--muted);font-size:11.5px}.kpi b{font-size:18px}
+.kpi.ok{border-color:#9fd3b4;background:#eaf7ef}.kpi.ko{border-color:#e5a29a;background:#fdecea}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:4px 0 10px;flex-wrap:wrap}.tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:7px 10px;cursor:pointer;color:var(--muted);font-weight:650}.tabs button.on{color:var(--navy);border-color:var(--orange)}
+.pane[hidden]{display:none}
+.score{font-size:28px;font-weight:800;color:var(--navy)}
+.q{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.q.done-ok{border-color:#9fd3b4;background:#f3fbf6}.q.done-ko{border-color:#e5a29a;background:#fef6f5}
+.choice{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+label.f{display:block;font-size:13px;color:var(--muted);margin-top:8px}input[type=range]{width:100%}
+input.num{width:90px;padding:6px 8px;border:1px solid #aebdcb;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}th{background:#f1f5f9;font-size:12px}
+svg{display:block;max-width:100%}
+.panel{max-height:calc(100vh - 120px);overflow:auto}
+.who{display:flex;gap:6px}.who input{width:140px;padding:6px 9px;border-radius:8px;border:0}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.panel{max-height:none}}
+@media print{.actions,.tabs,header a.back{display:none!important}.pane[hidden]{display:block!important}.layout{display:block}.panel{max-height:none}body{background:#fff}}
+.serie{display:flex;gap:8px;align-items:center;background:#ffffff1f;border-radius:10px;padding:5px 9px;font-size:13px}.serie button{background:#fff;color:var(--navy);border:0;border-radius:7px;padding:4px 8px;cursor:pointer;font-size:12.5px;font-weight:650}
+header .right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}header .right a.back{margin-left:0}
+.okc{color:var(--green);font-weight:700}.ko{color:var(--red);font-weight:700}
+
+.layout{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+#scene{cursor:crosshair;border-radius:12px;background:#dfe6ec;width:100%;height:auto}
+.hz{cursor:pointer}.hz .hit{fill:transparent}.hz:focus{outline:none}.hz:focus .hit{stroke:#0d628d;stroke-width:3;stroke-dasharray:6 4}
+.mark{fill:none;stroke:#c0392b;stroke-width:4}.markt{fill:#fff;font-weight:800;font-size:15px;text-anchor:middle}
+.miss{fill:#53677b;opacity:.75}
+.found{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:#fff}.found b{color:var(--red)}
+.found .prev{color:#175b38;font-size:13.5px}
+.prog{height:12px;background:#e8edf2;border-radius:7px;overflow:hidden}.prog i{display:block;height:100%;background:var(--green)}
+</style></head>
+<body><main>
+<header><div><span class="badge">GATL · Santé et sécurité au travail</span><h1>Chasse aux risques dans l'entrepôt</h1><p>Repère les <b>8 situations dangereuses</b> dans la scène. Pour chacune : le risque et la mesure de prévention.</p></div><div class="right"><a class="back" href="index.html">← Tous les modules</a></div></header>
+<div class="layout">
+<section class="card">
+  <svg id="scene" viewBox="0 0 900 540" role="group" aria-label="Scène d'entrepôt : clique sur les situations dangereuses"></svg>
+  <p class="info" style="font-size:13px">Clique (ou touche) les endroits dangereux. Au clavier : Tab pour passer d'une zone à l'autre, Entrée pour signaler. Chaque clic à côté compte comme une erreur.</p>
+</section>
+<section class="card panel">
+  <h2>Risques repérés : <span id="count">0</span> / 8</h2>
+  <div class="prog"><i id="prog" style="width:0"></i></div>
+  <p style="font-size:13px;color:var(--muted)">Erreurs : <span id="errs">0</span></p>
+  <div id="list"></div>
+  <div class="actions"><button class="btn sec" id="hint">💡 Indice</button><button class="btn sec" id="reset">Recommencer</button><button class="btn sec" onclick="print()">🖨 Imprimer</button></div>
+  <div id="result" role="status" aria-live="polite"></div>
+</section>
+</div></main>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const HZ = [
+  { id: 'rack', x: 55, y: 170, w: 70, h: 250, t: 'Échelle de rack endommagée', r: "Effondrement du rack et chute des palettes stockées.", p: "Signaler immédiatement, décharger et condamner la travée, faire réparer ; protège-pieds d'échelle, inspection périodique des racks." },
+  { id: 'surplomb', x: 160, y: 70, w: 150, h: 70, t: 'Palette mal posée qui dépasse en hauteur', r: "Chute de la palette sur une personne ou un engin.", p: "Ranger la palette bien à plat, en appui sur les deux lisses ; respecter la charge et les dimensions de l'alvéole." },
+  { id: 'fourches', x: 420, y: 140, w: 200, h: 260, t: 'Chariot qui circule charge haute', r: "Basculement du chariot, chute de la charge, visibilité réduite.", p: "Circuler fourches basses (≈ 15 cm), mât incliné vers l'arrière ; ne lever qu'à l'arrêt devant l'emplacement." },
+  { id: 'pieton', x: 645, y: 250, w: 75, h: 170, t: 'Piéton sans gilet, téléphone en main, dans l’allée des engins', r: "Collision piéton – engin (accident grave le plus fréquent en entrepôt).", p: "Circuler sur les passages piétons balisés, porter le gilet haute visibilité, ne pas téléphoner en marchant, contact visuel avec le cariste." },
+  { id: 'issue', x: 770, y: 120, w: 120, h: 270, t: 'Issue de secours encombrée', r: "Évacuation impossible ou retardée en cas d'incendie.", p: "Laisser libres les issues et leurs abords en permanence ; contrôle quotidien par le chef d'équipe." },
+  { id: 'flaque', x: 300, y: 450, w: 150, h: 55, t: 'Flaque d’huile au sol', r: "Glissade et chute de plain-pied, dérapage d'un engin.", p: "Baliser, absorber avec un produit absorbant, nettoyer, chercher l'origine de la fuite et la signaler." },
+  { id: 'extincteur', x: 528, y: 34, w: 66, h: 72, t: 'Extincteur masqué par des cartons', r: "Intervention impossible rapidement en cas de début d'incendie.", p: "Dégager l'accès et la signalisation des extincteurs ; ne jamais stocker devant." },
+  { id: 'pile', x: 155, y: 300, w: 130, h: 130, t: 'Charge instable : cartons empilés de travers, non filmés', r: "Effondrement de la charge pendant la manutention, chute d'objets.", p: "Palettiser correctement (couches croisées, cartons lourds en bas), filmer la palette, la refaire si elle penche." }
+];
+let found = [], errs = 0, hints = 0;
+try { const s = JSON.parse(localStorage.getItem('gatl-modules:risques:etat') || 'null'); if (s) ({ found, errs, hints } = s); } catch {}
+function scene() {
+  const S = $('scene');
+  S.innerHTML = `
+  <defs><linearGradient id="sol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c7d1da"/><stop offset="1" stop-color="#aab7c3"/></linearGradient>
+  <pattern id="bois" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#d9b27a"/><path d="M0 5h10" stroke="#c69a5f"/></pattern></defs>
+  <rect width="900" height="540" fill="#e9eef2"/><rect y="0" width="900" height="420" fill="#eef2f5"/>
+  <rect y="400" width="900" height="140" fill="url(#sol)"/>
+  <path d="M0 470 L900 470" stroke="#f4d03f" stroke-width="5" stroke-dasharray="26 14"/><text x="840" y="462" font-size="13" fill="#6b5b1e" font-weight="700">ALLÉE ENGINS</text>
+  <rect x="640" y="500" width="250" height="34" fill="#2e86c1" opacity=".25"/><text x="765" y="522" font-size="12" text-anchor="middle" fill="#1b4f72" font-weight="700">PASSAGE PIÉTONS →</text>
+  <!-- rack -->
+  <g><rect x="70" y="60" width="10" height="355" fill="#1f5fa0"/><rect x="300" y="60" width="10" height="355" fill="#1f5fa0"/>
+  ${[140, 260, 380].map(y => `<rect x="70" y="${y}" width="240" height="10" fill="#f07628"/>`).join('')}
+  <path d="M92 60 L92 260 Q 112 300 96 340 L92 415" stroke="#1f5fa0" stroke-width="10" fill="none"/>
+  <rect x="96" y="194" width="190" height="10" fill="#a0703b"/><rect x="104" y="150" width="56" height="44" fill="#e8c48f" stroke="#8a5a1c"/><rect x="166" y="150" width="56" height="44" fill="#e8c48f" stroke="#8a5a1c"/><rect x="228" y="158" width="54" height="36" fill="#e8c48f" stroke="#8a5a1c"/>
+  <g transform="rotate(-9 240 120)"><rect x="170" y="128" width="170" height="10" fill="#a0703b"/><rect x="178" y="86" width="70" height="42" fill="#e8c48f" stroke="#8a5a1c"/><rect x="252" y="90" width="70" height="38" fill="#e8c48f" stroke="#8a5a1c"/></g>
+  </g>
+  <!-- pile instable -->
+  <g><rect x="168" y="412" width="110" height="12" fill="#a0703b"/><rect x="172" y="372" width="50" height="40" fill="#e8c48f" stroke="#8a5a1c"/><rect x="224" y="372" width="50" height="40" fill="#e8c48f" stroke="#8a5a1c"/>
+  <rect x="180" y="334" width="50" height="38" fill="#e8c48f" stroke="#8a5a1c" transform="rotate(6 205 353)"/><rect x="236" y="328" width="48" height="42" fill="#e8c48f" stroke="#8a5a1c" transform="rotate(-8 260 349)"/><rect x="200" y="300" width="52" height="34" fill="#e8c48f" stroke="#8a5a1c" transform="rotate(14 226 317)"/></g>
+  <!-- flaque -->
+  <ellipse cx="372" cy="478" rx="64" ry="16" fill="#3d3d3d" opacity=".55"/><ellipse cx="350" cy="474" rx="20" ry="5" fill="#8e8e8e" opacity=".6"/>
+  <!-- chariot charge haute -->
+  <g><rect x="470" y="330" width="120" height="70" rx="12" fill="#f07628"/><rect x="560" y="300" width="45" height="100" rx="10" fill="#53677b"/>
+  <rect x="500" y="250" width="70" height="80" fill="none" stroke="#102b48" stroke-width="6"/><circle cx="535" cy="300" r="12" fill="#f5cba7"/><rect x="522" y="312" width="26" height="22" rx="5" fill="#f39c12"/><path d="M521 292 q14 -16 28 0" fill="#f1c40f"/>
+  <circle cx="490" cy="402" r="22" fill="#1b2633"/><circle cx="580" cy="404" r="18" fill="#1b2633"/>
+  <rect x="452" y="150" width="12" height="250" fill="#2c3e50"/><rect x="420" y="232" width="40" height="6" fill="#7f8c8d"/>
+  <rect x="408" y="236" width="60" height="10" fill="#a0703b"/><rect x="410" y="190" width="56" height="46" fill="#e8c48f" stroke="#8a5a1c"/></g>
+  <!-- piéton -->
+  <g><circle cx="682" cy="282" r="15" fill="#c68642"/><path d="M668 276 q14 -18 30 0" fill="#2c2c2c"/><rect x="666" y="298" width="32" height="62" rx="9" fill="#5d6d7e"/>
+  <rect x="670" y="360" width="11" height="52" fill="#34495e"/><rect x="684" y="360" width="11" height="52" fill="#34495e"/><rect x="694" y="304" width="10" height="34" rx="4" fill="#5d6d7e" transform="rotate(-30 699 321)"/><rect x="702" y="290" width="10" height="16" rx="2" fill="#111"/></g>
+  <!-- issue de secours -->
+  <g><rect x="790" y="150" width="88" height="250" fill="#d5dbe0" stroke="#7f93a6" stroke-width="3"/><rect x="796" y="118" width="76" height="26" rx="4" fill="#1e8449"/><text x="834" y="136" font-size="12" fill="#fff" text-anchor="middle" font-weight="800">SORTIE ⇒</text>
+  <rect x="780" y="330" width="64" height="70" fill="#e8c48f" stroke="#8a5a1c"/><rect x="830" y="300" width="56" height="100" fill="#d9b27a" stroke="#8a5a1c"/><rect x="776" y="398" width="116" height="12" fill="#a0703b"/></g>
+  <!-- extincteur -->
+  <g><rect x="548" y="48" width="26" height="12" rx="3" fill="#c0392b"/><rect x="545" y="58" width="32" height="40" rx="8" fill="#e74c3c"/><rect x="536" y="74" width="40" height="30" fill="#e8c48f" stroke="#8a5a1c"/><rect x="560" y="66" width="34" height="38" fill="#d9b27a" stroke="#8a5a1c"/></g>
+  <!-- éléments corrects (pour les erreurs) -->
+  <g opacity=".95"><rect x="330" y="372" width="60" height="40" fill="#e8c48f" stroke="#8a5a1c"/><rect x="326" y="412" width="70" height="10" fill="#a0703b"/><path d="M326 372 l70 40 M396 372 l-70 40" stroke="#fff" stroke-width="2" opacity=".6"/><text x="361" y="366" font-size="10" text-anchor="middle" fill="#53677b">palette filmée</text></g>
+  <g id="layerHz"></g><g id="layerMarks"></g>`;
+  S.onclick = e => { if (e.target.closest('.hz')) return; errs++; persist(); const p = S.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(S.getScreenCTM().inverse());
+    const m = document.createElementNS('http://www.w3.org/2000/svg', 'text'); m.setAttribute('x', q.x); m.setAttribute('y', q.y); m.setAttribute('class', 'miss'); m.setAttribute('font-size', 22); m.setAttribute('text-anchor', 'middle'); m.textContent = '✗'; $('layerMarks').append(m); setTimeout(() => m.remove(), 900); panel(); };
+  HZ.forEach((h, i) => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'hz'); g.setAttribute('tabindex', 0); g.setAttribute('role', 'button'); g.setAttribute('aria-label', 'Zone ' + (i + 1));
+    g.innerHTML = `<rect class="hit" x="${h.x}" y="${h.y}" width="${h.w}" height="${h.h}" rx="10"/>`;
+    const f = () => { if (!found.includes(h.id)) { found.push(h.id); persist(); panel(); marks(); } };
+    g.addEventListener('click', f); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }); $('layerHz').append(g); });
+  marks();
+}
+function marks() { $('layerMarks').innerHTML = found.map(id => { const h = HZ.find(x => x.id === id), n = found.indexOf(id) + 1, cx = h.x + h.w / 2, cy = h.y + h.h / 2;
+  return `<ellipse class="mark" cx="${cx}" cy="${cy}" rx="${h.w / 2 + 4}" ry="${h.h / 2 + 4}"/><circle cx="${h.x + h.w - 4}" cy="${h.y + 6}" r="14" fill="#c0392b"/><text class="markt" x="${h.x + h.w - 4}" y="${h.y + 11}">${n}</text>`; }).join(''); }
+function panel() {
+  $('count').textContent = found.length; $('errs').textContent = errs; $('prog').style.width = found.length / HZ.length * 100 + '%';
+  $('list').innerHTML = found.map((id, i) => { const h = HZ.find(x => x.id === id); return `<div class="found"><b>${i + 1}. ${h.t}</b><br>⚠ ${h.r}<div class="prev">✔ Prévention : ${h.p}</div></div>`; }).join('');
+  if (found.length === HZ.length) { const note = Math.max(0, 20 - Math.max(0, errs - 2) * 1 - hints * 1);
+    $('result').innerHTML = `<p><span class="score">${note} / 20</span> · 8 risques trouvés, ${errs} erreur${errs > 1 ? 's' : ''} (2 tolérées), ${hints} indice${hints > 1 ? 's' : ''}.</p><p class="info">Pour aller plus loin : classe ces 8 risques du plus grave au moins grave et justifie ton classement.</p>`;
+    try { localStorage.setItem('gatl-modules:risques', JSON.stringify({ note, date: Date.now() })); } catch {} }
+  else $('result').replaceChildren();
+}
+function persist() { try { localStorage.setItem('gatl-modules:risques:etat', JSON.stringify({ found, errs, hints })); } catch {} }
+$('hint').onclick = () => { const h = HZ.find(x => !found.includes(x.id)); if (!h) return; hints++; persist();
+  const S = $('scene'), c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('cx', h.x + h.w / 2); c.setAttribute('cy', h.y + h.h / 2); c.setAttribute('r', 60); c.setAttribute('fill', 'none'); c.setAttribute('stroke', '#f4ad37'); c.setAttribute('stroke-width', 6); c.setAttribute('stroke-dasharray', '10 6'); $('layerMarks').append(c); setTimeout(() => { c.remove(); }, 2500); panel(); };
+$('reset').onclick = () => { found = []; errs = 0; hints = 0; persist(); marks(); panel(); };
+scene(); panel();
+window.__module = { HZ, get found() { return found; }, get errs() { return errs; } };
+})();
+</script></body></html>

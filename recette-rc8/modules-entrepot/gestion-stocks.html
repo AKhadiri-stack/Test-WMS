@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GATL · Gestion des stocks</title>
+<style>:root{--navy:#102b48;--navy2:#173b60;--orange:#f07628;--orange2:#f4ad37;--blue:#0d628d;--green:#1f8a52;--red:#c0392b;--ink:#14263c;--muted:#53677b;--line:#dbe3eb;--bg:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+button,input,select,textarea{font:inherit}main{max-width:1320px;margin:auto;padding:14px}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;border-radius:16px;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;opacity:.85;font-size:14px}header a.back{margin-left:auto;color:#fff;font-size:13px;opacity:.85}
+.badge{display:inline-block;background:#e3f2e8;color:#175b38;padding:3px 10px;border-radius:30px;font-size:12px;font-weight:650}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.card h2{margin:0 0 8px;font-size:17px}.card h3{margin:12px 0 6px;font-size:15px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:650}.btn.sec{background:#e8edf2;color:#1b3347}.btn.ok{background:var(--green)}.btn.or{background:var(--orange)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.note{background:#fff5e3;border-left:4px solid #e8a43d;padding:9px 11px;border-radius:6px;margin:6px 0}.info{background:#eef5fb;border-left:4px solid var(--blue);padding:9px 11px;border-radius:6px;margin:6px 0;font-size:14px}
+.good{background:#eaf7ef;border-left:4px solid var(--green);padding:9px 11px;border-radius:6px;margin:6px 0}.bad{background:#fdecea;border-left:4px solid var(--red);padding:9px 11px;border-radius:6px;margin:6px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}.kpi{background:#f6f9fc;border:1px solid var(--line);border-radius:10px;padding:7px 9px}.kpi small{display:block;color:var(--muted);font-size:11.5px}.kpi b{font-size:18px}
+.kpi.ok{border-color:#9fd3b4;background:#eaf7ef}.kpi.ko{border-color:#e5a29a;background:#fdecea}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:4px 0 10px;flex-wrap:wrap}.tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:7px 10px;cursor:pointer;color:var(--muted);font-weight:650}.tabs button.on{color:var(--navy);border-color:var(--orange)}
+.pane[hidden]{display:none}
+.score{font-size:28px;font-weight:800;color:var(--navy)}
+.q{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.q.done-ok{border-color:#9fd3b4;background:#f3fbf6}.q.done-ko{border-color:#e5a29a;background:#fef6f5}
+.choice{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+label.f{display:block;font-size:13px;color:var(--muted);margin-top:8px}input[type=range]{width:100%}
+input.num{width:90px;padding:6px 8px;border:1px solid #aebdcb;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}th{background:#f1f5f9;font-size:12px}
+svg{display:block;max-width:100%}
+.panel{max-height:calc(100vh - 120px);overflow:auto}
+.who{display:flex;gap:6px}.who input{width:140px;padding:6px 9px;border-radius:8px;border:0}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.panel{max-height:none}}
+@media print{.actions,.tabs,header a.back{display:none!important}.pane[hidden]{display:block!important}.layout{display:block}.panel{max-height:none}body{background:#fff}}
+.serie{display:flex;gap:8px;align-items:center;background:#ffffff1f;border-radius:10px;padding:5px 9px;font-size:13px}.serie button{background:#fff;color:var(--navy);border:0;border-radius:7px;padding:4px 8px;cursor:pointer;font-size:12.5px;font-weight:650}
+header .right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}header .right a.back{margin-left:0}
+.okc{color:var(--green);font-weight:700}.ko{color:var(--red);font-weight:700}
+
+.layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+td input.num{width:80px}
+.lot{display:grid;grid-template-columns:70px 1fr 1fr 70px 96px;gap:6px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:6px 8px;margin:4px 0;font-size:13.5px}
+.lot.perime{background:#fdecea}
+.formule{font:700 15px ui-monospace,Consolas,monospace;background:#f1f5f9;border-radius:8px;padding:6px 10px;display:inline-block}
+.part{border-left:4px solid var(--orange);padding-left:10px;margin:6px 0 14px}
+.res{font-size:13px;margin-top:4px}
+</style></head>
+<body><main>
+<header><div><span class="badge">GATL · Stock · Gestion et suivi</span><h1>Gestion des stocks</h1><p>Tenir la fiche de stock, savoir <b>quand recommander</b> et <b>quels lots sortir en premier</b>.</p></div><div class="right"><a class="back" href="index.html">← Tous les modules</a></div></header>
+<div class="layout">
+<section class="card">
+  <div class="tabs"><button class="on" data-tab="fiche">1. Fiche de stock</button><button data-tab="alerte">2. Stock d'alerte</button><button data-tab="fefo">3. FEFO</button><button data-tab="cours">Rappel</button></div>
+  <div class="pane" id="p-fiche"><div class="part"><b id="artTitre"></b><br><small>Complète la colonne <b>Stock après</b> pour chaque mouvement.</small></div><div id="fiche"></div>
+    <div class="part"><b>Valeur du stock final</b> au coût unitaire de <b id="pu"></b> € : <input class="num" id="valeur" inputmode="decimal" aria-label="Valeur du stock final en euros"> €</div></div>
+  <div class="pane" id="p-alerte" hidden><div id="alerteTxt" class="part"></div>
+    <p>Stock d'alerte : <input class="num" id="sa" inputmode="numeric" aria-label="Stock d'alerte"> unités</p>
+    <p>Commande à passer au plus tard le <b>jour</b> <input class="num" id="jour" inputmode="numeric" aria-label="Jour de commande"> (jour 0 = aujourd'hui)</p>
+    <svg id="chart" viewBox="0 0 560 250" aria-label="Évolution prévue du stock"></svg></div>
+  <div class="pane" id="p-fefo" hidden><div id="fefoTxt" class="part"></div><div id="lots"></div></div>
+  <div class="pane" id="p-cours" hidden>
+    <h3>Fiche de stock</h3><p>Stock après = stock avant <b>+ entrées − sorties</b>. Le stock ne peut jamais être négatif : sinon il y a une erreur de saisie… ou une rupture.</p>
+    <h3>Stock d'alerte (point de commande)</h3><p><span class="formule">Stock d'alerte = consommation par jour × délai de livraison + stock de sécurité</span></p><p>Quand le stock descend au stock d'alerte, on passe commande : la livraison arrive avant la rupture, le stock de sécurité couvre les imprévus.</p>
+    <h3>FIFO et FEFO</h3><p><b>FIFO</b> (premier entré, premier sorti) : on sort d'abord les lots les plus anciens. <b>FEFO</b> (premier périmé, premier sorti) : on sort d'abord les lots dont la <b>date limite</b> est la plus proche, même s'ils sont arrivés plus tard. Un lot périmé ne sort jamais : il est isolé (zone de blocage).</p>
+    <h3>Valeur du stock</h3><p>Valeur = quantité en stock × coût unitaire.</p>
+  </div>
+  <div class="actions"><button class="btn ok" id="check">✓ Vérifier tout</button><button class="btn sec" id="reset">Recommencer</button><button class="btn sec" onclick="print()">🖨 Imprimer</button></div>
+</section>
+<section class="card panel"><h2>Résultat</h2><div id="fb" role="status" aria-live="polite"><p class="info">Remplis les trois parties (onglets 1, 2 et 3), puis clique sur « Vérifier tout ». Tu peux vérifier plusieurs fois.</p></div></section>
+</div></main>
+<script>
+// --- Séries (variantes aléatoires reproductibles) ---
+// Chaque élève reçoit une série (numéro à 4 chiffres) ; ?serie=1234 dans l'adresse impose la même série à toute la classe.
+const GATLSerie = (MOD, SALT) => {
+  const url = new URLSearchParams(location.search).get('serie'), imposee = !!(url && /^\d{1,6}$/.test(url));
+  let n = imposee ? +url : 0;
+  if (!n) { try { n = +localStorage.getItem('gatl-modules:serie:' + MOD) || 0; } catch {} }
+  if (!n) { n = 1000 + Math.floor(Math.random() * 9000); try { localStorage.setItem('gatl-modules:serie:' + MOD, n); } catch {} }
+  let seed = (n * 7919 + SALT) | 0;
+  const r = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const api = { n, imposee, r, int: (a, b) => a + Math.floor(r() * (b - a + 1)), pick: a => a[Math.floor(r() * a.length)],
+    shuffle: a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+    key: k => `gatl-modules:${MOD}:${k}:${n}`,
+    badge(host) { const d = document.createElement('div'); d.className = 'serie';
+      d.innerHTML = `<span title="Numéro de ta série d'exercices">Série <b>${n}</b>${imposee ? ' (imposée)' : ''}</span>` + (imposee ? '' : ' <button type="button">🔀 Nouvelle série</button>');
+      const b = d.querySelector('button'); if (b) b.onclick = () => { if (!confirm('Changer de série ? Tes réponses de la série actuelle restent enregistrées, mais tu recommences avec de nouvelles données.')) return;
+        try { localStorage.setItem('gatl-modules:serie:' + MOD, 1000 + Math.floor(Math.random() * 9000)); } catch {} location.reload(); };
+      host.append(d); } };
+  return api;
+};
+
+(() => {
+'use strict';
+const $ = id => document.getElementById(id), SR = GATLSerie('stocks', 17); SR.badge(document.querySelector('header .right'));
+const fr = n => n.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+// ---------- Données de la série ----------
+const ART = SR.pick([['GAN-310', 'Gants nitrile (boîte de 100)', 6.4], ['FIL-500', 'Film étirable 500 mm', 11.9], ['SCO-048', 'Ruban adhésif 48 mm', 1.85], ['ETQ-A4', 'Étiquettes A4 adhésives', 14.5], ['GIL-HV', 'Gilet haute visibilité', 3.2]]);
+const S0 = SR.int(12, 30) * 10;
+const MV = (() => { let s = S0; const out = [], types = [['Réception fournisseur', 1], ['Commande client', -1], ['Commande client', -1], ['Retour client', 1], ['Casse constatée', -1], ['Commande client', -1], ['Réception fournisseur', 1], ['Commande client', -1]];
+  for (const [lib, sg] of SR.shuffle(types)) { let q = lib === 'Casse constatée' ? SR.int(2, 9) : lib === 'Retour client' ? SR.int(3, 12) : sg > 0 ? SR.int(6, 20) * 10 : SR.int(3, 15) * 10;
+    if (sg < 0 && q > s) q = Math.max(1, Math.floor(s * 0.6)); s += sg * q; out.push({ lib, sg, q, apres: s, date: '' }); }
+  out.forEach((m, i) => m.date = `${String(2 + i * 3).padStart(2, '0')}/11`); return out; })();
+const SF = MV.at(-1).apres, VAL = Math.round(SF * ART[2] * 100) / 100;
+const C = SR.int(8, 20), D = SR.int(3, 7), SS = C * SR.int(2, 3), SA = C * D + SS, X0 = SA + C * SR.int(4, 9) + SR.int(0, C - 1), JOUR = Math.floor((X0 - SA) / C); // dernier jour où le stock est encore ≥ stock d'alerte
+const PROD = SR.pick(['Yaourts nature (pack de 4)', 'Lait UHT 1 L', 'Compotes (pack de 12)', 'Jus d’orange 1 L']);
+const T0 = new Date(2026, 11, 15), dstr = d => d.toLocaleDateString('fr-FR');
+const LOTS = (() => { // un lot périmé (piège), un lot arrivé tard mais qui périme tôt (piège FIFO/FEFO)
+  const L = [{ lot: 'L' + SR.int(100, 199), recu: -40, dlc: -2, q: SR.int(2, 6) * 10 }, { lot: 'L' + SR.int(200, 299), recu: -30, dlc: SR.int(18, 30), q: SR.int(4, 9) * 10 },
+             { lot: 'L' + SR.int(300, 399), recu: -6, dlc: SR.int(4, 9), q: SR.int(3, 7) * 10 }, { lot: 'L' + SR.int(400, 499), recu: -20, dlc: SR.int(11, 16), q: SR.int(3, 8) * 10 }, { lot: 'L' + SR.int(500, 599), recu: -2, dlc: SR.int(35, 45), q: SR.int(5, 10) * 10 }];
+  return SR.shuffle(L).map(l => ({ ...l, recuD: new Date(T0.getTime() + l.recu * 864e5), dlcD: new Date(T0.getTime() + l.dlc * 864e5) })); })();
+const ok = LOTS.filter(l => l.dlc >= 0).sort((a, b) => a.dlc - b.dlc), CMD = Math.min(ok.slice(0, 2).reduce((s, l) => s + l.q, 0) + SR.int(1, 3) * 10, ok.reduce((s, l) => s + l.q, 0) - 10);
+const FEFO = (() => { let r = CMD; const m = {}; for (const l of ok) { const t = Math.min(l.q, r); m[l.lot] = t; r -= t; } LOTS.forEach(l => m[l.lot] ??= 0); return m; })();
+// ---------- État ----------
+let st = { f: {}, valeur: '', sa: '', jour: '', p: {} };
+try { const s = JSON.parse(localStorage.getItem(SR.key('etat')) || 'null'); if (s) st = s; } catch {}
+const save = () => { try { localStorage.setItem(SR.key('etat'), JSON.stringify(st)); } catch {} };
+// ---------- Affichage ----------
+$('artTitre').textContent = `Article ${ART[0]} · ${ART[1]} · stock au 01/11 : ${S0}`; $('pu').textContent = fr(ART[2]);
+function fiche(corr) { $('fiche').innerHTML = `<table><thead><tr><th>Date</th><th>Mouvement</th><th style="text-align:right">Entrée</th><th style="text-align:right">Sortie</th><th>Stock après</th></tr></thead><tbody><tr><td>01/11</td><td>Stock initial</td><td></td><td></td><td><b>${S0}</b></td></tr>${MV.map((m, i) => { const v = st.f[i], good = +v === m.apres;
+  return `<tr><td>${m.date}</td><td>${m.lib}</td><td style="text-align:right">${m.sg > 0 ? m.q : ''}</td><td style="text-align:right">${m.sg < 0 ? m.q : ''}</td><td><input class="num" data-f="${i}" inputmode="numeric" value="${v ?? ''}" aria-label="Stock après le mouvement ${i + 1}">${corr && v !== '' && v != null ? (good ? ' <span class="okc">✓</span>' : ` <span class="ko">✗ ${m.apres}</span>`) : ''}</td></tr>`; }).join('')}</tbody></table>`;
+  document.querySelectorAll('[data-f]').forEach(i => i.oninput = () => { st.f[i.dataset.f] = i.value.trim(); save(); }); }
+$('valeur').value = st.valeur; $('valeur').oninput = e => { st.valeur = e.target.value.trim(); save(); };
+$('alerteTxt').innerHTML = `<b>${ART[1]}</b> : on en consomme <b>${C}</b> par jour. Le fournisseur livre en <b>${D} jours</b>. On garde un stock de sécurité de <b>${SS}</b> unités. Aujourd'hui (jour 0), le stock est de <b>${X0}</b>.`;
+$('sa').value = st.sa; $('jour').value = st.jour; $('sa').oninput = e => { st.sa = e.target.value.trim(); save(); chart(false); }; $('jour').oninput = e => { st.jour = e.target.value.trim(); save(); chart(false); };
+function chart(corr) { const W = 560, H = 250, ox = 44, oy = 20, w = W - ox - 14, h = H - oy - 34, days = JOUR + D + 4, max = X0 * 1.08, x = d => ox + d / days * w, y = v => oy + h - v / max * h;
+  let s = `<line x1="${ox}" y1="${oy + h}" x2="${ox + w}" y2="${oy + h}" stroke="#7f93a6"/><line x1="${ox}" y1="${oy}" x2="${ox}" y2="${oy + h}" stroke="#7f93a6"/>`;
+  for (let d = 0; d <= days; d += Math.ceil(days / 10)) s += `<text x="${x(d)}" y="${oy + h + 16}" font-size="11" text-anchor="middle" fill="#53677b">j${d}</text>`;
+  for (let k = 0; k <= 4; k++) { const v = Math.round(max * k / 4); s += `<text x="${ox - 6}" y="${y(v) + 4}" font-size="10" text-anchor="end" fill="#53677b">${v}</text><line x1="${ox}" y1="${y(v)}" x2="${ox + w}" y2="${y(v)}" stroke="#eef2f5"/>`; }
+  const pts = []; for (let d = 0; d <= days; d++) pts.push(`${x(d)},${y(Math.max(0, X0 - C * d))}`);
+  s += `<polyline points="${pts.join(' ')}" fill="none" stroke="#0d628d" stroke-width="3"/><text x="${ox + w}" y="${oy + h + 30}" font-size="11" text-anchor="end" fill="#53677b">jours (consommation de ${C}/jour, sans réapprovisionnement)</text>`;
+  if (st.sa !== '' && !isNaN(+st.sa)) s += `<line x1="${ox}" y1="${y(+st.sa)}" x2="${ox + w}" y2="${y(+st.sa)}" stroke="#f07628" stroke-width="2" stroke-dasharray="7 5"/><text x="${ox + w - 4}" y="${y(+st.sa) - 5}" font-size="11" text-anchor="end" fill="#f07628" font-weight="700">ton stock d'alerte</text>`;
+  if (st.jour !== '' && !isNaN(+st.jour)) s += `<line x1="${x(+st.jour)}" y1="${oy}" x2="${x(+st.jour)}" y2="${oy + h}" stroke="#8e44ad" stroke-width="2"/><text x="${x(+st.jour) + 4}" y="${oy + 12}" font-size="11" fill="#8e44ad" font-weight="700">commande</text>`;
+  if (corr) { s += `<line x1="${ox}" y1="${y(SS)}" x2="${ox + w}" y2="${y(SS)}" stroke="#c0392b" stroke-dasharray="3 4"/><text x="${ox + 4}" y="${y(SS) - 4}" font-size="11" fill="#c0392b">stock de sécurité ${SS}</text>
+    <line x1="${x(JOUR)}" y1="${y(X0 - C * JOUR)}" x2="${x(JOUR + D)}" y2="${y(X0 - C * (JOUR + D))}" stroke="#1f8a52" stroke-width="5" opacity=".6"/><text x="${x(JOUR + D / 2)}" y="${y(X0 - C * (JOUR + D / 2)) - 10}" font-size="11" fill="#1f8a52" font-weight="700" text-anchor="middle">délai ${D} j</text>`; }
+  $('chart').innerHTML = s; }
+$('fefoTxt').innerHTML = `Commande client : <b>${CMD} ${PROD}</b>. Nous sommes le <b>${dstr(T0)}</b>. Indique combien tu prends dans chaque lot en respectant la règle <b>FEFO</b>.`;
+function lots(corr) { $('lots').innerHTML = `<div class="lot" style="font-weight:700;border:0"><span>Lot</span><span>Reçu le</span><span>Date limite</span><span>Qté</span><span>À prélever</span></div>` + LOTS.map(l => { const v = st.p[l.lot], good = (+v || 0) === FEFO[l.lot];
+  return `<div class="lot${corr && l.dlc < 0 ? ' perime' : ''}"><b>${l.lot}</b><span>${dstr(l.recuD)}</span><span>${dstr(l.dlcD)}</span><span>${l.q}</span><span><input class="num" style="width:70px" data-p="${l.lot}" inputmode="numeric" value="${v ?? ''}" aria-label="Quantité à prélever lot ${l.lot}">${corr ? (good ? ' <span class="okc">✓</span>' : ` <span class="ko">${FEFO[l.lot]}</span>`) : ''}</span></div>`; }).join('') + `<p class="res">Total prélevé : <b id="totP">0</b> / ${CMD}</p>`;
+  document.querySelectorAll('[data-p]').forEach(i => i.oninput = () => { st.p[i.dataset.p] = i.value.trim(); save(); tot(); }); tot(); }
+const tot = () => { $('totP').textContent = LOTS.reduce((s, l) => s + (+st.p[l.lot] || 0), 0); };
+// ---------- Correction ----------
+$('check').onclick = () => {
+  const f = MV.filter((m, i) => +st.f[i] === m.apres && st.f[i] !== '' && st.f[i] != null).length;
+  const v = Math.abs(parseFloat(String(st.valeur).replace(',', '.').replace(/\s/g, '')) - VAL) < 0.06 ? 2 : 0;
+  const a = (+st.sa === SA ? 3 : 0) + (+st.jour === JOUR ? 1 : 0);
+  const pGood = LOTS.filter(l => (+st.p[l.lot] || 0) === FEFO[l.lot]).length, perime = (+st.p[LOTS.find(l => l.dlc < 0).lot] || 0) > 0;
+  const p = perime ? 0 : Math.round(pGood / LOTS.length * 6 * 2) / 2;
+  const total = f + v + a + p;
+  fiche(true); lots(true); chart(true);
+  $('fb').innerHTML = `<p><span class="score">${String(total).replace('.', ',')} / 20</span></p><table>
+   <tr><td>1. Fiche de stock</td><td>${f} mouvement(s) justes sur ${MV.length}</td><td><b>${f} / 8</b></td></tr>
+   <tr><td>1. Valeur du stock final</td><td>${SF} × ${fr(ART[2])} € = <b>${fr(VAL)} €</b></td><td><b>${v} / 2</b></td></tr>
+   <tr><td>2. Stock d'alerte et jour de commande</td><td>${C} × ${D} + ${SS} = <b>${SA}</b> ; (${X0} − ${SA}) ÷ ${C} = ${fr((X0 - SA) / C)} → au plus tard le jour <b>${JOUR}</b> (arrondi au jour inférieur : le lendemain, on entamerait déjà le stock de sécurité avant la livraison)</td><td><b>${a} / 4</b></td></tr>
+   <tr><td>3. Prélèvement FEFO</td><td>${perime ? '<span class="ko">Lot périmé expédié : 0 point</span>' : pGood + ' lot(s) justes sur ' + LOTS.length}</td><td><b>${String(p).replace('.', ',')} / 6</b></td></tr></table>
+   <p class="info">FEFO : on prend d'abord le lot dont la date limite est la plus proche (${ok.slice(0, 2).map(l => l.lot).join(' puis ')}…), jamais le lot périmé ${LOTS.find(l => l.dlc < 0).lot}, qui doit être isolé.</p>`;
+  try { localStorage.setItem('gatl-modules:stocks', JSON.stringify({ note: total, serie: SR.n, date: Date.now() })); } catch {}
+};
+$('reset').onclick = () => { st = { f: {}, valeur: '', sa: '', jour: '', p: {} }; save(); $('valeur').value = $('sa').value = $('jour').value = ''; fiche(false); lots(false); chart(false); $('fb').innerHTML = '<p class="info">Remplis les trois parties, puis clique sur « Vérifier tout ».</p>'; };
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('.pane').forEach(p => p.hidden = p.id !== 'p-' + b.dataset.tab); });
+fiche(false); lots(false); chart(false);
+window.__module = { MV, SF, VAL, SA, JOUR, LOTS, FEFO, CMD, S0 };
+})();
+</script></body></html>

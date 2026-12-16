@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GATL · Chargement de la semi-remorque</title>
+<style>:root{--navy:#102b48;--navy2:#173b60;--orange:#f07628;--orange2:#f4ad37;--blue:#0d628d;--green:#1f8a52;--red:#c0392b;--ink:#14263c;--muted:#53677b;--line:#dbe3eb;--bg:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+button,input,select,textarea{font:inherit}main{max-width:1320px;margin:auto;padding:14px}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;border-radius:16px;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;opacity:.85;font-size:14px}header a.back{margin-left:auto;color:#fff;font-size:13px;opacity:.85}
+.badge{display:inline-block;background:#e3f2e8;color:#175b38;padding:3px 10px;border-radius:30px;font-size:12px;font-weight:650}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.card h2{margin:0 0 8px;font-size:17px}.card h3{margin:12px 0 6px;font-size:15px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:650}.btn.sec{background:#e8edf2;color:#1b3347}.btn.ok{background:var(--green)}.btn.or{background:var(--orange)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.note{background:#fff5e3;border-left:4px solid #e8a43d;padding:9px 11px;border-radius:6px;margin:6px 0}.info{background:#eef5fb;border-left:4px solid var(--blue);padding:9px 11px;border-radius:6px;margin:6px 0;font-size:14px}
+.good{background:#eaf7ef;border-left:4px solid var(--green);padding:9px 11px;border-radius:6px;margin:6px 0}.bad{background:#fdecea;border-left:4px solid var(--red);padding:9px 11px;border-radius:6px;margin:6px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}.kpi{background:#f6f9fc;border:1px solid var(--line);border-radius:10px;padding:7px 9px}.kpi small{display:block;color:var(--muted);font-size:11.5px}.kpi b{font-size:18px}
+.kpi.ok{border-color:#9fd3b4;background:#eaf7ef}.kpi.ko{border-color:#e5a29a;background:#fdecea}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:4px 0 10px;flex-wrap:wrap}.tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:7px 10px;cursor:pointer;color:var(--muted);font-weight:650}.tabs button.on{color:var(--navy);border-color:var(--orange)}
+.pane[hidden]{display:none}
+.score{font-size:28px;font-weight:800;color:var(--navy)}
+.q{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.q.done-ok{border-color:#9fd3b4;background:#f3fbf6}.q.done-ko{border-color:#e5a29a;background:#fef6f5}
+.choice{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+label.f{display:block;font-size:13px;color:var(--muted);margin-top:8px}input[type=range]{width:100%}
+input.num{width:90px;padding:6px 8px;border:1px solid #aebdcb;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}th{background:#f1f5f9;font-size:12px}
+svg{display:block;max-width:100%}
+.panel{max-height:calc(100vh - 120px);overflow:auto}
+.who{display:flex;gap:6px}.who input{width:140px;padding:6px 9px;border-radius:8px;border:0}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.panel{max-height:none}}
+@media print{.actions,.tabs,header a.back{display:none!important}.pane[hidden]{display:block!important}.layout{display:block}.panel{max-height:none}body{background:#fff}}
+.serie{display:flex;gap:8px;align-items:center;background:#ffffff1f;border-radius:10px;padding:5px 9px;font-size:13px}.serie button{background:#fff;color:var(--navy);border:0;border-radius:7px;padding:4px 8px;cursor:pointer;font-size:12.5px;font-weight:650}
+header .right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}header .right a.back{margin-left:0}
+.okc{color:var(--green);font-weight:700}.ko{color:var(--red);font-weight:700}
+
+.layout{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.slot{cursor:pointer}.slot rect.bg{fill:#eef2f5;stroke:#b8c5d1;stroke-dasharray:4 3}.slot:hover rect.bg,.slot:focus rect.bg{fill:#ffe9d3;stroke:#f07628}.slot:focus{outline:none}
+.slot.full rect.bg{stroke-dasharray:0}
+.clients{display:flex;flex-direction:column;gap:8px}
+.cli{border:1px solid var(--line);border-radius:10px;padding:7px 9px}.cli h4{margin:0 0 5px;font-size:14px;display:flex;align-items:center;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:2px solid transparent;border-radius:7px;padding:3px 7px;font-size:12.5px;font-weight:700;color:#fff;cursor:pointer;min-width:58px;text-align:center}
+.chip.on{outline:3px solid var(--navy);outline-offset:1px}.chip.used{opacity:.25;cursor:default}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.zone{font-size:12.5px;color:var(--muted)}
+</style></head>
+<body><main>
+<header><div><span class="badge">GATL · Transport · Chargement</span><h1>Chargement de la semi-remorque</h1><p>Charge les palettes de la tournée : le <b>dernier client livré au fond</b>, les masses bien réparties, sans dépasser la charge utile.</p></div><div class="right"><a class="back" href="index.html">← Tous les modules</a></div></header>
+<div class="layout">
+<section class="card">
+  <h2>Semi-remorque vue de dessus <small style="font-weight:400;color:var(--muted)">(13,60 m × 2,48 m · 33 palettes Europe)</small></h2>
+  <svg id="truck" viewBox="0 0 700 250" role="group" aria-label="Plancher de la semi-remorque : 11 rangées de 3 palettes"></svg>
+  <h3>Répartition de la charge (vue de côté)</h3>
+  <svg id="side" viewBox="0 0 700 120" aria-label="Position du centre de gravité du chargement"></svg>
+  <div class="kpis">
+    <div class="kpi" id="kN"><small>Palettes chargées</small><b></b></div>
+    <div class="kpi" id="kM"><small>Masse chargée</small><b></b></div>
+    <div class="kpi" id="kL"><small>CdG depuis le fond</small><b></b></div>
+    <div class="kpi" id="kT"><small>Équilibre gauche / droite</small><b></b></div>
+  </div>
+</section>
+<section class="card panel">
+  <div class="tabs"><button class="on" data-tab="charger">1. Charger</button><button data-tab="valider">2. Valider</button><button data-tab="cours">Règles</button></div>
+  <div class="pane" id="p-charger">
+    <div class="note" id="mission"></div>
+    <p style="font-size:13.5px">Clique une <b>palette</b> ci-dessous, puis un <b>emplacement</b> dans la remorque. Clique une palette déjà chargée pour la retirer.</p>
+    <div class="clients" id="clients"></div>
+    <div class="actions"><button class="btn sec" id="vider">Vider la remorque</button></div>
+  </div>
+  <div class="pane" id="p-valider" hidden>
+    <div class="q"><b>Le chargement laisse des emplacements vides entre les palettes. Que fais-tu avant de partir ?</b><div id="qa"></div></div>
+    <div class="q"><b>Qui est responsable du chargement et du calage, dans la plupart des contrats de transport de lot complet ?</b><div id="qb"></div></div>
+    <div class="actions"><button class="btn ok" id="check">✓ Valider le chargement</button><button class="btn sec" onclick="print()">🖨 Imprimer</button></div>
+    <div id="fb" role="status" aria-live="polite"></div>
+  </div>
+  <div class="pane" id="p-cours" hidden>
+    <ul><li><b>Ordre de déchargement</b> : on charge en <b>ordre inverse de la tournée</b>. Le dernier client livré est au fond (contre la face avant), le premier livré près des portes.</li>
+    <li><b>Charge utile</b> : ne jamais dépasser la masse autorisée (ici 24 000 kg, hypothèse de l'exercice).</li>
+    <li><b>Répartition longitudinale</b> : le centre de gravité du chargement doit rester dans la zone verte (ici entre 4,00 m et 8,00 m depuis le fond) pour ne surcharger ni le tracteur ni les essieux de la remorque.</li>
+    <li><b>Répartition latérale</b> : autant de masse à gauche qu'à droite (écart de centre de gravité ≤ 15 cm), sinon risque de renversement en virage.</li>
+    <li><b>Arrimage</b> : caler les vides, sangler les palettes ; une charge mal arrimée est une faute, même sans accident.</li></ul>
+    <p class="info">Les zones et limites sont <b>simplifiées pour l'exercice</b> : dans la réalité, on suit le plan de répartition des charges du véhicule.</p>
+  </div>
+</section>
+</div></main>
+<script>
+// --- Séries (variantes aléatoires reproductibles) ---
+// Chaque élève reçoit une série (numéro à 4 chiffres) ; ?serie=1234 dans l'adresse impose la même série à toute la classe.
+const GATLSerie = (MOD, SALT) => {
+  const url = new URLSearchParams(location.search).get('serie'), imposee = !!(url && /^\d{1,6}$/.test(url));
+  let n = imposee ? +url : 0;
+  if (!n) { try { n = +localStorage.getItem('gatl-modules:serie:' + MOD) || 0; } catch {} }
+  if (!n) { n = 1000 + Math.floor(Math.random() * 9000); try { localStorage.setItem('gatl-modules:serie:' + MOD, n); } catch {} }
+  let seed = (n * 7919 + SALT) | 0;
+  const r = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const api = { n, imposee, r, int: (a, b) => a + Math.floor(r() * (b - a + 1)), pick: a => a[Math.floor(r() * a.length)],
+    shuffle: a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+    key: k => `gatl-modules:${MOD}:${k}:${n}`,
+    badge(host) { const d = document.createElement('div'); d.className = 'serie';
+      d.innerHTML = `<span title="Numéro de ta série d'exercices">Série <b>${n}</b>${imposee ? ' (imposée)' : ''}</span>` + (imposee ? '' : ' <button type="button">🔀 Nouvelle série</button>');
+      const b = d.querySelector('button'); if (b) b.onclick = () => { if (!confirm('Changer de série ? Tes réponses de la série actuelle restent enregistrées, mais tu recommences avec de nouvelles données.')) return;
+        try { localStorage.setItem('gatl-modules:serie:' + MOD, 1000 + Math.floor(Math.random() * 9000)); } catch {} location.reload(); };
+      host.append(d); } };
+  return api;
+};
+
+(() => {
+'use strict';
+const $ = id => document.getElementById(id), SR = GATLSerie('chargement', 13); SR.badge(document.querySelector('header .right'));
+const ROWS = 11, COLS = 3, RL = 1.2, CW = 0.8, CU = 24000, ZMIN = 4, ZMAX = 8, TMAX = 0.15;
+const COLS_X = [-0.8, 0, 0.8], COLORS = ['#0d628d', '#f07628', '#1f8a52'];
+const VILLES = ['Rouen', 'Évreux', 'Beauvais', 'Amiens', 'Compiègne', 'Meaux', 'Chartres', 'Reims', 'Orléans', 'Lille'];
+const NOMS = ['Quai Seine Distribution', 'Brico Évreux', 'Picardie Pro', 'Somme Équipement', 'Oise Équipement', 'Brie Distribution', 'Beauce Matériaux', 'Champagne Négoce', 'Loire Logistique', 'Flandres Distribution'];
+// ---------- génération (série) : 3 clients, ordre de tournée, palettes ; on vérifie qu'une solution existe ----------
+function generer() {
+  for (let essai = 0; essai < 3000; essai++) {
+    const idx = SR.shuffle([...VILLES.keys()]).slice(0, 3), counts = [SR.int(5, 10), SR.int(5, 10), SR.int(5, 10)];
+    const clients = idx.map((v, k) => ({ k, ville: VILLES[v], nom: NOMS[v], color: COLORS[k], ordre: k + 1 }));
+    const pal = []; clients.forEach(c => { for (let i = 0; i < counts[c.k]; i++) pal.push({ id: `${'ABC'[c.k]}${i + 1}`, c: c.k, m: SR.int(6, 20) * 50 }); });
+    const tot = pal.reduce((s, p) => s + p.m, 0); if (tot > CU || pal.length > 33) continue;
+    const ref = solution(pal, clients); if (ref) return { clients, pal, ref };
+  }
+}
+// solution de référence : clients du dernier livré au premier depuis le fond, lourds en serpentin pour équilibrer
+function solution(pal, clients) {
+  const order = [...clients].sort((a, b) => b.ordre - a.ordre), n = pal.length, rows = Math.ceil(n / 3);
+  for (let start = 0; start + rows <= ROWS; start++) {
+    const place = {}; let slot = start * 3; const colM = [0, 0, 0];
+    for (const c of order) { const ps = pal.filter(p => p.c === c.k).sort((a, b) => b.m - a.m);
+      for (const p of ps) { const r = Math.floor(slot / 3), free = [0, 1, 2].filter(j => !Object.values(place).some(s => s.r === r && s.j === j));
+        const j = free.sort((a, b) => colM[a] - colM[b])[0]; place[p.id] = { r, j }; colM[j] += p.m; slot++; if (slot % 3 === 0) {} } }
+    const ev = evaluer(pal, place, clients); if (ev.long >= ZMIN && ev.long <= ZMAX && Math.abs(ev.lat) <= TMAX && ev.lifo) return place;
+  }
+  return null;
+}
+function evaluer(pal, place, clients) {
+  let m = 0, ml = 0, mt = 0; for (const p of pal) { const s = place[p.id]; if (!s) continue; m += p.m; ml += p.m * (s.r * RL + RL / 2); mt += p.m * COLS_X[s.j]; }
+  // LIFO : pour deux clients a (livré avant) et b (livré après), toutes les palettes de b doivent être plus au fond (rangée plus petite) que celles de a
+  let lifo = true, viol = [];
+  for (const a of clients) for (const b of clients) if (b.ordre > a.ordre) {
+    const ra = pal.filter(p => p.c === a.k && place[p.id]).map(p => place[p.id].r), rb = pal.filter(p => p.c === b.k && place[p.id]).map(p => place[p.id].r);
+    if (ra.length && rb.length && Math.max(...rb) >= Math.min(...ra)) { lifo = false; viol.push(`${b.ville} doit être entièrement plus au fond que ${a.ville}`); } }
+  return { m, long: m ? ml / m : 0, lat: m ? mt / m : 0, lifo, viol };
+}
+const G = generer(), CL = G.clients, PAL = G.pal;
+// ---------- état ----------
+let place = {}, sel = null, qa = null, qb = null;
+try { const s = JSON.parse(localStorage.getItem(SR.key('etat')) || 'null'); if (s) ({ place, qa, qb } = s); } catch {}
+const save = () => { try { localStorage.setItem(SR.key('etat'), JSON.stringify({ place, qa, qb })); } catch {} };
+const occupant = (r, j) => PAL.find(p => place[p.id] && place[p.id].r === r && place[p.id].j === j);
+// ---------- dessin ----------
+function drawTruck() {
+  const X0 = 74, Y0 = 24, sx = 54, sy = 64; let s = `<rect x="4" y="${Y0 - 8}" width="60" height="${COLS * sy + 16}" rx="10" fill="#53677b"/><text x="34" y="${Y0 + COLS * sy / 2 + 4}" fill="#fff" font-size="12" text-anchor="middle" font-weight="700" transform="rotate(-90 34 ${Y0 + COLS * sy / 2})">TRACTEUR</text>
+    <rect x="${X0 - 6}" y="${Y0 - 8}" width="${ROWS * sx + 12}" height="${COLS * sy + 16}" rx="4" fill="#fff" stroke="#102b48" stroke-width="3"/>
+    <text x="${X0 + 4}" y="14" font-size="11" fill="#53677b">◀ FOND (face avant)</text><text x="${X0 + ROWS * sx - 4}" y="14" font-size="11" fill="#53677b" text-anchor="end">PORTES ▶</text>
+    <rect x="${X0 + ROWS * sx + 6}" y="${Y0 - 8}" width="8" height="${COLS * sy + 16}" fill="#f07628"/>`;
+  for (let r = 0; r < ROWS; r++) for (let j = 0; j < COLS; j++) { const x = X0 + r * sx, y = Y0 + j * sy, p = occupant(r, j);
+    s += `<g class="slot${p ? ' full' : ''}" data-r="${r}" data-j="${j}" tabindex="0" role="button" aria-label="Rangée ${r + 1}, ${['gauche', 'centre', 'droite'][j]}${p ? ', palette ' + p.id : ', vide'}"><rect class="bg" x="${x + 2}" y="${y + 2}" width="${sx - 4}" height="${sy - 4}" rx="4"/>` +
+      (p ? `<rect x="${x + 4}" y="${y + 4}" width="${sx - 8}" height="${sy - 8}" rx="4" fill="${CL[p.c].color}"/><text x="${x + sx / 2}" y="${y + sy / 2 - 3}" fill="#fff" font-size="12" font-weight="800" text-anchor="middle">${p.id}</text><text x="${x + sx / 2}" y="${y + sy / 2 + 12}" fill="#fff" font-size="10" text-anchor="middle">${p.m} kg</text>` : `<text x="${x + sx / 2}" y="${y + sy / 2 + 4}" fill="#b8c5d1" font-size="10" text-anchor="middle">${r + 1}</text>`) + '</g>'; }
+  $('truck').innerHTML = s;
+  $('truck').querySelectorAll('.slot').forEach(g => { const act = () => clicSlot(+g.dataset.r, +g.dataset.j); g.onclick = act; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } }; });
+  const ev = evaluer(PAL, place, CL), L = ROWS * RL, sxL = (ROWS * sx) / L;
+  let d = `<rect x="${X0 - 6}" y="40" width="${ROWS * sx + 12}" height="34" rx="4" fill="#e8edf2" stroke="#102b48" stroke-width="2"/>
+    <rect x="${X0 + ZMIN * sxL}" y="40" width="${(ZMAX - ZMIN) * sxL}" height="34" fill="#1f8a52" opacity=".22"/><text x="${X0 + (ZMIN + ZMAX) / 2 * sxL}" y="35" font-size="11" fill="#175b38" text-anchor="middle">zone autorisée du centre de gravité</text>
+    <circle cx="40" cy="86" r="14" fill="#1b2633"/><circle cx="${X0 + 9.5 * sxL}" cy="86" r="14" fill="#1b2633"/><circle cx="${X0 + 10.6 * sxL}" cy="86" r="14" fill="#1b2633"/><circle cx="${X0 + 11.7 * sxL}" cy="86" r="14" fill="#1b2633"/>`;
+  if (ev.m) { const x = X0 + ev.long * sxL, ok = ev.long >= ZMIN && ev.long <= ZMAX; d += `<line x1="${x}" y1="28" x2="${x}" y2="80" stroke="${ok ? '#1f8a52' : '#c0392b'}" stroke-width="3"/><polygon points="${x - 8},20 ${x + 8},20 ${x},30" fill="${ok ? '#1f8a52' : '#c0392b'}"/><text x="${x}" y="114" font-size="12" font-weight="700" text-anchor="middle" fill="${ok ? '#1f8a52' : '#c0392b'}">CdG ${ev.long.toFixed(2).replace('.', ',')} m</text>`; }
+  $('side').innerHTML = d;
+  const set = (id, v, cls) => { const e = $(id); e.querySelector('b').textContent = v; e.className = 'kpi' + (cls ? ' ' + cls : ''); };
+  const n = Object.keys(place).length;
+  set('kN', `${n} / ${PAL.length}`, n === PAL.length ? 'ok' : ''); set('kM', `${ev.m.toLocaleString('fr-FR')} / ${CU.toLocaleString('fr-FR')} kg`, ev.m > CU ? 'ko' : 'ok');
+  set('kL', ev.m ? ev.long.toFixed(2).replace('.', ',') + ' m' : '—', ev.m ? (ev.long >= ZMIN && ev.long <= ZMAX ? 'ok' : 'ko') : '');
+  set('kT', ev.m ? (Math.abs(ev.lat) < 0.005 ? 'équilibré' : `${Math.round(Math.abs(ev.lat) * 100)} cm à ${ev.lat > 0 ? 'droite' : 'gauche'}`) : '—', ev.m ? (Math.abs(ev.lat) <= TMAX ? 'ok' : 'ko') : '');
+}
+function drawClients() {
+  $('mission').innerHTML = `<b>Tournée du jour</b> (départ du dépôt) : ${CL.map(c => `<b>${c.ordre}.</b> <span class="dot" style="background:${c.color}"></span> ${c.ville}`).join(' → ')} → retour.<br><small>${PAL.length} palettes, ${PAL.reduce((s, p) => s + p.m, 0).toLocaleString('fr-FR')} kg au total.</small>`;
+  $('clients').innerHTML = CL.map(c => `<div class="cli"><h4><span class="dot" style="background:${c.color}"></span>${c.ordre}. ${c.ville} · ${c.nom} <small style="color:var(--muted);font-weight:400">· livré en ${c.ordre === 1 ? '1er' : c.ordre + 'e'}</small></h4><div class="chips">${PAL.filter(p => p.c === c.k).map(p => `<button class="chip${place[p.id] ? ' used' : ''}${sel === p.id ? ' on' : ''}" style="background:${c.color}" data-p="${p.id}" ${place[p.id] ? 'disabled' : ''} aria-pressed="${sel === p.id}">${p.id} · ${p.m} kg</button>`).join('')}</div></div>`).join('');
+  $('clients').querySelectorAll('.chip').forEach(b => b.onclick = () => { sel = sel === b.dataset.p ? null : b.dataset.p; drawClients(); });
+}
+function clicSlot(r, j) { const p = occupant(r, j);
+  if (p) { delete place[p.id]; sel = p.id; }
+  else if (sel) { place[sel] = { r, j }; const next = PAL.find(q => q.c === PAL.find(x => x.id === sel).c && !place[q.id]); sel = next ? next.id : null; }
+  save(); drawTruck(); drawClients(); $('fb').replaceChildren(); }
+$('vider').onclick = () => { place = {}; sel = null; save(); drawTruck(); drawClients(); };
+// ---------- validation ----------
+const QA = SR.shuffle([['Je cale les vides (coussins, bastaings) et je sangle les palettes', true], ['Rien : les palettes sont lourdes, elles ne bougeront pas', false], ['Je roule doucement, ça suffit', false]]);
+const QB = SR.shuffle([['Le chargeur (l’expéditeur), le chauffeur vérifiant que le chargement ne compromet pas la sécurité', true], ['Uniquement le client destinataire', false], ['Personne : c’est l’assurance qui couvre', false]]);
+function qcm(id, list, cur, set) { $(id).innerHTML = list.map(([t], i) => `<button class="btn ${cur === i ? 'or' : 'sec'}" style="display:block;width:100%;text-align:left;margin:4px 0" data-i="${i}">${t}</button>`).join(''); $(id).querySelectorAll('button').forEach(b => b.onclick = () => { set(+b.dataset.i); save(); qcm(id, list, +b.dataset.i, set); }); }
+qcm('qa', QA, qa, v => qa = v); qcm('qb', QB, qb, v => qb = v);
+$('check').onclick = () => {
+  const ev = evaluer(PAL, place, CL), n = Object.keys(place).length;
+  if (n < PAL.length) { $('fb').innerHTML = `<p class="note">Il reste ${PAL.length - n} palette(s) à charger.</p>`; return; }
+  if (qa == null || qb == null) { $('fb').innerHTML = '<p class="note">Réponds aux deux questions.</p>'; return; }
+  const c = [['Toutes les palettes chargées, charge utile respectée', ev.m <= CU ? 4 : 0, 4, `${ev.m.toLocaleString('fr-FR')} kg`],
+    ['Ordre de déchargement (dernier livré au fond)', ev.lifo ? 6 : 0, 6, ev.lifo ? 'Respecté' : ev.viol.join(' ; ')],
+    ['Centre de gravité dans la zone (4,00 à 8,00 m du fond)', ev.long >= ZMIN && ev.long <= ZMAX ? 4 : Math.abs(ev.long - (ev.long < ZMIN ? ZMIN : ZMAX)) <= 0.5 ? 2 : 0, 4, `${ev.long.toFixed(2).replace('.', ',')} m`],
+    ['Équilibre gauche / droite (≤ 15 cm)', Math.abs(ev.lat) <= TMAX ? 4 : Math.abs(ev.lat) <= 0.3 ? 2 : 0, 4, `${Math.round(Math.abs(ev.lat) * 100)} cm`],
+    ['Questions arrimage et responsabilité', (QA[qa][1] ? 1 : 0) + (QB[qb][1] ? 1 : 0), 2, `${(QA[qa][1] ? 1 : 0) + (QB[qb][1] ? 1 : 0)} / 2`]];
+  const tot = c.reduce((s, x) => s + x[1], 0);
+  $('fb').innerHTML = `<p><span class="score">${tot} / 20</span></p><table>${c.map(x => `<tr><td>${x[0]}</td><td>${x[3]}</td><td style="text-align:right;font-weight:700">${x[1]} / ${x[2]}</td></tr>`).join('')}</table>
+    ${tot === 20 ? '<p class="good">🚛 Chargement parfait : le chauffeur peut partir.</p>' : `<p class="info">Rappel : charge le client livré en <b>dernier</b> contre la face avant, puis les autres ; répartis les palettes lourdes sur les 3 colonnes ; laisse si besoin une rangée libre au fond pour ramener le centre de gravité dans la zone verte.</p>`}
+    <p style="font-size:13px">Bonnes réponses : ${QA.find(x => x[1])[0]} · ${QB.find(x => x[1])[0]}.</p>`;
+  try { localStorage.setItem('gatl-modules:chargement', JSON.stringify({ note: tot, serie: SR.n, date: Date.now() })); } catch {}
+};
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('.pane').forEach(p => p.hidden = p.id !== 'p-' + b.dataset.tab); });
+drawTruck(); drawClients();
+window.__module = { CL, PAL, REF: G.ref, evaluer, QA, QB, get place() { return place; }, set place(v) { place = v; save(); drawTruck(); drawClients(); } };
+})();
+</script></body></html>

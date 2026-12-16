@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script src="acces.js"></script>
+<title>CAP Conducteur · Info voyageurs</title>
+<style>:root{--navy:#102b48;--navy2:#173b60;--orange:#f07628;--orange2:#f4ad37;--blue:#0d628d;--green:#1f8a52;--red:#c0392b;--ink:#14263c;--muted:#53677b;--line:#dbe3eb;--bg:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+button,input,select,textarea{font:inherit}main{max-width:1320px;margin:auto;padding:14px}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;border-radius:16px;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;opacity:.85;font-size:14px}header a.back{margin-left:auto;color:#fff;font-size:13px;opacity:.85}
+.badge{display:inline-block;background:#e3f2e8;color:#175b38;padding:3px 10px;border-radius:30px;font-size:12px;font-weight:650}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.card h2{margin:0 0 8px;font-size:17px}.card h3{margin:12px 0 6px;font-size:15px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:650}.btn.sec{background:#e8edf2;color:#1b3347}.btn.ok{background:var(--green)}.btn.or{background:var(--orange)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.note{background:#fff5e3;border-left:4px solid #e8a43d;padding:9px 11px;border-radius:6px;margin:6px 0}.info{background:#eef5fb;border-left:4px solid var(--blue);padding:9px 11px;border-radius:6px;margin:6px 0;font-size:14px}
+.good{background:#eaf7ef;border-left:4px solid var(--green);padding:9px 11px;border-radius:6px;margin:6px 0}.bad{background:#fdecea;border-left:4px solid var(--red);padding:9px 11px;border-radius:6px;margin:6px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}.kpi{background:#f6f9fc;border:1px solid var(--line);border-radius:10px;padding:7px 9px}.kpi small{display:block;color:var(--muted);font-size:11.5px}.kpi b{font-size:18px}
+.kpi.ok{border-color:#9fd3b4;background:#eaf7ef}.kpi.ko{border-color:#e5a29a;background:#fdecea}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:4px 0 10px;flex-wrap:wrap}.tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:7px 10px;cursor:pointer;color:var(--muted);font-weight:650}.tabs button.on{color:var(--navy);border-color:var(--orange)}
+.pane[hidden]{display:none}
+.score{font-size:28px;font-weight:800;color:var(--navy)}
+.q{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.q.done-ok{border-color:#9fd3b4;background:#f3fbf6}.q.done-ko{border-color:#e5a29a;background:#fef6f5}
+.choice{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+label.f{display:block;font-size:13px;color:var(--muted);margin-top:8px}input[type=range]{width:100%}
+input.num{width:90px;padding:6px 8px;border:1px solid #aebdcb;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}th{background:#f1f5f9;font-size:12px}
+svg{display:block;max-width:100%}
+.panel{max-height:calc(100vh - 120px);overflow:auto}
+.who{display:flex;gap:6px}.who input{width:140px;padding:6px 9px;border-radius:8px;border:0}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.panel{max-height:none}}
+@media print{.actions,.tabs,header a.back{display:none!important}.pane[hidden]{display:block!important}.layout{display:block}.panel{max-height:none}body{background:#fff}}
+.serie{display:flex;gap:8px;align-items:center;background:#ffffff1f;border-radius:10px;padding:5px 9px;font-size:13px}.serie button{background:#fff;color:var(--navy);border:0;border-radius:7px;padding:4px 8px;cursor:pointer;font-size:12.5px;font-weight:650}
+header .right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}header .right a.back{margin-left:0}
+.okc{color:var(--green);font-weight:700}.ko{color:var(--red);font-weight:700}
+
+.layout{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+.plan{overflow-x:auto}.plan svg{width:100%}
+table.fh{font-size:12.5px}table.fh th,table.fh td{padding:3px 5px;text-align:center}table.fh td:first-child,table.fh th:first-child{text-align:left;white-space:nowrap}
+.q2{font-size:16px;font-weight:700;margin:6px 0 10px}
+.ans{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:11px;padding:10px 12px;margin:6px 0;cursor:pointer;font-size:15px}
+.ans.ok{border-color:#1f8a52;background:#eaf7ef}.ans.ko{border-color:#c0392b;background:#fdecea}
+.blocs{display:flex;flex-wrap:wrap;gap:6px}.blk{border:2px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;cursor:pointer;font-size:14px;text-align:left}.blk:hover{border-color:var(--orange)}.blk.used{opacity:.3;cursor:default}
+.annonce{min-height:90px;border:2px dashed #aebdcb;border-radius:12px;padding:10px 12px;background:#fbfcfe;font-size:15px;line-height:1.6}.annonce span{background:#fff3e6;border-radius:6px;padding:1px 4px;margin-right:4px}
+.chrono{float:right;font-weight:800;color:var(--navy)}
+.vf{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0}
+.vf .b{display:flex;gap:6px}.vf.vok{background:#eaf7ef}.vf.vko{background:#fdecea}
+</style></head>
+<body><main>
+<header><div><span class="badge">CAP Conducteur · Relation client · Traiter l'information</span><h1>Info voyageurs 📢</h1><p>Lis le plan de ligne et la fiche horaire, renseigne les voyageurs, puis fais les annonces comme un pro.</p></div><div class="right"><a class="back" href="index.html">← Modules CAP</a></div></header>
+<div class="layout">
+<section class="card">
+  <h2>Ligne 95 · plan et horaires</h2>
+  <div class="plan" id="plan"></div>
+  <div id="fiche" style="overflow-x:auto"></div>
+  <p class="info" style="font-size:12.5px">Correspondances : <b>🚆 Gare</b> (trains) · <b>🚌 Lycée</b> (ligne 12) · <b>🚌 Les Arcades</b> (ligne 7). Les horaires sont ceux du <b>départ</b> à chaque arrêt.</p>
+</section>
+<section class="card panel">
+  <div class="tabs"><button class="on" data-tab="r1">1. Renseigner</button><button data-tab="r2">2. Annonces</button><button data-tab="r3">3. Vrai ou faux</button><button data-tab="bilan">Bilan</button></div>
+  <div class="pane" id="p-r1"><div id="r1"></div></div>
+  <div class="pane" id="p-r2" hidden><div id="r2"></div></div>
+  <div class="pane" id="p-r3" hidden><div id="r3"></div></div>
+  <div class="pane" id="p-bilan" hidden><div id="bil"></div></div>
+  <details style="margin-top:10px"><summary><b>👩‍🏫 Déroulé conseillé (1 h)</b></summary><ol style="font-size:13.5px"><li><b>5 min</b> · Lecture collective du plan et de la fiche horaire : repérer arrêts, correspondances, fréquence.</li><li><b>20 min</b> · Manche 1 : 12 questions de voyageurs (le chrono est affiché, pas noté : défi entre binômes).</li><li><b>20 min</b> · Manche 2 : 3 annonces de perturbation à construire, puis à lire à voix haute devant la classe (bouton 🔊 pour l'exemple).</li><li><b>10 min</b> · Manche 3 : vrai ou faux sur l'information voyageurs, correction collective.</li><li><b>5 min</b> · Bilan et note.</li></ol></details>
+</section>
+</div></main>
+<script>
+// --- Séries (variantes aléatoires reproductibles) ---
+// Chaque élève reçoit une série (numéro à 4 chiffres) ; ?serie=1234 dans l'adresse impose la même série à toute la classe.
+const GATLSerie = (MOD, SALT) => {
+  const url = new URLSearchParams(location.search).get('serie'), imposee = !!(url && /^\d{1,6}$/.test(url));
+  let n = imposee ? +url : 0;
+  if (!n) { try { n = +localStorage.getItem('gatl-modules:serie:' + MOD) || 0; } catch {} }
+  if (!n) { n = 1000 + Math.floor(Math.random() * 9000); try { localStorage.setItem('gatl-modules:serie:' + MOD, n); } catch {} }
+  let seed = (n * 7919 + SALT) | 0;
+  const r = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const api = { n, imposee, r, int: (a, b) => a + Math.floor(r() * (b - a + 1)), pick: a => a[Math.floor(r() * a.length)],
+    shuffle: a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+    key: k => `gatl-modules:${MOD}:${k}:${n}`,
+    badge(host) { const d = document.createElement('div'); d.className = 'serie';
+      d.innerHTML = `<span title="Numéro de ta série d'exercices">Série <b>${n}</b>${imposee ? ' (imposée)' : ''}</span>` + (imposee ? '' : ' <button type="button">🔀 Nouvelle série</button>');
+      const b = d.querySelector('button'); if (b) b.onclick = () => { if (!confirm('Changer de série ? Tes réponses de la série actuelle restent enregistrées, mais tu recommences avec de nouvelles données.')) return;
+        try { localStorage.setItem('gatl-modules:serie:' + MOD, 1000 + Math.floor(Math.random() * 9000)); } catch {} location.reload(); };
+      host.append(d); } };
+  return api;
+};
+
+(() => {
+'use strict';
+const $ = id => document.getElementById(id), SR = GATLSerie('capr-info', 67); SR.badge(document.querySelector('header .right'));
+const hm = m => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`, f = x => String(x).replace('.', ',');
+// ---------- Ligne et horaires (série) ----------
+const ARRETS = ['Gare', 'Mairie', 'Marché', 'Hôpital', 'Lycée', 'Les Arcades', 'Musée des Arts', 'Parc', 'Stade', 'Collège', 'Piscine', 'Terminus Les Vignes'];
+const TPS = ARRETS.slice(1).map(() => SR.int(2, 4)); // minutes entre deux arrêts
+const OFF = ARRETS.map((_, k) => TPS.slice(0, k).reduce((s, x) => s + x, 0));
+const FREQ = SR.pick([12, 15, 20]), D0 = 6 * 60 + SR.pick([0, 5, 10]), DEPS = Array.from({ length: 8 }, (_, i) => D0 + i * FREQ);
+const T = (d, k) => DEPS[d] + OFF[k];
+$('plan').innerHTML = `<svg viewBox="0 0 ${ARRETS.length * 62 + 70} 150" aria-label="Plan de la ligne 95"><line x1="60" y1="50" x2="${(ARRETS.length - 1) * 62 + 60}" y2="50" stroke="#0d628d" stroke-width="8" stroke-linecap="round"/>${ARRETS.map((a, k) => { const x = 60 + k * 62, c = { 0: '🚆', 4: '12', 5: '7' }[k];
+  return `<circle cx="${x}" cy="50" r="9" fill="#fff" stroke="#0d628d" stroke-width="4"/>${c ? `<text x="${x}" y="24" font-size="13" text-anchor="middle" font-weight="800" fill="#f07628">${c}</text>` : ''}<text x="${x}" y="78" font-size="11" text-anchor="end" transform="rotate(-35 ${x} 78)" fill="#14263c">${a}</text>${k ? `<text x="${x - 31}" y="44" font-size="9.5" text-anchor="middle" fill="#53677b">${TPS[k - 1]}′</text>` : ''}`; }).join('')}<rect x="2" y="40" width="40" height="22" rx="6" fill="#0d628d"/><text x="22" y="56" font-size="14" font-weight="800" text-anchor="middle" fill="#f4ad37">95</text></svg>`;
+$('fiche').innerHTML = `<table class="fh"><thead><tr><th>Arrêt</th>${DEPS.map((_, d) => `<th>${d + 1}</th>`).join('')}</tr></thead><tbody>${ARRETS.map((a, k) => `<tr><td>${a}</td>${DEPS.map((_, d) => `<td>${hm(T(d, k)).replace(' h ', ':')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+// ---------- Manche 1 : questions de voyageurs ----------
+const hh = m => hm(m).replace(' h ', ':');
+function genQ() { const Q = [], used = new Set(); const pk = () => SR.int(1, ARRETS.length - 2);
+  const gens = [
+    () => { const k = pk(), d = SR.int(1, 6), now = T(d, k) - SR.int(1, FREQ - 1); return { q: `« Je suis à l’arrêt ${ARRETS[k]}, il est ${hh(now)}. Quand passe le prochain bus ? »`, ok: hh(T(d, k)), o: [hh(T(d, k)), hh(T(d - 1, k)), hh(T(d + 1, k))] }; },
+    () => { const a = SR.int(0, 4), b = SR.int(a + 3, ARRETS.length - 1), m = OFF[b] - OFF[a]; return { q: `« Combien de temps pour aller de ${ARRETS[a]} à ${ARRETS[b]} ? »`, ok: m + ' minutes', o: [m + ' minutes', m + 5 + ' minutes', Math.max(2, m - 4) + ' minutes'] }; },
+    () => { const d = SR.int(1, 6), lim = T(d, 4) + SR.int(1, FREQ - 1); return { q: `« Je dois être au Lycée avant ${hh(lim)}. Quel est le dernier bus à prendre à la Gare ? »`, ok: hh(DEPS[d]), o: [hh(DEPS[d]), hh(DEPS[d + 1]), hh(DEPS[d - 1])] }; },
+    () => { const a = SR.int(0, 5), b = SR.int(a + 2, ARRETS.length - 1); return { q: `« Je monte à ${ARRETS[a]}, je descends à ${ARRETS[b]}. Combien d’arrêts ? »`, ok: String(b - a), o: [String(b - a), String(b - a + 1), String(b - a - 1)] }; },
+    () => { const d = SR.int(0, 7); return { q: `« Le bus de ${hh(DEPS[d])} au départ de la Gare arrive à quelle heure au terminus ? »`, ok: hh(T(d, ARRETS.length - 1)), o: [hh(T(d, ARRETS.length - 1)), hh(T(d, ARRETS.length - 1) + 6), hh(T(d, ARRETS.length - 2))] }; },
+    () => ({ q: '« À quel arrêt je peux prendre la ligne 12 ? »', ok: 'Lycée', o: ['Lycée', 'Les Arcades', 'Gare'] }),
+    () => ({ q: '« Je veux prendre le train, je descends où ? »', ok: 'Gare', o: ['Gare', 'Terminus Les Vignes', 'Stade'] }),
+    () => ({ q: `« Le bus passe tous les combien, le matin ? »`, ok: `Toutes les ${FREQ} minutes`, o: [`Toutes les ${FREQ} minutes`, `Toutes les ${FREQ + 10} minutes`, 'Toutes les heures'] }),
+    () => { const k = pk(); return { q: `« C’est quoi le premier bus à l’arrêt ${ARRETS[k]} ? »`, ok: hh(T(0, k)), o: [hh(T(0, k)), hh(DEPS[0]), hh(T(1, k))] }; }
+  ];
+  const order = SR.shuffle([0, 1, 2, 3, 4, 8, 0, 1, 2, 3, 4, 5, 6, 7]);
+  for (const g of order) { if (Q.length >= 12) break; const x = gens[g](); if (used.has(x.q) || new Set(x.o).size < 3) continue; used.add(x.q); x.o = SR.shuffle(x.o); Q.push(x); }
+  return Q; }
+const Q1 = genQ();
+// ---------- Manche 2 : annonces ----------
+const SCEN = SR.shuffle([
+  { t: 'Travaux', cause: 'En raison de travaux rue Pasteur,', cons: 'la ligne 95 ne dessert pas les arrêts Marché et Hôpital.', sol: 'Un arrêt provisoire est installé place Verte.', duree: 'Cette déviation dure jusqu’au vendredi 20 décembre.' },
+  { t: 'Accident', cause: 'Suite à un accident sur l’avenue de la République,', cons: 'votre bus aura environ 15 minutes de retard.', sol: 'Pour la gare, vous pouvez aussi descendre à Lycée et prendre la ligne 12.', duree: 'La circulation devrait reprendre normalement dans une heure.' },
+  { t: 'Manifestation', cause: 'En raison d’une manifestation en centre-ville,', cons: 'les arrêts Musée des Arts et Parc ne sont pas desservis.', sol: 'Merci de descendre à Les Arcades ou à Stade.', duree: 'Perturbation prévue jusqu’à 16 h.' },
+  { t: 'Panne', cause: 'Suite à une panne technique du véhicule,', cons: 'nous devons nous arrêter à l’arrêt Stade.', sol: 'Un bus de remplacement arrive dans 10 minutes : merci de descendre et de patienter à l’abri.', duree: 'Merci de conserver votre titre de transport.' }
+]).slice(0, 3);
+const APPEL = 'Mesdames, messieurs, votre attention s’il vous plaît.', FIN = 'Nous vous prions de nous excuser pour la gêne occasionnée. Merci de votre compréhension.';
+const PIEGES = ['C’est pas de notre faute, hein.', 'Débrouillez-vous pour trouver un autre bus.', 'Bon, y a un souci, je sais pas trop quoi.', 'Ceux qui ne sont pas contents peuvent marcher.'];
+const ORDRE = ['appel', 'cause', 'cons', 'sol', 'duree', 'fin'];
+// ---------- Manche 3 : vrai / faux ----------
+const VF = SR.shuffle([
+  ['Une annonce de perturbation doit indiquer la cause, la conséquence et la solution pour le voyageur.', 1],
+  ['Si je ne connais pas la réponse, j’invente quelque chose pour rassurer le voyageur.', 0],
+  ['Annoncer l’arrêt à voix haute aide les voyageurs malvoyants.', 1],
+  ['Une correspondance, c’est le changement d’une ligne à une autre à un même arrêt (ou très proche).', 1],
+  ['Il vaut mieux ne rien dire pendant un retard pour éviter les questions.', 0],
+  ['On parle au micro lentement, clairement, avec des phrases courtes.', 1],
+  ['La fiche horaire donne l’heure de passage du bus à chaque arrêt.', 1],
+  ['Un voyageur étranger : je peux m’aider de gestes, du plan et de mots simples en anglais.', 1],
+  ['« Sous réserve des conditions de circulation » veut dire que l’horaire est garanti à la minute.', 0],
+  ['Le numéro de la ligne et sa destination doivent être visibles à l’avant du bus.', 1]
+]).slice(0, 8);
+// ---------- état ----------
+let st = { r1: [], r2: {}, r2done: [], r3: {}, t0: null };
+try { const s = JSON.parse(localStorage.getItem(SR.key('etat')) || 'null'); if (s) st = s; } catch {}
+const save = () => { try { localStorage.setItem(SR.key('etat'), JSON.stringify(st)); } catch {} };
+let tick;
+function r1() { clearInterval(tick); const i = st.r1.length;
+  if (i >= Q1.length) { const g = st.r1.filter(Boolean).length; $('r1').innerHTML = `<p class="good">Manche 1 terminée : <b>${g} / ${Q1.length}</b> bonnes réponses.</p><button class="btn or" onclick="document.querySelector('[data-tab=r2]').click()">Manche 2 : les annonces →</button>`; return; }
+  if (!st.t0) { st.t0 = Date.now(); save(); }
+  const q = Q1[i]; $('r1').innerHTML = `<span class="chrono" id="chr"></span><small>Question ${i + 1} / ${Q1.length} · ${st.r1.filter(Boolean).length} juste${st.r1.filter(Boolean).length > 1 ? 's' : ''}</small><div class="q2">🧍 ${q.q}</div>${q.o.map(o => `<button class="ans" data-o="${o}">${o}</button>`).join('')}<div id="fb1"></div>`;
+  tick = setInterval(() => { const s = Math.round((Date.now() - st.t0) / 1000); const c = $('chr'); if (c) c.textContent = `⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 500);
+  document.querySelectorAll('#r1 .ans').forEach(b => b.onclick = () => { const ok = b.dataset.o === q.ok; st.r1.push(ok); save();
+    document.querySelectorAll('#r1 .ans').forEach(x => { x.disabled = true; if (x.dataset.o === q.ok) x.classList.add('ok'); else if (x === b) x.classList.add('ko'); });
+    $('fb1').innerHTML = `<p class="${ok ? 'good' : 'bad'}">${ok ? '✓ Bien renseigné !' : '✗ Regarde bien la fiche horaire.'}</p><button class="btn" id="n1">Voyageur suivant →</button>`; $('n1').onclick = r1; }); }
+function r2() {
+  const k = st.r2done.length;
+  if (k >= SCEN.length) { $('r2').innerHTML = `<p class="good">Manche 2 terminée : <b>${st.r2done.filter(Boolean).length} / ${SCEN.length}</b> annonces parfaites.</p><button class="btn or" onclick="document.querySelector('[data-tab=r3]').click()">Manche 3 : vrai ou faux →</button>`; return; }
+  const sc = SCEN[k], BL = { appel: APPEL, cause: sc.cause, cons: sc.cons, sol: sc.sol, duree: sc.duree, fin: FIN };
+  const pieges = SR.shuffle(PIEGES).slice(0, 2), pool = SR.shuffle([...ORDRE.map(id => ({ id, t: BL[id] })), ...pieges.map((t, i) => ({ id: 'x' + i, t }))]);
+  let seq = st.r2[k] || []; const draw = () => {
+    $('r2').innerHTML = `<small>Annonce ${k + 1} / ${SCEN.length} · situation : <b>${sc.t}</b></small><p style="margin:6px 0">Clique les morceaux <b>dans le bon ordre</b> pour construire l'annonce au micro. Attention aux phrases à ne jamais dire !</p>
+      <div class="annonce" id="ann">${seq.map(id => `<span>${(pool.find(p => p.id === id) || {}).t}</span>`).join('') || '<i style="color:#8aa">Ton annonce apparaît ici…</i>'}</div>
+      <div class="blocs" style="margin-top:8px">${pool.map(p => `<button class="blk${seq.includes(p.id) ? ' used' : ''}" data-id="${p.id}" ${seq.includes(p.id) ? 'disabled' : ''}>${p.t}</button>`).join('')}</div>
+      <div class="actions"><button class="btn sec" id="undo2">↶ Retirer le dernier</button><button class="btn ok" id="ok2">✓ Valider l'annonce</button><button class="btn sec" id="spk">🔊 Écouter mon annonce</button></div><div id="fb2"></div>`;
+    document.querySelectorAll('#r2 .blk').forEach(b => b.onclick = () => { seq.push(b.dataset.id); st.r2[k] = seq; save(); draw(); });
+    $('undo2').onclick = () => { seq.pop(); st.r2[k] = seq; save(); draw(); };
+    $('spk').onclick = () => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(seq.map(id => (pool.find(p => p.id === id) || {}).t).join(' ') || 'Construis d’abord ton annonce.'); u.lang = 'fr-FR'; u.rate = 0.95; speechSynthesis.speak(u); } catch {} };
+    $('ok2').onclick = () => { const ok = seq.join() === ORDRE.join(); st.r2done[k] = ok; save();
+      $('fb2').innerHTML = `<p class="${ok ? 'good' : 'bad'}">${ok ? '✓ Annonce parfaite : appel, cause, conséquence, solution, durée, excuses.' : '✗ Pas tout à fait. Ordre attendu : appel → cause → conséquence → solution → durée → excuses et remerciements.' + (seq.some(id => id[0] === 'x') ? ' Et jamais de phrase négative ou familière au micro !' : '')}</p><p class="info" style="font-size:13.5px">${ORDRE.map(id => BL[id]).join(' ')}</p><button class="btn" id="n2">${k + 1 < SCEN.length ? 'Annonce suivante →' : 'Terminer la manche'}</button>`;
+      document.querySelectorAll('#r2 .blk,#ok2,#undo2').forEach(x => x.disabled = true); $('n2').onclick = r2; };
+  }; draw(); }
+function r3() { const done = Object.keys(st.r3).length === VF.length;
+  $('r3').innerHTML = VF.map(([t, ok], i) => { const a = st.r3[i]; return `<div class="vf ${a == null ? '' : (a === ok ? 'vok' : 'vko')}"><span>${t}</span><span class="b">${[[1, 'Vrai'], [0, 'Faux']].map(([v, l]) => `<button class="btn ${a === v ? 'or' : 'sec'}" data-i="${i}" data-v="${v}" ${a != null ? 'disabled' : ''}>${l}</button>`).join('')}</span></div>`; }).join('') + (done ? `<p class="good">Manche 3 terminée : <b>${VF.filter(([, ok], i) => st.r3[i] === ok).length} / ${VF.length}</b>.</p><button class="btn or" onclick="document.querySelector('[data-tab=bilan]').click()">Voir mon bilan →</button>` : '');
+  document.querySelectorAll('#r3 [data-i]').forEach(b => b.onclick = () => { st.r3[b.dataset.i] = +b.dataset.v; save(); r3(); }); }
+function bilan() { const a = st.r1.filter(Boolean).length, b = st.r2done.filter(Boolean).length, c = VF.filter(([, ok], i) => st.r3[i] === ok).length, fini = st.r1.length >= Q1.length && st.r2done.length >= SCEN.length && Object.keys(st.r3).length === VF.length;
+  const s1 = Math.round(a / Q1.length * 10 * 2) / 2, s2 = b * 2, s3 = Math.round(c / VF.length * 4 * 2) / 2, tot = s1 + s2 + s3;
+  $('bil').innerHTML = `<p><span class="score">${f(tot)} / 20</span>${fini ? '' : ' <small>(provisoire : toutes les manches ne sont pas finies)</small>'}</p><table><tr><td>1. Renseigner les voyageurs (${a}/${Q1.length})</td><td><b>${f(s1)} / 10</b></td></tr><tr><td>2. Annonces parfaites (${b}/${SCEN.length})</td><td><b>${s2} / 6</b></td></tr><tr><td>3. Vrai ou faux (${c}/${VF.length})</td><td><b>${f(s3)} / 4</b></td></tr></table>
+   <p class="info">Une bonne information voyageurs est <b>exacte</b>, <b>simple</b>, <b>donnée au bon moment</b> et propose toujours une <b>solution</b>.</p><div class="actions"><button class="btn sec" onclick="print()">🖨 Imprimer</button>${SR.imposee ? '' : `<button class="btn or" onclick="document.querySelector('.serie button')?.click()">🔀 Nouvelle série</button>`}</div>`;
+  if (fini) try { localStorage.setItem('gatl-modules:capr-info', JSON.stringify({ note: tot, serie: SR.n, date: Date.now() })); } catch {} }
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('.pane').forEach(p => p.hidden = p.id !== 'p-' + b.dataset.tab); ({ r1, r2, r3, bilan })[b.dataset.tab](); });
+r1();
+window.__module = { Q1, SCEN: SCEN.length, ORDRE, VF, get st() { return st; } };
+})();
+</script></body></html>
+

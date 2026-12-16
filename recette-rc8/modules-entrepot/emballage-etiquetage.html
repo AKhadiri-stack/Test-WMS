@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GATL · Emballage et étiquetage</title>
+<style>:root{--navy:#102b48;--navy2:#173b60;--orange:#f07628;--orange2:#f4ad37;--blue:#0d628d;--green:#1f8a52;--red:#c0392b;--ink:#14263c;--muted:#53677b;--line:#dbe3eb;--bg:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+button,input,select,textarea{font:inherit}main{max-width:1320px;margin:auto;padding:14px}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;border-radius:16px;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;opacity:.85;font-size:14px}header a.back{margin-left:auto;color:#fff;font-size:13px;opacity:.85}
+.badge{display:inline-block;background:#e3f2e8;color:#175b38;padding:3px 10px;border-radius:30px;font-size:12px;font-weight:650}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.card h2{margin:0 0 8px;font-size:17px}.card h3{margin:12px 0 6px;font-size:15px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:650}.btn.sec{background:#e8edf2;color:#1b3347}.btn.ok{background:var(--green)}.btn.or{background:var(--orange)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.note{background:#fff5e3;border-left:4px solid #e8a43d;padding:9px 11px;border-radius:6px;margin:6px 0}.info{background:#eef5fb;border-left:4px solid var(--blue);padding:9px 11px;border-radius:6px;margin:6px 0;font-size:14px}
+.good{background:#eaf7ef;border-left:4px solid var(--green);padding:9px 11px;border-radius:6px;margin:6px 0}.bad{background:#fdecea;border-left:4px solid var(--red);padding:9px 11px;border-radius:6px;margin:6px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}.kpi{background:#f6f9fc;border:1px solid var(--line);border-radius:10px;padding:7px 9px}.kpi small{display:block;color:var(--muted);font-size:11.5px}.kpi b{font-size:18px}
+.kpi.ok{border-color:#9fd3b4;background:#eaf7ef}.kpi.ko{border-color:#e5a29a;background:#fdecea}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:4px 0 10px;flex-wrap:wrap}.tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:7px 10px;cursor:pointer;color:var(--muted);font-weight:650}.tabs button.on{color:var(--navy);border-color:var(--orange)}
+.pane[hidden]{display:none}
+.score{font-size:28px;font-weight:800;color:var(--navy)}
+.q{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.q.done-ok{border-color:#9fd3b4;background:#f3fbf6}.q.done-ko{border-color:#e5a29a;background:#fef6f5}
+.choice{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+label.f{display:block;font-size:13px;color:var(--muted);margin-top:8px}input[type=range]{width:100%}
+input.num{width:90px;padding:6px 8px;border:1px solid #aebdcb;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}th{background:#f1f5f9;font-size:12px}
+svg{display:block;max-width:100%}
+.panel{max-height:calc(100vh - 120px);overflow:auto}
+.who{display:flex;gap:6px}.who input{width:140px;padding:6px 9px;border-radius:8px;border:0}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.panel{max-height:none}}
+@media print{.actions,.tabs,header a.back{display:none!important}.pane[hidden]{display:block!important}.layout{display:block}.panel{max-height:none}body{background:#fff}}
+.serie{display:flex;gap:8px;align-items:center;background:#ffffff1f;border-radius:10px;padding:5px 9px;font-size:13px}.serie button{background:#fff;color:var(--navy);border:0;border-radius:7px;padding:4px 8px;cursor:pointer;font-size:12.5px;font-weight:650}
+header .right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}header .right a.back{margin-left:0}
+.okc{color:var(--green);font-weight:700}.ko{color:var(--red);font-weight:700}
+
+.layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pic{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center}
+.pic svg{width:90px;height:90px}
+.opts{display:flex;flex-direction:column;gap:4px}.opts button{text-align:left}
+.etq{border:2px solid #111;border-radius:4px;background:#fff;font:13px ui-monospace,Consolas,monospace;padding:8px 10px;max-width:420px}
+.etq .bar{height:44px;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 3px,#111 3px 4px,#fff 4px 7px,#111 7px 10px,#fff 10px 11px);margin:6px 0}
+.etq .z{border-top:1px solid #111;padding:4px 0}
+.zone{cursor:pointer}.zone rect{fill:#fff;fill-opacity:.01;stroke:#0d628d;stroke-width:2;stroke-dasharray:5 4}.zone:hover rect,.zone:focus rect{fill:#ffe2c7;fill-opacity:.8}.zone.on rect{fill:#f07628;fill-opacity:.85;stroke:#8a4c00;stroke-dasharray:0}.zone.good rect{fill:#1f8a52;fill-opacity:.8}.zone.bad rect{fill:#c0392b;fill-opacity:.8}
+.prod{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:7px 9px;margin:5px 0}
+.prod select{width:100%;padding:5px;border:1px solid #aebdcb;border-radius:6px}
+</style></head>
+<body><main>
+<header><div><span class="badge">GATL · Conditionnement · Sécurité</span><h1>Emballage et étiquetage</h1><p>Choisir le bon emballage, comprendre les pictogrammes et lire l'étiquette logistique d'une palette.</p></div><div class="right"><a class="back" href="index.html">← Tous les modules</a></div></header>
+<div class="layout">
+<section class="card">
+  <div class="tabs"><button class="on" data-tab="emb">1. Emballage</button><button data-tab="manu">2. Manutention</button><button data-tab="dang">3. Danger</button><button data-tab="etq">4. Étiquette</button></div>
+  <div class="pane" id="p-emb"><p>Pour chaque produit, choisis l'emballage <b>le plus adapté</b>.</p><div id="emb"></div></div>
+  <div class="pane" id="p-manu" hidden><p>Que signifie chaque pictogramme de <b>manutention</b> imprimé sur les cartons ?</p><div id="manu"></div></div>
+  <div class="pane" id="p-dang" hidden><p>Que signale chaque pictogramme de <b>danger</b> (étiquette du produit) ?</p><div id="dang"></div></div>
+  <div class="pane" id="p-etq" hidden>
+    <div class="etq" id="label"></div>
+    <div id="lire"></div>
+    <h3>Où poser les étiquettes sur la palette ?</h3><p style="font-size:13.5px">Clique les <b>deux</b> zones correctes.</p>
+    <svg id="palette" viewBox="0 0 360 260" style="max-width:360px" aria-label="Palette vue en perspective avec zones d'étiquetage"></svg>
+  </div>
+</section>
+<section class="card panel">
+  <h2>Résultat</h2>
+  <div class="actions"><button class="btn ok" id="check">✓ Tout vérifier</button><button class="btn sec" id="reset">Recommencer</button><button class="btn sec" onclick="print()">🖨 Imprimer</button></div>
+  <div id="fb" role="status" aria-live="polite"><p class="info">Réponds dans les 4 onglets, puis clique sur « Tout vérifier ».</p></div>
+  <details style="margin-top:10px"><summary><b>Rappel</b></summary><ul style="font-size:13.5px">
+    <li>L'emballage <b>protège</b> le produit (chocs, humidité, écrasement), facilite la <b>manutention</b> et l'<b>identification</b>.</li>
+    <li>Les pictogrammes de <b>manutention</b> (norme ISO 780) indiquent comment manipuler le colis : haut, fragile, au sec, gerbage limité…</li>
+    <li>Les pictogrammes de <b>danger</b> (losange rouge, règlement CLP) signalent les produits chimiques dangereux. Pour le <b>transport</b>, d'autres étiquettes s'appliquent (ADR).</li>
+    <li>Étiquette logistique palette (standard GS1) : le <b>SSCC</b> identifie la palette de façon unique. On pose les étiquettes sur <b>deux côtés adjacents</b>, avec le code-barres entre <b>40 et 80 cm</b> du sol environ.</li></ul></details>
+</section>
+</div></main>
+<script>
+// --- Séries (variantes aléatoires reproductibles) ---
+// Chaque élève reçoit une série (numéro à 4 chiffres) ; ?serie=1234 dans l'adresse impose la même série à toute la classe.
+const GATLSerie = (MOD, SALT) => {
+  const url = new URLSearchParams(location.search).get('serie'), imposee = !!(url && /^\d{1,6}$/.test(url));
+  let n = imposee ? +url : 0;
+  if (!n) { try { n = +localStorage.getItem('gatl-modules:serie:' + MOD) || 0; } catch {} }
+  if (!n) { n = 1000 + Math.floor(Math.random() * 9000); try { localStorage.setItem('gatl-modules:serie:' + MOD, n); } catch {} }
+  let seed = (n * 7919 + SALT) | 0;
+  const r = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const api = { n, imposee, r, int: (a, b) => a + Math.floor(r() * (b - a + 1)), pick: a => a[Math.floor(r() * a.length)],
+    shuffle: a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+    key: k => `gatl-modules:${MOD}:${k}:${n}`,
+    badge(host) { const d = document.createElement('div'); d.className = 'serie';
+      d.innerHTML = `<span title="Numéro de ta série d'exercices">Série <b>${n}</b>${imposee ? ' (imposée)' : ''}</span>` + (imposee ? '' : ' <button type="button">🔀 Nouvelle série</button>');
+      const b = d.querySelector('button'); if (b) b.onclick = () => { if (!confirm('Changer de série ? Tes réponses de la série actuelle restent enregistrées, mais tu recommences avec de nouvelles données.')) return;
+        try { localStorage.setItem('gatl-modules:serie:' + MOD, 1000 + Math.floor(Math.random() * 9000)); } catch {} location.reload(); };
+      host.append(d); } };
+  return api;
+};
+
+(() => {
+'use strict';
+const $ = id => document.getElementById(id), SR = GATLSerie('emballage', 29); SR.badge(document.querySelector('header .right'));
+// ---------- pictogrammes (dessins simplifiés) ----------
+const box = c => `<svg viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="6" fill="#fff" stroke="#111" stroke-width="3"/>${c}</svg>`;
+const dia = c => `<svg viewBox="0 0 100 100"><rect x="18" y="18" width="64" height="64" transform="rotate(45 50 50)" fill="#fff" stroke="#d40000" stroke-width="7"/>${c}</svg>`;
+const MANU = [
+  ['haut', 'Haut : garder les flèches vers le haut', box('<path d="M32 78V30M20 42l12-14 12 14M68 78V30M56 42l12-14 12 14" stroke="#111" stroke-width="6" fill="none"/><line x1="18" y1="84" x2="82" y2="84" stroke="#111" stroke-width="5"/>')],
+  ['fragile', 'Fragile : manipuler avec soin', box('<path d="M34 18h32l-3 22a13 13 0 0 1-26 0z" fill="none" stroke="#111" stroke-width="5"/><path d="M50 54v22M36 80h28" stroke="#111" stroke-width="5"/><path d="M50 20l-4 10 6 4-4 8" stroke="#111" stroke-width="3" fill="none"/>')],
+  ['sec', 'Protéger de l’humidité (garder au sec)', box('<path d="M18 50a32 30 0 0 1 64 0z" fill="#111"/><path d="M50 50v24a6 6 0 0 1-12 0" stroke="#111" stroke-width="5" fill="none"/><path d="M24 18l-4 10M40 12l-4 10M62 12l-4 10M78 18l-4 10" stroke="#111" stroke-width="4"/>')],
+  ['chaleur', 'Protéger de la chaleur (et du soleil)', box('<circle cx="50" cy="46" r="13" fill="#111"/><g stroke="#111" stroke-width="5">' + [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<line x1="${50 + 20 * Math.cos(a * Math.PI / 180)}" y1="${46 + 20 * Math.sin(a * Math.PI / 180)}" x2="${50 + 29 * Math.cos(a * Math.PI / 180)}" y2="${46 + 29 * Math.sin(a * Math.PI / 180)}"/>`).join('') + '</g><path d="M14 86h72" stroke="#111" stroke-width="5"/><path d="M22 80l56 0" stroke="#111" stroke-width="2"/>')],
+  ['gerbage', 'Gerbage limité : ne pas empiler plus que le nombre indiqué', box('<rect x="26" y="56" width="48" height="26" fill="none" stroke="#111" stroke-width="5"/><rect x="34" y="20" width="32" height="20" fill="none" stroke="#111" stroke-width="5"/><path d="M50 42v10M44 46l6 6 6-6" stroke="#111" stroke-width="4" fill="none"/><text x="50" y="74" font-size="16" font-weight="800" text-anchor="middle">3</text>')],
+  ['cdg', 'Centre de gravité du colis', box('<circle cx="50" cy="50" r="22" fill="none" stroke="#111" stroke-width="5"/><path d="M50 28a22 22 0 0 1 22 22H50zM50 72a22 22 0 0 1-22-22h22z" fill="#111"/>')],
+  ['crochet', 'Ne pas utiliser de crochets', box('<path d="M50 16v34a14 14 0 1 1-14-14" stroke="#111" stroke-width="6" fill="none"/><line x1="18" y1="18" x2="82" y2="82" stroke="#111" stroke-width="6"/>')]
+];
+const DANG = [
+  ['flamme', 'Inflammable', dia('<path d="M50 30c8 10 14 16 10 28a12 12 0 0 1-22 2c-3-8 2-12 4-16 2 6 6 6 6 2s-2-10 2-16z" fill="#111"/><rect x="30" y="66" width="40" height="4" fill="#111"/>')],
+  ['corrosif', 'Corrosif (brûle la peau, attaque les métaux)', dia('<path d="M30 30l8 4M58 30l8 4" stroke="#111" stroke-width="4"/><path d="M34 36v6M62 36v6" stroke="#111" stroke-width="3"/><rect x="28" y="50" width="16" height="8" fill="#111"/><path d="M56 58h18v6H56z" fill="#111"/><path d="M60 50l3 6M70 50l-3 6" stroke="#111" stroke-width="2"/><rect x="26" y="66" width="48" height="5" fill="#111"/>')],
+  ['toxique', 'Toxicité aiguë (peut tuer)', dia('<circle cx="50" cy="42" r="12" fill="#111"/><circle cx="45" cy="41" r="3" fill="#fff"/><circle cx="55" cy="41" r="3" fill="#fff"/><path d="M32 56l36 12M68 56L32 68" stroke="#111" stroke-width="5"/>')],
+  ['exclam', 'Nocif ou irritant (danger moins grave)', dia('<rect x="46" y="28" width="8" height="30" rx="3" fill="#111"/><circle cx="50" cy="66" r="5" fill="#111"/>')],
+  ['environnement', 'Dangereux pour l’environnement aquatique', dia('<path d="M30 68h40" stroke="#111" stroke-width="3"/><path d="M38 66V44M38 44l-8-6M38 50l8-8" stroke="#111" stroke-width="3" fill="none"/><path d="M52 60c6-6 14-6 18 0-4 6-12 6-18 0zM52 60l-4-4v8z" fill="#111"/>')],
+  ['gaz', 'Gaz sous pression', dia('<rect x="38" y="40" width="26" height="20" rx="10" transform="rotate(-30 51 50)" fill="#111"/><rect x="62" y="30" width="6" height="8" transform="rotate(-30 65 34)" fill="#111"/>')]
+];
+const nManu = SR.shuffle(MANU).slice(0, 5), nDang = SR.shuffle(DANG).slice(0, 4);
+const optsFor = (list, it) => SR.shuffle([it, ...SR.shuffle(list.filter(x => x !== it)).slice(0, 2)]).map(x => x[1]);
+const QM = nManu.map(it => ({ id: it[0], ok: it[1], svg: it[2], o: optsFor(MANU, it) })), QD = nDang.map(it => ({ id: it[0], ok: it[1], svg: it[2], o: optsFor(DANG, it) }));
+// ---------- emballage ----------
+const EMB_OPTS = ['Carton double cannelure + calage (particules, bulles)', 'Caisse en bois (claire-voie) sur palette', 'Bidon fermé, posé dans un bac de rétention', 'Pochette matelassée (bulles)', 'Housse ou film étanche sur palette, cerclage'];
+const PRODUITS = SR.shuffle([
+  ['Lot de 12 verres à pied', EMB_OPTS[0]], ['Moteur industriel de 180 kg', EMB_OPTS[1]], ['Produit de nettoyage liquide (20 L)', EMB_OPTS[2]],
+  ['Clé USB et câble (petit, léger)', EMB_OPTS[3]], ['Sacs de ciment de 25 kg (craint l’humidité)', EMB_OPTS[4]]]);
+// ---------- étiquette ----------
+const SSCC = '3' + String(SR.int(1000000, 9999999)) + String(SR.int(100000000, 999999999)) + SR.int(0, 9), GTIN = '0' + String(SR.int(300000000000, 399999999999)) + SR.int(0, 9);
+const LOT = 'L' + SR.int(2400, 2499) + SR.pick(['A', 'B', 'C']), QTE = SR.int(24, 96), KG = SR.int(180, 780), DLUO = `${SR.int(10, 28)}/0${SR.int(3, 9)}/2027`;
+const PROD = SR.pick(['Gants nitrile (boîte de 100)', 'Film étirable 500 mm', 'Ruban adhésif 48 mm', 'Étiquettes A4 adhésives']);
+const LIRE = SR.shuffle([
+  { q: 'Quel numéro identifie cette palette de façon unique ?', ok: SSCC, o: SR.shuffle([SSCC, GTIN, LOT]) },
+  { q: 'Combien d’unités (cartons) contient la palette ?', ok: String(QTE), o: SR.shuffle([String(QTE), String(KG), String(QTE + 12)]) },
+  { q: 'Quel est le numéro de lot (utile en cas de rappel produit) ?', ok: LOT, o: SR.shuffle([LOT, 'GS1', GTIN.slice(0, 7)]) },
+  { q: 'Que veut dire le code (00) devant un numéro ?', ok: 'C’est le SSCC (numéro de la palette)', o: SR.shuffle(['C’est le SSCC (numéro de la palette)', 'C’est le poids', 'C’est la date de fabrication']) } ]);
+const ZONES = [ { id: 'face-haut', x: 70, y: 78, w: 84, h: 34, ok: false }, { id: 'face-milieu', x: 70, y: 140, w: 84, h: 34, ok: true }, { id: 'cote-milieu', x: 214, y: 128, w: 76, h: 34, ok: true },
+  { id: 'dessus', x: 120, y: 30, w: 110, h: 30, ok: false }, { id: 'face-bas', x: 70, y: 196, w: 84, h: 20, ok: false } ];
+// ---------- état ----------
+let st = { e: {}, m: {}, d: {}, l: {}, z: [], done: false };
+try { const s = JSON.parse(localStorage.getItem(SR.key('etat')) || 'null'); if (s) st = s; } catch {}
+const save = () => { try { localStorage.setItem(SR.key('etat'), JSON.stringify(st)); } catch {} };
+function render() {
+  $('emb').innerHTML = PRODUITS.map(([p, ok], i) => `<div class="prod"><b>${p}</b><div><select data-e="${i}" aria-label="Emballage pour ${p}"><option value="">— emballage —</option>${SR.shuffle ? EMB_OPTS.map(o => `<option ${st.e[i] === o ? 'selected' : ''}>${o}</option>`).join('') : ''}</select>${st.done ? (st.e[i] === ok ? ' <span class="okc">✓</span>' : `<div class="ko" style="font-size:12px">${ok}</div>`) : ''}</div></div>`).join('');
+  const quiz = (Q, key) => Q.map((q, k) => `<div class="q pic">${q.svg}<div class="opts">${q.o.map(t => { const sel = st[key][k] === t, cls = st.done ? (t === q.ok ? 'ok' : sel ? 'or' : 'sec') : sel ? 'or' : 'sec'; return `<button class="btn ${cls}" data-${key}="${k}" data-t="${t.replace(/"/g, '&quot;')}" ${st.done ? 'disabled' : ''}>${t}</button>`; }).join('')}</div></div>`).join('');
+  $('manu').innerHTML = quiz(QM, 'm'); $('dang').innerHTML = quiz(QD, 'd');
+  $('label').innerHTML = `<b>CHÂTEAU D'ÉPLUCHES LOG</b> · Saint-Ouen-l'Aumône<div class="z">Contenu : ${PROD}<br>(02) ${GTIN}<br>(37) ${QTE} &nbsp; (10) ${LOT}<br>(15) ${DLUO} &nbsp; (3301) ${KG} kg</div><div class="z">SSCC<br><b>(00) ${SSCC}</b><div class="bar" aria-hidden="true"></div></div>`;
+  $('lire').innerHTML = LIRE.map((q, k) => `<div class="q"><b>${q.q}</b><div class="choice">${q.o.map(t => { const sel = st.l[k] === t, cls = st.done ? (t === q.ok ? 'ok' : sel ? 'or' : 'sec') : sel ? 'or' : 'sec'; return `<button class="btn ${cls}" data-l="${k}" data-t="${t}" ${st.done ? 'disabled' : ''}>${t}</button>`; }).join('')}</div></div>`).join('');
+  $('palette').innerHTML = `<polygon points="60,60 200,60 300,30 160,30" fill="#e8c48f" stroke="#8a5a1c" stroke-width="2"/><rect x="60" y="60" width="140" height="160" fill="#efd3a6" stroke="#8a5a1c" stroke-width="2"/><polygon points="200,60 300,30 300,190 200,220" fill="#d9b27a" stroke="#8a5a1c" stroke-width="2"/>
+    <rect x="56" y="220" width="148" height="20" fill="#a0703b"/><polygon points="204,220 304,190 304,210 204,240" fill="#8a5a1c"/>
+    <line x1="30" y1="240" x2="30" y2="60" stroke="#53677b"/><text x="26" y="176" font-size="10" text-anchor="end" fill="#53677b">80 cm</text><text x="26" y="206" font-size="10" text-anchor="end" fill="#53677b">40 cm</text><line x1="26" y1="172" x2="34" y2="172" stroke="#53677b"/><line x1="26" y1="202" x2="34" y2="202" stroke="#53677b"/>
+    <text x="130" y="254" font-size="11" text-anchor="middle" fill="#53677b">face avant</text><text x="252" y="246" font-size="11" text-anchor="middle" fill="#53677b">côté</text>` +
+    ZONES.map(z => { const on = st.z.includes(z.id), cls = st.done ? (z.ok ? ' good' : on ? ' bad' : '') : on ? ' on' : ''; return `<g class="zone${cls}" data-z="${z.id}" tabindex="0" role="button" aria-label="Zone ${z.id}"><rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="3"/></g>`; }).join('');
+  document.querySelectorAll('[data-e]').forEach(s => s.onchange = () => { st.e[s.dataset.e] = s.value; save(); });
+  for (const k of ['m', 'd', 'l']) document.querySelectorAll(`[data-${k}]`).forEach(b => b.onclick = () => { st[k][b.dataset[k]] = b.dataset.t; save(); render(); });
+  document.querySelectorAll('[data-z]').forEach(g => { const f = () => { if (st.done) return; const id = g.dataset.z; st.z = st.z.includes(id) ? st.z.filter(x => x !== id) : [...st.z, id].slice(-2); save(); render(); }; g.onclick = f; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }; });
+}
+$('check').onclick = () => {
+  st.done = true; save(); render();
+  const e = PRODUITS.filter(([, ok], i) => st.e[i] === ok).length, m = QM.filter((q, k) => st.m[k] === q.ok).length, d = QD.filter((q, k) => st.d[k] === q.ok).length, l = LIRE.filter((q, k) => st.l[k] === q.ok).length;
+  const z = ZONES.filter(z => z.ok).every(z => st.z.includes(z.id)) && st.z.length === 2 ? 2 : ZONES.filter(z => z.ok && st.z.includes(z.id)).length === 1 ? 1 : 0;
+  const tot = e + m + d + l + z;
+  $('fb').innerHTML = `<p><span class="score">${tot} / 20</span></p><table><tr><td>1. Choix des emballages</td><td><b>${e} / 5</b></td></tr><tr><td>2. Pictogrammes de manutention</td><td><b>${m} / 5</b></td></tr><tr><td>3. Pictogrammes de danger</td><td><b>${d} / 4</b></td></tr><tr><td>4. Lecture de l'étiquette</td><td><b>${l} / 4</b></td></tr><tr><td>4. Pose des étiquettes</td><td><b>${z} / 2</b></td></tr></table>
+   <p class="info">Les étiquettes se posent sur <b>deux côtés adjacents</b> (face avant + côté), à mi-hauteur : on peut les scanner quel que soit le sens de la palette, sans les abîmer avec les fourches ni les masquer sous le film.</p>`;
+  try { localStorage.setItem('gatl-modules:emballage', JSON.stringify({ note: tot, serie: SR.n, date: Date.now() })); } catch {}
+};
+$('reset').onclick = () => { st = { e: {}, m: {}, d: {}, l: {}, z: [], done: false }; save(); render(); $('fb').innerHTML = '<p class="info">Réponds dans les 4 onglets, puis clique sur « Tout vérifier ».</p>'; };
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('.pane').forEach(p => p.hidden = p.id !== 'p-' + b.dataset.tab); });
+render();
+window.__module = { PRODUITS, QM: QM.map(q => ({ ok: q.ok })), QD: QD.map(q => ({ ok: q.ok })), LIRE, ZONES };
+})();
+</script></body></html>

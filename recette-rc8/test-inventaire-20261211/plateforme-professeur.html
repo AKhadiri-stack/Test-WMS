@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portail professeur · Château d’Épluches · Test inventaire</title>
+<style>
+:root{color-scheme:light;--ink:#132a3c;--navy:#112841;--paper:#edf3f7;--line:#cbd9e4;--orange:#f1a648}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{background:var(--navy);color:white;border-bottom:4px solid var(--orange)}header>div{max-width:1180px;margin:auto;padding:1rem 1.4rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+header a{color:white}main{max-width:1180px;margin:auto;padding:1.75rem 1.25rem 3rem}h1,h2,h3{line-height:1.18}
+.card{background:#fff;border:1px solid var(--line);border-radius:.9rem;margin:0 0 1rem;padding:1rem 1.25rem}.login{max-width:32rem;margin:2rem auto}.row{display:flex;gap:.7rem;align-items:end;flex-wrap:wrap}.row>label{flex:1;min-width:12rem}
+button,input,textarea,select{font:inherit}input:not([type=checkbox]),textarea,select{width:100%;padding:.55rem;border:1px solid #879eb1;border-radius:.45rem;background:white;color:var(--ink)}
+label{display:block;font-weight:600;margin:.4rem 0}button{border:0;border-radius:.45rem;padding:.62rem .85rem;background:#184365;color:white;font-weight:650;cursor:pointer}button:disabled{opacity:.55;cursor:default}
+button.secondary{color:var(--navy);background:#dce9f1}button.close{background:#8c2f2c}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #b45c00;outline-offset:3px}
+nav{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}nav button[aria-pressed=false]{background:#dce9f1;color:var(--navy)}.notice{border-left:4px solid var(--orange);padding:.6rem .85rem;background:#fff2df}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.94rem}td,th{padding:.52rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#e8f0f7}summary{cursor:pointer;font-weight:700}fieldset{border:1px solid var(--line);border-radius:.45rem;margin-top:.7rem}#items label{display:flex;gap:.6rem;align-items:center;font-weight:500}.answers{white-space:pre-wrap;overflow-wrap:anywhere}
+[hidden]{display:none!important}.subtle{font-size:.92rem;color:#405a6b}
+@media print{body{background:#fff}header,nav,button,select,.no-print{display:none!important}main{padding:0}.card{border:0;padding:0}tr{break-inside:avoid}}
+</style>
+<style id="atelier-claude">
+:root{--b900:#0a2f6b;--b800:#0d47a1;--b700:#1565c0;--b600:#1e88e5;--b400:#42a5f5;--b100:#bbdefb;--b50:#e3f2fd;--y:#ffca28;--ink:#102a43;--muted:#5b7088;--r:14px;--navy:var(--b900);--navy2:var(--b700);--paper:#f4f9ff;--line:#cfe2f5;--orange:var(--y)}
+body.claude-layout{margin:0;min-height:100vh;background:linear-gradient(180deg,#f4f9ff 0,#eaf3fd 100%);color:var(--ink);font:16px/1.5 "Segoe UI",Nunito,system-ui,sans-serif}
+.claude-layout h1,.claude-layout h2,.claude-layout h3{font-family:inherit;letter-spacing:normal;color:var(--b900)}
+.claude-layout header{position:sticky;top:0;z-index:20;background:linear-gradient(100deg,var(--b900),var(--b700) 60%,var(--b600));color:#fff;border:0;box-shadow:0 3px 12px rgba(13,71,161,.25)}
+.claude-layout header>.claude-top{max-width:1180px;min-height:64px;margin:auto;padding:9px 22px;display:flex;align-items:center;justify-content:flex-start;gap:12px;flex-wrap:wrap}
+.claude-brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;line-height:1.15;min-width:0}
+.claude-brand .logo{width:44px;height:44px;flex:none;filter:drop-shadow(0 2px 3px #0004)}
+.claude-brand strong{display:block;color:#fff;font-size:17px}
+.claude-layout header .claude-brand small{display:block;color:#e3f2fd;font-size:12px;margin-top:3px}
+.claude-clock{margin-inline-start:auto;color:#fff;font-size:.81rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.claude-layout .claude-switch,.claude-layout header .secondary{color:#fff;background:#ffffff21;border:none;box-shadow:inset 0 0 0 1px #ffffff80;border-radius:10px;padding:7px 12px;font-size:.85rem;font-weight:650;text-decoration:none}
+.claude-layout main{max-width:1180px;margin:auto;padding:26px 22px 64px}
+.claude-layout button{color:#fff;background:var(--b700);border:0;border-radius:10px;padding:10px 16px;font-weight:650;box-shadow:0 2px 0 var(--b900)}
+.claude-layout button:hover:not(:disabled){background:var(--b600)}
+.claude-layout button:disabled{opacity:.5;cursor:default}
+.claude-layout button.secondary{background:#fff;color:var(--b800);box-shadow:inset 0 0 0 2px var(--b100)}
+.claude-layout button.close{background:#ad342b;box-shadow:0 2px 0 #78201a}
+.claude-layout :is(input:not([type=checkbox]):not([type=radio]),select,textarea){border:2px solid var(--b100);border-radius:10px;background:#fff;color:var(--ink);padding:10px 12px}
+.claude-layout :is(button,input,select,textarea,a):focus-visible{outline:3px solid #ad6b00;outline-offset:3px}
+.claude-hero{display:grid;grid-template-columns:1.25fr 1fr;gap:26px;align-items:center}
+.claude-intro h1{color:var(--b900);font-size:clamp(2rem,4vw,2.7rem);line-height:1.1;margin:0 0 10px}
+.claude-intro h1 em{font-style:normal;color:var(--b600)}
+.claude-intro p{color:var(--muted);font-size:1.03rem;margin:0}
+.claude-scene{border-radius:var(--r);overflow:hidden;box-shadow:0 10px 30px rgba(13,71,161,.18);margin:18px 0 0;background:#fff}
+.claude-scene svg{width:100%;height:auto;display:block}
+.claude-scene .lbl{font-size:14px;font-weight:700;fill:#0d47a1;text-anchor:middle}
+.claude-scene .truck-move{animation:claude-drive 7s linear infinite}
+.claude-scene .road{animation:claude-road 1s linear infinite}
+@keyframes claude-drive{0%{transform:translateX(-100px)}100%{transform:translateX(640px)}}
+@keyframes claude-road{to{stroke-dashoffset:-36}}
+.claude-panel{padding:26px;background:#fff;border:0;border-top:6px solid var(--b600);border-radius:18px;box-shadow:0 10px 30px rgba(13,71,161,.12)}
+.claude-panel h2{color:var(--b800);margin:0 0 6px;font-size:1.5rem}
+.claude-panel p{color:var(--muted)}
+.claude-panel button{width:100%;margin-top:8px}
+.claude-layout .notice,.claude-layout #platformNotice{border:0;border-left:4px solid var(--y);border-radius:8px;background:#fff8e1;color:#604300;padding:9px 12px}
+.claude-layout :is(table th,.scroll th){background:var(--b50);color:var(--b800)}
+@media(max-width:740px){.claude-hero{grid-template-columns:1fr;gap:20px}.claude-layout main{padding:20px 14px 54px}.claude-layout header>.claude-top{padding:8px 12px;gap:8px}.claude-brand .logo{width:38px;height:38px}.claude-brand strong{font-size:15px}.claude-clock{font-size:.73rem}}
+@media(max-width:480px){.claude-clock{order:10;width:100%;text-align:right}.claude-panel{padding:19px}}
+@media(prefers-reduced-motion:reduce){.claude-scene *{animation:none!important}}
+@media print{.claude-layout header,.claude-layout .claude-hero,.claude-layout #platformAvailability{display:none!important}.claude-layout main{padding:0}.claude-layout{background:#fff!important}}
+
+.claude-layout #teacher-entry:has(form[hidden]){display:none}
+.claude-layout #teacher-entry .login{margin:0;width:100%;max-width:none}
+.claude-layout #status{margin-top:1rem}
+.claude-layout #dash>h1{color:#fff;background:linear-gradient(110deg,var(--b800),var(--b600));padding:20px 24px;margin:0 0 16px;border-radius:18px;box-shadow:0 10px 26px rgba(13,71,161,.22)}
+.claude-layout #tabs{gap:8px;margin:16px 0}
+.claude-layout #tabs button{border-radius:999px;background:var(--b700);color:white;box-shadow:0 2px 8px #0d47a121}
+.claude-layout #tabs button[aria-pressed=false]{background:#fff;color:var(--b800)}
+.claude-layout #dash>section{border:0;border-top:4px solid var(--b600);border-radius:16px;padding:20px;box-shadow:0 6px 20px rgba(13,71,161,.1)}
+.claude-layout #items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr));gap:14px;margin:16px 0;align-items:start}
+.claude-layout #items fieldset{margin:0;padding:10px 13px;border:1px solid var(--b100);border-radius:12px;background:#f4f9ff}
+.claude-layout #items legend{color:var(--b800);font-weight:750;padding-inline:5px}
+.claude-layout details{background:#f4f9ff;border:1px solid var(--b100);border-radius:10px;padding:10px 12px;margin-top:14px}
+.claude-layout #review:not([hidden]){margin:16px 0;background:#f4f9ff;padding:14px;border:1px solid var(--b100);border-radius:12px}
+@media print{.claude-layout #dash>h1{color:#111;background:none;padding:0;box-shadow:none}.claude-layout #dash>section{border:0;box-shadow:none;padding:0}}
+</style>
+<style id="dashboard-global">
+.claude-layout .teacher-hero{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:linear-gradient(110deg,var(--b800),var(--b600));color:#fff;padding:19px 24px;border-radius:18px;margin-bottom:16px;box-shadow:0 10px 26px rgba(13,71,161,.22)}
+.teacher-hero h1,.teacher-hero p{color:#fff;margin:0}.teacher-hero p{opacity:.94}.service-links{display:flex;gap:8px;flex-wrap:wrap}.service-links a{color:#fff;border:1px solid #fff9;border-radius:9px;padding:5px 9px;text-decoration:none}
+.section-top{display:flex;justify-content:space-between;align-items:start;gap:10px;flex-wrap:wrap}.section-top h2{margin-top:0}.chip{display:inline-block;background:var(--b50);color:var(--b800);padding:4px 11px;border-radius:99px;font-size:.83rem;font-weight:650}
+.progress-cell{min-width:9rem;font-variant-numeric:tabular-nums}.progress-cell progress{display:block;width:100%;height:.65rem;accent-color:var(--b700)}
+.claude-layout .open-shortcut{background:#ffcf41;color:#0a2f6b;font-weight:750;border-color:#ffcf41}
+.claude-layout #items,.module-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin:16px 0;align-items:start}
+.claude-layout .module-card{margin:0;padding:16px;border:1px solid var(--b100);border-top:5px solid var(--module-accent,#1e88e5);border-radius:14px;background:#fff;box-shadow:0 4px 14px #0d47a116;min-width:0}
+.module-card h3{margin:0 0 4px}.module-card p{margin:5px 0 10px}.module-card .chip{margin-bottom:10px}
+.claude-layout .module-card details{margin:0 0 10px;background:#f4f9ff}
+.module-card summary{padding:1px 0}.module-card ul{margin:.5rem 0 0;padding:0;list-style:none}
+.module-card li{padding:5px 0;border-top:1px solid #dce9f7}.module-card li:first-child{border-top:0}
+.module-card li button{margin:2px 0;text-align:left;background:#fff;color:var(--b800);box-shadow:none;padding:4px 2px}
+.module-card li button:hover:not(:disabled){background:var(--b50)}
+.module-card .row{gap:7px;align-items:stretch}.module-card .row button{font-size:.84rem;padding:7px 10px}
+.module-card label.select-module{display:flex;gap:.45rem;align-items:center;margin:.55rem 0}
+.module-card .availability-badge{font-size:.76rem;color:#395b77;margin-inline-start:auto;white-space:nowrap}
+.batch-actions{margin-top:12px}
+.dash-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:12px 0}
+.claude-layout .dash-overview button{background:#fff;color:var(--b900);border:1px solid #cfe2f5;border-radius:12px;box-shadow:0 4px 12px #0d47a116;text-align:left;padding:10px 12px}
+.claude-layout .dash-overview button:hover:not(:disabled){background:var(--b50)}
+.dash-overview strong{display:block;color:var(--b700);font-size:1.55rem;font-variant-numeric:tabular-nums;line-height:1.2}
+.dash-overview span{display:block;font-size:.81rem;margin-top:3px}
+#dash .nav-open{font-weight:750}
+.dashboard-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0}
+.chart-card{background:#fff;border:1px solid #cfe2f5;border-radius:14px;padding:14px;min-width:0;box-shadow:0 4px 12px #0d47a110}
+.chart-card h2{margin:0 0 3px;font-size:1.04rem}.chart-card p{margin:0 0 10px}
+.chart-bars{list-style:none;padding:0;margin:0;display:grid;gap:8px}.chart-bars li{display:grid;grid-template-columns:minmax(0,11rem) 1fr 3.1rem;align-items:center;gap:7px;font-size:.81rem;min-width:0}
+.chart-bars li span:first-child{overflow-wrap:anywhere}.chart-bars strong,.chart-week strong{font-variant-numeric:tabular-nums;color:#0a2f6b;text-align:right}
+.chart-track{height:9px;background:#e8f2fd;border-radius:999px;overflow:hidden}.chart-track i{display:block;height:100%;background:#1e78cc;border-radius:inherit}
+.chart-week{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.chart-week li{min-width:0;display:grid;text-align:center;justify-items:center;grid-template-rows:1.15rem 57px 1.15rem;gap:3px;font-size:.75rem}
+.chart-week .chart-track{height:57px;width:min(22px,73%);display:flex;align-items:end;border-radius:6px}.chart-week .chart-track i{width:100%;background:#128178;border-radius:5px}.chart-week strong{text-align:center}
+@media(max-width:700px){.dashboard-charts{grid-template-columns:1fr}}
+
+
+
+#dash nav{position:sticky;top:66px;z-index:4;padding:8px;background:#f4f9ffed;border-radius:14px;box-shadow:0 3px 12px #0d47a115}
+#items label[hidden],#dash [hidden]{display:none!important}.claude-layout #items input[type=checkbox]{accent-color:var(--b700)}
+#lesson:not([hidden]){margin-top:14px;padding:14px;border:1px solid var(--b100);border-radius:12px;background:#f4f9ff}
+@media(max-width:740px){#dash nav{position:static}}@media print{.teacher-hero{background:none!important;color:#111!important;box-shadow:none!important;padding:0!important}.teacher-hero h1,.teacher-hero p{color:#111!important}}
+</style>
+<style>.v34-inventory{margin-top:12px}.v34-inventory details{margin:8px 0}.v34-inventory .v34-kind{display:block;color:#395b77;font-size:.81rem}.module-card .v34-inventory label{margin:0}.v34-inventory a{display:inline-block;margin-top:8px}</style>
+</head>
+<body class="claude-layout">
+<header><div class="claude-top"><a class="claude-brand" href="plateforme-professeur.html"><svg viewBox="0 0 120 120" class="logo" aria-label="Logo Château d'Épluches Logistique">
+<defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#42a5f5"/><stop offset="1" stop-color="#0d47a1"/></linearGradient></defs>
+<path d="M60 4 L108 20 V58 C108 88 86 106 60 116 C34 106 12 88 12 58 V20 Z" fill="url(#lg1)" stroke="#fff" stroke-width="3"/>
+<g fill="#fff"><rect x="34" y="40" width="10" height="10"/><rect x="55" y="34" width="10" height="16"/><rect x="76" y="40" width="10" height="10"/>
+<rect x="32" y="50" width="56" height="26" rx="2"/></g>
+<path d="M55 76 v-12 a5 5 0 0 1 10 0 v12z" fill="#0d47a1"/>
+<g fill="#ffca28"><rect x="30" y="80" width="60" height="4"/><rect x="32" y="86" width="8" height="5"/><rect x="56" y="86" width="8" height="5"/><rect x="80" y="86" width="8" height="5"/></g>
+<rect x="44" y="58" width="9" height="9" fill="#ffca28"/><rect x="67" y="58" width="9" height="9" fill="#ffca28"/>
+</svg><span><strong>Espace professeur · GATL</strong><small>Château d’Épluches Log · Version de test</small></span></a><time class="claude-clock" id="clock"></time><a class="claude-switch" href="plateforme-eleves.html">Portail élèves</a></div></header>
+<main>
+<p id="status" role="status" class="notice" hidden></p>
+<div id="teacher-entry" class="claude-hero">
+<section class="claude-intro"><h1>Ton espace <em>professeur</em></h1><p>Ouvre tes exercices, retrouve les copies et suis les compétences CPro.</p><figure class="claude-scene" aria-label="Illustration de la chaîne logistique, du fournisseur au client"><svg viewBox="0 0 600 220" class="scene">
+  <rect width="600" height="220" fill="#e3f2fd"/><rect y="170" width="600" height="50" fill="#90a4ae"/>
+  <path d="M0 192 H600" stroke="#fff" stroke-width="4" stroke-dasharray="20 16" class="road"/>
+  <g transform="translate(20 92)"><rect width="90" height="78" fill="#64b5f6"/><path d="M0 0 L45 -26 L90 0Z" fill="#1565c0"/><rect x="30" y="40" width="30" height="38" fill="#0d47a1"/><text x="45" y="-34" class="lbl">Fournisseur</text></g>
+  <g transform="translate(250 78)"><rect width="120" height="92" fill="#bbdefb" stroke="#0d47a1" stroke-width="3"/><path d="M-6 0 L60 -30 L126 0Z" fill="#0d47a1"/><rect x="20" y="44" width="80" height="48" fill="#fff" stroke="#0d47a1" stroke-width="2"/><text x="60" y="-38" class="lbl">Entrepôt</text></g>
+  <g transform="translate(500 104)"><rect width="76" height="66" fill="#ffe082"/><path d="M-4 0 L38 -24 L80 0Z" fill="#f57f17"/><rect x="26" y="30" width="24" height="36" fill="#6d4c41"/><text x="38" y="-32" class="lbl">Client</text></g>
+  <g class="truck-move"><rect x="0" y="134" width="58" height="34" rx="3" fill="#1e88e5"/><path d="M58 144 h16 l10 12 v12 H58z" fill="#0d47a1"/><rect x="62" y="147" width="10" height="9" fill="#bbdefb"/><circle cx="16" cy="170" r="8" fill="#263238"/><circle cx="68" cy="170" r="8" fill="#263238"/><rect x="8" y="140" width="18" height="14" fill="#ffca28"/></g>
+  <g class="pulse"><path d="M120 60 H240" stroke="#ff6f00" stroke-width="4" marker-end="url(#ar)"/><path d="M380 60 H490" stroke="#ff6f00" stroke-width="4" marker-end="url(#ar)"/></g>
+  <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#ff6f00"/></marker></defs>
+ </svg></figure></section>
+<form id="login" class="login claude-panel"><h2>Connexion professeur</h2>
+<label>Adresse e-mail <input name="email" type="email" autocomplete="username" required></label>
+<label>Mot de passe <input name="password" type="password" autocomplete="current-password" required></label>
+<button disabled>Se connecter</button></form>
+</div>
+<div id="dash" hidden>
+<div class="teacher-hero"><div><h1>Tableau de bord professeur</h1><p>Activités, classes et suivi des élèves</p></div><div class="service-links no-print"><a class="open-shortcut" id="openShortcut" href="#ouvertures">Ouvrir / fermer les exercices</a></div></div>
+<div class="row no-print"><label>Classe <select id="classes"></select></label><button id="refresh" type="button" class="secondary">Actualiser</button><button id="logout" type="button" class="secondary">Se déconnecter</button></div>
+<div class="dash-overview no-print" id="dashOverview" aria-label="Chiffres clés de la classe"></div>
+<div class="dashboard-charts" aria-label="Graphiques de la classe">
+<section class="chart-card"><h2>Réponses renseignées par module</h2><p class="subtle">Part des questions renseignées dans les copies suivies.</p><div id="moduleChart"></div></section>
+<section class="chart-card"><h2>Copies remises sur 7 jours</h2><p class="subtle" id="submissionRange"></p><div id="submissionChart"></div></section>
+</div>
+<nav id="tabs" aria-label="Espace professeur"></nav>
+<section id="catalog" class="card" hidden>
+<h2>Ouvrir ou fermer des exercices</h2>
+<div class="row">
+<label>Catalogue <select id="availabilityMode"><option value="portal">Portail élèves unique</option><option value="legacy">Activités historiques</option></select></label>
+<label>Destinataires <select id="target"></select></label>
+<label>Ouverture, heure de Paris <input id="opens" type="datetime-local"></label>
+<label>Fermeture, heure de Paris <input id="closes" type="datetime-local"></label>
+</div>
+<p id="assignmentHelp" class="subtle"></p><label>Rechercher un module ou un exercice <input id="assignmentSearch" type="search" placeholder="Titre, thème ou référence"></label>
+<div id="items"></div>
+<div class="row batch-actions"><button id="open" type="button">Ouvrir les exercices cochés</button><button id="close" type="button" class="close">Fermer les exercices cochés</button></div>
+<h3>Ouvertures enregistrées</h3><div id="assignments"></div>
+<details><summary>Ajouter au catalogue une activité déjà publiée dans la bibliothèque</summary>
+<form id="add"><label>Activité existante <select id="source" required></select></label><label>Nom du module <input id="module" maxlength="80" required></label><button>Ajouter</button></form></details>
+</section>
+<section id="tracking" class="card" hidden>
+<div class="section-top"><div><h2>Suivi en direct</h2><p id="liveSummary" class="subtle"></p></div><span id="liveStatus" class="chip">Actualisation toutes les 5 s</span></div>
+<div class="row" id="liveClasses" role="group" aria-label="Choisir la classe à suivre"></div>
+<div class="row"><label>Élève ou binôme <input type="search" id="liveStudent" placeholder="Nom de l’élève"></label><label>Exercice <select id="liveMission"></select></label><label>Période <select id="livePeriod"><option value="today">Aujourd’hui</option><option value="all">Tout l’historique</option></select></label></div>
+<h3>Élèves actifs sur les deux dernières minutes</h3><div id="livePresence"></div>
+<h3>Parcours WMS 3D</h3><div id="wmsLive"></div>
+<h3>Brouillons et copies remises</h3><div id="liveProgress"></div>
+<h3>Consultations du portail</h3><div id="visits"></div>
+</section>
+<section id="copies" class="card" hidden>
+<h2>Copies et corrections</h2>
+<div class="row"><label>Élève ou exercice <input id="copySearch" type="search"></label><label>État <select id="copyFilter"><option value="">Tous</option><option value="submitted">Remises</option><option value="draft">Brouillons</option></select></label></div>
+<div id="submissions"></div><article id="review" hidden></article>
+</section>
+<section id="libraryPane" class="card" hidden>
+<h2>Modules et exercices</h2>
+<label>Rechercher un module ou un exercice <input id="librarySearch" type="search"></label>
+<div id="libraryList"></div><article id="lesson" hidden></article>
+</section>
+<section id="codes" class="card" hidden>
+<h2>Codes élèves</h2><p class="subtle">Les codes existants sont protégés. Tu peux vérifier leur validité ou en remplacer un si nécessaire. Le nouveau code s’affiche une seule fois après la création.</p>
+<div id="newCode" class="notice" hidden></div><div id="codeList"></div>
+</section>
+<section id="alertsPane" class="card" hidden>
+<div class="section-top"><div><h2>Alertes</h2><p class="subtle">Signaux à vérifier, sans incidence automatique sur la note.</p></div></div>
+<label>Type d’alerte <select id="alertFilter"><option value="">Toutes</option><option value="text">IA à vérifier · bloc de texte</option><option value="paste">Collages bloqués</option><option value="browser">Navigateur · onglets et fenêtres</option></select></label>
+<div id="alerts"></div>
+</section>
+<section id="cpro" class="card" hidden><h2>Notes et compétences CPro</h2><h3>Notes enregistrées</h3><div id="gradesList"></div><h3>Compétences</h3><label class="no-print">Élève <select id="pupil"></select></label>
+<p class="subtle">Les propositions automatiques sont identifiées. Les modifications du professeur apparaissent dans le même bilan.</p>
+<div id="report"></div><div class="row no-print"><button id="pdf" type="button" class="secondary">Imprimer / PDF</button><button id="csv" type="button" class="secondary">Exporter CSV</button></div></section>
+</div>
+</main>
+<script>
+'use strict';
+const base='https://bknuhbaitmtmtvkfeyxf.supabase.co';
+const key='sb_publishable_vu4hGF4zOuoVznb37djYMQ_IVRzmro0';
+const $=id=>document.getElementById(id);
+const node=(tag,value)=>{const element=document.createElement(tag);if(value!=null)element.textContent=value;return element;};
+const paris=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'medium'});
+const date=value=>value?paris.format(new Date(value)):'—';
+const updateClock=()=>{$('clock').textContent=date(Date.now())+' · Paris';};
+updateClock();setInterval(updateClock,1000);
+const messages={CLASSE_INACCESSIBLE:'Cette classe est gérée par un autre compte.',CRENEAU_INVALIDE:'La fermeture doit suivre l’ouverture.',ACCES_PROFESSEUR_REQUIS:'Ce compte ne dispose pas d’un accès professeur.',MISSION_INCONNUE:'Cet exercice est indisponible.',NOTE_INVALIDE:'La note doit être comprise entre 0 et 20.',invalid_credentials:'Adresse e-mail ou mot de passe incorrect.',email_not_confirmed:'Cette adresse e-mail doit être confirmée avant la connexion.',SESSION_INVALIDE:'La connexion n’a pas pu être confirmée.',over_request_rate_limit:'Trop de tentatives. Attends un instant puis réessaie.'};
+const notice=message=>{$('status').textContent=message||'';$('status').hidden=!message;};
+const explain=error=>Object.keys(messages).find(code=>String(error.message).includes(code));
+const reportError=error=>notice(messages[explain(error)]||'Impossible de terminer cette action. Vérifie la connexion puis réessaie.');
+const sharedKey='dev-inventaire-gatl-session-professeur';
+let teacherSession;
+try { teacherSession=JSON.parse(sessionStorage.getItem(sharedKey)||'null'); } catch {}
+let token=teacherSession?.access_token||sessionStorage.getItem('dev-inventaire-gatl-plateforme-prof');
+let refreshSession;
+let roster=[],library=[],activities=[],details={},attempts=[],competences=[],wmsRuns=[],activity={progress:[],codes:[],alerts:[]};
+let currentTab=location.hash==='#ouvertures'?'catalog':'tracking',refreshId=0,liveTimer,loadingClass=false,lastLiveSignature='';
+const panes=[['tracking','Suivi en direct'],['libraryPane','Modules et exercices'],['catalog','Ouvrir / fermer'],['copies','Copies et corrections'],['codes','Codes élèves'],['alertsPane','Alertes'],['cpro','Notes et compétences']];
+async function request(path,data,authorization){
+  const headers={apikey:key,'Content-Type':'application/json'};
+  if(authorization)headers.Authorization='Bearer '+authorization;
+  const response=await fetch(base+path,{method:'POST',headers,body:JSON.stringify(data),cache:'no-store'});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error([result.error_code||result.code,result.msg||result.message||result.error_description].filter(Boolean).join(' · ')||'ERREUR');
+  return result;
+}
+function saveTeacherSession(session){
+  teacherSession={...session,expires:Date.now()+session.expires_in*1000};
+  token=teacherSession.access_token;
+  sessionStorage.setItem(sharedKey,JSON.stringify(teacherSession));
+  sessionStorage.setItem('dev-inventaire-gatl-plateforme-prof',token);
+}
+async function rpc(name,data={},auth=undefined){
+  if(auth===undefined&&teacherSession?.refresh_token&&teacherSession.expires<Date.now()+30000){
+    refreshSession ||= request('/auth/v1/token?grant_type=refresh_token',{refresh_token:teacherSession.refresh_token})
+      .then(saveTeacherSession).finally(()=>{refreshSession=null;});
+    await refreshSession;
+  }
+  return request('/rest/v1/rpc/'+name,data,auth===undefined?token:auth);
+}
+const portalId=id=>typeof id==='string'&&id.startsWith('PORT-');
+const title=id=>library.find(x=>x.id===id)?.title||id;
+const legacyGroup=item=>item.id.startsWith('CEL-LOG-')?'Dossiers de logistique historiques':
+  item.id.startsWith('CMD150-')?'Parcours Commande 150':item.id.startsWith('CAP-')?'Relation clientèle · CAP':item.service||'Autres activités';
+const moduleName=item=>portalId(item.id)?item.module||(item.id.startsWith('PORT-WMS-')?'WMS · Château d’Épluches 3D':'Portail élèves'):legacyGroup(item);
+const wmsModule='WMS · Château d’Épluches 3D';
+
+const v34Competences={"relation":["Relation client, devis, facturation et litiges",["CMD150-01","CMD150-02","CMD150-08","CMD150-09"]],"achats":["Achats et approvisionnement",["CMD150-03"]],"reception":["Réception, contrôle des BL et réserves",["CMD150-04","PORT-WMS-BONUS-RECEPTION"]],"stocks":["Adressage, rangement et inventaire",["CMD150-05","LOG-INV-01","PORT-WMS-PIED-1","PORT-WMS-DEFI-INVENTAIRE"]],"expedition":["Préparation, expédition et transport",["CMD150-06","CMD150-07","PORT-WMS-DEFI-COMMANDE","PORT-WMS-BONUS-CHARGEMENT"]],"engins":["Conduite, manutention et sécurité",["PORT-WMS-CONDUITE-1","PORT-WMS-CONDUITE-2","PORT-WMS-ENGIN-1","PORT-WMS-ENGIN-2","PORT-WMS-ENGIN-3","PORT-WMS-DEFI-RISQUES","PORT-WMS-BONUS-OEIL"]],"stage":["Ressources humaines, droit et suivi de stage",["RH-ACCUEIL-01","ECO-CONTRAT-01"]],"pilotage":["Organisation et pilotage logistiques",[]]};
+const v34World=[["D-BL","reception","Défi Commande ↔ BL · rapprocher les quantités","Défi bonus"],["D-ADRESSE","stocks","Défi Lecture d’adresses","Défi bonus"],["D-PALETTE","expedition","Défi Palettisation","Défi bonus"],["D-SECU","engins","Défi Sécurité CACES","Défi bonus"],["D-SURFACE","pilotage","Dimensionner l’entrepôt","Défi bonus"],["D-IMPLANT","pilotage","Implantation d’un site","Défi bonus"],["D-RETOURS","pilotage","Retours · comparer le coût interne et celui d’un prestataire","Défi bonus"],["ST-ENTRETIEN","stage","Entretien avec la direction","Carnet de stage"],["ST-BILAN","stage","Rapport et bilan de stage · appel ou visite","Carnet de stage"],["ST-AIDE","stage","Poser une question ou demander de l’aide","Carnet de stage"],["ST-QUIZ","engins","Quiz de la cafétéria · sécurité et gestes professionnels","Carnet de stage"],["ST-HYGIENE","engins","Lavage des mains · respecter l’ordre des étapes","Carnet de stage"],["ST-TRI","engins","Trier les déchets du quai","Carnet de stage"],["ST-BADGE","stage","Badger à l’heure et suivre sa ponctualité","Carnet de stage"],["ST-POSTE","engins","Contrôle de prise de poste de l’engin","Carnet de stage"],["ST-RF","expedition","Préparer une commande au terminal RF puis la déposer en expédition","Carnet de stage"],["ST-CALCUL","pilotage","Calculs d’exploitation","Carnet de stage"],["NOR-RANGEMENT","stocks","Rangement Noroît","Poste Noroît"],["NOR-ACHATS","achats","Réapprovisionnement Noroît","Poste Noroît"],["NOR-INVENTAIRE","stocks","Inventaire tournant Noroît","Poste Noroît"],["NOR-RECEPTION","reception","Contrôle de réception d’une commande interentreprises","Poste Noroît"],["QUAI-LOAD","expedition","Charger un camion au quai","Entraînement au quai"],["QUAI-UNLOAD","reception","Décharger un camion au quai","Entraînement au quai"],["ALEA-WMS","pilotage","Panne du WMS","Aléa d’exploitation"],["ALEA-CHARIOT","engins","Chariot en panne","Aléa d’exploitation"],["ALEA-RETARD","relation","Camion en retard · informer le client","Aléa d’exploitation"],["ALEA-QUAI","expedition","Quai bloqué","Aléa d’exploitation"],["ALEA-RUPTURE","achats","Rupture de stock","Aléa d’exploitation"],["ALEA-PRESQUE","engins","Presque-accident · signalement","Aléa d’exploitation"]];
+const v34MissionHints={"CMD150-02":"Devis · calcul des prestations, transport et TVA","CMD150-03":"BC · établir le bon de commande fournisseur","CMD150-04":"BL · contrôler la livraison, émettre des réserves et mettre à jour le stock","CMD150-09":"Réclamation · analyser, calculer l’avoir, répondre au client"};
+const v34GroupOf=id=>Object.keys(v34Competences).find(key=>v34Competences[key][1].includes(id));
+const v34Name=id=>v34Competences[v34GroupOf(id)]?.[0]||'';
+function v34Matches(term,item){
+  return matches(term,item.title,item.id,item.service,wmsModule,v34MissionHints[item.id])||norm(term).trim()===norm(v34Name(item.id));
+}
+function v34Inventory(forAssignment,term='',renderControls=null){
+  const indexed=new Map(library.filter(item=>v34GroupOf(item.id)).map(item=>[item.id,item]));
+  for(const item of pendingWms)if(!indexed.has(item.id))indexed.set(item.id,item);
+  const known=[...indexed.values()];
+  const content=node('div');content.className='v34-inventory';
+  const wms=known.filter(item=>isWms(item.id)).length;
+  content.append(node('p',known.length+v34World.length+' activités recensées · '+wms+' parcours 3D · '+(known.length-wms)+' missions avec dossier · '+v34World.length+' activités en simulation'));
+  if(forAssignment)content.append(node('p','Les boutons du module commandent les parcours 3D. Chaque mission avec dossier mène à son ouverture par classe. Les activités en simulation se déclenchent dans le V34.'));
+  for(const [key,[label,ids]] of Object.entries(v34Competences)){
+    const entries=ids.map(id=>indexed.get(id)).filter(item=>item&&v34Matches(term,item));
+    const local=v34World.filter(([,skill,title,type])=>skill===key&&(matches(term,title,type,wmsModule)||norm(term).trim()===norm(label)));
+    if(!entries.length&&!local.length)continue;
+    const section=node('details');
+    section.open=Boolean(term);
+    section.append(node('summary',label+' · '+(entries.length+local.length)));
+    const list=node('ul');
+    for(const entry of entries){
+      const row=node('li');
+      if(forAssignment&&isWms(entry.id)&&renderControls){
+        const control=renderControls.get(entry.id);
+        if(control)row.append(control);
+        else row.append(node('span',entry.title));
+      }else{
+        const button=node('button',entry.title);button.type='button';
+        button.onclick=()=>{
+          if(!forAssignment||isWms(entry.id)){lesson(entry).catch(reportError);return;}
+          $('availabilityMode').value='legacy';
+          $('assignmentSearch').value=entry.id;
+          selectedAssignments.clear();
+          selectedAssignments.add(entry.id);
+          catalog();showTab('catalog');
+        };
+        row.append(button);
+      }
+      const note=v34MissionHints[entry.id]||(isWms(entry.id)?'Parcours 3D':'Mission avec dossier');
+      const subtitle=node('small',note);subtitle.className='v34-kind';row.append(subtitle);list.append(row);
+    }
+    for(const [, ,title,type] of local){
+      const row=node('li');
+      const subtitle=node('small',type+' · dans la simulation');subtitle.className='v34-kind';
+      row.append(node('span',title),subtitle);list.append(row);
+    }
+    section.append(list);content.append(section);
+  }
+  const link=node('a','Ouvrir le V34');link.href=wmsTeacherUrl;content.append(link);
+  return content;
+}
+const pendingWms=[{"id":"PORT-WMS-CONDUITE-1","title":"Conduite à vide","service":"Simulation 3D","summary":"Parcours balisé, arrêt au passage piéton, marche arrière jusqu’au repère, stationnement.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-CONDUITE-2","title":"Conduite en charge","service":"Simulation 3D","summary":"Le même parcours avec une palette sur les fourches : charge basse, vitesse adaptée.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-ENGIN-1","title":"Dépose au sol au chariot frontal","service":"Simulation 3D","summary":"Identifier la palette au quai, la prendre et la déposer dans la zone de stockage au sol demandée.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-ENGIN-2","title":"Rangement en rack au chariot frontal","service":"Simulation 3D","summary":"Ranger la palette au niveau 1 de l’adresse WMS, sans toucher la lisse.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-ENGIN-3","title":"Rangement en hauteur au chariot rétractable","service":"Simulation 3D","summary":"Avancer le mât, ranger au niveau 2 puis rétracter avant de repartir.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-PIED-1","title":"Rangement à pied d’un carton","service":"Simulation 3D","summary":"Scanner la référence, trouver l’adresse, déposer sur l’emplacement bas et confirmer le mouvement.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-DEFI-RISQUES","title":"Chasse aux risques","service":"Simulation 3D","summary":"Repérer trois situations dangereuses et proposer une mesure de prévention.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-DEFI-INVENTAIRE","title":"Inventaire surprise","service":"Simulation 3D","summary":"Compter le stock physique, le rapprocher du WMS et expliquer l’écart.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-DEFI-COMMANDE","title":"Commande à sauver","service":"Simulation 3D","summary":"Palette bloquée, article manquant : décider quoi expédier, corriger le document, prévenir.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-BONUS-RECEPTION","title":"Réception express","service":"Simulation 3D","summary":"Un camion est à quai : contrôler les colis avec le bon de livraison et émettre les réserves.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-BONUS-CHARGEMENT","title":"Chargement de tournée","service":"Simulation 3D","summary":"Charger les palettes d’une tournée dans le bon ordre : la dernière livrée entre la première.","module":"WMS · Château d’Épluches 3D","version":1},{"id":"PORT-WMS-BONUS-OEIL","title":"L’œil du cariste","service":"Simulation 3D","summary":"Depuis le poste de conduite, signaler chaque danger dès qu’il apparaît.","module":"WMS · Château d’Épluches 3D","version":1}];
+const wmsTeacherUrl='demo-chateau-3d/entrepot-v34-portail.html#!prof.html';
+const isWms=id=>String(id).startsWith('PORT-WMS-');
+const accents=['#1e88e5','#12786f','#bd6017','#69439d'];
+const selectedAssignments=new Set();
+const norm=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const matches=(search,...values)=>norm(values.join(' ')).includes(norm(search).trim());
+const noteLabel=row=>row.score==null?'—':row.score+' / '+(row.max??20)+(row.released?' · Publiée':' · À publier');
+const table=(container,headers,rows,empty)=>{
+  container.replaceChildren();
+  if(!rows.length){container.append(node('p',empty||'Aucune donnée.'));return;}
+  const wrap=node('div'), t=node('table'), head=node('thead'), hr=node('tr'), body=node('tbody');
+  wrap.className='scroll';
+  for(const name of headers){const th=node('th',name);th.scope='col';hr.append(th);}
+  head.append(hr);
+  for(const row of rows){const tr=node('tr');for(const value of row){const cell=node('td');cell.append(value instanceof Node?value:document.createTextNode(String(value??'—')));tr.append(cell);}body.append(tr);}
+  t.append(head,body);wrap.append(t);container.append(wrap);
+};
+const selectedClass=()=>roster.find(c=>c.id===$('classes').value);
+const studentName=(cls,id)=>cls.students.find(s=>s.id===id)?.display_name||'Élève';
+function showTab(id){
+  currentTab=id;
+  for(const [pane] of panes)$(pane).hidden=pane!==id;
+  for(const button of $('tabs').children)button.setAttribute('aria-pressed',String(button.dataset.pane===id));
+}
+for(const [id,label] of panes){
+  const button=node('button',label);button.dataset.pane=id;button.type='button';if(id==='catalog')button.classList.add('nav-open');
+  button.onclick=()=>{showTab(id);if(id==='tracking'||id==='alertsPane')refreshLive();};
+  $('tabs').append(button);
+}
+function options(select,optionsList,placeholder,preferred=select.value){
+  select.replaceChildren(new Option(placeholder,''),...optionsList.map(([label,value])=>new Option(label,value)));
+  if([...select.options].some(option=>option.value===preferred))select.value=preferred;
+}
+function selectedItems(){
+  const isLegacy=$('availabilityMode').value==='legacy';
+  return library.filter(item=>portalId(item.id)!==isLegacy);
+}
+function groupedModules(items,term){
+  const groups=new Map();
+  for(const item of items){
+    const name=moduleName(item);
+    if(!(name===wmsModule?v34Matches(term,item):matches(term,item.title,item.id,item.service,name)))continue;
+    if(!groups.has(name))groups.set(name,[]);
+    groups.get(name).push(item);
+  }
+  return groups;
+}
+function moduleCard(name,count,index){
+  const box=node('article');box.className='module-card';
+  box.style.setProperty('--module-accent',accents[index%accents.length]);
+  const countTag=node('span',name===wmsModule?'Inventaire par compétence':count+' exercice'+(count===1?'':'s'));countTag.className='chip';
+  box.append(node('h3',name),countTag);return box;
+}
+function updateAssignmentItems(){
+  const items=selectedItems(),term=$('assignmentSearch').value,cls=selectedClass(), legacy=$('availabilityMode').value==='legacy';
+  const wmsAvailable=library.some(item=>isWms(item.id));
+  const groups=groupedModules(!legacy&&!wmsAvailable?items.concat(pendingWms):items,term);
+  if(!legacy&&!groups.has(wmsModule)&&(library.some(item=>v34GroupOf(item.id)&&v34Matches(term,item))||v34World.some(([,key,title,type])=>(matches(term,title,type,wmsModule)||norm(term).trim()===norm(v34Competences[key][0])))))groups.set(wmsModule,[]);
+  const target=$('target').value.split(':');
+  const scopeRules=new Map((legacy?(cls.assignments||[]):details.assignments.filter(a=>a.scope===target[0]&&a.target===target[1])).map(a=>[a.mission_id,a]));
+  $('items').replaceChildren();
+  let index=0;
+  for(const [name,group] of groups){
+    const article=moduleCard(name,group.length,index++);
+    const unavailable=name===wmsModule&&!wmsAvailable;
+    const all=node('input');all.type='checkbox';all.disabled=unavailable||!group.length;
+    const label=node('label');label.className='select-module';label.append(all,term?' Sélectionner les exercices affichés':' Tout le module');
+    article.append(label);
+    const list=node('details');list.open=groups.size===1||group.length<=12;
+    list.append(node('summary','Exercices'));
+    const controls=new Map();
+    const checks=group.map(item=>{
+      const check=node('input');check.type='checkbox';check.value=item.id;check.dataset.mission='true';check.checked=selectedAssignments.has(item.id);check.disabled=unavailable;
+      const row=node('label');row.append(check,item.title);
+      const rule=scopeRules.get(item.id);
+      if(rule){
+        const badge=node('span',(legacy?rule.unlocked:rule.enabled)?'Ouverture':'Fermeture');badge.className='availability-badge';row.append(badge);
+      }
+      if(name===wmsModule)controls.set(item.id,row);else list.append(row);return check;
+    });
+    const sync=()=>{all.checked=Boolean(checks.length)&&checks.every(input=>input.checked);all.indeterminate=!all.checked&&checks.some(input=>input.checked);};
+    all.onchange=()=>{
+      for(const check of checks){
+        check.checked=all.checked;
+        if(check.checked)selectedAssignments.add(check.value);else selectedAssignments.delete(check.value);
+      }
+      sync();
+    };
+    for(const check of checks)check.onchange=()=>{
+      if(check.checked)selectedAssignments.add(check.value);else selectedAssignments.delete(check.value);
+      sync();
+    };
+    sync();if(name!==wmsModule)article.append(list);
+    const actions=node('div');actions.className='row';
+    const groupIds=group.map(item=>item.id);
+    if(name===wmsModule&&!unavailable)article.append(node('p','Certains exercices demandent de valider un parcours précédent.'));
+    for(const [labelText,enabled] of [['Ouvrir le module',true],['Fermer le module',false]]){
+      const button=node('button',term?(enabled?'Ouvrir les résultats':'Fermer les résultats'):labelText);
+      button.type='button';button.disabled=unavailable||!group.length;
+      if(!enabled)button.className='close';
+      button.onclick=()=>assign(enabled,groupIds).catch(reportError);actions.append(button);
+    }
+    if(unavailable){
+      article.append(node('p','Accès élèves en préparation.'));const link=node('a','Ouvrir le WMS professeur');link.href=wmsTeacherUrl;article.append(link);
+    }
+    article.append(actions);
+    if(name===wmsModule)article.append(v34Inventory(true,term,controls));
+    $('items').append(article);
+  }
+  if(!groups.size)$('items').append(node('p','Aucun module ou exercice correspondant.'));
+}
+function catalog(){
+  const cls=selectedClass();if(!cls)return;
+  const previous=$('target').value;
+  const isLegacy=$('availabilityMode').value==='legacy';
+  $('target').replaceChildren(new Option('Toute la classe','class:'+cls.id));
+  if(!isLegacy){
+    for(const team of cls.teams||[])$('target').append(new Option(team.label,'team:'+team.id));
+    for(const student of (cls.students||[]).filter(s=>s.active))$('target').append(new Option(student.display_name,'student:'+student.id));
+  }
+  if([...$('target').options].some(o=>o.value===previous))$('target').value=previous;
+  ['opens','closes'].forEach(id=>{$(id).disabled=isLegacy;});
+  $('assignmentHelp').textContent=isLegacy
+    ? 'Ces activités restent accessibles à leur adresse d’origine. Les ouvertures historiques s’appliquent à toute la classe.'
+    : 'Tu peux ouvrir un module entier ou choisir des exercices, puis sélectionner une classe, un groupe ou un élève. Une règle individuelle est prioritaire.';
+  const suggestions=library.filter(x=>!portalId(x.id));
+  options($('source'),suggestions.map(x=>[x.title,x.id]),'Choisir une activité');
+  updateAssignmentItems();
+  const targetName=a=>{
+    if(a.scope==='class')return cls.label;
+    if(a.scope==='student')return studentName(cls,a.target);
+    return cls.teams.find(x=>x.id===a.target)?.label||'Groupe archivé';
+  };
+  if(isLegacy){
+    table($('assignments'),['Exercice','Destinataires','Autorisation','Échéance'],(cls.assignments||[]).map(a=>[title(a.mission_id),cls.label,a.unlocked?'Ouvert':'Fermé',date(a.due_at)]));
+  }else{
+    table($('assignments'),['Exercice','Destinataires','Autorisation','Début','Fin'],details.assignments.map(a=>[title(a.mission_id),targetName(a),a.enabled?'Ouverture':'Fermeture',date(a.opens_at),date(a.closes_at)]));
+  }
+}
+function progressCell(row,counts){
+  const box=node('div');box.className='progress-cell';
+  if(!counts?.total){box.textContent=row.status==='submitted'?'Remis · barème sans décompte':'—';return box;}
+  const percent=Math.round(100*counts.answered/counts.total);
+  const meter=node('progress');meter.value=percent;meter.max=100;meter.setAttribute('aria-label','Questions renseignées');
+  box.append(document.createTextNode(percent+' % · '+counts.answered+'/'+counts.total),meter);
+  return box;
+}
+let livePresence = null;
+let liveClassTotals = [];
+const readLiveClassTotals = () => rpc('gatl_platform_teacher_live_classes').catch(()=>[]);
+function renderLiveClasses(selectedId){
+  const host=$('liveClasses');
+  if(host.children.length!==roster.length||roster.some((c,i)=>host.children[i].dataset.classId!==c.id)){
+    host.replaceChildren(...roster.map(c=>{
+      const button=node('button');
+      button.type='button';
+      button.dataset.classId=c.id;
+      button.onclick=()=>{
+        if($('classes').value===c.id)return;
+        $('classes').value=c.id;
+        $('classes').dispatchEvent(new Event('change'));
+      };
+      return button;
+    }));
+  }
+  const totals=new Map(liveClassTotals.map(row=>[row.id,row]));
+  roster.forEach((c,i)=>{
+    const button=host.children[i], counts=totals.get(c.id);
+    button.textContent=counts ? c.label+' · '+counts.sessions_open+' session(s) · '+counts.games_today+' partie(s) 3D aujourd’hui' : c.label;
+    button.setAttribute('aria-pressed',String(c.id===selectedId));
+  });
+}
+let wmsUnavailable = false;
+let trackedClass;
+const wmsLastActivity = run => run.submitted_at || run.saved_at || run.started_at;
+function tracking(){
+  const cls=selectedClass();if(!cls)return;
+  renderLiveClasses(cls.id);
+  if(trackedClass!==cls.id){
+    for(const id of ['livePresence','liveProgress','visits','wmsLive'])$(id).replaceChildren();
+    $('liveSummary').textContent=cls.label+' · Chargement…';
+    options($('liveMission'),[],'Tous les exercices');
+    return;
+  }
+  const today=dayKey(new Date());
+  const all=$('livePeriod').value==='all';
+  const inPeriod=stamp=>all||Boolean(stamp&&dayKey(new Date(stamp))===today);
+  const copiesInPeriod=attempts.filter(row=>inPeriod(row.updated_at));
+  const visitsInPeriod=details.visits.filter(row=>inPeriod(row.last_at));
+  const gamesInPeriod=wmsRuns.filter(run=>inPeriod(wmsLastActivity(run)));
+  const ids=[...new Set([...visitsInPeriod.map(row=>row.mission_id),...copiesInPeriod.map(row=>row.mission_id),...gamesInPeriod.map(row=>'PORT-WMS-'+row.activity_id)])];
+  options($('liveMission'),ids.map(id=>[title(id),id]),'Tous les exercices');
+  const progressById=new Map(activity.progress.map(row=>[row.id,row]));
+  const search=$('liveStudent').value, mission=$('liveMission').value;
+  const rows=copiesInPeriod.filter(row=>(!mission||row.mission_id===mission)&&matches(search,row.owner_name,row.owner_label));
+  const games=gamesInPeriod.filter(run=>matches(search,run.display_name)&&(!mission||'PORT-WMS-'+run.activity_id===mission));
+  const summary=[cls.label];
+  if(activity.sessions_open!=null)summary.push(activity.sessions_open+' session(s) ouverte(s)');
+  summary.push(livePresence===null?'Présences indisponibles':livePresence.length+' élève(s) actif(s)');
+  if(!wmsUnavailable)summary.push(games.length+' partie(s) 3D');
+  summary.push(rows.length+' brouillon(s) ou copie(s)');
+  $('liveSummary').textContent=summary.join(' · ');
+  const presences=(livePresence||[]).filter(row=>matches(search,studentName(cls,row.student_id)));
+  table($('livePresence'),['Élève','Dernier signal'],presences.map(row=>[studentName(cls,row.student_id),date(row.last_at)]),livePresence===null?'Suivi des connexions indisponible.':'Aucun élève actif pour cette sélection.');
+  table($('wmsLive'),['Élève','Exercice 3D','État','Résultat','Dernière activité'],games.map(run=>[
+    run.display_name,title('PORT-WMS-'+run.activity_id),run.status==='submitted'?'Remis':'Non remis',
+    run.score==null?'—':run.score+' / '+run.max,date(wmsLastActivity(run))
+  ]),wmsUnavailable?'Parcours 3D temporairement indisponibles.':'Aucune partie 3D pour cette sélection.');
+  table($('liveProgress'),['Élève ou binôme','Exercice','Avancement','État','Dernière activité','Copie'],rows.map(row=>{
+    const button=node('button',row.status==='submitted'?'Corriger':'Voir le brouillon');
+    button.onclick=()=>openReview(row);
+    return [row.owner_name||row.owner_label,row.mission_title,progressCell(row,progressById.get(row.id)),row.status==='submitted'?'Remis':'Brouillon',date(row.updated_at),button];
+  }),'Aucun brouillon ni copie pour cette sélection.');
+  table($('visits'),['Élève','Activité','Consultations','Dernière ouverture'],visitsInPeriod.filter(v=>(!mission||v.mission_id===mission)&&matches(search,studentName(cls,v.student_id))).map(v=>[studentName(cls,v.student_id),title(v.mission_id),v.views,date(v.last_at)]),'Aucune consultation du portail pour cette sélection.');
+}
+function copies(){
+  const term=$('copySearch').value,state=$('copyFilter').value;
+  const rows=attempts.filter(row=>(!state||(state==='submitted')===(row.status==='submitted'))&&matches(term,row.owner_name,row.owner_label,row.mission_title));
+  table($('submissions'),['Élève ou binôme','Activité','État','Note','Mise à jour','Copie'],rows.map(a=>{
+    const button=node('button',a.status==='submitted'?'Corriger':'Consulter');
+    button.onclick=()=>openReview(a);
+    return [a.owner_name||a.owner_label,a.mission_title,a.status==='submitted'?'Remise':'En cours',noteLabel(a),date(a.updated_at),button];
+  }),'Aucune copie pour cette sélection.');
+}
+function openReview(row){showTab('copies');review(row).catch(reportError);}
+const parisDay=new Intl.DateTimeFormat('fr-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'});
+const shortDay=new Intl.DateTimeFormat('fr-FR',{timeZone:'UTC',day:'2-digit',month:'2-digit'});
+function dayKey(date){
+  const parts=Object.fromEntries(parisDay.formatToParts(date).map(part=>[part.type,part.value]));
+  return parts.year+'-'+parts.month+'-'+parts.day;
+}
+function barTrack(value,vertical=false){
+  const track=node('div'),fill=node('i');
+  track.className='chart-track';track.setAttribute('aria-hidden','true');
+  fill.style[vertical?'height':'width']=Math.min(100,Math.max(0,value))+'%';track.append(fill);
+  return track;
+}
+function charts(){
+  const metrics=new Map(activity.progress.map(entry=>[entry.id,entry]));
+  const grouped=new Map();
+  for(const copy of attempts){
+    const value=metrics.get(copy.id),item=library.find(m=>m.id===copy.mission_id);
+    if(!value?.total||!item)continue;
+    const name=moduleName(item),sum=grouped.get(name)||{total:0,answered:0};
+    sum.total+=Number(value.total);sum.answered+=Number(value.answered);grouped.set(name,sum);
+  }
+  $('moduleChart').replaceChildren();
+  if(!grouped.size)$('moduleChart').append(node('p','Aucune réponse enregistrée pour cette classe.'));
+  else{
+    const list=node('ul');list.className='chart-bars';
+    for(const [label,{total,answered}] of [...grouped].sort(([a],[b])=>a.localeCompare(b,'fr'))){
+      const percent=Math.round(100*answered/total);
+      const row=node('li'),count=node('strong',percent+' %');
+      count.title=answered+' réponses sur '+total+' questions';
+      row.append(node('span',label),barTrack(percent),count);list.append(row);
+    }
+    $('moduleChart').append(list);
+  }
+  const today=new Date(dayKey(new Date())+'T12:00:00Z');
+  const days=Array.from({length:7},(_,i)=>new Date(today.getTime()-(6-i)*86400000));
+  const counts=new Map(days.map(date=>[date.toISOString().slice(0,10),0]));
+  const submitted=[...attempts,...wmsRuns].filter(row=>row.status==='submitted'&&row.submitted_at);
+  for(const row of submitted){
+    const key=dayKey(new Date(row.submitted_at));
+    if(counts.has(key))counts.set(key,counts.get(key)+1);
+  }
+  const list=node('ol');list.className='chart-week';
+  const max=Math.max(1,...counts.values());
+  for(const day of days){
+    const count=counts.get(day.toISOString().slice(0,10)),row=node('li');
+    row.append(node('strong',count),barTrack(100*count/max,true),node('span',shortDay.format(day)));list.append(row);
+  }
+  $('submissionRange').textContent=shortDay.format(days[0])+' au '+shortDay.format(days[6])+' · '+[...counts.values()].reduce((a,b)=>a+b,0)+' remise(s)';
+  $('submissionChart').replaceChildren(list);
+}
+function overview(){
+  charts();
+  const cls=selectedClass();if(!cls)return;
+  const openRules=new Set([...details.assignments.filter(rule=>rule.enabled).map(rule=>rule.mission_id),...(cls.assignments||[]).filter(rule=>rule.unlocked).map(rule=>rule.mission_id)]);
+  const alertsCount=(activity.alerts||details.alerts||[]).filter(item=>['paste_blocked','bulk_insert','blur_long','duplicate_window','focus_lost','blur'].includes(item.kind)).length;
+  const blocks=[
+    ['Exercices avec une ouverture',openRules.size,'catalog'],
+    ['Élèves avec un code actif',activity.codes.filter(entry=>entry.active&&entry.portal_code_expires).length,'codes'],
+    ['Copies rendues',attempts.filter(row=>row.status==='submitted').length,'copies'],
+    ['Notes enregistrées',attempts.filter(row=>row.score!=null).length,'cpro'],
+    ['Signaux à consulter',alertsCount,'alertsPane']
+  ];
+  const row=$('dashOverview');row.replaceChildren();
+  for(const [label,value,pane] of blocks){
+    const button=node('button');button.type='button';button.append(node('strong',value),node('span',label));
+    button.onclick=()=>showTab(pane);row.append(button);
+  }
+}
+function lessons(){
+  const wmsAvailable=library.some(item=>isWms(item.id));
+  const term=$('librarySearch').value;
+  const cards=$('libraryList');
+  cards.className='module-grid';
+  cards.replaceChildren();
+  const groups=groupedModules(wmsAvailable?library:library.concat(pendingWms),term);
+  if(!groups.has(wmsModule)&&(library.some(item=>v34GroupOf(item.id)&&v34Matches(term,item))||v34World.some(([,key,title,type])=>(matches(term,title,type,wmsModule)||norm(term).trim()===norm(v34Competences[key][0])))))groups.set(wmsModule,[]);
+  let index=0;
+  for(const [name,group] of groups){
+    const article=moduleCard(name,group.length,index++);
+    const menu=node('details');menu.open=Boolean(term)||name===wmsModule;
+    menu.append(node('summary','Voir les exercices'));
+    const list=node('ul');
+    for(const item of group){
+      const row=node('li');
+      if(!wmsAvailable&&isWms(item.id))row.append(item.title);
+      else {
+        const button=node('button',item.title);button.onclick=()=>lesson(item).catch(reportError);row.append(button);
+      }
+      list.append(row);
+    }
+    menu.append(list);if(name!==wmsModule)article.append(menu);
+    const action=node('button',!wmsAvailable&&name===wmsModule?'Ouvrir le WMS professeur':'Gérer les ouvertures');
+    action.onclick=()=>{
+      if(!wmsAvailable&&name===wmsModule){location.href=wmsTeacherUrl;return;}
+      $('availabilityMode').value=(name===wmsModule||portalId(group[0]?.id))?'portal':'legacy';
+      $('assignmentSearch').value=name;selectedAssignments.clear();catalog();showTab('catalog');
+    };
+    article.append(action);
+    if(name===wmsModule)article.append(v34Inventory(false,term));
+    cards.append(article);
+  }
+  if(!groups.size)cards.append(node('p','Aucun module ou exercice correspondant.'));
+}
+function correctAnswer(key){
+  if(!key)return '—';
+  if(key.criteria?.length)return key.criteria.join(' · ');
+  if(key.value!=null)return String(key.value);
+  if(key.values?.length)return key.values.join(' → ');
+  if(key.cells)return Object.entries(key.cells).map(([field,value])=>field+' : '+value.value).join(' · ');
+  if(key.variants)return key.variants.map(value=>correctAnswer({cells:value})).join(' / ');
+  if(key.keywords?.length)return key.keywords.map(group=>group.join(' / ')).join(' · ');
+  return key.manual?'Réponse à relire':'—';
+}
+async function lesson(item){
+  const version=await rpc('cel_t_get_mission',{p_id:item.id,p_version:item.version});
+  const data=version.content||{};
+  const box=$('lesson');
+  box.replaceChildren(node('h3',item.title),node('p',data.summary||''));
+  const keys=version.answer_key||{};
+  if(isWms(item.id)){
+    const link=node('a','Ouvrir les parcours et les scores dans l’espace professeur 3D');link.href=wmsTeacherUrl;
+    box.append(node('p','Barème · '+data.gamePoints+' points'),link);
+    if(data.requires?.length)box.append(node('p','Prérequis · '+data.requires.map(id=>title('PORT-WMS-'+id)).join(', ')));
+  }
+  const steps=(data.steps||[]).flatMap(step=>(step.questions||[]).map(q=>[step.title,q.label,correctAnswer(keys[q.id]),keys[q.id]?.points??'—']));
+  const wrap=node('div');box.append(wrap);table(wrap,['Étape','Question','Corrigé / critères','Points'],steps,'Ce module utilise sa propre interface de correction.');
+  const buttons=node('div');buttons.className='row';box.append(buttons);
+  const assignment=node('button','Gérer l’ouverture');assignment.onclick=()=>{
+    $('availabilityMode').value=portalId(item.id)?'portal':'legacy';$('assignmentSearch').value=item.id;
+    selectedAssignments.clear();selectedAssignments.add(item.id);catalog();showTab('catalog');
+  };buttons.append(assignment);
+  if(!portalId(item.id)){
+    const link=node('a','Voir dans l’Atelier historique');link.href='professeur.html?exercice='+encodeURIComponent(item.id);buttons.append(link);
+  }
+  box.hidden=false;box.scrollIntoView({block:'start'});
+}
+const alertKinds={bulk_insert:['text','IA à vérifier · bloc de texte'],paste_blocked:['paste','Collage bloqué'],blur_long:['browser','Page masquée'],duplicate_window:['browser','Deuxième fenêtre du portail'],focus_lost:['browser','Onglet quitté'],blur:['browser','Page masquée'],focus_gained:['browser','Retour à la page'],return:['browser','Retour à la page']};
+function alerts(){
+  const cls=selectedClass(), filter=$('alertFilter').value;if(!cls)return;
+  const list=(activity.alerts||details.alerts).filter(event=>!filter||alertKinds[event.kind]?.[0]===filter);
+  table($('alerts'),['Élève','Activité','Signal observé','Taille du bloc','Temps masqué','Date'],list.map(a=>[
+    studentName(cls,a.student_id),title(a.mission_id),alertKinds[a.kind]?.[1]||a.kind,a.characters==null?'—':a.characters+' caractères',a.duration_ms==null?'—':Math.round(a.duration_ms/1000)+' s',date(a.at)
+  ]),'Aucune alerte de ce type pour cette classe.');
+}
+function codes(){
+  const cls=selectedClass();if(!cls)return;
+  const known=new Map(activity.codes.map(entry=>[entry.id,entry]));
+  const list=(cls.students||[]).map(pupil=>{
+    const entry=known.get(pupil.id);
+    const status=!entry?'Indisponible':!entry.active?'Inactif':entry.portal_code_expires?'Code actif':'Aucun code actif';
+    const button=node('button',entry?.portal_code_expires?'Remplacer le code':'Créer un code');
+    button.disabled=!entry?.active;
+    button.onclick=()=>replaceCode(pupil,button).catch(reportError);
+    return [pupil.display_name,pupil.identifier,status,date(entry?.portal_code_expires),button];
+  });
+  table($('codeList'),['Élève','Identifiant','Accès portail','Expiration','Action'],list,'Aucun élève dans cette classe.');
+}
+async function replaceCode(pupil,button){
+  if(!confirm('Créer un nouveau code de 120 jours pour '+pupil.display_name+' ? Son ancien code ne pourra plus servir à se connecter.'))return;
+  button.disabled=true;
+  try {
+    const result=await rpc('gatl_platform_teacher_replace_code',{p_student:pupil.id});
+    const box=$('newCode'), value=node('strong',result.code), copy=node('button','Copier le nouveau code');
+    box.replaceChildren(node('p','Nouveau code de '+pupil.display_name+' · valable jusqu’au '+date(result.expires_at)),value,document.createTextNode(' '),copy);
+    copy.onclick=async()=>{try{await navigator.clipboard.writeText(result.code);copy.textContent='Copié';}catch{notice('Sélectionne le code affiché pour le copier manuellement.');}};
+    box.hidden=false;
+    await loadClass(false);
+  } finally {button.disabled=false;}
+}
+const reportsHeader=['Élève','Compétence','Niveau','Origine','Activité','Date','Appréciation'];
+function reportRows(){
+  const identifier=$('pupil').value;
+  return competences.filter(e=>!identifier||e.identifier===identifier).map(e=>[e.display_name,e.competence,e.level,e.source==='teacher'?'Professeur':'Proposition automatique',title(e.mission_id),date(e.at),e.comment]);
+}
+function cpro(){
+  const cls=selectedClass();if(!cls)return;
+  const previous=$('pupil').value;
+  $('pupil').replaceChildren(new Option('Toute la classe',''));
+  for(const student of cls.students)$('pupil').append(new Option(student.display_name,student.identifier));
+  if([...$('pupil').options].some(o=>o.value===previous))$('pupil').value=previous;
+  grades();
+  table($('report'),reportsHeader,reportRows());
+}
+function grades(){
+  const pupil=selectedClass()?.students?.find(student=>student.identifier===$('pupil').value);
+  table($('gradesList'),['Élève ou binôme','Exercice','Note','Remise','Copie'],attempts.filter(row=>row.score!=null&&(!pupil||matches(pupil.display_name,row.owner_name))).map(row=>{
+    const button=node('button','Voir la correction');button.onclick=()=>openReview(row);
+    return [row.owner_name||row.owner_label,row.mission_title,noteLabel(row),date(row.submitted_at),button];
+  }),'Aucune note pour cette sélection.');
+}
+async function loadClass(full=true){
+  const cls=selectedClass();
+  if(!cls)return;
+  const requestId=++refreshId;
+  loadingClass=true;
+  try {
+    const [detail,copiesRead,scores,metrics,games,presence,classTotals]=await Promise.all([
+      rpc('gatl_platform_teacher_detail',{p_class:cls.id}),
+      rpc('cel_t_attempts',{p_filter:{class_id:cls.id}}),
+      rpc('cel_t_competence_report',{p_class:cls.id}),
+      rpc('gatl_platform_teacher_activity',{p_class:cls.id}),
+      library.some(item=>isWms(item.id))?rpc('cel_t_game_runs',{p_class:cls.id,p_student:null}).catch(()=>null):[],
+      rpc('gatl_platform_teacher_presence',{p_class:cls.id}).catch(()=>null),
+      readLiveClassTotals()
+    ]);
+    if(requestId!==refreshId)return;
+    const signature=JSON.stringify([cls.id,dayKey(new Date()),detail,copiesRead,scores,metrics,games,presence,classTotals]);
+    if(full||signature!==lastLiveSignature){
+      lastLiveSignature=signature;
+      trackedClass=cls.id;
+      livePresence=presence;
+      liveClassTotals=classTotals;
+      details=detail;attempts=copiesRead;competences=scores;activity=metrics;wmsRuns=games||[];wmsUnavailable=games===null;
+      if(full){catalog();lessons();$('review').hidden=true;$('lesson').hidden=true;$('newCode').hidden=true;$('newCode').replaceChildren();}
+      tracking();copies();codes();alerts();cpro();overview();showTab(currentTab);
+    }
+    $('liveStatus').textContent='Actualisé à '+new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',timeStyle:'medium'}).format(new Date());
+  }finally{if(requestId===refreshId)loadingClass=false;}
+}
+function refreshLive(){
+  if(!token||loadingClass||document.hidden||!['tracking','alertsPane'].includes(currentTab))return;
+  loadClass(false).catch(()=>{$('liveStatus').textContent='Actualisation en attente';});
+}
+async function loadDashboard(){
+  await rpc('cel_t_me');
+  [roster,library,liveClassTotals]=await Promise.all([rpc('cel_t_classes'),rpc('cel_catalog'),readLiveClassTotals()]);
+  roster=roster.filter(c=>!c.archived);activities=library.filter(m=>portalId(m.id));
+  const moduleMap=await rpc('gatl_platform_teacher_modules');
+  activities.forEach(item=>{item.module=moduleMap[item.id]||'Exercices';});
+  const previous=$('classes').value||sessionStorage.getItem('dev-inventaire-gatl-prof-classe');
+  $('classes').replaceChildren(...roster.map(c=>new Option(c.label,c.id)));
+  if(roster.some(item=>item.id===previous))$('classes').value=previous;
+  else {
+    const activeClass=liveClassTotals.filter(row=>row.sessions_open>0&&roster.some(c=>c.id===row.id))
+      .sort((a,b)=>b.sessions_open-a.sessions_open||b.games_today-a.games_today)[0];
+    if(activeClass)$('classes').value=activeClass.id;
+  }
+  $('login').hidden=true;$('dash').hidden=false;
+  clearInterval(liveTimer);
+  if(!roster.length){notice('Aucune classe active n’est associée à ce compte.');return;}
+  await loadClass();
+  liveTimer=setInterval(refreshLive,5000);
+}
+async function assign(enabled,ids=[...selectedAssignments]){
+  const cls=selectedClass();
+  if(!ids.length||!cls){notice('Sélectionne les exercices et les destinataires.');return;}
+  const [scope,target]=$('target').value.split(':');
+  const buttons=[$('open'),$('close'),...$('items').querySelectorAll('button:not(:disabled)')];buttons.forEach(b=>b.disabled=true);
+  try{
+    if($('availabilityMode').value==='legacy'){
+      let written=0;
+      for(let offset=0;offset<ids.length;offset+=5){
+        const values=await Promise.allSettled(ids.slice(offset,offset+5).map(id=>{
+          const exercise=library.find(item=>item.id===id);
+          const old=cls.assignments.find(item=>item.mission_id===id);
+          return rpc('cel_t_assign',{p_class:cls.id,p_mission:id,p_version:old?.version||exercise.version,p_unlocked:enabled,p_due:old?.due_at||null});
+        }));
+        written+=values.filter(value=>value.status==='fulfilled').length;
+      }
+      selectedAssignments.clear();roster=(await rpc('cel_t_classes')).filter(c=>!c.archived);
+      await loadClass();
+      notice(written+' / '+ids.length+' exercice(s) mis à jour.');
+    }else{
+      await rpc('gatl_platform_teacher_assign',{p_class:cls.id,p_ids:ids,p_scope:scope,p_target:target,p_enabled:enabled,p_opens:enabled?$('opens').value:null,p_closes:enabled?$('closes').value:null});
+      selectedAssignments.clear();await loadClass();notice(ids.length+' exercice(s) mis à jour.');
+    }
+  }finally{buttons.forEach(b=>b.disabled=false);}
+}
+async function review(summary){
+  const copy=await rpc('cel_t_attempt',{p_attempt:summary.id});
+  const article=$('review');article.hidden=false;
+  article.replaceChildren(node('h3',summary.owner_name+' · '+summary.mission_title));
+  const labels=new Map(copy.mission.content.steps.flatMap(step=>step.questions||[]).map(q=>[q.id,q.label]));
+  const answerKey=copy.mission.answer_key||{};
+  const answerRows=Object.entries(copy.attempt.answers||{}).map(([id,value])=>{
+    const expected=answerKey[id];
+    const hint=correctAnswer(expected);
+    return [labels.get(id)||id,typeof value==='object'?JSON.stringify(value):value,hint||'Voir le barème de l’activité'];
+  });
+  const answers=node('div');answers.className='answers';article.append(answers);
+  table(answers,['Question','Réponse de l’élève','Corrigé / critères'],answerRows);
+  if(summary.status!=='submitted')return;
+  if(!portalId(summary.mission_id)){
+    const link=node('a','Ouvrir la correction détaillée dans l’Atelier historique');
+    link.href='professeur.html?exercice='+encodeURIComponent(summary.mission_id);article.append(link);
+  }
+  const form=node('form'), grade=node('input'), comment=node('textarea'), release=node('input');
+  grade.type='number';grade.min='0';grade.max='20';grade.step='0.1';
+  grade.value=copy.grade?.score??'';
+  comment.maxLength=4000;comment.value=copy.grade?.comment||'';
+  release.type='checkbox';release.checked=Boolean(copy.grade?.released);
+  for(const [labelText,input] of [['Note sur 20',grade],['Appréciation',comment],['Publier la note à l’élève',release]]){
+    const label=node('label',labelText+' ');label.append(input);form.append(label);
+  }
+  const selects=new Map();
+  for(const code of copy.mission.content.competences||[]){
+    const position=node('select');position.append(new Option('Conserver le niveau actuel',''));
+    for(let i=1;i<=4;i++)position.append(new Option('Niveau '+i,String(i)));
+    const existing=copy.evaluations.find(e=>e.competence===code&&!e.superseded);
+    const label=node('label',code+(existing?' · niveau actuel '+existing.level+' ('+(existing.source==='teacher'?'professeur':'proposition')+')':''));
+    label.append(position);form.append(label);selects.set(code,position);
+  }
+  const save=node('button','Enregistrer la correction');form.append(save);article.append(form);
+  form.onsubmit=async event=>{
+    event.preventDefault();save.disabled=true;
+    try{
+      const changed=[...selects].filter(([,select])=>select.value).map(([competence,select])=>({competence,level:Number(select.value)}));
+      const score=grade.value===''?null:Number(grade.value);
+      if(portalId(summary.mission_id)){
+        await rpc('gatl_platform_teacher_review',{p_attempt:summary.id,p_grade:score,p_comment:comment.value,p_release:release.checked,p_levels:changed});
+      }else{
+        if(score!=null)await rpc('cel_t_grade',{p_attempt:summary.id,p_score:score,p_max:20,p_comment:comment.value,p_released:release.checked});
+        if(changed.length)await rpc('cel_t_evaluate',{p_attempt:summary.id,p_evals:changed});
+      }
+      await loadClass(false);await review(summary);notice('Correction enregistrée.');
+    }catch(error){reportError(error);}finally{save.disabled=false;}
+  };
+  article.scrollIntoView({block:'start'});
+}
+$('open').onclick=()=>assign(true).catch(reportError);
+$('close').onclick=()=>assign(false).catch(reportError);
+$('classes').onchange=()=>{sessionStorage.setItem('dev-inventaire-gatl-prof-classe',$('classes').value);selectedAssignments.clear();tracking();loadClass().catch(reportError);};
+$('refresh').onclick=()=>loadClass().catch(reportError);
+$('pupil').onchange=()=>{grades();table($('report'),reportsHeader,reportRows());};
+$('availabilityMode').onchange=()=>{$('assignmentSearch').value='';selectedAssignments.clear();catalog();};
+$('target').onchange=updateAssignmentItems;
+$('openShortcut').onclick=()=>showTab('catalog');
+$('assignmentSearch').oninput=updateAssignmentItems;
+$('librarySearch').oninput=lessons;
+$('liveMission').onchange=tracking;
+$('livePeriod').onchange=tracking;
+$('liveStudent').oninput=tracking;
+$('copySearch').oninput=copies;
+$('copyFilter').onchange=copies;
+$('alertFilter').onchange=alerts;
+document.addEventListener('visibilitychange',refreshLive);
+$('pdf').onclick=()=>window.print();
+$('csv').onclick=()=>{
+  const cell=value=>{let text=String(value??'');if(/^\s*[=+\-@]/.test(text))text="'"+text;return '"'+text.replaceAll('"','""')+'"';};
+  const blob=new Blob(['\uFEFF'+[reportsHeader,...reportRows()].map(row=>row.map(cell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const link=node('a');link.href=URL.createObjectURL(blob);link.download='bilan-cpro.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+$('add').onsubmit=async event=>{
+  event.preventDefault();
+  try{await rpc('gatl_platform_teacher_add',{p_source:$('source').value,p_module:$('module').value});await loadDashboard();notice('Activité ajoutée au catalogue.');}catch(error){reportError(error);}
+};
+function clearSession(){
+  token=null;teacherSession=null;++refreshId;clearInterval(liveTimer);sessionStorage.removeItem('dev-inventaire-gatl-plateforme-prof');sessionStorage.removeItem(sharedKey);$('dash').hidden=true;$('login').hidden=false;
+}
+$('logout').onclick=async()=>{try{await request('/auth/v1/logout',{},token);}catch{}clearSession();notice('Session fermée.');};
+$('login').onsubmit=async event=>{
+  event.preventDefault();
+  const loginForm=event.currentTarget;
+  const button=loginForm.querySelector('button');
+  const credentials=new FormData(loginForm);
+  button.disabled=true;
+  let authenticated=false;
+  try{
+    const session=await request('/auth/v1/token?grant_type=password',{
+      email:String(credentials.get('email')||'').trim(),password:credentials.get('password')
+    });
+    if(!session.access_token)throw new Error('SESSION_INVALIDE');
+    saveTeacherSession(session);
+    authenticated=true;
+    loginForm.reset();
+    notice('');
+    await loadDashboard();
+  }catch(error){
+    if (!authenticated || /ACCES_PROFESSEUR_REQUIS/.test(error.message)) clearSession();
+    if (authenticated && !explain(error)) notice('Connexion acceptée, mais le tableau de bord ne s’est pas chargé. Actualise la page pour réessayer.');
+    else reportError(error);
+  }finally{button.disabled=false;}
+};
+(async()=>{
+  try{
+    if(await rpc('gatl_platform_status',{},null)!==true)throw new Error('EN_ATTENTE');
+    $('login').querySelector('button').disabled=false;
+    if(token) {
+      try { await loadDashboard(); }
+      catch(error) {
+        clearSession();
+        if(explain(error))reportError(error);
+        else notice('Ta session a expiré ou le tableau de bord est indisponible. Reconnecte-toi pour réessayer.');
+      }
+    }
+  }catch{clearSession();notice('La vérification du portail est momentanément indisponible. Actualise la page.');}
+})();
+</script>
+</body></html>

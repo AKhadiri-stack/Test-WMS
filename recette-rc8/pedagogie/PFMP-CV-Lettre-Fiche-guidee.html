@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr" data-g="fiche"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CV et lettre de motivation</title><style>
+*{box-sizing:border-box}body{margin:0;background:#eef5f5;color:#142e40;font:16px/1.48 system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:28px 20px}header,.panel{background:#fff;border:1px solid #c9dada;border-radius:14px;padding:18px 22px;margin-bottom:16px}
+header{border-top:5px solid #08696a}.brand{display:flex;align-items:center;gap:11px;color:#0c5659;font-weight:750}.brand svg{width:37px;height:37px}
+h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.13;margin:13px 0 8px}h2{font-size:1.2rem;margin:0 0 8px}p{margin:6px 0 12px}
+.note{background:#edf7f6;padding:10px 12px;border-left:4px solid #087172}.steps{display:flex;flex-wrap:wrap;list-style:none;padding:0;gap:8px;counter-reset:step}
+.steps li{background:#e2f2ef;border-radius:8px;padding:6px 10px;counter-increment:step}.steps li:before{content:counter(step) '. ';font-weight:750}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px 16px}
+label{display:block;font-weight:650}input:not([type=checkbox]),textarea,select{width:100%;margin-top:4px;border:1px solid #718b95;border-radius:6px;background:#fff;color:#142e40;padding:7px;font:inherit}
+textarea{resize:vertical;min-height:57px}.tick{font-weight:500;display:flex;gap:6px;align-items:baseline;margin:3px 0}
+button{font:inherit;font-weight:700;color:white;background:#075e61;border:0;border-radius:7px;padding:8px 13px;cursor:pointer}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.94rem}th,td{text-align:left;padding:7px;border:1px solid #c4d6db;vertical-align:top}th{background:#e8f4f1}
+.matrix select{min-width:9rem}.matrix textarea{min-height:37px}.muted{color:#405866}
+@media print{@page{margin:12mm}body{background:#fff;font-size:10pt}main{padding:0}.screen{display:none!important}
+header,.panel{padding:8px 11px;margin-bottom:8px;break-inside:avoid}h1{font-size:22pt}.scroll{overflow:visible}
+textarea,input:not([type=checkbox]),select{padding:3px;border-radius:0}.matrix textarea{min-height:27px}.matrix select{min-width:0}
+.print-value{display:block;min-height:2em;white-space:pre-wrap;overflow-wrap:anywhere;border-bottom:1px solid #718b95}.print-control{display:none!important}}
+@media screen{.print-value{display:none}}
+</style><link rel="stylesheet" href="charte-gatl.css"></head>
+<body><main>
+<header><div class="brand"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+<defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#42a5f5"/><stop offset="1" stop-color="#0d47a1"/></linearGradient></defs>
+<path d="M60 4 L108 20 V58 C108 88 86 106 60 116 C34 106 12 88 12 58 V20 Z" fill="url(#lg1)" stroke="#fff" stroke-width="3"/>
+<g fill="#fff"><rect x="34" y="40" width="10" height="10"/><rect x="55" y="34" width="10" height="16"/><rect x="76" y="40" width="10" height="10"/>
+<rect x="32" y="50" width="56" height="26" rx="2"/></g>
+<path d="M55 76 v-12 a5 5 0 0 1 10 0 v12z" fill="#0d47a1"/>
+<g fill="#ffca28"><rect x="30" y="80" width="60" height="4"/><rect x="32" y="86" width="8" height="5"/><rect x="56" y="86" width="8" height="5"/><rect x="80" y="86" width="8" height="5"/></g>
+<rect x="44" y="58" width="9" height="9" fill="#ffca28"/><rect x="67" y="58" width="9" height="9" fill="#ffca28"/>
+</svg><span>Château d’Épluches · Seconde GATL · Objectif premier stage</span></div>
+<h1>CV et lettre de motivation</h1><p>Prépare ta candidature pour une première PFMP.</p>
+<p class="note"><strong>Compétence visée</strong> · Domaine D1 — Gérer les relations interpersonnelles.</p>
+<ol class="steps" aria-label="Déroulé"><li>Cibler</li><li>Préparer le CV</li><li>Rédiger la lettre</li><li>Relire</li></ol><button id="print" class="screen" type="button">Imprimer / Enregistrer en PDF</button>
+<p class="muted screen">Les saisies sont temporaires. Enregistre le PDF avant de fermer la page.</p></header>
+
+<section class="panel"><h2>1. Choisir l’entreprise et préparer ses arguments</h2>
+<p>Tu cherches une première PFMP. Le responsable doit comprendre pourquoi tu le contactes, ce que tu sais déjà faire et ce que tu veux apprendre chez lui.</p>
+<div class="fields"><label>Entreprise et activité<input></label><label>Dates de PFMP<input></label>
+<label>Une mission qui m’intéresse<textarea></textarea></label><label>Un exemple concret de ce que je sais déjà faire<textarea></textarea></label></div>
+<p class="muted">Exemple d’expérience scolaire à adapter · « En atelier, j’ai comparé un bon de livraison à un relevé de réception et signalé un écart. »</p></section>
+<section class="panel"><h2>2. Préparer un CV d’une page</h2>
+<div class="fields"><label>Titre du CV<input placeholder="Exemple · Recherche de PFMP en logistique"></label><label>Coordonnées utiles<input placeholder="Prénom, nom, téléphone, e-mail"></label>
+<label>Formation actuelle<textarea placeholder="Classe, lycée, année"></textarea></label><label>Expériences, projets ou activités<textarea placeholder="Contexte → tâche → résultat"></textarea></label>
+<label>Deux ou trois compétences avec un exemple<textarea></textarea></label><label>Centres d’intérêt utiles à la candidature (facultatif)<textarea></textarea></label></div></section>
+<section class="panel"><h2>3. Rédiger la lettre en trois paragraphes</h2>
+<p>Ajoute le destinataire, la date et l’objet « Demande de PFMP du … au … ». Termine par une formule de politesse et ta signature.</p>
+<div class="fields"><label>Ma demande · classe, dates et objectif<textarea></textarea></label><label>Pourquoi cette entreprise · un élément précis<textarea></textarea></label>
+<label>Ce que j’apporte et ce que je veux apprendre · un exemple et une proposition d’échange<textarea></textarea></label></div></section>
+<section class="panel"><h2>4. Relire avant d’envoyer</h2>
+<label class="tick"><input type="checkbox">L’entreprise, son activité et les dates sont exactes.</label>
+<label class="tick"><input type="checkbox">J’ai relié une qualité à un exemple concret et j’ai expliqué ce que je veux apprendre.</label>
+<label class="tick"><input type="checkbox">Le CV tient sur une page, les coordonnées sont lisibles et les deux documents sont relus.</label>
+<p><strong>À rendre</strong> · CV et lettre personnalisés pour la même entreprise, en PDF.</p></section>
+
+</main>
+<script>
+const syncPrint = () => {
+  for (const field of document.querySelectorAll('textarea,input:not([type=checkbox]),select')) {
+    let copy = field.nextElementSibling;
+    if (!copy || !copy.classList.contains('print-value')) {
+      copy = document.createElement('span');
+      copy.className = 'print-value';
+      field.classList.add('print-control');
+      field.after(copy);
+    }
+    copy.textContent = field.value || '';
+  }
+};
+addEventListener('beforeprint', syncPrint);
+document.getElementById('print').onclick = () => {syncPrint(); window.print();};
+</script>
+</body></html>

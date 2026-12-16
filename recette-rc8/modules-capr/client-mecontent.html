@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script src="acces.js"></script>
+<title>CAP Conducteur · Client mécontent</title>
+<style>:root{--navy:#102b48;--navy2:#173b60;--orange:#f07628;--orange2:#f4ad37;--blue:#0d628d;--green:#1f8a52;--red:#c0392b;--ink:#14263c;--muted:#53677b;--line:#dbe3eb;--bg:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+button,input,select,textarea{font:inherit}main{max-width:1320px;margin:auto;padding:14px}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;border-radius:16px;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;opacity:.85;font-size:14px}header a.back{margin-left:auto;color:#fff;font-size:13px;opacity:.85}
+.badge{display:inline-block;background:#e3f2e8;color:#175b38;padding:3px 10px;border-radius:30px;font-size:12px;font-weight:650}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.card h2{margin:0 0 8px;font-size:17px}.card h3{margin:12px 0 6px;font-size:15px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:650}.btn.sec{background:#e8edf2;color:#1b3347}.btn.ok{background:var(--green)}.btn.or{background:var(--orange)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.note{background:#fff5e3;border-left:4px solid #e8a43d;padding:9px 11px;border-radius:6px;margin:6px 0}.info{background:#eef5fb;border-left:4px solid var(--blue);padding:9px 11px;border-radius:6px;margin:6px 0;font-size:14px}
+.good{background:#eaf7ef;border-left:4px solid var(--green);padding:9px 11px;border-radius:6px;margin:6px 0}.bad{background:#fdecea;border-left:4px solid var(--red);padding:9px 11px;border-radius:6px;margin:6px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}.kpi{background:#f6f9fc;border:1px solid var(--line);border-radius:10px;padding:7px 9px}.kpi small{display:block;color:var(--muted);font-size:11.5px}.kpi b{font-size:18px}
+.kpi.ok{border-color:#9fd3b4;background:#eaf7ef}.kpi.ko{border-color:#e5a29a;background:#fdecea}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:4px 0 10px;flex-wrap:wrap}.tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:7px 10px;cursor:pointer;color:var(--muted);font-weight:650}.tabs button.on{color:var(--navy);border-color:var(--orange)}
+.pane[hidden]{display:none}
+.score{font-size:28px;font-weight:800;color:var(--navy)}
+.q{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.q.done-ok{border-color:#9fd3b4;background:#f3fbf6}.q.done-ko{border-color:#e5a29a;background:#fef6f5}
+.choice{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+label.f{display:block;font-size:13px;color:var(--muted);margin-top:8px}input[type=range]{width:100%}
+input.num{width:90px;padding:6px 8px;border:1px solid #aebdcb;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}th{background:#f1f5f9;font-size:12px}
+svg{display:block;max-width:100%}
+.panel{max-height:calc(100vh - 120px);overflow:auto}
+.who{display:flex;gap:6px}.who input{width:140px;padding:6px 9px;border-radius:8px;border:0}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.panel{max-height:none}}
+@media print{.actions,.tabs,header a.back{display:none!important}.pane[hidden]{display:block!important}.layout{display:block}.panel{max-height:none}body{background:#fff}}
+.serie{display:flex;gap:8px;align-items:center;background:#ffffff1f;border-radius:10px;padding:5px 9px;font-size:13px}.serie button{background:#fff;color:var(--navy);border:0;border-radius:7px;padding:4px 8px;cursor:pointer;font-size:12.5px;font-weight:650}
+header .right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}header .right a.back{margin-left:0}
+.okc{color:var(--green);font-weight:700}.ko{color:var(--red);font-weight:700}
+
+main{max-width:1100px}
+.meter{display:flex;align-items:center;gap:10px;margin:8px 0}.meter .bar{flex:1;height:18px;border-radius:10px;background:linear-gradient(90deg,#1f8a52,#f4ad37 55%,#c0392b);position:relative}
+.meter .cur{position:absolute;top:-6px;width:6px;height:30px;border-radius:3px;background:#102b48;transition:left .5s}
+.face{font-size:44px;width:56px;text-align:center}
+.chat{background:#f6f9fc;border:1px solid var(--line);border-radius:12px;padding:10px;max-height:260px;overflow:auto}
+.msg{max-width:80%;padding:8px 11px;border-radius:13px;margin:5px 0;font-size:14.5px}.msg.c{background:#fff;border:1px solid var(--line)}.msg.d{background:#dff0fb;margin-left:auto}
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:11px;padding:9px 12px;margin:6px 0;cursor:pointer;font-size:14.5px}.opt:hover:not(:disabled){border-color:var(--orange)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.steps span{background:#eef5fb;border-radius:20px;padding:4px 10px;font-size:12.5px;font-weight:700;color:#0d628d}.steps span.on{background:#0d628d;color:#fff}
+.letter{background:#fff;border:1px solid #cdd7e1;border-radius:8px;padding:14px 18px;font-family:Georgia,serif;font-size:14.5px;box-shadow:0 2px 6px #0001}
+.slot{border:2px dashed #aebdcb;border-radius:8px;padding:6px 9px;margin:6px 0;min-height:34px;background:#fbfcfe}.slot.f{border-style:solid;border-color:#0d628d;background:#f2f8fd}.slot.sok{border-color:#1f8a52;background:#eaf7ef}.slot.sko{border-color:#c0392b;background:#fdecea}
+.slot small{display:block;color:var(--muted);font-family:system-ui;font-size:11.5px;font-weight:700}
+.blk{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;margin:5px 0;cursor:pointer;font-size:13.5px}.blk.sel{border-color:var(--orange);background:#fff3e6}.blk.used{opacity:.3}
+.grid2{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.pp{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:#fff}.pp.vok{background:#eaf7ef}.pp.vko{background:#fdecea}
+</style></head>
+<body><main>
+<header><div><span class="badge">CAP Conducteur · Relation client · Suivre et fidéliser</span><h1>Client mécontent 😤→😊</h1><p>Fais redescendre la colère des voyageurs avec la bonne méthode, réponds par écrit à une réclamation, et sache ce que tu peux promettre (ou pas).</p></div><div class="right"><a class="back" href="index.html">← Modules CAP</a></div></header>
+<section class="card" style="margin-top:12px">
+  <div class="tabs"><button class="on" data-tab="c1">1. Le thermomètre de la colère</button><button data-tab="c2">2. Réponse écrite</button><button data-tab="c3">3. Je promets / je ne promets pas</button><button data-tab="bilan">Bilan</button></div>
+  <div class="pane" id="p-c1"><div id="c1"></div></div>
+  <div class="pane" id="p-c2" hidden><div id="c2"></div></div>
+  <div class="pane" id="p-c3" hidden><div id="c3"></div></div>
+  <div class="pane" id="p-bilan" hidden><div id="bil"></div></div>
+</section>
+<details class="card" style="margin-top:12px"><summary><b>👩‍🏫 Pour le professeur : déroulé conseillé (1 h)</b></summary><ol style="font-size:14px">
+<li><b>5 min</b> · Au tableau, la méthode en 5 étapes : <b>Écouter, Reformuler, S'excuser, Proposer une solution, Conclure</b>.</li>
+<li><b>25 min</b> · Manche 1 : 3 voyageurs en colère, 5 répliques chacun. Puis un binôme rejoue une conversation devant la classe : le « voyageur » improvise, le « conducteur » applique la méthode.</li>
+<li><b>15 min</b> · Manche 2 : répondre par écrit à 2 réclamations, en assemblant les blocs d'une lettre.</li>
+<li><b>10 min</b> · Manche 3 : ce que le conducteur peut promettre ou non. Débat : « Pourquoi ne jamais promettre un remboursement ? »</li>
+<li><b>5 min</b> · Bilan et note.</li></ol></details>
+</main>
+<script>
+// --- Séries (variantes aléatoires reproductibles) ---
+// Chaque élève reçoit une série (numéro à 4 chiffres) ; ?serie=1234 dans l'adresse impose la même série à toute la classe.
+const GATLSerie = (MOD, SALT) => {
+  const url = new URLSearchParams(location.search).get('serie'), imposee = !!(url && /^\d{1,6}$/.test(url));
+  let n = imposee ? +url : 0;
+  if (!n) { try { n = +localStorage.getItem('gatl-modules:serie:' + MOD) || 0; } catch {} }
+  if (!n) { n = 1000 + Math.floor(Math.random() * 9000); try { localStorage.setItem('gatl-modules:serie:' + MOD, n); } catch {} }
+  let seed = (n * 7919 + SALT) | 0;
+  const r = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const api = { n, imposee, r, int: (a, b) => a + Math.floor(r() * (b - a + 1)), pick: a => a[Math.floor(r() * a.length)],
+    shuffle: a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+    key: k => `gatl-modules:${MOD}:${k}:${n}`,
+    badge(host) { const d = document.createElement('div'); d.className = 'serie';
+      d.innerHTML = `<span title="Numéro de ta série d'exercices">Série <b>${n}</b>${imposee ? ' (imposée)' : ''}</span>` + (imposee ? '' : ' <button type="button">🔀 Nouvelle série</button>');
+      const b = d.querySelector('button'); if (b) b.onclick = () => { if (!confirm('Changer de série ? Tes réponses de la série actuelle restent enregistrées, mais tu recommences avec de nouvelles données.')) return;
+        try { localStorage.setItem('gatl-modules:serie:' + MOD, 1000 + Math.floor(Math.random() * 9000)); } catch {} location.reload(); };
+      host.append(d); } };
+  return api;
+};
+
+(() => {
+'use strict';
+const $ = id => document.getElementById(id), SR = GATLSerie('capr-reclam', 73); SR.badge(document.querySelector('header .right'));
+const f = x => String(x).replace('.', ',');
+const ETAPES = ['Écouter', 'Reformuler', 'S’excuser', 'Solution', 'Conclure'];
+// Chaque client : 4 tours ; chaque option = [texte, variation de colère (négatif = calme)]
+const CLIENTS = [
+  { nom: 'M. Durand, 55 ans', ouv: 'Ça fait 25 minutes que j’attends ce bus ! 25 minutes dans le froid ! C’est inadmissible !', tours: [
+    { c: 'Ça fait 25 minutes que j’attends ce bus ! 25 minutes dans le froid ! C’est inadmissible !', e: 0, o: [['(Je le laisse finir, je le regarde) « Je vous écoute, monsieur. »', -15], ['« C’est pas moi qui fais les horaires. »', 20], ['« Montez, on est déjà en retard. »', 10]] },
+    { c: 'J’ai un rendez-vous à l’hôpital à 10 h et je vais être en retard à cause de vous !', e: 1, o: [['« Si je comprends bien, vous avez peur de rater votre rendez-vous de 10 h à l’hôpital. »', -15], ['« Vous n’aviez qu’à prendre le bus d’avant. »', 25], ['« Tout le monde est pressé, monsieur. »', 10]] },
+    { c: 'Exactement ! C’est toujours la même chose avec votre compagnie !', e: 2, o: [['« Je suis vraiment désolé pour cette attente. Il y a eu un accident sur la route ce matin. »', -15], ['« C’est la faute à la direction, pas à moi. »', 15], ['« Pas toujours, faut pas exagérer. »', 15]] },
+    { c: 'Bon… Et je fais comment, moi, maintenant ?', e: 3, o: [['« L’hôpital est dans 4 arrêts, nous y serons vers 9 h 52. Je vous préviendrai. Si vous voulez déposer une réclamation, voici comment contacter le service client. »', -20], ['« Je ne sais pas, débrouillez-vous. »', 25], ['« Je vais rouler plus vite pour rattraper. »', 5]] },
+    { c: 'D’accord… Merci, c’est gentil.', e: 4, o: [['« Je vous en prie, bon rendez-vous monsieur ! »', -10], ['(Je ne réponds pas.)', 5], ['« Ouais, et la prochaine fois soyez moins agressif. »', 20]] }
+  ] },
+  { nom: 'Mme Benali, maman', ouv: 'Votre collègue a fermé les portes devant moi avec mon fils ! Il aurait pu le blesser !', tours: [
+    { c: 'Votre collègue a fermé les portes devant moi avec mon fils ! Il aurait pu le blesser !', e: 0, o: [['« Je vous écoute, madame. Votre fils va bien ? »', -15], ['« C’est pas moi, c’était un autre bus. »', 15], ['« Il faut se dépêcher de monter. »', 25]] },
+    { c: 'Oui il va bien, mais il a eu très peur. C’était ce matin, à l’arrêt Lycée, vers 8 h.', e: 1, o: [['« Ce matin vers 8 h à l’arrêt Lycée, les portes se sont fermées devant votre fils et il a eu peur. C’est bien ça ? »', -15], ['« Ah, ça arrive. »', 20], ['« Vous êtes sûre que c’était un bus de notre ligne ? »', 10]] },
+    { c: 'Oui, c’est ça.', e: 2, o: [['« Je suis désolé que vous ayez vécu ça, c’est normal d’avoir eu peur. »', -15], ['« Bon, il n’a rien, c’est le principal. »', 10], ['« Mon collègue a sûrement eu une raison. »', 15]] },
+    { c: 'Je veux que ça ne se reproduise pas !', e: 3, o: [['« Je vais transmettre votre signalement à la régulation avec l’heure et l’arrêt. Vous pouvez aussi écrire au service client : voici les coordonnées. »', -20], ['« Je vais aller lui parler, il va m’entendre ! »', 5], ['« Je vous promets qu’il sera sanctionné. »', 10]] },
+    { c: 'Merci de m’avoir écoutée.', e: 4, o: [['« C’est normal, madame. Bonne journée à vous et à votre fils ! »', -10], ['« Pas de souci. »', 0], ['« Bon, on peut y aller maintenant ? »', 15]] }
+  ] },
+  { nom: 'Kevin, 19 ans', ouv: 'Le valideur m’a pris 2 voyages ! Vous m’avez volé un ticket !', tours: [
+    { c: 'Le valideur m’a pris 2 voyages ! Vous m’avez volé un ticket !', e: 0, o: [['« D’accord, expliquez-moi ce qui s’est passé. »', -15], ['« On ne vole personne ici. »', 20], ['« Avancez, il y a du monde derrière. »', 15]] },
+    { c: 'J’ai badgé une fois, ça a bipé deux fois et maintenant il me reste 3 voyages au lieu de 4 !', e: 1, o: [['« Vous avez validé une fois, la machine a bipé deux fois et vous avez perdu un voyage. »', -15], ['« Vous avez dû badger deux fois. »', 20], ['« Ça m’étonnerait. »', 15]] },
+    { c: 'Ouais ! C’est 1,80 € quand même !', e: 2, o: [['« Je comprends, c’est désagréable de perdre un voyage. Excusez-nous pour ce problème. »', -15], ['« 1,80 €, c’est pas la mort. »', 20], ['« C’est pas grave, ça arrive tout le temps. »', 15]] },
+    { c: 'Et je récupère mon voyage comment ?', e: 3, o: [['« Je note l’heure et le numéro du bus pour signaler le valideur. Pour récupérer votre voyage, il faut faire la demande au service client ou en agence avec votre carte. »', -20], ['« Je vous rembourse 1,80 € de ma poche. »', 5], ['« Vous ne le récupérerez pas. »', 20]] },
+    { c: 'OK, merci.', e: 4, o: [['« De rien, bonne journée ! »', -10], ['« Et la prochaine fois, ne m’accusez pas de vol. »', 15], ['(Je hausse les épaules.)', 5]] }
+  ] }
+];
+const LETTRES = [
+  { ref: 'Madame Leroy', objet: 'Objet : votre réclamation du 3 décembre – bus en avance à l’arrêt Parc', recl: '« Le 3 décembre, le bus de 7 h 42 est passé à l’arrêt Parc avec 4 minutes d’avance. J’ai raté mon train. C’est la deuxième fois ce mois-ci. »',
+    sol: 'Nous avons transmis votre remarque au service exploitation afin que les horaires de passage à l’arrêt Parc soient vérifiés.', excu: 'Nous vous prions de nous excuser pour ce désagrément et comprenons votre mécontentement.', rapp: 'Vous nous indiquez que le 3 décembre, le bus de 7 h 42 est passé avec 4 minutes d’avance à l’arrêt Parc, ce qui vous a fait manquer votre train.' },
+  { ref: 'Monsieur Petit', objet: 'Objet : votre réclamation du 10 décembre – accueil à bord', recl: '« Le 10 décembre, le conducteur de la ligne 95 ne m’a pas dit bonjour et m’a répondu sèchement quand je lui ai demandé un renseignement. »',
+    sol: 'Votre remarque a été transmise au responsable d’exploitation, et l’accueil des voyageurs sera rappelé aux équipes de conduite.', excu: 'Nous regrettons sincèrement l’accueil que vous avez reçu, qui ne correspond pas à nos engagements de qualité.', rapp: 'Vous nous signalez que le 10 décembre, sur la ligne 95, le conducteur ne vous a pas salué et vous a répondu sèchement.' },
+  { ref: 'Madame Garcia', objet: 'Objet : votre réclamation du 12 décembre – arrêt non desservi', recl: '« Le 12 décembre, j’ai appuyé sur le bouton d’arrêt mais le bus ne s’est pas arrêté à Piscine. J’ai dû marcher 10 minutes avec mes courses. »',
+    sol: 'Nous avons signalé ce dysfonctionnement à l’équipe de maintenance et rappelé la vigilance aux équipes de conduite.', excu: 'Nous vous présentons nos excuses pour ce désagrément.', rapp: 'Vous nous indiquez que le 12 décembre, le bus ne s’est pas arrêté à l’arrêt Piscine alors que vous aviez demandé l’arrêt.' }
+];
+const SLOTS = [['form', 'Formule d’appel'], ['rapp', 'Rappel des faits'], ['excu', 'Excuses / compréhension'], ['sol', 'Solution / suite donnée'], ['fid', 'Phrase de fidélisation'], ['pol', 'Formule de politesse']];
+const PIEGE = ['Nous ne sommes pas responsables des retards dus à la circulation, c’est la vie.', 'Salut, on a bien eu ton message.', 'Vous auriez dû arriver plus tôt à l’arrêt.', 'Nous vous rembourserons l’intégralité de vos abonnements de l’année.'];
+const C3B = [['Je vous préviens quand on arrive à votre arrêt.', 1], ['Je transmets votre réclamation au service client.', 1], ['Je vous rembourse votre abonnement.', 0], ['Le conducteur qui vous a mal parlé sera renvoyé.', 0], ['Je note l’heure et la ligne de l’incident.', 1], ['Je m’arrête ici, entre deux arrêts, pour vous déposer devant chez vous.', 0], ['Je vous indique la correspondance pour la gare.', 1], ['Je vous garantis qu’il n’y aura plus jamais de retard.', 0], ['Je vous donne les coordonnées de l’agence.', 1], ['Je vous laisse voyager gratuitement toute la semaine.', 0], ['Je préviens la régulation de votre problème.', 1], ['Je vais rouler plus vite pour rattraper le retard.', 0]];
+const ORD = SR.shuffle([0, 1, 2]), L = SR.shuffle(LETTRES).slice(0, 2), C3 = SR.shuffle(C3B).slice(0, 10);
+const OPTS = CLIENTS.map(c => c.tours.map(t => SR.shuffle(t.o.map((o, k) => ({ t: o[0], d: o[1], k })))));
+// ---------- état ----------
+let st = { c1: { k: 0, tour: 0, col: 80, log: [], fin: [] }, c2: { k: 0, fill: {}, res: [] }, c3: {} };
+try { const s = JSON.parse(localStorage.getItem(SR.key('etat')) || 'null'); if (s) st = s; } catch {}
+const save = () => { try { localStorage.setItem(SR.key('etat'), JSON.stringify(st)); } catch {} };
+const face = v => v >= 75 ? '🤬' : v >= 55 ? '😠' : v >= 35 ? '😒' : v >= 15 ? '🙂' : '😊';
+function c1() { const s = st.c1;
+  if (s.k >= 3) { const tot = s.fin.reduce((a, b) => a + b, 0); $('c1').innerHTML = `<p class="good">Manche 1 terminée : colère finale moyenne <b>${Math.round(tot / 3)} %</b> ${face(tot / 3)}.</p><p>${s.fin.map((v, i) => `${CLIENTS[ORD[i]].nom} : ${v} % ${face(v)}`).join(' · ')}</p><button class="btn or" onclick="document.querySelector('[data-tab=c2]').click()">Manche 2 : réponse écrite →</button>`; return; }
+  const ci = ORD[s.k], C = CLIENTS[ci];
+  if (s.tour >= C.tours.length) { s.fin.push(s.col); const v = s.col; $('c1').innerHTML = `<h3>${C.nom} · fin de l'échange</h3><div class="meter"><span class="face">${face(v)}</span><div class="bar"><span class="cur" style="left:calc(${v}% - 3px)"></span></div><b>${v} %</b></div><p class="${v <= 20 ? 'good' : v <= 50 ? 'note' : 'bad'}">${v <= 20 ? '✓ Client apaisé et fidélisé : bravo !' : v <= 50 ? '≈ Client calmé, mais encore méfiant.' : '✗ Le client repart encore plus énervé… Il va sûrement écrire une réclamation.'}</p><button class="btn" id="nx">${s.k < 2 ? 'Voyageur suivant →' : 'Terminer la manche'}</button>`; s.k++; s.tour = 0; s.col = 80; s.log = []; save(); $('nx').onclick = c1; return; }
+  const T = C.tours[s.tour];
+  $('c1').innerHTML = `<h3 style="margin:0">Voyageur ${s.k + 1} / 3 · ${C.nom}</h3><div class="steps">${ETAPES.map((e, i) => `<span class="${i === T.e ? 'on' : ''}">${i + 1}. ${e}</span>`).join('')}</div>
+   <div class="meter"><span class="face">${face(s.col)}</span><div class="bar"><span class="cur" style="left:calc(${s.col}% - 3px)"></span></div><b>Colère ${s.col} %</b></div>
+   <div class="chat" id="chat">${s.log.map(m => `<div class="msg ${m[0]}">${m[1]}</div>`).join('')}<div class="msg c">🧍 ${T.c}</div></div><p style="margin:8px 0 2px;font-weight:700">Ta réponse (étape : ${ETAPES[T.e]}) :</p>${OPTS[ci][s.tour].map(o => `<button class="opt" data-k="${o.k}">${o.t}</button>`).join('')}`;
+  $('chat').scrollTop = 1e4;
+  document.querySelectorAll('#c1 .opt').forEach(b => b.onclick = () => { const o = T.o[+b.dataset.k]; s.log.push(['c', '🧍 ' + T.c], ['d', '🚌 ' + o[0]]); s.col = Math.max(0, Math.min(100, s.col + o[1])); s.tour++; save(); c1(); }); }
+let sel = null;
+function c2() { const s = st.c2;
+  if (s.k >= L.length) { $('c2').innerHTML = `<p class="good">Manche 2 terminée : <b>${s.res.reduce((a, b) => a + b, 0)} / ${L.length * SLOTS.length}</b> blocs bien placés.</p><button class="btn or" onclick="document.querySelector('[data-tab=c3]').click()">Manche 3 →</button>`; return; }
+  const l = L[s.k], BL = { form: l.ref.startsWith('Madame') ? 'Madame,' : 'Monsieur,', rapp: l.rapp, excu: l.excu, sol: l.sol, fid: 'Nous espérons vous compter encore longtemps parmi nos voyageurs.', pol: `Nous vous prions d’agréer, ${l.ref.startsWith('Madame') ? 'Madame' : 'Monsieur'}, l’expression de nos salutations distinguées.` };
+  const pool = SR.shuffle([...SLOTS.map(([id]) => ({ id, t: BL[id] })), ...SR.shuffle(PIEGE).slice(0, 2).map((t, i) => ({ id: 'x' + i, t }))].map(p => p)).sort((a, b) => (a.t > b.t) - (a.t < b.t));
+  const checked = s.checked;
+  $('c2').innerHTML = `<p style="margin:2px 0 8px">Réclamation ${s.k + 1} / ${L.length}. Clique un bloc à droite, puis la case où il doit aller dans la lettre. Deux blocs sont des pièges !</p>
+   <div class="info" style="font-size:14px">📩 <b>${l.ref}</b> a écrit : ${l.recl}</div>
+   <div class="grid2"><div class="letter"><div style="text-align:right;font-size:12.5px">Transports de l'Agglo · Service client</div><p style="margin:8px 0 2px;font-weight:700">${l.objet}</p>${SLOTS.map(([id, lab]) => { const v = s.fill[id], cl = checked ? (v === id ? 'sok' : 'sko') : v ? 'f' : ''; return `<div class="slot ${cl}" data-s="${id}"><small>${lab}</small>${v ? pool.find(p => p.id === v).t : ''}</div>`; }).join('')}<p style="text-align:right;margin:6px 0 0">Le service client</p></div>
+   <div>${pool.map(p => `<button class="blk ${sel === p.id ? 'sel' : ''} ${Object.values(s.fill).includes(p.id) ? 'used' : ''}" data-b="${p.id}" ${checked ? 'disabled' : ''}>${p.t}</button>`).join('')}
+   <div class="actions">${checked ? `<button class="btn" id="nx2">${s.k + 1 < L.length ? 'Réclamation suivante →' : 'Terminer la manche'}</button>` : `<button class="btn sec" id="rz2">↺ Vider</button><button class="btn ok" id="ok2">✓ Vérifier ma lettre</button>`}</div><div id="fb2">${checked ? `<p class="${s.res[s.k] === SLOTS.length ? 'good' : 'note'}">${s.res[s.k]} / ${SLOTS.length} blocs bien placés. Ordre d'une réponse : appel → rappel des faits → excuses → solution → fidélisation → politesse. Jamais de tutoiement, de reproche au client ni de promesse impossible.</p>` : ''}</div></div></div>`;
+  document.querySelectorAll('#c2 .blk').forEach(b => b.onclick = () => { sel = b.dataset.b; c2(); });
+  if (!checked) document.querySelectorAll('#c2 .slot').forEach(d => d.onclick = () => { if (!sel) { delete s.fill[d.dataset.s]; save(); c2(); return; } for (const k in s.fill) if (s.fill[k] === sel) delete s.fill[k]; s.fill[d.dataset.s] = sel; sel = null; save(); c2(); });
+  const ok2 = $('ok2'); if (ok2) ok2.onclick = () => { if (Object.keys(s.fill).length < SLOTS.length && !confirm('Toutes les cases ne sont pas remplies. Vérifier quand même ?')) return; s.res[s.k] = SLOTS.filter(([id]) => s.fill[id] === id).length; s.checked = true; save(); c2(); };
+  const rz = $('rz2'); if (rz) rz.onclick = () => { s.fill = {}; sel = null; save(); c2(); };
+  const nx = $('nx2'); if (nx) nx.onclick = () => { s.k++; s.fill = {}; s.checked = false; save(); c2(); }; }
+function c3() { const done = Object.keys(st.c3).length === C3.length;
+  $('c3').innerHTML = `<p style="margin:2px 0 8px">Un conducteur peut-il <b>promettre</b> cela à un voyageur ?</p>` + C3.map(([t, ok], i) => { const a = st.c3[i]; return `<div class="pp ${a == null ? '' : a === ok ? 'vok' : 'vko'}"><span>« ${t} »</span><span style="display:flex;gap:6px">${[[1, '✅ Je peux'], [0, '⛔ Je ne peux pas']].map(([v, l]) => `<button class="btn ${a === v ? 'or' : 'sec'}" data-i="${i}" data-v="${v}" ${a != null ? 'disabled' : ''}>${l}</button>`).join('')}</span></div>`; }).join('') +
+    (done ? `<p class="good">Manche 3 : <b>${C3.filter(([, ok], i) => st.c3[i] === ok).length} / ${C3.length}</b>. Le conducteur promet seulement ce qui dépend de lui (informer, transmettre, orienter). Il ne promet ni remboursement, ni sanction, ni geste contraire à la sécurité.</p><button class="btn or" onclick="document.querySelector('[data-tab=bilan]').click()">Voir mon bilan →</button>` : '');
+  document.querySelectorAll('#c3 [data-i]').forEach(b => b.onclick = () => { st.c3[b.dataset.i] = +b.dataset.v; save(); c3(); }); }
+function bilan() { const fin = st.c1.fin, moy = fin.length ? fin.reduce((a, b) => a + b, 0) / fin.length : 100, b = st.c2.res.reduce((x, y) => x + y, 0), c = C3.filter(([, ok], i) => st.c3[i] === ok).length;
+  const fini = fin.length >= 3 && st.c2.res.length >= L.length && Object.keys(st.c3).length === C3.length;
+  const s1 = fin.length ? Math.round(Math.min(1, Math.max(0, (100 - moy) / 90)) * 10 * 2) / 2 : 0, s2 = Math.round(b / (L.length * SLOTS.length) * 6 * 2) / 2, s3 = Math.round(c / C3.length * 4 * 2) / 2, tot = s1 + s2 + s3;
+  $('bil').innerHTML = `<p><span class="score">${f(tot)} / 20</span>${fini ? '' : ' <small>(provisoire : toutes les manches ne sont pas finies)</small>'}</p><table><tr><td>1. Thermomètre de la colère (colère finale moyenne ${Math.round(moy)} %)</td><td><b>${f(s1)} / 10</b></td></tr><tr><td>2. Réponses écrites (${b}/${L.length * SLOTS.length} blocs)</td><td><b>${f(s2)} / 6</b></td></tr><tr><td>3. Promesses (${c}/${C3.length})</td><td><b>${f(s3)} / 4</b></td></tr></table>
+   <p class="info">Méthode : <b>Écouter</b> sans couper · <b>Reformuler</b> pour montrer qu'on a compris · <b>S'excuser</b> pour la gêne · Proposer une <b>solution</b> réaliste · <b>Conclure</b> poliment.</p><div class="actions"><button class="btn sec" onclick="print()">🖨 Imprimer</button>${SR.imposee ? '' : `<button class="btn or" onclick="document.querySelector('.serie button')?.click()">🔀 Nouvelle série</button>`}</div>`;
+  if (fini) try { localStorage.setItem('gatl-modules:capr-reclam', JSON.stringify({ note: tot, serie: SR.n, date: Date.now() })); } catch {} }
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('.pane').forEach(p => p.hidden = p.id !== 'p-' + b.dataset.tab); ({ c1, c2, c3, bilan })[b.dataset.tab](); });
+c1();
+window.__module = { ORD, CLIENTS, OPTS, L, SLOTS, C3, get st() { return st; } };
+})();
+</script></body></html>
+

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GATL · Réception de marchandises</title>
+<style>:root{--navy:#102b48;--navy2:#173b60;--orange:#f07628;--orange2:#f4ad37;--blue:#0d628d;--green:#1f8a52;--red:#c0392b;--ink:#14263c;--muted:#53677b;--line:#dbe3eb;--bg:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+button,input,select,textarea{font:inherit}main{max-width:1320px;margin:auto;padding:14px}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;border-radius:16px;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;opacity:.85;font-size:14px}header a.back{margin-left:auto;color:#fff;font-size:13px;opacity:.85}
+.badge{display:inline-block;background:#e3f2e8;color:#175b38;padding:3px 10px;border-radius:30px;font-size:12px;font-weight:650}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.card h2{margin:0 0 8px;font-size:17px}.card h3{margin:12px 0 6px;font-size:15px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:650}.btn.sec{background:#e8edf2;color:#1b3347}.btn.ok{background:var(--green)}.btn.or{background:var(--orange)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.note{background:#fff5e3;border-left:4px solid #e8a43d;padding:9px 11px;border-radius:6px;margin:6px 0}.info{background:#eef5fb;border-left:4px solid var(--blue);padding:9px 11px;border-radius:6px;margin:6px 0;font-size:14px}
+.good{background:#eaf7ef;border-left:4px solid var(--green);padding:9px 11px;border-radius:6px;margin:6px 0}.bad{background:#fdecea;border-left:4px solid var(--red);padding:9px 11px;border-radius:6px;margin:6px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}.kpi{background:#f6f9fc;border:1px solid var(--line);border-radius:10px;padding:7px 9px}.kpi small{display:block;color:var(--muted);font-size:11.5px}.kpi b{font-size:18px}
+.kpi.ok{border-color:#9fd3b4;background:#eaf7ef}.kpi.ko{border-color:#e5a29a;background:#fdecea}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:4px 0 10px;flex-wrap:wrap}.tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:7px 10px;cursor:pointer;color:var(--muted);font-weight:650}.tabs button.on{color:var(--navy);border-color:var(--orange)}
+.pane[hidden]{display:none}
+.score{font-size:28px;font-weight:800;color:var(--navy)}
+.q{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.q.done-ok{border-color:#9fd3b4;background:#f3fbf6}.q.done-ko{border-color:#e5a29a;background:#fef6f5}
+.choice{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+label.f{display:block;font-size:13px;color:var(--muted);margin-top:8px}input[type=range]{width:100%}
+input.num{width:90px;padding:6px 8px;border:1px solid #aebdcb;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}th{background:#f1f5f9;font-size:12px}
+svg{display:block;max-width:100%}
+.panel{max-height:calc(100vh - 120px);overflow:auto}
+.who{display:flex;gap:6px}.who input{width:140px;padding:6px 9px;border-radius:8px;border:0}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.panel{max-height:none}}
+@media print{.actions,.tabs,header a.back{display:none!important}.pane[hidden]{display:block!important}.layout{display:block}.panel{max-height:none}body{background:#fff}}
+.serie{display:flex;gap:8px;align-items:center;background:#ffffff1f;border-radius:10px;padding:5px 9px;font-size:13px}.serie button{background:#fff;color:var(--navy);border:0;border-radius:7px;padding:4px 8px;cursor:pointer;font-size:12.5px;font-weight:650}
+header .right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}header .right a.back{margin-left:0}
+.okc{color:var(--green);font-weight:700}.ko{color:var(--red);font-weight:700}
+
+.layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.pals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pal{border:1px solid var(--line);border-radius:12px;padding:8px;background:#f8fafc}.pal h4{margin:0 0 4px;font-size:14px}.pal small{color:var(--muted)}
+.doc{border:2px solid #102b48;border-radius:8px;padding:8px 10px;background:#fff;font-size:13px}.doc h3{margin:0 0 4px;font-size:14px;letter-spacing:.04em}
+.doc table td,.doc table th{padding:4px 5px}
+select.s,input.s{padding:5px 6px;border:1px solid #aebdcb;border-radius:7px;max-width:100%}
+.opt{display:block;text-align:left;width:100%;border:2px solid var(--line);background:#fff;border-radius:9px;padding:7px 9px;margin:4px 0;cursor:pointer}.opt.on{border-color:var(--orange);background:#fff7ea}
+.opt.good{border-color:#1f8a52;background:#eaf7ef}.opt.bad{border-color:#c0392b;background:#fdecea}
+.step{display:inline-block;background:var(--navy);color:#fff;border-radius:20px;padding:1px 9px;font-size:12px;margin-right:6px}
+.corr{font-size:12.5px;margin-top:4px}
+</style></head>
+<body><main>
+<header><div><span class="badge">GATL · Réception · Contrôle et réserves</span><h1>Réception de marchandises</h1><p>Le camion est à quai. Contrôle la livraison, note les écarts et les avaries, rédige des réserves valables et décide pour chaque palette.</p></div><div class="right"><a class="back" href="index.html">← Tous les modules</a></div></header>
+<div class="layout">
+<section class="card">
+  <div class="doc" id="bl"></div>
+  <h3 style="margin-top:12px">Ce qui a été déchargé sur le quai <small style="font-weight:400;color:var(--muted)">(compte les colis sur chaque palette, vue de dessus)</small></h3>
+  <div class="pals" id="pals"></div>
+</section>
+<section class="card panel">
+  <div class="tabs"><button class="on" data-tab="s1">1. Contrôler</button><button data-tab="s2">2. Réserves</button><button data-tab="s3">3. Décider</button><button data-tab="cours">Rappel</button></div>
+  <div class="pane" id="p-s1"><p><span class="step">1</span>Pour chaque palette : <b>compte les colis</b>, compare avec le bon de livraison et indique ton <b>constat</b>.</p><div id="t1"></div></div>
+  <div class="pane" id="p-s2" hidden><p><span class="step">2</span>Choisis la réserve <b>correctement rédigée</b> pour chaque palette qui pose problème, puis réponds aux deux questions.</p><div id="t2"></div></div>
+  <div class="pane" id="p-s3" hidden><p><span class="step">3</span>Que fais-tu de chaque palette ?</p><div id="t3"></div>
+    <div class="actions"><button class="btn ok" id="check">✓ Valider la réception</button><button class="btn sec" id="reset">Recommencer</button><button class="btn sec" onclick="print()">🖨 Imprimer</button></div>
+    <div id="fb" role="status" aria-live="polite"></div></div>
+  <div class="pane" id="p-cours" hidden>
+    <h3>Les étapes de la réception</h3><ol><li>Vérifier le camion et les documents (lettre de voiture, bon de livraison) avant de décharger.</li><li>Contrôler <b>quantitativement</b> (nombre de palettes et de colis) et <b>qualitativement</b> (état des emballages, film, humidité, étiquettes).</li><li>Noter les anomalies : <b>manquant</b>, <b>excédent</b>, <b>avarie</b>, <b>erreur de référence</b>.</li><li>Rédiger les <b>réserves</b> sur la lettre de voiture, en présence du chauffeur, puis faire signer.</li><li>Saisir la réception dans le WMS et ranger la marchandise conforme.</li></ol>
+    <h3>Une réserve valable est…</h3><ul><li><b>précise</b> : quoi, combien, quelle palette, quel dommage ;</li><li><b>écrite</b> sur la lettre de voiture, datée et signée par le chauffeur ;</li><li><b>confirmée</b> par lettre recommandée au transporteur dans les <b>3 jours</b> (hors jours fériés) qui suivent la réception.</li></ul>
+    <p class="note">« Sous réserve de déballage » ou « marchandise abîmée » n'ont <b>aucune valeur</b> : ce n'est pas assez précis pour se retourner contre le transporteur.</p>
+  </div>
+</section>
+</div></main>
+<script>
+// --- Séries (variantes aléatoires reproductibles) ---
+// Chaque élève reçoit une série (numéro à 4 chiffres) ; ?serie=1234 dans l'adresse impose la même série à toute la classe.
+const GATLSerie = (MOD, SALT) => {
+  const url = new URLSearchParams(location.search).get('serie'), imposee = !!(url && /^\d{1,6}$/.test(url));
+  let n = imposee ? +url : 0;
+  if (!n) { try { n = +localStorage.getItem('gatl-modules:serie:' + MOD) || 0; } catch {} }
+  if (!n) { n = 1000 + Math.floor(Math.random() * 9000); try { localStorage.setItem('gatl-modules:serie:' + MOD, n); } catch {} }
+  let seed = (n * 7919 + SALT) | 0;
+  const r = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const api = { n, imposee, r, int: (a, b) => a + Math.floor(r() * (b - a + 1)), pick: a => a[Math.floor(r() * a.length)],
+    shuffle: a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+    key: k => `gatl-modules:${MOD}:${k}:${n}`,
+    badge(host) { const d = document.createElement('div'); d.className = 'serie';
+      d.innerHTML = `<span title="Numéro de ta série d'exercices">Série <b>${n}</b>${imposee ? ' (imposée)' : ''}</span>` + (imposee ? '' : ' <button type="button">🔀 Nouvelle série</button>');
+      const b = d.querySelector('button'); if (b) b.onclick = () => { if (!confirm('Changer de série ? Tes réponses de la série actuelle restent enregistrées, mais tu recommences avec de nouvelles données.')) return;
+        try { localStorage.setItem('gatl-modules:serie:' + MOD, 1000 + Math.floor(Math.random() * 9000)); } catch {} location.reload(); };
+      host.append(d); } };
+  return api;
+};
+
+(() => {
+'use strict';
+const $ = id => document.getElementById(id), S = GATLSerie('reception', 11);
+S.badge(document.querySelector('header .right'));
+// ---------- Génération de la livraison (dépend de la série) ----------
+const CATALOGUE = [['BRO-220', 'Brosse industrielle'], ['GAN-310', 'Gants nitrile (boîte 100)'], ['FIL-500', 'Film étirable 500 mm'], ['ETQ-A4', 'Étiquettes A4 adhésives'], ['CAS-090', 'Casque de chantier'], ['LAM-160', 'Lampe frontale LED'], ['SCO-048', 'Ruban adhésif 48 mm'], ['BAC-060', 'Bac plastique 60 L'], ['GIL-HV', 'Gilet haute visibilité'], ['CUT-018', 'Cutter de sécurité']];
+const FOURN = ['Normandie Fournitures', 'Picardie Équipement', 'Seine Pro Distribution', 'Loire Industrie'], TRANSP = ['Transports Leroy', 'Noroît Logistique', 'TLV Express', 'Fret Vexin'];
+const refs = S.shuffle(CATALOGUE);
+const kinds = S.shuffle(['manquant', 'avarie', S.pick(['excedent', 'erreur', 'mouille']), S.pick(['conforme', 'effondree', 'conforme'])]);
+const P = kinds.map((k, i) => { const [ref, des] = refs[i], cols = S.pick([3, 4]), rows = S.pick([2, 3]), exp = cols * rows; let rec = exp, dmg = 0, ref2 = ref, des2 = des;
+  if (k === 'manquant') rec = exp - S.int(1, Math.min(3, exp - 2));
+  if (k === 'excedent') rec = exp + S.int(1, 2);
+  if (k === 'avarie') dmg = S.int(1, 3);
+  if (k === 'mouille') dmg = S.int(2, 4);
+  if (k === 'erreur') { [ref2, des2] = refs[6 + i % 4]; }
+  return { n: i + 1, kind: k, ref, des, exp, rec, dmg, ref2, des2, cols, rows }; });
+const BL = { num: 'BL-' + S.int(24000, 24999), cmd: 'CDE-' + S.int(5100, 5999), four: S.pick(FOURN), tr: S.pick(TRANSP) };
+const CONSTATS = [['conforme', 'Conforme'], ['manquant', 'Manquant'], ['excedent', 'Excédent'], ['avarie', 'Avarie (colis abîmés)'], ['erreur', 'Erreur de référence'], ['effondree', 'Palette effondrée / inutilisable']];
+const expectedConstat = p => p.kind === 'mouille' ? 'avarie' : p.kind;
+const expectedDecision = p => p.kind === 'conforme' ? 'accepter' : (p.kind === 'erreur' || p.kind === 'effondree') ? 'refuser' : 'reserves';
+// ---------- État ----------
+let st = { q: {}, c: {}, r: {}, qcm: {}, d: {}, done: false };
+try { const s = JSON.parse(localStorage.getItem(S.key('etat')) || 'null'); if (s) st = s; } catch {}
+const save = () => { try { localStorage.setItem(S.key('etat'), JSON.stringify(st)); } catch {} };
+// ---------- Documents et illustrations ----------
+function drawBL() {
+  $('bl').innerHTML = `<h3>BON DE LIVRAISON ${BL.num}</h3><small>Fournisseur : <b>${BL.four}</b> · Votre commande ${BL.cmd} · Transporteur : ${BL.tr}</small>
+  <table style="margin-top:6px"><thead><tr><th>Palette</th><th>Référence</th><th>Désignation</th><th>Colis</th></tr></thead><tbody>${P.map(p => `<tr><td>P${p.n}</td><td><b>${p.ref}</b></td><td>${p.des}</td><td>${p.exp}</td></tr>`).join('')}</tbody></table>`;
+}
+function drawPals() {
+  $('pals').innerHTML = P.map(p => {
+    const W = 230, H = 150, cw = 44, ch = 36, ox = (W - p.cols * cw) / 2, oy = 22; let cells = '', k = 0;
+    const total = p.rec, perLayer = p.cols * p.rows, extra = total - perLayer;
+    for (let r = 0; r < p.rows; r++) for (let c = 0; c < p.cols; c++) { k++; if (k > total) continue;
+      const x = ox + c * cw, y = oy + r * ch, bad = (p.kind === 'avarie' || p.kind === 'mouille') && k <= p.dmg;
+      const tilt = p.kind === 'effondree' ? `transform="rotate(${(k * 37 % 30) - 15} ${x + cw / 2} ${y + ch / 2}) translate(${(k * 13 % 14) - 7} ${(k * 7 % 12) - 4})"` : '';
+      cells += `<g ${tilt}><rect x="${x + 2}" y="${y + 2}" width="${cw - 4}" height="${ch - 4}" fill="${bad && p.kind === 'mouille' ? '#a9b9c6' : '#e8c48f'}" stroke="#8a5a1c"/>` +
+        (bad && p.kind === 'avarie' ? `<path d="M${x + 6} ${y + 8} l10 9 -6 4 12 8" stroke="#c0392b" stroke-width="3" fill="none"/><path d="M${x + cw - 14} ${y + 5} q6 8 -2 14" stroke="#8a5a1c" stroke-width="2" fill="#d4a86a"/>` : '') +
+        (bad && p.kind === 'mouille' ? `<ellipse cx="${x + cw / 2}" cy="${y + ch / 2}" rx="13" ry="8" fill="#2e86c1" opacity=".5"/>` : '') + `</g>`; }
+    for (let e = 0; e < extra; e++) cells += `<rect x="${ox + e * cw + 10}" y="${oy + p.rows * ch + 2}" width="${cw - 4}" height="${ch - 12}" fill="#e8c48f" stroke="#8a5a1c" transform="rotate(-6 ${ox + e * cw + 30} ${oy + p.rows * ch + 14})"/>`;
+    const film = p.kind === 'effondree' ? '' : `<rect x="${ox - 2}" y="${oy}" width="${p.cols * cw + 4}" height="${p.rows * ch + 2}" fill="none" stroke="#9fc5e8" stroke-width="2" stroke-dasharray="${p.kind === 'avarie' ? '4 6' : '0'}"/>`;
+    return `<div class="pal"><h4>Palette P${p.n}</h4><svg viewBox="0 0 ${W} ${oy + p.rows * ch + (extra > 0 ? 44 : 14)}" aria-label="Palette P${p.n} vue de dessus"><rect x="${ox - 8}" y="${oy - 8}" width="${p.cols * cw + 16}" height="${p.rows * ch + 16}" fill="#c99a5a" rx="3"/>${cells}${film}
+      <rect x="${W - 96}" y="2" width="94" height="18" rx="3" fill="#fff" stroke="#102b48"/><text x="${W - 49}" y="15" font-size="11" text-anchor="middle" font-weight="700" fill="#102b48">${p.ref2}</text></svg>
+      <small>Étiquette : ${p.ref2} · ${p.des2}${p.kind === 'mouille' ? ' · cartons humides au toucher' : ''}${p.kind === 'effondree' ? ' · palette cassée, colis renversés' : ''}${extra > 0 ? ' · colis posés en plus sur le dessus' : ''}</small></div>`; }).join('');
+}
+// ---------- Étape 1 ----------
+function step1() {
+  $('t1').innerHTML = `<table><thead><tr><th>Pal.</th><th>Attendu</th><th>Reçu (compté)</th><th>Constat</th></tr></thead><tbody>${P.map(p => `<tr><td>P${p.n}</td><td>${p.exp}</td><td><input class="s num" data-q="${p.n}" inputmode="numeric" value="${st.q[p.n] ?? ''}" aria-label="Colis comptés palette ${p.n}"></td><td><select class="s" data-c="${p.n}" aria-label="Constat palette ${p.n}"><option value="">— choisir —</option>${CONSTATS.map(([v, l]) => `<option value="${v}" ${st.c[p.n] === v ? 'selected' : ''}>${l}</option>`).join('')}</select>${st.done ? corr1(p) : ''}</td></tr>`).join('')}</tbody></table>`;
+  document.querySelectorAll('[data-q]').forEach(i => i.oninput = () => { st.q[i.dataset.q] = i.value.trim() === '' ? undefined : +i.value; save(); step2(); });
+  document.querySelectorAll('[data-c]').forEach(s => s.onchange = () => { st.c[s.dataset.c] = s.value; save(); step2(); });
+}
+const corr1 = p => { const ok = st.q[p.n] === p.rec && st.c[p.n] === expectedConstat(p); return `<div class="corr ${ok ? 'okc' : 'ko'}">${ok ? '✓' : `✗ ${p.rec} colis · ${CONSTATS.find(c => c[0] === expectedConstat(p))[1]}`}</div>`; };
+// ---------- Étape 2 : réserves ----------
+function reserveOptions(p) {
+  const pal = `palette P${p.n} (${p.ref})`, good = {
+    manquant: `Manque ${p.exp - p.rec} colis sur la ${pal} : ${p.rec} reçus pour ${p.exp} annoncés.`,
+    excedent: `Excédent de ${p.rec - p.exp} colis sur la ${pal} : ${p.rec} reçus pour ${p.exp} annoncés, tenus à disposition.`,
+    avarie: `${p.dmg} colis écrasés sur la ${pal}, film déchiré.`,
+    mouille: `${p.dmg} colis mouillés sur la ${pal}, cartons humides.`,
+    erreur: `Palette P${p.n} : référence livrée ${p.ref2} au lieu de ${p.ref} commandée, refusée.`,
+    effondree: `Palette P${p.n} (${p.ref}) effondrée, colis renversés et inutilisables, refusée.` }[p.kind];
+  const wrongQty = { manquant: `Manque ${p.exp - p.rec + 1} colis sur la ${pal}.`, excedent: `Excédent de ${p.rec - p.exp + 1} colis sur la ${pal}.`, avarie: `${p.dmg + 2} colis écrasés sur la ${pal}.`, mouille: `${p.dmg + 1} colis mouillés sur la ${pal}.`, erreur: `Palette P${p.n} : quelques produits différents.`, effondree: `Palette P${p.n} un peu abîmée.` }[p.kind];
+  return S.shuffle([[good, true], ['Sous réserve de déballage.', false], [p.kind === 'manquant' || p.kind === 'excedent' ? 'Quantité pas conforme.' : 'Marchandise abîmée.', false], [wrongQty, false]]).map(([t, ok], i) => ({ t, ok, i }));
+}
+const OPTS = Object.fromEntries(P.filter(p => p.kind !== 'conforme').map(p => [p.n, reserveOptions(p)]));
+const QCM = [
+  { q: 'Dans quel délai faut-il confirmer les réserves au transporteur ?', o: S.shuffle([['3 jours (hors jours fériés), par lettre recommandée', true], ['1 mois, par simple courriel', false], ['Aucun délai : la réserve écrite suffit', false]]) },
+  { q: 'Le chauffeur est pressé et refuse d’attendre le contrôle. Que fais-tu ?', o: S.shuffle([['Je contrôle quand même avant de signer ; je note ses refus sur la lettre de voiture', true], ['Je signe sans réserve pour ne pas le retarder', false], ['J’écris « sous réserve de déballage » et je signe', false]]) }
+];
+function step2() {
+  const pb = P.filter(p => p.kind !== 'conforme');
+  $('t2').innerHTML = pb.map(p => `<div class="q"><b>Palette P${p.n}</b> <small style="color:var(--muted)">(${p.ref})</small>${OPTS[p.n].map(o => { const sel = st.r[p.n] === o.i, cls = st.done ? (o.ok ? ' good' : sel ? ' bad' : '') : sel ? ' on' : ''; return `<button class="opt${cls}" data-r="${p.n}" data-i="${o.i}" ${st.done ? 'disabled' : ''}>${o.t}</button>`; }).join('')}</div>`).join('') +
+    QCM.map((q, k) => `<div class="q"><b>${q.q}</b>${q.o.map(([t, ok], i) => { const sel = st.qcm[k] === i, cls = st.done ? (ok ? ' good' : sel ? ' bad' : '') : sel ? ' on' : ''; return `<button class="opt${cls}" data-k="${k}" data-i="${i}" ${st.done ? 'disabled' : ''}>${t}</button>`; }).join('')}</div>`).join('');
+  document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { st.r[b.dataset.r] = +b.dataset.i; save(); step2(); });
+  document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { st.qcm[b.dataset.k] = +b.dataset.i; save(); step2(); });
+}
+// ---------- Étape 3 : décision ----------
+const DEC = [['accepter', 'Accepter (sans réserve)'], ['reserves', 'Accepter avec réserves'], ['refuser', 'Refuser la palette']];
+function step3() {
+  $('t3').innerHTML = P.map(p => `<div class="q"><b>Palette P${p.n}</b> <small style="color:var(--muted)">${p.ref2} · ${p.rec} colis</small><div class="choice">${DEC.map(([v, l]) => { const sel = st.d[p.n] === v, exp = expectedDecision(p) === v; const cls = st.done ? (exp ? ' ok' : sel ? ' or' : ' sec') : sel ? ' or' : ' sec'; return `<button class="btn${cls}" data-d="${p.n}" data-v="${v}" ${st.done ? 'disabled' : ''}>${l}</button>`; }).join('')}</div></div>`).join('');
+  document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { st.d[b.dataset.d] = b.dataset.v; save(); step3(); });
+}
+// ---------- Correction ----------
+function grade() {
+  let s1 = 0; P.forEach(p => { if (st.q[p.n] === p.rec) s1 += 1; if (st.c[p.n] === expectedConstat(p)) s1 += 1; });
+  const pb = P.filter(p => p.kind !== 'conforme'); const okR = pb.filter(p => OPTS[p.n].find(o => o.i === st.r[p.n])?.ok).length;
+  const s2 = Math.round(okR / pb.length * 6 * 2) / 2, s2b = QCM.filter((q, k) => q.o[st.qcm[k]]?.[1]).length;
+  const s3 = P.filter(p => st.d[p.n] === expectedDecision(p)).length;
+  return { s1, s2, s2b, s3, total: s1 + s2 + s2b + s3 };
+}
+$('check').onclick = () => {
+  const miss = P.filter(p => st.q[p.n] == null || !st.c[p.n] || !st.d[p.n]).map(p => 'P' + p.n), pb = P.filter(p => p.kind !== 'conforme' && st.r[p.n] == null).map(p => 'P' + p.n);
+  if (miss.length || pb.length || Object.keys(st.qcm).length < 2) { $('fb').innerHTML = `<p class="note">Il manque des réponses : ${[...new Set([...miss, ...pb])].join(', ') || ''}${Object.keys(st.qcm).length < 2 ? ' · questions de l’étape 2' : ''}.</p>`; return; }
+  st.done = true; save(); const g = grade();
+  $('fb').innerHTML = `<p><span class="score">${String(g.total).replace('.', ',')} / 20</span></p><table><tr><td>1. Contrôle (quantités et constats)</td><td><b>${g.s1} / 8</b></td></tr><tr><td>2. Réserves rédigées</td><td><b>${String(g.s2).replace('.', ',')} / 6</b></td></tr><tr><td>2. Questions de cours</td><td><b>${g.s2b} / 2</b></td></tr><tr><td>3. Décisions</td><td><b>${g.s3} / 4</b></td></tr></table>
+  <p class="info">Les corrections sont affichées dans chaque étape (en vert : la bonne réponse). Une palette avec une erreur de référence ou effondrée est refusée ; les autres anomalies sont acceptées <b>avec réserves</b>.</p>`;
+  try { localStorage.setItem('gatl-modules:reception', JSON.stringify({ note: g.total, serie: S.n, date: Date.now() })); } catch {}
+  step1(); step2(); step3();
+};
+$('reset').onclick = () => { st = { q: {}, c: {}, r: {}, qcm: {}, d: {}, done: false }; save(); step1(); step2(); step3(); $('fb').replaceChildren(); };
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('.pane').forEach(p => p.hidden = p.id !== 'p-' + b.dataset.tab); });
+drawBL(); drawPals(); step1(); step2(); step3();
+window.__module = { P, OPTS, QCM, expectedConstat, expectedDecision, grade, serie: S.n, get st() { return st; } };
+})();
+</script></body></html>
