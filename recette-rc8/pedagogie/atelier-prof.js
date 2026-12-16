@@ -36,6 +36,9 @@
   const carte = () => { const d = el('div'); d.style.cssText = 'background:#fff;border:1px solid #d6e0ea;border-radius:12px;padding:12px 14px;margin:10px 0'; return d; };
 
   let rpc = null, racine = null, etat = null, msg = null;
+  // Éléments qui font fonctionner le portail ou qui sont gérés ailleurs : l'atelier ne les archive pas.
+  // Le serveur applique la même règle (gatl__mission_systeme), y compris pour les pages partagées.
+  const systeme = id => /^PORT-/.test(id || '') || ['PORTFOLIO', 'DOCS-ELEVES', 'MEMOS-ELEVES'].includes(id);
   const dire = (t, souci) => { if (!msg) return; msg.textContent = t; msg.style.color = souci ? '#922b21' : '#175b38'; };
 
   // ---------------- liste ----------------
@@ -69,10 +72,13 @@
           actions.append(bouton('🚀 Publier', () => statut(m, 'published'), 'ok'));
         } else if (m.status === 'published') {
           actions.append(bouton('🆕 Nouvelle version', () => nouvelleVersion(m), 'or'));
-          actions.append(bouton('📦 Archiver', () => statut(m, 'archived')));
+          const bArch = bouton('📦 Archiver', () => archiver(m));
+          if (systeme(m.id)) { bArch.disabled = true; bArch.style.opacity = '.45'; bArch.style.cursor = 'not-allowed';
+            bArch.title = 'Élément système du portail : il ne s’archive pas depuis l’atelier.'; }
+          actions.append(bArch);
           actions.append(bouton('👥 Ouvrir à une classe', () => ouverture(m)));
         } else if (m.status === 'archived') {
-          actions.append(bouton('↩ Republier', () => statut(m, 'published')));
+          actions.append(bouton('↩ Republier', () => republier(m)));
         }
         cells.push(actions);
         for (const c of cells) { if (c.tagName === 'TD') c.style.cssText = c.style.cssText || 'padding:6px;border-bottom:1px solid #eef2f6'; tr.append(c); }
@@ -82,7 +88,7 @@
     }
     racine.replaceChildren(el('h2', '🧰 Atelier du professeur · exercices'), barre, msg,
       missions.length ? t : el('p', 'Aucun exercice pour l’instant. Clique sur « Nouvel exercice ».'),
-      el('p', 'Corriger un exercice déjà publié crée une nouvelle version : les copies déjà rendues restent rattachées à l’ancienne et ne sont pas perdues. Archiver retire l’exercice des élèves sans effacer les copies.', 'subtle'));
+      el('p', 'Corriger un exercice déjà publié crée une nouvelle version : les copies déjà rendues restent rattachées à l’ancienne et ne sont pas perdues. Archiver retire l’exercice du catalogue des élèves et referme les accès de classe ; les copies et les notes restent dans « Copies ». Les éléments qui font fonctionner le portail (portfolio, index des documents, mémos, catalogue 3D) ne s’archivent pas ici.', 'subtle'));
   }
 
   // ---------------- éditeur ----------------
@@ -338,11 +344,66 @@
     } catch (e) { dire('Aperçu impossible : ' + (e?.message || 'réessaie.'), true); }
   }
   async function statut(m, s) {
-    const mots = { published: 'publier', archived: 'archiver', draft: 'repasser en brouillon' }[s];
+    const mots = { published: 'publier', archived: 'archiver', draft: 'repasser en brouillon' }[s];   // archiver passe par archiver() ci-dessus
     if (!confirm('Confirmes-tu de ' + mots + ' « ' + (m.title || m.id) + ' » version ' + m.version + ' ?' + (s === 'archived' ? '\n\nLes copies déjà rendues sont conservées ; l’exercice disparaît seulement des nouveaux accès élèves.' : ''))) return;
     try { await rpc('cel_t_set_mission_status', { p_id: m.id, p_version: m.version, p_status: s }); await liste(); dire('« ' + (m.title || m.id) + ' » : ' + mots + ' fait.'); }
     catch (e) { dire('Refusé : ' + (e?.message || 'réessaie.'), true); }
   }
+  // Archivage : on montre d'abord ce que cela va toucher, puis on demande une confirmation écrite
+  // dès qu'il y a des copies ou des classes encore ouvertes. Le serveur referme les attributions
+  // (gatl_t_archive_mission) : l'exercice disparaît du catalogue élève et son ouverture directe est refusée.
+  async function archiver(m) {
+    racine.querySelector('#atelier-archivage')?.remove();
+    const z = carte(); z.id = 'atelier-archivage'; z.style.borderColor = '#f07628';
+    z.append(el('h3', '📦 Archiver « ' + (m.title || m.id) + ' » version ' + m.version), el('p', 'Vérification en cours…'));
+    racine.append(z); z.scrollIntoView({ block: 'nearest' });
+    let u;
+    try { u = await rpc('gatl_t_mission_usage', { p_id: m.id, p_version: m.version }); }
+    catch (e) { z.replaceChildren(el('h3', '📦 Archiver'), el('p', 'Vérification impossible : ' + (e?.message || 'réessaie.')), bouton('Fermer', () => z.remove())); return; }
+
+    if (u.systeme || systeme(m.id)) {
+      z.replaceChildren(el('h3', '⛔ Archivage impossible'),
+        el('p', '« ' + (m.title || m.id) + ' » fait fonctionner le portail des élèves (portfolio, index des documents, mémos) ou vient du catalogue 3D, géré ailleurs. L’atelier ne l’archive pas, pour ne pas couper une page utilisée par toutes les classes.'),
+        bouton('Fermer', () => z.remove()));
+      return;
+    }
+
+    const classes = u.classes_ouvertes || [], copies = Number(u.copies || 0), rendues = Number(u.copies_rendues || 0), notes = Number(u.notes || 0);
+    const sensible = copies > 0 || classes.length > 0;
+    const liste2 = el('ul');
+    liste2.append(el('li', copies ? copies + ' copie(s) rattachée(s) à cette version, dont ' + rendues + ' rendue(s) et ' + notes + ' notée(s) : elles sont conservées et resteront dans « Copies » et dans les notes.' : 'Aucune copie rattachée à cette version.'));
+    liste2.append(el('li', classes.length ? 'Encore ouvert à : ' + classes.map(c => c.code).join(', ') + '. L’archivage referme ces accès.' : 'Aucune classe ne l’a encore ouvert.'));
+    liste2.append(el('li', Number(u.autres_versions_publiees || 0) > 0
+      ? 'Une autre version publiée existe : les élèves basculeront dessus.'
+      : 'Aucune autre version publiée : l’exercice disparaîtra du catalogue des élèves et son ouverture directe sera refusée.'));
+    const corps = [el('h3', '📦 Archiver « ' + (m.title || m.id) + ' » version ' + m.version), liste2];
+
+    let saisie = null;
+    if (sensible) {
+      saisie = champ('Pour confirmer, recopie l’identifiant de l’exercice : ' + m.id, '', { placeholder: m.id });
+      corps.push(el('p', '⚠ Cet exercice est en service. Rien n’est supprimé, mais les élèves n’y auront plus accès.'), saisie);
+    }
+    const info = el('p', '', 'subtle');
+    const lancer = bouton('📦 Archiver maintenant', async () => {
+      if (sensible && (saisie._i.value || '').trim().toUpperCase() !== m.id) { info.textContent = 'Recopie exactement l’identifiant ' + m.id + ' pour confirmer.'; return; }
+      lancer.disabled = true; info.textContent = 'Archivage en cours…';
+      try {
+        const r = await rpc('gatl_t_archive_mission', { p_id: m.id, p_version: m.version, p_confirme: true });
+        z.remove(); await liste();
+        dire('« ' + (m.title || m.id) + ' » version ' + r.version + ' archivé : ' + r.classes_refermees + ' accès de classe refermé(s), ' + r.copies_conservees + ' copie(s) conservée(s). Pour le remettre en service, republie-le puis rouvre-le à une classe.');
+      } catch (e) { lancer.disabled = false; info.textContent = 'Archivage refusé : ' + (e?.message || 'réessaie.'); }
+    }, 'or');
+    corps.push(lancer, bouton('Annuler', () => z.remove()), info);
+    z.replaceChildren(...corps);
+  }
+
+  async function republier(m) {
+    if (!confirm('Republier « ' + (m.title || m.id) + ' » version ' + m.version + ' ?\n\nL’exercice redevient disponible, mais il reste fermé pour les classes : il faudra l’ouvrir à nouveau avec « Ouvrir à une classe ».')) return;
+    try { await rpc('cel_t_set_mission_status', { p_id: m.id, p_version: m.version, p_status: 'published' }); await liste();
+      dire('« ' + (m.title || m.id) + ' » est republié. Ouvre-le maintenant à une classe pour que les élèves le voient.'); }
+    catch (e) { dire('Refusé : ' + (e?.message || 'réessaie.'), true); }
+  }
+
   async function nouvelleVersion(m) {
     if (!confirm('Créer une nouvelle version de « ' + (m.title || m.id) + ' » à partir de la version ' + m.version + ' ?\n\nLes copies déjà rendues restent rattachées à la version ' + m.version + '.')) return;
     try {

@@ -1,0 +1,36 @@
+-- P4 (suite) · Circuit « Archiver » · appliqué sur gatl-dev le 16/12
+-- (migration rc8_1612_p4_archivage_complet). Voir la base pour la version exacte en vigueur.
+--
+-- Ce que le correctif change
+--   1. cel_get_mission refuse désormais une version archivée à un élève (EXERCICE_ARCHIVE),
+--      même si une attribution est restée ouverte (cas d'un archivage fait depuis la page historique).
+--   2. gatl__mission_systeme(p_id) : PORT-*, PORTFOLIO, DOCS-ELEVES, MEMOS-ELEVES et toute page
+--      partagée (content.partage_eleves) ne s'archivent pas depuis l'atelier.
+--   3. gatl_t_mission_usage(p_id, p_version) : ce que l'archivage va toucher (copies, copies rendues,
+--      notes, classes encore ouvertes, autres versions publiées).
+--   4. gatl_t_archive_mission(p_id, p_version, p_confirme) : archive la version ET referme les
+--      attributions qui pointaient dessus, désactive les règles d'ouverture, journalise dans
+--      cel_mission_log. Refuse les missions système ; exige p_confirme dès qu'il y a des copies
+--      ou des classes ouvertes. Aucune copie, aucune note n'est touchée.
+--
+-- Scénario rejoué sur gatl-dev dans une transaction annulée (aucune donnée conservée, vérifié après coup),
+-- avec un élève fictif de la classe CAP-DEV :
+--   exercice publié, attribué et ouvert, une copie rendue et notée 15/20
+--   → archivage sans confirmation ............ refusé (CONFIRMATION_REQUISE : 1 copie, 1 classe)
+--   → archivage de PORTFOLIO ................. refusé (MISSION_SYSTEME)
+--   → archivage confirmé ..................... 1 accès de classe refermé, 1 copie conservée
+--   → catalogue élève (cel_catalog) .......... 0 résultat
+--   → ouverture directe, avec et sans version. refusée
+--   → attribution côté élève ................. unlocked = false
+--   → copies vues par le professeur .......... 1 copie rendue, note 15/20, commentaire conservé
+--   → republication seule .................... l'accès NE se rouvre PAS (il faut rouvrir la classe)
+--   → réouverture par le professeur .......... l'exercice redevient accessible
+-- Deuxième cas : archivage par la voie historique (cel_t_set_mission_status), attribution laissée
+--   ouverte → l'ouverture directe est quand même refusée (EXERCICE_ARCHIVE).
+--
+-- Retour arrière :
+--   drop function if exists public.gatl_t_archive_mission(text,integer,boolean);
+--   drop function if exists public.gatl_t_mission_usage(text,integer);
+--   drop function if exists public.gatl__mission_systeme(text);
+--   puis recréer cel_get_mission sans le contrôle « st is distinct from 'published' »
+--   (version du 16/12 décrite dans 02-p3-acces-par-classe.sql).

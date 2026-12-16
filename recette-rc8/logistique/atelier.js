@@ -40,7 +40,7 @@ function show(id) {
   if ($('accessWrap')) $('accessWrap').hidden = id !== 'login';
   $('logout').hidden = id === 'login';
 }
-const MESSAGES_ACCES = {EXERCICE_FERME:'Cet exercice vient d’être fermé par ton professeur.', MISSION_NON_AFFECTEE:'Cet exercice n’est pas ouvert à ta classe.', VERSION_NON_AFFECTEE:'Cette version de l’exercice n’est plus celle de ta classe. Recharge la page.', SESSION_INVALIDE:'Ta session a expiré. Reconnecte-toi avec ton code.', ACCES_ELEVES_FERME:'L’accès élève est fermé en dehors des heures de cours.'};
+const MESSAGES_ACCES = {EXERCICE_FERME:'Cet exercice vient d’être fermé par ton professeur.', MISSION_NON_AFFECTEE:'Cet exercice n’est pas ouvert à ta classe.', EXERCICE_ARCHIVE:'Cet exercice a été retiré par ton professeur. Ta copie et ta note sont conservées : demande-les-lui si tu veux les revoir.', VERSION_NON_AFFECTEE:'Cette version de l’exercice n’est plus celle de ta classe. Recharge la page.', SESSION_INVALIDE:'Ta session a expiré. Reconnecte-toi avec ton code.', ACCES_ELEVES_FERME:'L’accès élève est fermé en dehors des heures de cours.'};
 const texteAcces = e => MESSAGES_ACCES[String(e?.message || '').trim()] || e?.message || 'Exercice indisponible';
 function errText() { return 'Connexion au serveur impossible. Réessaie dans un instant.'; }
 $('login').addEventListener('submit', async event => {

@@ -30,6 +30,21 @@ window.rpc = async (nom, a = {}) => {
   }
   if (nom === 'cel_t_set_mission_status') { const m = B.missions.find(x => x.id===a.p_id && x.version===a.p_version); if (!m) throw new Error('MISSION_INTROUVABLE'); m.status = a.p_status; return {id:a.p_id, version:a.p_version, status:a.p_status}; }
   if (nom === 'cel_t_assign') return 'affectation-1';
+  if (nom === 'gatl_t_mission_usage') {
+    const m = B.missions.find(x => x.id===a.p_id && x.version===a.p_version) || {};
+    const sys = /^PORT-/.test(a.p_id) || ['PORTFOLIO','DOCS-ELEVES','MEMOS-ELEVES'].includes(a.p_id);
+    return { systeme: sys, copies: m.attempts||0, copies_rendues: m.attempts||0, notes: m.attempts?1:0,
+             autres_versions_publiees: B.missions.filter(x => x.id===a.p_id && x.version!==a.p_version && x.status==='published').length,
+             classes_ouvertes: (B.ouvertes||[]).map(c => ({id:c, code:'CAP-DEV', label:'CAP de test'})) };
+  }
+  if (nom === 'gatl_t_archive_mission') {
+    const m = B.missions.find(x => x.id===a.p_id && x.version===a.p_version);
+    if (/^PORT-/.test(a.p_id) || ['PORTFOLIO','DOCS-ELEVES','MEMOS-ELEVES'].includes(a.p_id)) throw new Error('MISSION_SYSTEME : cet élément fait fonctionner le portail.');
+    const sensible = (m.attempts||0) > 0 || (B.ouvertes||[]).length > 0;
+    if (sensible && !a.p_confirme) throw new Error('CONFIRMATION_REQUISE');
+    m.status = 'archived'; const n = (B.ouvertes||[]).length; B.ouvertes = [];
+    return { id:a.p_id, version:a.p_version, status:'archived', classes_refermees:n, copies_conservees:m.attempts||0 };
+  }
   throw new Error('fonction inconnue : ' + nom);
 };
 </script>
@@ -121,9 +136,40 @@ with sync_playwright() as p:
         pg.get_by_role('button', name='Nouvelle version').first.click(); pg.wait_for_timeout(700)
         noter(tag + ' une nouvelle version en brouillon est ouverte', 'version 2' in pg.inner_text('#rc8Atelier') or 'v2' in pg.inner_text('#rc8Atelier'), pg.inner_text('#rc8Atelier h2'))
         pg.get_by_role('button', name='Retour à la liste').click(); pg.wait_for_timeout(500)
-        pg.get_by_role('button', name='Archiver').first.click(); pg.wait_for_timeout(600)
-        arch = [a for n, a in pg.evaluate('() => window.__appels') if n == 'cel_t_set_mission_status' and a['p_status'] == 'archived']
-        noter(tag + ' archivage demandé, copies conservées côté base', bool(arch) and pg.evaluate("() => window.__base.missions[0].attempts") == 3, arch[-1] if arch else 'aucun')
+        # --- circuit « Archiver » : avertissement, confirmation écrite, fermeture des accès
+        pg.evaluate("() => { window.__base.ouvertes = ['classe-capr']; }")
+        pg.get_by_role('button', name='Archiver').first.click(); pg.wait_for_timeout(700)
+        panneau = pg.locator('#atelier-archivage')
+        noter(tag + ' archivage : un avertissement chiffré s’affiche avant toute action', panneau.count() == 1 and '3 copie' in panneau.inner_text() and 'CAP-DEV' in panneau.inner_text(), panneau.inner_text().replace('\n', ' ')[:170])
+        noter(tag + ' archivage : rien n’est envoyé au serveur avant confirmation',
+              not [1 for n, a in pg.evaluate('() => window.__appels') if n == 'gatl_t_archive_mission'])
+        saisie = panneau.locator('input[type=text]')
+        noter(tag + ' archivage : l’identifiant est demandé pour confirmer', saisie.count() == 1)
+        saisie.fill('MAUVAIS-ID'); panneau.get_by_role('button', name='Archiver maintenant').click(); pg.wait_for_timeout(400)
+        noter(tag + ' archivage : un identifiant faux est refusé, sans appel serveur',
+              'Recopie exactement' in panneau.inner_text() and not [1 for n, a in pg.evaluate('() => window.__appels') if n == 'gatl_t_archive_mission'],
+              panneau.inner_text().replace('\n', ' ')[-90:])
+        saisie.fill('CEL-LOG-80'); panneau.get_by_role('button', name='Archiver maintenant').click(); pg.wait_for_timeout(900)
+        arch = [a for n, a in pg.evaluate('() => window.__appels') if n == 'gatl_t_archive_mission']
+        noter(tag + ' archivage confirmé : appel avec confirmation explicite', bool(arch) and arch[-1]['p_confirme'] is True, arch[-1] if arch else 'aucun')
+        noter(tag + ' archivage : copies conservées et accès de classe refermés',
+              pg.evaluate("() => window.__base.missions[0].attempts") == 3 and pg.evaluate("() => window.__base.ouvertes.length") == 0)
+        noter(tag + ' archivage : la liste indique l’état archivé et le compte rendu',
+              'archivé' in pg.inner_text('#rc8Atelier') and 'copie(s) conservée(s)' in pg.inner_text('#rc8Atelier'),
+              pg.locator('#rc8Atelier p').first.inner_text()[:120])
+        pg.screenshot(path='/home/claude/tests-1612/p4-archivage-%s.png' % w, full_page=True)
+
+        # --- une mission système ne peut pas être archivée par erreur
+        pg.evaluate("() => { window.__base.missions.push({id:'PORTFOLIO', version:1, status:'published', content:{title:'Portfolio des élèves', service:'Portail'}, answer_key:{}, attempts:12}); }")
+        pg.get_by_role('button', name='Actualiser').click(); pg.wait_for_timeout(600)
+        ligne = pg.locator('#rc8Atelier tr', has_text='Portfolio des élèves')
+        bArch = ligne.get_by_role('button', name='Archiver')
+        noter(tag + ' mission système : le bouton Archiver est désactivé et explique pourquoi',
+              bArch.count() == 1 and bArch.is_disabled() and 'système' in (bArch.get_attribute('title') or ''), bArch.get_attribute('title'))
+        avant = len([1 for n, a in pg.evaluate('() => window.__appels') if n == 'gatl_t_archive_mission'])
+        bArch.click(force=True); pg.wait_for_timeout(400)
+        noter(tag + ' mission système : aucun archivage déclenché',
+              len([1 for n, a in pg.evaluate('() => window.__appels') if n == 'gatl_t_archive_mission']) == avant)
         noter(tag + ' aucune erreur JavaScript', not err, err[:2])
         ctx.close()
     b.close()
