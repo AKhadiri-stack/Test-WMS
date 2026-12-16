@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aperçu élève · Atelier du professeur</title>
+<link rel="stylesheet" href="atelier.css"><script src="atelier.js" defer></script>
+<script src="../pedagogie/fenetres-docs.js" defer></script>
+<style>.apercu-bandeau{background:#f07628;color:#fff;padding:8px 14px;font:700 14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.apercu-bandeau button{border:0;border-radius:8px;background:#ffffff33;color:#fff;padding:5px 11px;cursor:pointer;font:inherit}
+.apercu-bandeau button:hover{background:#fff;color:#f07628}</style>
+</head>
+<body>
+<script>
+/* P4 · 16/12 · Aperçu élève d'un brouillon d'exercice, ouvert depuis l'atelier du professeur.
+   L'énoncé est passé par sessionStorage (il n'est pas encore publié, donc pas lisible par cel_get_mission).
+   On réutilise exactement le lecteur des élèves (atelier.js) : même rendu, mêmes documents, mêmes champs.
+   Rien n'est enregistré : aucune copie n'est créée, le mode démo d'atelier.js s'en charge. */
+(() => {
+  let m = null;
+  try { m = JSON.parse(localStorage.getItem('gatl-apercu-exercice') || 'null'); } catch {}
+  if (!m || !m.id) { document.body.innerHTML = '<p style="font:600 16px system-ui;padding:24px">Aucun exercice à prévisualiser. Reviens à l’atelier du professeur et clique sur « Aperçu élève ».</p>'; return; }
+  document.body.dataset.exercise = m.id;
+  window.GATL_APERCU_LOCAL = true;
+  const s = document.createElement('script');
+  s.type = 'application/json'; s.id = 'bank-content'; s.textContent = JSON.stringify(m);
+  document.body.append(s);
+})();
+</script>
+<div class="apercu-bandeau">👩‍🏫 Aperçu élève · rien n’est enregistré · <span id="apercu-titre"></span>
+  <button type="button" onclick="window.close()">Fermer l’aperçu</button>
+  <button type="button" onclick="window.print()">Imprimer le sujet</button></div>
+<header><div><span><strong>Château d’Épluches Log</strong><small>Atelier GATL · Aperçu professeur</small></span><button id="logout" class="secondary" type="button" hidden>Se déconnecter</button></div></header>
+<main>
+<form class="login" id="login" hidden><label for="code">Code personnel</label><input id="code" autocomplete="off"><button type="submit">Entrer</button><p id="loginStatus" class="status" role="status"></p></form>
+<section id="catalog" hidden><div id="welcome"></div><div id="cards"></div><p id="catalogStatus" class="status" role="status">Ouverture de l’aperçu…</p></section>
+<section id="activity" hidden>
+<div class="toolbar"><button id="back" class="secondary" type="button">Fermer l’aperçu</button><button id="imprimer" class="secondary" type="button">Imprimer</button></div>
+<article class="work" id="sheet"></article>
+<div class="bar"><p id="saveStatus" class="status" role="status"></p><button id="submit" type="button" hidden>Rendre mon travail</button></div>
+</section>
+</main>
+<script>
+addEventListener('DOMContentLoaded', () => {
+  try { const m = JSON.parse(localStorage.getItem('gatl-apercu-exercice') || '{}'); document.getElementById('apercu-titre').textContent = (m.title || m.id || '') + (m.version ? ' · version ' + m.version : ''); } catch {}
+  document.getElementById('back')?.addEventListener('click', () => window.close(), true);
+});
+</script>
+</body></html>

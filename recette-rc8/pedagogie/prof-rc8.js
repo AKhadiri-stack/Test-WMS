@@ -207,6 +207,12 @@
       }
       t.append(th, tb); const sc = el('div', null, 'scroll'); sc.append(t); s.lastChild.replaceWith(sc);
     },
+    // 16/12 (P4) · Atelier du professeur : création et correction des exercices (pedagogie/atelier-prof.js)
+    atelier() {
+      const s = document.getElementById('rc8Atelier'); if (!s) return;
+      if (!window.GATLAtelierProf) { s.replaceChildren(el('h2', '🧰 Atelier du professeur'), el('p', 'Module non chargé : actualise la page.')); return; }
+      return window.GATLAtelierProf.ouvrir(s, rpc);
+    },
     // 16/12 (P1) · Résultats CAP R, séparés des résultats GATL (gatl_t_capr_results / gatl_t_capr_detail).
     // Les notes viennent de gatl_platform.capr_runs : une ligne par élève, module et tentative.
     async caprNotes() {

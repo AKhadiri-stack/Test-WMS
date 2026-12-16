@@ -611,6 +611,7 @@ $('back').addEventListener('click', async () => {
   settleExerciseTab?.();
   if (!await flush()) return;
   stopAudio();
+  if (window.GATL_APERCU_LOCAL) { window.close(); return; }
   if (direct) { location.href = baseHref; return; }
   current = null; await catalog(); window.scrollTo(0,0);
 });
@@ -663,6 +664,16 @@ window.addEventListener('online', () => flush());
 
 async function entry() {
   if (!direct) return catalog();
+  // P4 · 16/12 : aperçu d'un brouillon depuis l'atelier du professeur. L'énoncé est fourni par la page
+  // (balise #bank-content) et n'existe pas encore au catalogue : on ouvre directement, en mode démo.
+  if (window.GATL_APERCU_LOCAL) {
+    const brouillon = JSON.parse(document.getElementById('bank-content').textContent);
+    show('catalog');
+    await openMission({ id: brouillon.id, version: brouillon.version || 1, title: brouillon.title || brouillon.id,
+      service: brouillon.service || '', summary: brouillon.summary || '', duration: brouillon.duration || null,
+      levels: brouillon.levels || [] }, null, document.createElement('button'));
+    return;
+  }
   const button = document.createElement('button');
   const [listing,dashboard] = await Promise.all([
     rpc('cel_catalog'),

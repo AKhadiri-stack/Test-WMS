@@ -1,0 +1,8 @@
+-- P4 · Atelier du professeur : AUCUNE nouvelle fonction SQL.
+-- L'interface (pedagogie/atelier-prof.js) réutilise les fonctions déjà en place :
+--   cel_t_missions, cel_t_get_mission, cel_t_save_mission, cel_t_set_mission_status,
+--   cel_t_duplicate_mission, cel_t_assign.
+-- Circuit vérifié sur gatl-dev dans une transaction annulée (voir le rapport du 16/12) :
+--   brouillon → mise à jour du même brouillon → publication → attribution à une classe →
+--   énoncé vu par l'élève → copie rendue et notée (4/4) → fermeture (refus) → nouvelle version (v2)
+--   → copie toujours rattachée à la v1 → archivage de la v1 → copie conservée et relisible.
