@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GATL · Choisir le mode de transport</title>
+<style>:root{--navy:#102b48;--navy2:#173b60;--orange:#f07628;--orange2:#f4ad37;--blue:#0d628d;--green:#1f8a52;--red:#c0392b;--ink:#14263c;--muted:#53677b;--line:#dbe3eb;--bg:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+button,input,select,textarea{font:inherit}main{max-width:1320px;margin:auto;padding:14px}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;border-radius:16px;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;opacity:.85;font-size:14px}header a.back{margin-left:auto;color:#fff;font-size:13px;opacity:.85}
+.badge{display:inline-block;background:#e3f2e8;color:#175b38;padding:3px 10px;border-radius:30px;font-size:12px;font-weight:650}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.card h2{margin:0 0 8px;font-size:17px}.card h3{margin:12px 0 6px;font-size:15px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:650}.btn.sec{background:#e8edf2;color:#1b3347}.btn.ok{background:var(--green)}.btn.or{background:var(--orange)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.note{background:#fff5e3;border-left:4px solid #e8a43d;padding:9px 11px;border-radius:6px;margin:6px 0}.info{background:#eef5fb;border-left:4px solid var(--blue);padding:9px 11px;border-radius:6px;margin:6px 0;font-size:14px}
+.good{background:#eaf7ef;border-left:4px solid var(--green);padding:9px 11px;border-radius:6px;margin:6px 0}.bad{background:#fdecea;border-left:4px solid var(--red);padding:9px 11px;border-radius:6px;margin:6px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}.kpi{background:#f6f9fc;border:1px solid var(--line);border-radius:10px;padding:7px 9px}.kpi small{display:block;color:var(--muted);font-size:11.5px}.kpi b{font-size:18px}
+.kpi.ok{border-color:#9fd3b4;background:#eaf7ef}.kpi.ko{border-color:#e5a29a;background:#fdecea}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:4px 0 10px;flex-wrap:wrap}.tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:7px 10px;cursor:pointer;color:var(--muted);font-weight:650}.tabs button.on{color:var(--navy);border-color:var(--orange)}
+.pane[hidden]{display:none}
+.score{font-size:28px;font-weight:800;color:var(--navy)}
+.q{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.q.done-ok{border-color:#9fd3b4;background:#f3fbf6}.q.done-ko{border-color:#e5a29a;background:#fef6f5}
+.choice{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+label.f{display:block;font-size:13px;color:var(--muted);margin-top:8px}input[type=range]{width:100%}
+input.num{width:90px;padding:6px 8px;border:1px solid #aebdcb;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}th{background:#f1f5f9;font-size:12px}
+svg{display:block;max-width:100%}
+.panel{max-height:calc(100vh - 120px);overflow:auto}
+.who{display:flex;gap:6px}.who input{width:140px;padding:6px 9px;border-radius:8px;border:0}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.panel{max-height:none}}
+@media print{.actions,.tabs,header a.back{display:none!important}.pane[hidden]{display:block!important}.layout{display:block}.panel{max-height:none}body{background:#fff}}
+.serie{display:flex;gap:8px;align-items:center;background:#ffffff1f;border-radius:10px;padding:5px 9px;font-size:13px}.serie button{background:#fff;color:var(--navy);border:0;border-radius:7px;padding:4px 8px;cursor:pointer;font-size:12.5px;font-weight:650}
+header .right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}header .right a.back{margin-left:0}
+.okc{color:var(--green);font-weight:700}.ko{color:var(--red);font-weight:700}
+
+.layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.modes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:6px 0}
+.mode{border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center;font-size:12.5px;background:#f8fafc}.mode svg{width:64px;height:40px}
+.env{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0}.env h4{margin:0 0 3px;font-size:14px}
+.env .row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:5px}.env select{width:100%;padding:5px;border:1px solid #aebdcb;border-radius:6px}
+.env.ok{background:#f3fbf6;border-color:#9fd3b4}.env.ko{background:#fef6f5;border-color:#e5a29a}
+.crit{display:grid;grid-template-columns:1.3fr 1fr;gap:6px;align-items:center;margin:4px 0;font-size:13.5px}.crit select{padding:5px;border:1px solid #aebdcb;border-radius:6px}
+</style></head>
+<body><main>
+<header><div><span class="badge">GATL · Transport · Organisation</span><h1>Choisir le mode de transport</h1><p>Route, rail, fleuve, mer ou air : choisis le mode adapté à chaque envoi et justifie ton choix par le bon critère.</p></div><div class="right"><a class="back" href="index.html">← Tous les modules</a></div></header>
+<div class="layout">
+<section class="card">
+  <h2>Les 5 modes</h2>
+  <div class="modes" id="modes"></div>
+  <h3>1. Quel mode est le meilleur sur chaque critère ?</h3><div id="crits"></div>
+  <details style="margin-top:8px"><summary><b>Rappel</b></summary><ul style="font-size:13.5px">
+    <li><b>Route</b> : porte-à-porte, souple, rapide sur courte et moyenne distance ; coûteuse et émettrice sur longue distance.</li>
+    <li><b>Ferroviaire</b> : gros volumes sur longue distance, peu émetteur ; nécessite souvent un pré- et post-acheminement routier.</li>
+    <li><b>Fluvial</b> : très gros volumes (vrac, conteneurs), lent mais économique et peu émetteur ; limité aux voies navigables.</li>
+    <li><b>Maritime</b> : l'essentiel du commerce mondial en volume, très économique à la tonne, mais lent.</li>
+    <li><b>Aérien</b> : le plus rapide, mais le plus cher et le plus émetteur à la tonne ; pour l'urgent, le léger, le précieux.</li>
+    <li>On combine souvent plusieurs modes : c'est le transport <b>multimodal</b> (ou <b>combiné</b> quand la marchandise reste dans la même unité, par exemple un conteneur).</li></ul></details>
+</section>
+<section class="card panel">
+  <h3>2. Choisis le mode pour chaque envoi</h3><div id="envois"></div>
+  <div class="actions"><button class="btn ok" id="check">✓ Vérifier</button><button class="btn sec" id="reset">Recommencer</button><button class="btn sec" onclick="print()">🖨 Imprimer</button></div>
+  <div id="fb" role="status" aria-live="polite"></div>
+</section>
+</div></main>
+<script>
+// --- Séries (variantes aléatoires reproductibles) ---
+// Chaque élève reçoit une série (numéro à 4 chiffres) ; ?serie=1234 dans l'adresse impose la même série à toute la classe.
+const GATLSerie = (MOD, SALT) => {
+  const url = new URLSearchParams(location.search).get('serie'), imposee = !!(url && /^\d{1,6}$/.test(url));
+  let n = imposee ? +url : 0;
+  if (!n) { try { n = +localStorage.getItem('gatl-modules:serie:' + MOD) || 0; } catch {} }
+  if (!n) { n = 1000 + Math.floor(Math.random() * 9000); try { localStorage.setItem('gatl-modules:serie:' + MOD, n); } catch {} }
+  let seed = (n * 7919 + SALT) | 0;
+  const r = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const api = { n, imposee, r, int: (a, b) => a + Math.floor(r() * (b - a + 1)), pick: a => a[Math.floor(r() * a.length)],
+    shuffle: a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+    key: k => `gatl-modules:${MOD}:${k}:${n}`,
+    badge(host) { const d = document.createElement('div'); d.className = 'serie';
+      d.innerHTML = `<span title="Numéro de ta série d'exercices">Série <b>${n}</b>${imposee ? ' (imposée)' : ''}</span>` + (imposee ? '' : ' <button type="button">🔀 Nouvelle série</button>');
+      const b = d.querySelector('button'); if (b) b.onclick = () => { if (!confirm('Changer de série ? Tes réponses de la série actuelle restent enregistrées, mais tu recommences avec de nouvelles données.')) return;
+        try { localStorage.setItem('gatl-modules:serie:' + MOD, 1000 + Math.floor(Math.random() * 9000)); } catch {} location.reload(); };
+      host.append(d); } };
+  return api;
+};
+
+(() => {
+'use strict';
+const $ = id => document.getElementById(id), SR = GATLSerie('modes', 47); SR.badge(document.querySelector('header .right'));
+const M = { route: 'Route', rail: 'Ferroviaire', fleuve: 'Fluvial', mer: 'Maritime', air: 'Aérien' };
+const ICON = { route: '<rect x="4" y="10" width="34" height="18" rx="2" fill="#f07628"/><rect x="38" y="15" width="14" height="13" rx="2" fill="#102b48"/><circle cx="14" cy="31" r="5" fill="#1b2633"/><circle cx="44" cy="31" r="5" fill="#1b2633"/>',
+  rail: '<rect x="2" y="12" width="26" height="16" rx="2" fill="#0d628d"/><rect x="31" y="12" width="26" height="16" rx="2" fill="#0d628d"/><circle cx="9" cy="31" r="4" fill="#1b2633"/><circle cx="22" cy="31" r="4" fill="#1b2633"/><circle cx="38" cy="31" r="4" fill="#1b2633"/><circle cx="51" cy="31" r="4" fill="#1b2633"/><line x1="0" y1="36" x2="64" y2="36" stroke="#53677b" stroke-width="2"/>',
+  fleuve: '<path d="M4 22h52l-6 10H10z" fill="#53677b"/><rect x="12" y="12" width="30" height="10" fill="#c99a5a"/><path d="M0 36q8-4 16 0t16 0 16 0 16 0" stroke="#2e86c1" stroke-width="3" fill="none"/>',
+  mer: '<path d="M2 20h60l-8 12H10z" fill="#102b48"/><rect x="8" y="10" width="10" height="10" fill="#f07628"/><rect x="19" y="10" width="10" height="10" fill="#1f8a52"/><rect x="30" y="10" width="10" height="10" fill="#0d628d"/><rect x="46" y="4" width="8" height="16" fill="#fff" stroke="#102b48"/><path d="M0 36q8-4 16 0t16 0 16 0 16 0" stroke="#2e86c1" stroke-width="3" fill="none"/>',
+  air: '<path d="M4 22l22-4 12-12h6l-6 13 18-3 4-6h4l-2 10 2 10h-4l-4-6-18-3 6 13h-6L26 22z" fill="#0d628d"/>' };
+$('modes').innerHTML = Object.entries(M).map(([k, t]) => `<div class="mode"><svg viewBox="0 0 64 40">${ICON[k]}</svg><br><b>${t}</b></div>`).join('');
+const CRITS = [
+  ['Le plus rapide sur longue distance', 'air'], ['Le moins cher par tonne pour de très gros volumes intercontinentaux', 'mer'],
+  ['Le seul à faire du porte-à-porte sans changer de mode', 'route'], ['Le plus émetteur de CO₂ par tonne transportée sur 1 km', 'air'],
+  ['Pour des céréales en vrac de Rouen vers la région parisienne par la Seine', 'fleuve'], ['Pour des trains entiers de conteneurs entre deux plateformes terrestres', 'rail']
+];
+const CRIT = SR.shuffle(CRITS).slice(0, 5);
+const RAISONS = { delai: 'Délai très court / urgence', volume: 'Très gros volume ou vrac, coût à la tonne', souplesse: 'Petite quantité, porte-à-porte, souplesse', distance: 'Longue distance terrestre, massifié, peu émetteur', valeur: 'Marchandise légère et de grande valeur' };
+const ENVOIS = [
+  { t: '2 palettes de pièces détachées de Saint-Ouen-l’Aumône à Rouen, à livrer demain matin chez le client.', m: 'route', r: 'souplesse' },
+  { t: '30 conteneurs de jouets de Shanghai vers Le Havre, pour les ventes de Noël dans 3 mois.', m: 'mer', r: 'volume' },
+  { t: 'Vaccins (50 kg) à livrer en urgence à Montréal sous 48 heures.', m: 'air', r: 'delai' },
+  { t: '1 800 tonnes de sable d’une carrière en bord de Seine vers un chantier du port de Gennevilliers.', m: 'fleuve', r: 'volume' },
+  { t: 'Un train entier de semi-remorques entre Perpignan et Bettembourg (Luxembourg), chaque semaine.', m: 'rail', r: 'distance' },
+  { t: 'Composants électroniques de grande valeur (20 kg) de Singapour vers une usine à Toulouse, la semaine prochaine.', m: 'air', r: 'valeur' },
+  { t: 'Une palette de vin d’un producteur de Bourgogne vers un restaurant parisien.', m: 'route', r: 'souplesse' },
+  { t: '60 000 tonnes de minerai du Brésil vers Dunkerque.', m: 'mer', r: 'volume' }
+];
+const ENV = SR.shuffle(ENVOIS).slice(0, 5);
+let st = { c: {}, m: {}, r: {}, done: false };
+try { const s = JSON.parse(localStorage.getItem(SR.key('etat')) || 'null'); if (s) st = s; } catch {}
+const save = () => { try { localStorage.setItem(SR.key('etat'), JSON.stringify(st)); } catch {} };
+const sel = (attr, i, opts, v) => `<select data-${attr}="${i}"><option value="">—</option>${Object.entries(opts).map(([k, t]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+function render() {
+  $('crits').innerHTML = CRIT.map(([t, ok], i) => `<div class="crit"><span>${t}</span><span>${sel('c', i, M, st.c[i])}${st.done ? (st.c[i] === ok ? ' <span class="okc">✓</span>' : ` <span class="ko">${M[ok]}</span>`) : ''}</span></div>`).join('');
+  $('envois').innerHTML = ENV.map((e, i) => { const ok = st.m[i] === e.m && st.r[i] === e.r, cls = st.done ? (ok ? ' ok' : ' ko') : '';
+    return `<div class="env${cls}"><h4>Envoi ${i + 1}</h4>${e.t}<div class="row"><label>Mode ${sel('m', i, M, st.m[i])}</label><label>Raison principale ${sel('r', i, RAISONS, st.r[i])}</label></div>${st.done && !ok ? `<div class="ko" style="font-size:12.5px;margin-top:4px">${M[e.m]} · ${RAISONS[e.r]}</div>` : ''}</div>`; }).join('');
+  document.querySelectorAll('[data-c],[data-m],[data-r]').forEach(e => e.onchange = () => { const k = e.dataset.c != null ? 'c' : e.dataset.m != null ? 'm' : 'r'; st[k][e.dataset[k]] = e.value; save(); });
+}
+$('check').onclick = () => {
+  st.done = true; save(); render();
+  const c = CRIT.filter(([, ok], i) => st.c[i] === ok).length, m = ENV.filter((e, i) => st.m[i] === e.m).length, r = ENV.filter((e, i) => st.r[i] === e.r).length, tot = c + m * 2 + r;
+  $('fb').innerHTML = `<p><span class="score">${tot} / 20</span></p><table><tr><td>Critères</td><td><b>${c} / 5</b></td></tr><tr><td>Mode choisi pour chaque envoi</td><td><b>${m * 2} / 10</b></td></tr><tr><td>Raison principale</td><td><b>${r} / 5</b></td></tr></table><p class="info">Le bon mode dépend de plusieurs critères à la fois : <b>délai</b>, <b>volume</b>, <b>distance</b>, <b>valeur</b> de la marchandise, <b>coût</b> et <b>impact environnemental</b>.</p>`;
+  try { localStorage.setItem('gatl-modules:modes', JSON.stringify({ note: tot, serie: SR.n, date: Date.now() })); } catch {}
+};
+$('reset').onclick = () => { st = { c: {}, m: {}, r: {}, done: false }; save(); render(); $('fb').replaceChildren(); };
+render();
+window.__module = { CRIT, ENV };
+})();
+</script></body></html>

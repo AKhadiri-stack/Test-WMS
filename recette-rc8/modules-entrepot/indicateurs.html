@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GATL · Indicateurs logistiques</title>
+<style>:root{--navy:#102b48;--navy2:#173b60;--orange:#f07628;--orange2:#f4ad37;--blue:#0d628d;--green:#1f8a52;--red:#c0392b;--ink:#14263c;--muted:#53677b;--line:#dbe3eb;--bg:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+button,input,select,textarea{font:inherit}main{max-width:1320px;margin:auto;padding:14px}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;border-radius:16px;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;opacity:.85;font-size:14px}header a.back{margin-left:auto;color:#fff;font-size:13px;opacity:.85}
+.badge{display:inline-block;background:#e3f2e8;color:#175b38;padding:3px 10px;border-radius:30px;font-size:12px;font-weight:650}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.card h2{margin:0 0 8px;font-size:17px}.card h3{margin:12px 0 6px;font-size:15px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:650}.btn.sec{background:#e8edf2;color:#1b3347}.btn.ok{background:var(--green)}.btn.or{background:var(--orange)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.note{background:#fff5e3;border-left:4px solid #e8a43d;padding:9px 11px;border-radius:6px;margin:6px 0}.info{background:#eef5fb;border-left:4px solid var(--blue);padding:9px 11px;border-radius:6px;margin:6px 0;font-size:14px}
+.good{background:#eaf7ef;border-left:4px solid var(--green);padding:9px 11px;border-radius:6px;margin:6px 0}.bad{background:#fdecea;border-left:4px solid var(--red);padding:9px 11px;border-radius:6px;margin:6px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}.kpi{background:#f6f9fc;border:1px solid var(--line);border-radius:10px;padding:7px 9px}.kpi small{display:block;color:var(--muted);font-size:11.5px}.kpi b{font-size:18px}
+.kpi.ok{border-color:#9fd3b4;background:#eaf7ef}.kpi.ko{border-color:#e5a29a;background:#fdecea}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:4px 0 10px;flex-wrap:wrap}.tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:7px 10px;cursor:pointer;color:var(--muted);font-weight:650}.tabs button.on{color:var(--navy);border-color:var(--orange)}
+.pane[hidden]{display:none}
+.score{font-size:28px;font-weight:800;color:var(--navy)}
+.q{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.q.done-ok{border-color:#9fd3b4;background:#f3fbf6}.q.done-ko{border-color:#e5a29a;background:#fef6f5}
+.choice{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+label.f{display:block;font-size:13px;color:var(--muted);margin-top:8px}input[type=range]{width:100%}
+input.num{width:90px;padding:6px 8px;border:1px solid #aebdcb;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}th{background:#f1f5f9;font-size:12px}
+svg{display:block;max-width:100%}
+.panel{max-height:calc(100vh - 120px);overflow:auto}
+.who{display:flex;gap:6px}.who input{width:140px;padding:6px 9px;border-radius:8px;border:0}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.panel{max-height:none}}
+@media print{.actions,.tabs,header a.back{display:none!important}.pane[hidden]{display:block!important}.layout{display:block}.panel{max-height:none}body{background:#fff}}
+.serie{display:flex;gap:8px;align-items:center;background:#ffffff1f;border-radius:10px;padding:5px 9px;font-size:13px}.serie button{background:#fff;color:var(--navy);border:0;border-radius:7px;padding:4px 8px;cursor:pointer;font-size:12.5px;font-weight:650}
+header .right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}header .right a.back{margin-left:0}
+.okc{color:var(--green);font-weight:700}.ko{color:var(--red);font-weight:700}
+
+.layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.formule{font:700 13px ui-monospace,Consolas,monospace;background:#f1f5f9;border-radius:6px;padding:3px 7px;display:inline-block}
+.ind{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0}.ind h4{margin:0 0 4px;font-size:14.5px}
+.ind .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:5px}
+.seg{display:inline-flex;border:1px solid #aebdcb;border-radius:8px;overflow:hidden}.seg button{border:0;background:#fff;padding:5px 9px;cursor:pointer;font-size:13px}.seg button.on{background:var(--orange);color:#fff}
+.chartsel{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+</style></head>
+<body><main>
+<header><div><span class="badge">GATL · Pilotage · Indicateurs</span><h1>Indicateurs logistiques</h1><p>Calcule les indicateurs de la semaine, compare-les aux objectifs et propose une action d'amélioration.</p></div><div class="right"><a class="back" href="index.html">← Tous les modules</a></div></header>
+<div class="layout">
+<section class="card">
+  <h2>Tableau d'activité de la semaine</h2>
+  <div id="data"></div>
+  <div class="chartsel" id="chartsel"></div>
+  <svg id="chart" viewBox="0 0 600 230" aria-label="Graphique par jour"></svg>
+  <p class="info" style="font-size:12.5px">Une commande « réussie » est livrée <b>complète et à l'heure</b>. Les camions sont des semi-remorques de <b>33 palettes</b>.</p>
+</section>
+<section class="card panel">
+  <h3>1. Calculer (sur toute la semaine)</h3><div id="calc"></div>
+  <h3>2. Interpréter</h3><div id="interp"></div>
+  <div class="actions"><button class="btn ok" id="check">✓ Vérifier</button><button class="btn sec" id="reset">Recommencer</button><button class="btn sec" onclick="print()">🖨 Imprimer</button></div>
+  <div id="fb" role="status" aria-live="polite"></div>
+</section>
+</div></main>
+<script>
+// --- Séries (variantes aléatoires reproductibles) ---
+// Chaque élève reçoit une série (numéro à 4 chiffres) ; ?serie=1234 dans l'adresse impose la même série à toute la classe.
+const GATLSerie = (MOD, SALT) => {
+  const url = new URLSearchParams(location.search).get('serie'), imposee = !!(url && /^\d{1,6}$/.test(url));
+  let n = imposee ? +url : 0;
+  if (!n) { try { n = +localStorage.getItem('gatl-modules:serie:' + MOD) || 0; } catch {} }
+  if (!n) { n = 1000 + Math.floor(Math.random() * 9000); try { localStorage.setItem('gatl-modules:serie:' + MOD, n); } catch {} }
+  let seed = (n * 7919 + SALT) | 0;
+  const r = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const api = { n, imposee, r, int: (a, b) => a + Math.floor(r() * (b - a + 1)), pick: a => a[Math.floor(r() * a.length)],
+    shuffle: a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+    key: k => `gatl-modules:${MOD}:${k}:${n}`,
+    badge(host) { const d = document.createElement('div'); d.className = 'serie';
+      d.innerHTML = `<span title="Numéro de ta série d'exercices">Série <b>${n}</b>${imposee ? ' (imposée)' : ''}</span>` + (imposee ? '' : ' <button type="button">🔀 Nouvelle série</button>');
+      const b = d.querySelector('button'); if (b) b.onclick = () => { if (!confirm('Changer de série ? Tes réponses de la série actuelle restent enregistrées, mais tu recommences avec de nouvelles données.')) return;
+        try { localStorage.setItem('gatl-modules:serie:' + MOD, 1000 + Math.floor(Math.random() * 9000)); } catch {} location.reload(); };
+      host.append(d); } };
+  return api;
+};
+
+(() => {
+'use strict';
+const $ = id => document.getElementById(id), SR = GATLSerie('indicateurs', 31); SR.badge(document.querySelector('header .right'));
+const JOURS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'], f1 = (x, d = 1) => x.toFixed(d).replace('.', ',');
+const IND = [
+  { id: 'service', t: 'Taux de service', f: 'commandes réussies ÷ commandes × 100', u: '%', obj: 97, sens: 1, d: 1, act: 'Analyser les causes de retard et de commandes incomplètes (ruptures, heure limite de préparation, transporteur)' },
+  { id: 'prod', t: 'Productivité de préparation', f: 'lignes préparées ÷ heures de préparation', u: 'lignes/h', obj: 90, sens: 1, d: 1, act: 'Rapprocher des quais les articles les plus demandés et optimiser les parcours de préparation' },
+  { id: 'erreur', t: 'Taux d’erreur de préparation', f: 'lignes erronées ÷ lignes préparées × 100', u: '%', obj: 0.5, sens: -1, d: 2, act: 'Ajouter un contrôle par scan au poste d’emballage et former les préparateurs' },
+  { id: 'remp', t: 'Taux de remplissage des camions', f: 'palettes chargées ÷ (camions × 33) × 100', u: '%', obj: 85, sens: 1, d: 1, act: 'Regrouper les expéditions (consolidation) ou choisir des véhicules plus petits' }
+];
+function gen() { for (let k = 0; k < 2000; k++) {
+  const D = JOURS.map(() => { const cmd = SR.int(60, 140), ok = cmd - SR.int(0, Math.round(cmd * 0.07)), lignes = cmd * SR.int(4, 9), h = Math.round(lignes / SR.int(70, 115) * 2) / 2, err = SR.int(0, Math.round(lignes * 0.009)), cam = SR.int(3, 8), pal = Math.min(cam * 33, Math.round(cam * 33 * SR.int(70, 98) / 100)); return { cmd, ok, lignes, h, err, cam, pal }; });
+  const S = k => D.reduce((s, d) => s + d[k], 0);
+  const V = { service: S('ok') / S('cmd') * 100, prod: S('lignes') / S('h'), erreur: S('err') / S('lignes') * 100, remp: S('pal') / (S('cam') * 33) * 100 };
+  const R = Object.fromEntries(IND.map(i => [i.id, Math.round(V[i.id] * 10 ** i.d) / 10 ** i.d]));
+  const atteint = Object.fromEntries(IND.map(i => [i.id, i.sens > 0 ? R[i.id] >= i.obj : R[i.id] <= i.obj]));
+  const nb = Object.values(atteint).filter(x => !x).length;
+  const tauxJ = D.map(d => d.ok / d.cmd * 100), pire = tauxJ.indexOf(Math.min(...tauxJ));
+  if (nb >= 1 && nb <= 3 && tauxJ.filter(t => t === tauxJ[pire]).length === 1 && IND.every(i => Math.abs(R[i.id] - i.obj) > (i.d === 2 ? 0.03 : 0.3))) {
+    const ecart = i => Math.abs(R[i.id] - i.obj) / i.obj, pireInd = IND.filter(i => !atteint[i.id]).sort((a, b) => ecart(b) - ecart(a))[0];
+    return { D, R, atteint, tauxJ, pire, pireInd };
+  } } }
+const G = gen();
+let st = { v: {}, a: {}, jour: null, act: null, cent: '', done: false }, graph = 'service';
+try { const s = JSON.parse(localStorage.getItem(SR.key('etat')) || 'null'); if (s) st = s; } catch {}
+const save = () => { try { localStorage.setItem(SR.key('etat'), JSON.stringify(st)); } catch {} };
+const num = v => parseFloat(String(v ?? '').replace(',', '.').replace(/\s/g, ''));
+const okVal = i => Math.abs(num(st.v[i.id]) - G.R[i.id]) <= (i.d === 2 ? 0.011 : 0.11);
+const CENT = Math.round(100 - G.R.service);
+const ACTS = SR.shuffle(IND.map(i => i.act));
+function data() { const S = k => G.D.reduce((s, d) => s + d[k], 0);
+  $('data').innerHTML = `<table><thead><tr><th></th>${JOURS.map(j => `<th>${j.slice(0, 3)}.</th>`).join('')}<th>Total</th></tr></thead><tbody>${[['Commandes reçues', 'cmd'], ['Commandes réussies', 'ok'], ['Lignes préparées', 'lignes'], ['Heures de préparation', 'h'], ['Lignes erronées', 'err'], ['Camions partis', 'cam'], ['Palettes chargées', 'pal']].map(([t, k]) => `<tr><td>${t}</td>${G.D.map(d => `<td>${String(d[k]).replace('.', ',')}</td>`).join('')}<td><b>${String(S(k)).replace('.', ',')}</b></td></tr>`).join('')}</tbody></table>`; }
+function chart() { const specs = { service: ['Taux de service par jour (%)', G.D.map(d => d.ok / d.cmd * 100), 97], prod: ['Productivité par jour (lignes/h)', G.D.map(d => d.lignes / d.h), 90], remp: ['Remplissage par jour (%)', G.D.map(d => d.pal / (d.cam * 33) * 100), 85] };
+  $('chartsel').innerHTML = Object.entries(specs).map(([k, s]) => `<button class="btn ${k === graph ? 'or' : 'sec'}" data-g="${k}">${s[0].split(' par')[0]}</button>`).join('');
+  $('chartsel').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { graph = b.dataset.g; chart(); });
+  const [title, vals, obj] = specs[graph], min = Math.floor(Math.min(...vals, obj) * 0.92), max = Math.ceil(Math.max(...vals, obj) * 1.03), ox = 46, w = 530, oy = 24, h = 160, y = v => oy + h - (v - min) / (max - min) * h;
+  let s = `<text x="${ox}" y="14" font-size="12" font-weight="700" fill="#14263c">${title}</text><line x1="${ox}" y1="${oy + h}" x2="${ox + w}" y2="${oy + h}" stroke="#7f93a6"/>`;
+  for (let k = 0; k <= 4; k++) { const v = min + (max - min) * k / 4; s += `<text x="${ox - 6}" y="${y(v) + 4}" font-size="10" text-anchor="end" fill="#53677b">${f1(v, 0)}</text><line x1="${ox}" y1="${y(v)}" x2="${ox + w}" y2="${y(v)}" stroke="#eef2f5"/>`; }
+  vals.forEach((v, i) => { const bw = 66, x = ox + 84 + i * ((w - 84) / 5), good = v >= obj; s += `<rect x="${x}" y="${y(v)}" width="${bw}" height="${oy + h - y(v)}" rx="4" fill="${good ? '#0d628d' : '#f07628'}"/><text x="${x + bw / 2}" y="${y(v) - 5}" font-size="11" text-anchor="middle" font-weight="700">${f1(v)}</text><text x="${x + bw / 2}" y="${oy + h + 16}" font-size="11" text-anchor="middle" fill="#53677b">${JOURS[i]}</text>`; });
+  s += `<line x1="${ox}" y1="${y(obj)}" x2="${ox + w}" y2="${y(obj)}" stroke="#1f8a52" stroke-width="2" stroke-dasharray="7 5"/><rect x="${ox + 2}" y="${y(obj) - 17}" width="74" height="14" rx="3" fill="#fff" opacity=".9"/><text x="${ox + 6}" y="${y(obj) - 6}" font-size="11" fill="#1f8a52" font-weight="700">objectif ${obj}</text>`;
+  $('chart').innerHTML = s; }
+function calc() { $('calc').innerHTML = IND.map(i => `<div class="ind"><h4>${i.t}</h4><span class="formule">${i.f}</span><div class="row"><input class="num" data-v="${i.id}" inputmode="decimal" value="${st.v[i.id] ?? ''}" aria-label="${i.t}"> ${i.u} <small style="color:var(--muted)">(${i.d} chiffre${i.d > 1 ? 's' : ''} après la virgule)</small>${st.done ? (okVal(i) ? ' <span class="okc">✓</span>' : ` <span class="ko">✗ ${f1(G.R[i.id], i.d)} ${i.u}</span>`) : ''}</div>
+  <div class="row">Objectif : ${i.sens > 0 ? '≥' : '≤'} ${String(i.obj).replace('.', ',')} ${i.u} → <span class="seg">${[['oui', 'atteint'], ['non', 'non atteint']].map(([v, t]) => { const on = st.a[i.id] === v; return `<button class="${on ? 'on' : ''}" data-a="${i.id}" data-x="${v}" ${st.done ? 'disabled' : ''}>${t}</button>`; }).join('')}</span>${st.done ? ((st.a[i.id] === 'oui') === G.atteint[i.id] ? ' <span class="okc">✓</span>' : ` <span class="ko">✗ ${G.atteint[i.id] ? 'atteint' : 'non atteint'}</span>`) : ''}</div></div>`).join('');
+  document.querySelectorAll('[data-v]').forEach(e => e.oninput = () => { st.v[e.dataset.v] = e.value.trim(); save(); });
+  document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { st.a[b.dataset.a] = b.dataset.x; save(); calc(); }); }
+function interp() { const pi = G.pireInd;
+  $('interp').innerHTML = `<div class="q"><b>Quel jour le taux de service est-il le plus faible ?</b><div class="choice">${JOURS.map((j, k) => { const sel = st.jour === k, cls = st.done ? (k === G.pire ? 'ok' : sel ? 'or' : 'sec') : sel ? 'or' : 'sec'; return `<button class="btn ${cls}" data-j="${k}" ${st.done ? 'disabled' : ''}>${j}</button>`; }).join('')}</div></div>
+   <div class="q"><b>Avec ton taux de service de la semaine, sur 100 commandes, combien n'ont pas été livrées complètes et à l'heure ?</b> (arrondi à l'unité) <input class="num" id="cent" inputmode="numeric" value="${st.cent}">${st.done ? (num(st.cent) === CENT ? ' <span class="okc">✓</span>' : ` <span class="ko">✗ ${CENT}</span>`) : ''}</div>
+   <div class="q"><b>L'indicateur le plus éloigné de son objectif est « ${pi.t} ». Quelle action proposes-tu ?</b>${ACTS.map(a => { const sel = st.act === a, cls = st.done ? (a === pi.act ? 'ok' : sel ? 'or' : 'sec') : sel ? 'or' : 'sec'; return `<button class="btn ${cls}" style="display:block;width:100%;text-align:left;margin:4px 0" data-act="${a}" ${st.done ? 'disabled' : ''}>${a}</button>`; }).join('')}</div>`;
+  document.querySelectorAll('[data-j]').forEach(b => b.onclick = () => { st.jour = +b.dataset.j; save(); interp(); });
+  document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => { st.act = b.dataset.act; save(); interp(); });
+  $('cent').oninput = e => { st.cent = e.target.value.trim(); save(); }; }
+$('check').onclick = () => {
+  st.done = true; save(); calc(); interp();
+  const c = IND.filter(okVal).length * 3, a = IND.filter(i => (st.a[i.id] === 'oui') === G.atteint[i.id] && st.a[i.id]).length * 0.5, j = st.jour === G.pire ? 2 : 0, ce = num(st.cent) === CENT ? 2 : 0, ac = st.act === G.pireInd.act ? 2 : 0, tot = c + a + j + ce + ac;
+  $('fb').innerHTML = `<p><span class="score">${f1(tot, tot % 1 ? 1 : 0)} / 20</span></p><table><tr><td>Calcul des 4 indicateurs</td><td><b>${c} / 12</b></td></tr><tr><td>Objectif atteint ou non</td><td><b>${f1(a, a % 1 ? 1 : 0)} / 2</b></td></tr><tr><td>Jour le plus faible</td><td><b>${j} / 2</b></td></tr><tr><td>Lecture du taux de service</td><td><b>${ce} / 2</b></td></tr><tr><td>Action d'amélioration</td><td><b>${ac} / 2</b></td></tr></table>
+   <p class="info">Un indicateur seul ne suffit pas : on le compare à l'<b>objectif</b>, on regarde son <b>évolution</b> (jour par jour) et on cherche la <b>cause</b> avant d'agir.</p>`;
+  try { localStorage.setItem('gatl-modules:indicateurs', JSON.stringify({ note: tot, serie: SR.n, date: Date.now() })); } catch {}
+};
+$('reset').onclick = () => { st = { v: {}, a: {}, jour: null, act: null, cent: '', done: false }; save(); calc(); interp(); $('fb').replaceChildren(); };
+data(); chart(); calc(); interp();
+window.__module = { G, IND, CENT };
+})();
+</script></body></html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script src="acces.js"></script>
+<title>CAP R · Relation clientèle · Conducteur de bus</title>
+<style>:root{--navy:#102b48;--navy2:#173b60;--orange:#f07628;--orange2:#f4ad37;--blue:#0d628d;--green:#1f8a52;--red:#c0392b;--ink:#14263c;--muted:#53677b;--line:#dbe3eb;--bg:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+button,input,select,textarea{font:inherit}main{max-width:1320px;margin:auto;padding:14px}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;border-radius:16px;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;opacity:.85;font-size:14px}header a.back{margin-left:auto;color:#fff;font-size:13px;opacity:.85}
+.badge{display:inline-block;background:#e3f2e8;color:#175b38;padding:3px 10px;border-radius:30px;font-size:12px;font-weight:650}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.card h2{margin:0 0 8px;font-size:17px}.card h3{margin:12px 0 6px;font-size:15px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:650}.btn.sec{background:#e8edf2;color:#1b3347}.btn.ok{background:var(--green)}.btn.or{background:var(--orange)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.note{background:#fff5e3;border-left:4px solid #e8a43d;padding:9px 11px;border-radius:6px;margin:6px 0}.info{background:#eef5fb;border-left:4px solid var(--blue);padding:9px 11px;border-radius:6px;margin:6px 0;font-size:14px}
+.good{background:#eaf7ef;border-left:4px solid var(--green);padding:9px 11px;border-radius:6px;margin:6px 0}.bad{background:#fdecea;border-left:4px solid var(--red);padding:9px 11px;border-radius:6px;margin:6px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}.kpi{background:#f6f9fc;border:1px solid var(--line);border-radius:10px;padding:7px 9px}.kpi small{display:block;color:var(--muted);font-size:11.5px}.kpi b{font-size:18px}
+.kpi.ok{border-color:#9fd3b4;background:#eaf7ef}.kpi.ko{border-color:#e5a29a;background:#fdecea}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:4px 0 10px;flex-wrap:wrap}.tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:7px 10px;cursor:pointer;color:var(--muted);font-weight:650}.tabs button.on{color:var(--navy);border-color:var(--orange)}
+.pane[hidden]{display:none}
+.score{font-size:28px;font-weight:800;color:var(--navy)}
+.q{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.q.done-ok{border-color:#9fd3b4;background:#f3fbf6}.q.done-ko{border-color:#e5a29a;background:#fef6f5}
+.choice{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+label.f{display:block;font-size:13px;color:var(--muted);margin-top:8px}input[type=range]{width:100%}
+input.num{width:90px;padding:6px 8px;border:1px solid #aebdcb;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}th{background:#f1f5f9;font-size:12px}
+svg{display:block;max-width:100%}
+.panel{max-height:calc(100vh - 120px);overflow:auto}
+.who{display:flex;gap:6px}.who input{width:140px;padding:6px 9px;border-radius:8px;border:0}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.panel{max-height:none}}
+@media print{.actions,.tabs,header a.back{display:none!important}.pane[hidden]{display:block!important}.layout{display:block}.panel{max-height:none}body{background:#fff}}
+.serie{display:flex;gap:8px;align-items:center;background:#ffffff1f;border-radius:10px;padding:5px 9px;font-size:13px}.serie button{background:#fff;color:var(--navy);border:0;border-radius:7px;padding:4px 8px;cursor:pointer;font-size:12.5px;font-weight:650}
+header .right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}header .right a.back{margin-left:0}
+.okc{color:var(--green);font-weight:700}.ko{color:var(--red);font-weight:700}
+
+header{background:linear-gradient(120deg,#0b4a6b,#0d628d);flex-wrap:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-top:12px}
+.mod{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.mod:hover,.mod:focus{transform:translateY(-2px);box-shadow:0 8px 22px #102b4822;outline:none}
+.mod .ill{height:120px;display:grid;place-items:center;font-size:56px}.mod .body{padding:12px 14px;flex:1}.mod h2{margin:0 0 4px;font-size:16px}.mod p{margin:0;font-size:13.5px;color:var(--muted)}
+.mod .meta{display:flex;justify-content:space-between;padding:8px 14px;border-top:1px solid var(--line);font-size:12.5px}.mod .pill{padding:2px 8px;border-radius:20px;font-weight:700}
+.ordre{counter-reset:n}.mod h2::before{counter-increment:n;content:counter(n) ". ";color:var(--orange)}
+#bil input{padding:7px 9px;border:1px solid #aebdcb;border-radius:8px;width:180px}
+</style></head>
+<body><main>
+<header><div style="font-size:44px" aria-hidden="true">🚌</div><div><span class="badge">CAP R · Conducteur agent d'accueil · Recette RC8</span><h1>Gestion de la relation clientèle</h1><p>4 modules ludiques d'une heure chacun pour les futurs conducteurs de bus et de car. Espace séparé des modules GATL. Chaque module se termine par une note sur 20, enregistrée sur cet ordinateur.</p></div><a class="back" href="../plateforme-eleves.html">← Portail élèves</a></header>
+<p class="info">Compétences du pôle « Relation client » : <b>prendre en charge le client</b>, <b>traiter l'information liée au service</b>, <b>suivre et fidéliser le client</b>. Les situations changent d'un élève à l'autre (<b>série</b> numérotée) ; pour donner la même série à toute la classe, ajoute <code>?serie=1234</code> à l'adresse de cette page. Les règles exactes (titres, vente à bord…) dépendent de chaque réseau de transport : à préciser en classe.</p>
+<div class="grid ordre" id="grid"></div>
+<section class="card" id="bil" style="margin-top:14px"><h2>📊 Mon bilan CAP R</h2>
+  <div class="actions"><input id="nom" placeholder="Nom et prénom"><input id="classe" placeholder="Classe (ex. 2CAPR)"></div>
+  <table style="margin-top:8px"><tbody id="tb"></tbody></table><p id="moy"></p>
+  <div class="actions"><button class="btn" id="copy">📋 Copier mon bilan pour le professeur</button><button class="btn sec" onclick="print()">🖨 Imprimer</button></div><p id="cp" style="font-size:13px;color:var(--muted)"></p>
+</section>
+</main>
+<script>
+(() => {
+const $ = id => document.getElementById(id), f = x => String(x).replace('.', ',');
+const M = [
+  ['ligne-95.html', 'capr-ligne95', 'Une journée sur la ligne 95', 'Jeu de situations : 12 arrêts, 12 voyageurs (titre oublié, fauteuil roulant, touriste, malaise, conflit…). Garde satisfaction, sécurité et ponctualité au vert.', 'Prendre en charge le client', '🚌', '#e3f1fa'],
+  ['bons-mots.html', 'capr-mots', 'Les bons mots', 'Je dis / je ne dis pas en 8 secondes, reformulations, non-verbal, et 10 phrases d’anglais pour le bus avec la prononciation.', 'Communiquer', '🗣️', '#eaf7ef'],
+  ['info-voyageurs.html', 'capr-info', 'Info voyageurs', 'Lis le plan et la fiche horaire pour renseigner 12 voyageurs, construis les annonces de perturbation au micro.', 'Traiter l’information', '📢', '#fff3e6'],
+  ['client-mecontent.html', 'capr-reclam', 'Client mécontent', 'Fais redescendre le thermomètre de la colère de 3 voyageurs, réponds par écrit à une réclamation, sache ce que tu peux promettre.', 'Suivre et fidéliser', '😤', '#fdecea']
+];
+const res = k => { try { return JSON.parse(localStorage.getItem('gatl-modules:' + k) || 'null'); } catch { return null; } };
+const col = n => n >= 14 ? ['#eaf7ef', '#175b38'] : n >= 10 ? ['#fff5e3', '#8a5a00'] : ['#fdecea', '#922b21'];
+$('grid').innerHTML = M.map(([href, key, t, d, cat, em, bg]) => { const r = res(key), c = r && col(r.note);
+  return `<a class="mod" href="${href}${location.search}"><div class="ill" style="background:${bg}">${em}</div><div class="body"><h2>${t}</h2><p>${d}</p></div><div class="meta"><span>${cat} · 1 h</span>${r ? `<span class="pill" style="background:${c[0]};color:${c[1]}">${f(r.note)} / 20</span>` : '<span style="color:var(--muted)">à faire</span>'}</div></a>`; }).join('');
+const R = M.map(m => ({ t: m[2], r: res(m[1]) })), faits = R.filter(x => x.r), moy = faits.length ? Math.round(faits.reduce((s, x) => s + x.r.note, 0) / faits.length * 10) / 10 : null;
+$('tb').innerHTML = R.map(x => `<tr><td>${x.t}</td><td><b>${x.r ? f(x.r.note) + ' / 20' : '—'}</b></td><td style="color:var(--muted)">${x.r ? 'série ' + x.r.serie + ' · ' + new Date(x.r.date).toLocaleDateString('fr-FR') : 'à faire'}</td></tr>`).join('');
+$('moy').innerHTML = moy != null ? `Moyenne : <b>${f(moy)} / 20</b> sur ${faits.length} module${faits.length > 1 ? 's' : ''}` : 'Aucun module terminé sur cet ordinateur.';
+try { $('nom').value = localStorage.getItem('gatl-capr:nom') || ''; $('classe').value = localStorage.getItem('gatl-capr:classe') || ''; } catch {}
+$('nom').oninput = $('classe').oninput = () => { try { localStorage.setItem('gatl-capr:nom', $('nom').value); localStorage.setItem('gatl-capr:classe', $('classe').value); } catch {} };
+$('copy').onclick = async () => { const t = [`Bilan CAP R · Relation clientèle · ${$('nom').value || 'Élève'} (${$('classe').value || 'classe ?'}) · ${new Date().toLocaleDateString('fr-FR')}`, ...R.map(x => `- ${x.t} : ${x.r ? f(x.r.note) + '/20 (série ' + x.r.serie + ')' : 'à faire'}`), moy != null ? `Moyenne : ${f(moy)}/20 sur ${faits.length} modules` : ''].join('\n');
+  try { await navigator.clipboard.writeText(t); $('cp').textContent = '✓ Copié : colle-le dans un message (ENT, mail) pour ton professeur.'; } catch { $('cp').textContent = t; } };
+window.__index = { M, R };
+})();
+</script></body></html>
+

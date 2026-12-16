@@ -1,0 +1,77 @@
+.gatl-mission-guide{
+  --guide-ink:#16304a;--guide-muted:#4c6479;--guide-rule:#d3e4f3;--guide-accent:#1a73c4;
+  color:var(--guide-ink);background:#f3f9ff;border:1px solid var(--guide-rule);border-radius:1rem;
+  padding:clamp(.85rem,2.4vw,1.4rem);margin-block:1rem 1.35rem;text-align:left;
+}
+.gatl-mission-guide h2,.gatl-mission-guide h3,.gatl-mission-guide p{margin:0;color:inherit}
+.gatl-mission-guide h2{font-size:clamp(1.15rem,2.5vw,1.45rem);line-height:1.2}
+.gatl-mission-guide h3{font-size:1rem;line-height:1.3}
+.gatl-mission-guide p{font-size:.98rem;line-height:1.52}
+.gatl-guide-brand{display:flex;align-items:center;gap:.5rem;color:var(--guide-ink);font-weight:750;margin:0 0 .65rem}
+.gatl-guide-brand img{width:34px;height:34px;object-fit:contain}
+.gatl-guide-overview{display:grid;grid-template-columns:1fr;gap:1rem;align-items:start}
+.gatl-guide-overview:has(.gatl-guide-photo){grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.gatl-guide-summary{display:grid;gap:.48rem}
+.gatl-guide-photo{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:.72rem;display:block}
+.gatl-guide-timing{color:var(--guide-muted);font-size:.9rem;font-weight:650}
+.gatl-guide-objectives,.gatl-guide-flow{
+  margin:.75rem 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:.5rem;
+}
+.gatl-guide-objectives>li,.gatl-guide-flow>li{
+  background:white;border:1px solid var(--guide-rule);border-radius:.58rem;padding:.5rem .65rem;
+  font-size:.91rem;line-height:1.38;overflow-wrap:anywhere;
+}
+.gatl-guide-objectives>li{border-inline-start:3px solid var(--guide-accent)}
+.gatl-guide-flow{counter-reset:guide-step}
+.gatl-guide-flow>li{display:flex;align-items:baseline;gap:.5rem;counter-increment:guide-step}
+.gatl-guide-flow>li::before{
+  content:counter(guide-step);flex:none;display:grid;place-items:center;min-width:1.52rem;height:1.52rem;
+  border-radius:50%;background:var(--guide-accent);color:#fff;font-size:.81rem;font-weight:800;
+}
+.gatl-guide-section{margin-top:1rem}
+.gatl-mission-surface :is(.docs,.documents,.paperGroup,.workDoc){max-width:100%}
+.gatl-mission-surface :is(.docs details,.documents,.table-wrap,.answerGrid){overflow-x:auto}
+.gatl-mission-surface :is(textarea,input[type=text],input[type=number],select):focus-visible{
+  outline:2px solid #087378;outline-offset:2px;
+}
+.gatl-mission-surface textarea{line-height:1.5;resize:vertical;max-width:100%}
+.gatl-mission-surface :is(#ac1,#ac2,#ac3,#ac4){scroll-margin-top:6rem}
+.gatl-resources{max-width:1000px;padding:1.5rem;margin:0 auto;font:1rem/1.55 system-ui,sans-serif;background:#f6fafb;color:#13344a}
+.gatl-resources .gatl-resource-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:1rem}
+.gatl-resources article{background:#fff;border:1px solid #c9dadd;padding:1rem;border-radius:.8rem}
+.gatl-resources article h2{font-size:1.15rem;margin:.5rem 0}
+.gatl-resources a{color:#075e61;font-weight:700}
+.gatl-resources .gatl-guide-brand img{width:45px;height:45px}
+@media(max-width:600px){
+  .gatl-guide-overview:has(.gatl-guide-photo){grid-template-columns:1fr}
+  .gatl-guide-photo{aspect-ratio:3/1}
+}
+@media print{
+  .gatl-mission-guide{padding:.3rem .6rem;border-color:#aaa;background:white;break-inside:avoid}
+  .gatl-guide-photo{display:none}.gatl-guide-overview:has(.gatl-guide-photo){grid-template-columns:1fr}
+  .gatl-guide-flow>li::before{color:#000;background:#fff;border:1px solid #666}
+}
+
+/* ===== RC7.8 · finitions communes à tous les dossiers (bleu ciel, plus simple) ===== */
+body:has(.cpro-bandeau) .gatl-guide-skills{display:none}          /* compétences déjà dans le bandeau CPRO */
+.gatl-guide-objectives>li{border-inline-start-color:#ff8a2b}
+.gatl-guide-schema svg{background:#fff;border:1px solid #d3e4f3;border-radius:.8rem;padding:.6rem}
+.gatlProgress{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;
+  background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border:1px solid #d3e4f3;border-radius:999px;
+  padding:.4rem .6rem;margin:1rem 0;box-shadow:0 6px 18px -12px rgba(22,48,74,.45)}
+.gatlProgress a{border-radius:999px;border:1px solid #d3e4f3;background:#f3f9ff;padding:.28rem .75rem;text-decoration:none;font-weight:700;color:#1a5a96;font-size:.88rem}
+.gatlProgress a.done{background:#e3f6ec;border-color:#9fd8b8;color:#17643f}
+.gatlProgress a.done::after{content:" ✓"}
+.gatlProgressBar{flex:1 1 120px;height:.5rem;border-radius:999px;background:#e6eef6;overflow:hidden;min-width:80px}
+.gatlProgressBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4aa8ff,#1a73c4);transition:width .3s}
+.gatlProgressMeter{font-size:.84rem;font-weight:700;color:#4c6479;white-space:nowrap}
+.qPoints{display:inline-block;margin-inline-start:.4rem;padding:.05rem .5rem;border-radius:999px;background:#fff3e2;color:#9a4b00;font-size:.78rem;font-weight:800;vertical-align:middle}
+.annex{border-radius:1rem!important;box-shadow:0 8px 22px -18px rgba(22,48,74,.5)}
+.annex fieldset{border-radius:.75rem}
+.annex fieldset:focus-within{border-color:#4aa8ff;box-shadow:0 0 0 3px rgba(74,168,255,.18)}
+.workDoc>summary,.docs details>summary{cursor:pointer;font-weight:700}
+.docs details[open]>summary{color:#1a5a96}
+@media print{.gatlProgress,.qPoints{display:none!important}.gatl-guide-schema svg{border:0}}
+.gatl-guide-illu{aspect-ratio:auto!important;background:#dcefff;overflow:hidden}
+.gatl-guide-illu svg{border-radius:.72rem}
+@media print{.gatl-guide-illu{display:none}}

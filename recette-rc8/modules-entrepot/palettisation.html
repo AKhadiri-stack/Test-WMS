@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GATL · Plan de palettisation</title>
+<style>:root{--navy:#102b48;--navy2:#173b60;--orange:#f07628;--orange2:#f4ad37;--blue:#0d628d;--green:#1f8a52;--red:#c0392b;--ink:#14263c;--muted:#53677b;--line:#dbe3eb;--bg:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+button,input,select,textarea{font:inherit}main{max-width:1320px;margin:auto;padding:14px}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;border-radius:16px;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;opacity:.85;font-size:14px}header a.back{margin-left:auto;color:#fff;font-size:13px;opacity:.85}
+.badge{display:inline-block;background:#e3f2e8;color:#175b38;padding:3px 10px;border-radius:30px;font-size:12px;font-weight:650}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.card h2{margin:0 0 8px;font-size:17px}.card h3{margin:12px 0 6px;font-size:15px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:650}.btn.sec{background:#e8edf2;color:#1b3347}.btn.ok{background:var(--green)}.btn.or{background:var(--orange)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.note{background:#fff5e3;border-left:4px solid #e8a43d;padding:9px 11px;border-radius:6px;margin:6px 0}.info{background:#eef5fb;border-left:4px solid var(--blue);padding:9px 11px;border-radius:6px;margin:6px 0;font-size:14px}
+.good{background:#eaf7ef;border-left:4px solid var(--green);padding:9px 11px;border-radius:6px;margin:6px 0}.bad{background:#fdecea;border-left:4px solid var(--red);padding:9px 11px;border-radius:6px;margin:6px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}.kpi{background:#f6f9fc;border:1px solid var(--line);border-radius:10px;padding:7px 9px}.kpi small{display:block;color:var(--muted);font-size:11.5px}.kpi b{font-size:18px}
+.kpi.ok{border-color:#9fd3b4;background:#eaf7ef}.kpi.ko{border-color:#e5a29a;background:#fdecea}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:4px 0 10px;flex-wrap:wrap}.tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:7px 10px;cursor:pointer;color:var(--muted);font-weight:650}.tabs button.on{color:var(--navy);border-color:var(--orange)}
+.pane[hidden]{display:none}
+.score{font-size:28px;font-weight:800;color:var(--navy)}
+.q{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.q.done-ok{border-color:#9fd3b4;background:#f3fbf6}.q.done-ko{border-color:#e5a29a;background:#fef6f5}
+.choice{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+label.f{display:block;font-size:13px;color:var(--muted);margin-top:8px}input[type=range]{width:100%}
+input.num{width:90px;padding:6px 8px;border:1px solid #aebdcb;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}th{background:#f1f5f9;font-size:12px}
+svg{display:block;max-width:100%}
+.panel{max-height:calc(100vh - 120px);overflow:auto}
+.who{display:flex;gap:6px}.who input{width:140px;padding:6px 9px;border-radius:8px;border:0}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.panel{max-height:none}}
+@media print{.actions,.tabs,header a.back{display:none!important}.pane[hidden]{display:block!important}.layout{display:block}.panel{max-height:none}body{background:#fff}}
+.serie{display:flex;gap:8px;align-items:center;background:#ffffff1f;border-radius:10px;padding:5px 9px;font-size:13px}.serie button{background:#fff;color:var(--navy);border:0;border-radius:7px;padding:4px 8px;cursor:pointer;font-size:12.5px;font-weight:650}
+header .right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}header .right a.back{margin-left:0}
+.okc{color:var(--green);font-weight:700}.ko{color:var(--red);font-weight:700}
+
+.cartons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.cartons button{text-align:left;background:#fff;border:2px solid var(--line);border-radius:10px;padding:7px 9px;cursor:pointer}.cartons button.on{border-color:var(--orange)}
+.cartons small{display:block;color:var(--muted)}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:10px}.views figure{margin:0}.views figcaption{font-size:12.5px;color:var(--muted);text-align:center}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}
+</style></head>
+<body><main>
+<header><div><span class="badge">GATL · Conditionnement · Palettisation</span><h1>Plan de palettisation</h1><p>Combien de cartons sur une palette Europe sans dépasser la hauteur ni la masse autorisées ?</p></div><div class="right"><a class="back" href="index.html">← Tous les modules</a></div></header>
+<div class="layout">
+<section class="card">
+  <h2>Ta palette</h2>
+  <div class="views"><figure><svg id="top" viewBox="0 0 300 220" aria-label="Vue de dessus d'une couche"></svg><figcaption>Vue de dessus · 1 couche</figcaption></figure>
+  <figure><svg id="side" viewBox="0 0 300 260" aria-label="Vue de côté de la palette"></svg><figcaption>Vue de côté</figcaption></figure></div>
+  <div class="kpis"><div class="kpi" id="kLayer"><small>Cartons par couche</small><b></b></div><div class="kpi" id="kTot"><small>Cartons au total</small><b></b></div><div class="kpi" id="kH"><small>Hauteur totale</small><b></b></div><div class="kpi" id="kM"><small>Masse totale</small><b></b></div><div class="kpi" id="kFill"><small>Surface utilisée</small><b></b></div></div>
+</section>
+<section class="card panel">
+  <div class="tabs"><button class="on" data-tab="faire">1. Construire</button><button data-tab="cours">2. Règles</button></div>
+  <div class="pane" id="p-faire">
+    <h3>Carton à palettiser</h3><div class="cartons" id="cartons"></div>
+    <div id="consigne" class="note"></div>
+    <div class="row"><b>Sens du carton :</b><button class="btn sec" id="rot">↻ Tourner le carton</button><span id="sens"></span></div>
+    <label class="f" for="layers">Nombre de couches : <b id="vL"></b></label><input type="range" id="layers" min="1" max="12" value="3">
+    <h3>Ta réponse</h3>
+    <div class="row">Cartons par couche <input class="num" id="rC" inputmode="numeric"> × couches <input class="num" id="rL" inputmode="numeric"> = total <input class="num" id="rT" inputmode="numeric"></div>
+    <div class="actions"><button class="btn ok" id="check">✓ Vérifier</button></div>
+    <div id="fb" role="status" aria-live="polite"></div>
+  </div>
+  <div class="pane" id="p-cours" hidden>
+    <ul><li><b>Palette Europe (EPAL)</b> : 1 200 × 800 mm, hauteur 144 mm, environ 25 kg.</li>
+    <li>On ne déborde <b>jamais</b> de la palette (risque de chute, d'écrasement et de refus à la réception).</li>
+    <li>La <b>hauteur totale</b> (palette comprise) et la <b>masse totale</b> sont limitées par le client, le rack ou le transport : ici 1,80 m et 800 kg.</li>
+    <li>Les cartons lourds en bas, les couches bien à plat, puis <b>filmer</b> la palette et poser l'<b>étiquette</b> logistique sur deux faces.</li></ul>
+    <p class="info">Méthode : 1) nombre par couche = (1 200 ÷ longueur, arrondi en dessous) × (800 ÷ largeur, arrondi en dessous) dans les deux sens ; on garde le meilleur. 2) Couches max = (1 800 − 144) ÷ hauteur du carton, arrondi en dessous. 3) Vérifier la masse.</p>
+  </div>
+</section>
+</div></main>
+<script>
+// --- Séries (variantes aléatoires reproductibles) ---
+// Chaque élève reçoit une série (numéro à 4 chiffres) ; ?serie=1234 dans l'adresse impose la même série à toute la classe.
+const GATLSerie = (MOD, SALT) => {
+  const url = new URLSearchParams(location.search).get('serie'), imposee = !!(url && /^\d{1,6}$/.test(url));
+  let n = imposee ? +url : 0;
+  if (!n) { try { n = +localStorage.getItem('gatl-modules:serie:' + MOD) || 0; } catch {} }
+  if (!n) { n = 1000 + Math.floor(Math.random() * 9000); try { localStorage.setItem('gatl-modules:serie:' + MOD, n); } catch {} }
+  let seed = (n * 7919 + SALT) | 0;
+  const r = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const api = { n, imposee, r, int: (a, b) => a + Math.floor(r() * (b - a + 1)), pick: a => a[Math.floor(r() * a.length)],
+    shuffle: a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+    key: k => `gatl-modules:${MOD}:${k}:${n}`,
+    badge(host) { const d = document.createElement('div'); d.className = 'serie';
+      d.innerHTML = `<span title="Numéro de ta série d'exercices">Série <b>${n}</b>${imposee ? ' (imposée)' : ''}</span>` + (imposee ? '' : ' <button type="button">🔀 Nouvelle série</button>');
+      const b = d.querySelector('button'); if (b) b.onclick = () => { if (!confirm('Changer de série ? Tes réponses de la série actuelle restent enregistrées, mais tu recommences avec de nouvelles données.')) return;
+        try { localStorage.setItem('gatl-modules:serie:' + MOD, 1000 + Math.floor(Math.random() * 9000)); } catch {} location.reload(); };
+      host.append(d); } };
+  return api;
+};
+
+(() => {
+'use strict';
+const SR = GATLSerie('palettisation', 7); SR.badge(document.querySelector('header .right'));
+const $ = id => document.getElementById(id), PL = 1200, PW = 800, PH = 144, PM = 25, HMAX = 1800, MMAX = 800;
+const fit = (l, w) => Math.floor(PL / l) * Math.floor(PW / w);
+function optimum(c) { const per = Math.max(fit(c.l, c.w), fit(c.w, c.l)); const byH = Math.floor((HMAX - PH) / c.h), byM = Math.floor((MMAX - PM) / (per * c.m)); const layers = Math.min(byH, byM); return { per, layers, total: per * layers, byH, byM }; }
+const NOMS = SR.shuffle(['conserves', 'bouteilles', 'ramettes de papier', 'petit électroménager', 'produits d’entretien', 'pièces auto', 'jouets', 'livres', 'vaisselle', 'outillage']);
+const CARTONS = (() => { // 4 cartons pour la série : au moins un limité par la masse et un limité par la hauteur
+  for (let essai = 0; essai < 2000; essai++) {
+    const out = [0, 1, 2, 3].map(i => { const l = SR.pick([300, 320, 350, 380, 400, 420, 450, 500, 600]), w = SR.pick([200, 240, 250, 260, 300, 320, 350, 390, 400].filter(x => x < l));
+      return { id: 'k' + (i + 1), name: `Carton ${'ABCD'[i]} · ${NOMS[i]}`, l, w, h: SR.pick([150, 180, 200, 220, 250, 280, 300, 320, 350, 400, 450]), m: SR.int(5, 30) }; });
+    const o = out.map(c => optimum(c)); if (o.some(x => x.byM < x.byH) && o.some(x => x.byH < x.byM) && o.every(x => x.layers >= 2 && x.per >= 2)) return out;
+  } })();
+let ki = 0, rot = false, layers = 3;
+const K = () => CARTONS[ki];
+function cur() { const c = K(), l = rot ? c.w : c.l, w = rot ? c.l : c.w, nx = Math.floor(PL / l), ny = Math.floor(PW / w), per = nx * ny;
+  return { c, l, w, nx, ny, per, total: per * layers, H: PH + layers * c.h, M: PM + per * layers * c.m, fill: per * l * w / (PL * PW) }; }
+function draw() {
+  const s = cur(), sc = 280 / PL, ox = 10, oy = 10 + (200 - PW * sc) / 2;
+  let t = `<rect x="${ox}" y="${oy}" width="${PL * sc}" height="${PW * sc}" fill="#c99a5a" stroke="#7a5326" stroke-width="2"/>`;
+  for (let i = 0; i < s.nx; i++) for (let j = 0; j < s.ny; j++) t += `<rect x="${ox + i * s.l * sc + 1}" y="${oy + j * s.w * sc + 1}" width="${s.l * sc - 2}" height="${s.w * sc - 2}" fill="#e8c48f" stroke="#8a5a1c"/>`;
+  t += `<text x="150" y="${oy + PW * sc + 16}" font-size="11" text-anchor="middle" fill="#53677b">1 200 mm</text><text x="${ox + PL * sc + 4}" y="${oy + PW * sc / 2}" font-size="11" fill="#53677b" transform="rotate(90 ${ox + PL * sc + 4} ${oy + PW * sc / 2})" text-anchor="middle">800 mm</text>`;
+  $('top').innerHTML = t;
+  const k = 230 / 2000, base = 250; let sd = `<line x1="0" y1="${base}" x2="300" y2="${base}" stroke="#7f93a6"/><rect x="20" y="${base - PH * k}" width="${PL * k * 1.7}" height="${PH * k}" fill="#a0703b"/>`;
+  for (let L = 0; L < layers; L++) { const y = base - PH * k - (L + 1) * s.c.h * k; for (let i = 0; i < s.nx; i++) sd += `<rect x="${20 + i * s.l * k * 1.7}" y="${y}" width="${s.l * k * 1.7 - 1}" height="${s.c.h * k - 1}" fill="#e8c48f" stroke="#8a5a1c"/>`; }
+  const yl = base - HMAX * k; sd += `<line x1="0" y1="${yl}" x2="300" y2="${yl}" stroke="#c0392b" stroke-dasharray="6 4" stroke-width="2"/><text x="296" y="${yl - 4}" font-size="11" text-anchor="end" fill="#c0392b">limite 1,80 m</text>`;
+  $('side').innerHTML = sd;
+  const set = (id, v, cls) => { const e = $(id); e.querySelector('b').textContent = v; e.className = 'kpi' + (cls ? ' ' + cls : ''); };
+  set('kLayer', s.per); set('kTot', s.total); set('kH', (s.H / 1000).toFixed(2).replace('.', ',') + ' m', s.H > HMAX ? 'ko' : 'ok'); set('kM', s.M + ' kg', s.M > MMAX ? 'ko' : 'ok'); set('kFill', Math.round(s.fill * 100) + ' %');
+  $('vL').textContent = layers; $('sens').textContent = `${s.l} mm le long des 1 200 mm`;
+}
+function cartons() { $('cartons').replaceChildren(); CARTONS.forEach((c, i) => { let r = null; try { r = JSON.parse(localStorage.getItem(SR.key(c.id)) || 'null'); } catch {}
+  const b = document.createElement('button'); b.className = i === ki ? 'on' : ''; b.innerHTML = `<b>${c.name}${r?.ok ? ' ✓' : ''}</b><small>${c.l} × ${c.w} × ${c.h} mm · ${c.m} kg</small>`; b.onclick = () => { ki = i; rot = false; layers = 3; $('layers').value = 3; ['rC', 'rL', 'rT'].forEach(x => $(x).value = ''); $('fb').replaceChildren(); cartons(); draw(); consigne(); }; $('cartons').append(b); }); }
+function consigne() { const c = K(); $('consigne').innerHTML = `<b>${c.name}</b> : ${c.l} × ${c.w} × ${c.h} mm, ${c.m} kg. Trouve le <b>nombre maximal</b> de cartons sur une palette Europe, avec <b>hauteur ≤ 1,80 m</b> et <b>masse ≤ 800 kg</b> (palette comprise).`; }
+$('rot').onclick = () => { rot = !rot; draw(); };
+$('layers').oninput = e => { layers = +e.target.value; draw(); };
+$('check').onclick = () => {
+  const o = optimum(K()), rc = +$('rC').value, rl = +$('rL').value, rt = +$('rT').value, msg = [];
+  if (!rc || !rl || !rt) { $('fb').innerHTML = '<p class="note">Remplis les trois cases.</p>'; return; }
+  if (rc * rl !== rt) msg.push(`Calcul : ${rc} × ${rl} = ${rc * rl}, pas ${rt}.`);
+  if (rc !== o.per) msg.push(`Cartons par couche : ${rc > o.per ? 'impossible sans déborder' : 'on peut en mettre plus en tournant le carton'} (attendu ${o.per}).`);
+  if (rl !== o.layers) msg.push(`Couches : ${o.layers} au maximum — hauteur : ${o.byH} couches possibles ; masse : ${o.byM} couches possibles. ${o.byM < o.byH ? '<b>C’est la masse qui limite.</b>' : '<b>C’est la hauteur qui limite.</b>'}`);
+  const ok = !msg.length;
+  $('fb').innerHTML = ok ? `<p class="good">✓ Bravo : ${o.per} cartons × ${o.layers} couches = <b>${o.total} cartons</b>. Hauteur ${((PH + o.layers * K().h) / 1000).toFixed(2).replace('.', ',')} m, masse ${PM + o.total * K().m} kg.</p>` : `<p class="bad">${msg.join('<br>')}</p>`;
+  try { localStorage.setItem(SR.key(K().id), JSON.stringify({ ok, date: Date.now() })); const n = CARTONS.filter(c => { try { return JSON.parse(localStorage.getItem(SR.key(c.id)) || '{}').ok; } catch { return false; } }).length; localStorage.setItem('gatl-modules:palettisation', JSON.stringify({ note: n * 5, serie: SR.n, date: Date.now() })); } catch {}
+  cartons();
+};
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('.pane').forEach(p => p.hidden = p.id !== 'p-' + b.dataset.tab); });
+cartons(); consigne(); draw();
+window.__module = { CARTONS, optimum, cur, select(i) { $('cartons').children[i].click(); } };
+})();
+</script></body></html>

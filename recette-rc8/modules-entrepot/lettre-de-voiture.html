@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GATL · Lettre de voiture CMR</title>
+<style>:root{--navy:#102b48;--navy2:#173b60;--orange:#f07628;--orange2:#f4ad37;--blue:#0d628d;--green:#1f8a52;--red:#c0392b;--ink:#14263c;--muted:#53677b;--line:#dbe3eb;--bg:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+button,input,select,textarea{font:inherit}main{max-width:1320px;margin:auto;padding:14px}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;border-radius:16px;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;opacity:.85;font-size:14px}header a.back{margin-left:auto;color:#fff;font-size:13px;opacity:.85}
+.badge{display:inline-block;background:#e3f2e8;color:#175b38;padding:3px 10px;border-radius:30px;font-size:12px;font-weight:650}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.card h2{margin:0 0 8px;font-size:17px}.card h3{margin:12px 0 6px;font-size:15px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:650}.btn.sec{background:#e8edf2;color:#1b3347}.btn.ok{background:var(--green)}.btn.or{background:var(--orange)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.note{background:#fff5e3;border-left:4px solid #e8a43d;padding:9px 11px;border-radius:6px;margin:6px 0}.info{background:#eef5fb;border-left:4px solid var(--blue);padding:9px 11px;border-radius:6px;margin:6px 0;font-size:14px}
+.good{background:#eaf7ef;border-left:4px solid var(--green);padding:9px 11px;border-radius:6px;margin:6px 0}.bad{background:#fdecea;border-left:4px solid var(--red);padding:9px 11px;border-radius:6px;margin:6px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}.kpi{background:#f6f9fc;border:1px solid var(--line);border-radius:10px;padding:7px 9px}.kpi small{display:block;color:var(--muted);font-size:11.5px}.kpi b{font-size:18px}
+.kpi.ok{border-color:#9fd3b4;background:#eaf7ef}.kpi.ko{border-color:#e5a29a;background:#fdecea}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:4px 0 10px;flex-wrap:wrap}.tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:7px 10px;cursor:pointer;color:var(--muted);font-weight:650}.tabs button.on{color:var(--navy);border-color:var(--orange)}
+.pane[hidden]{display:none}
+.score{font-size:28px;font-weight:800;color:var(--navy)}
+.q{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.q.done-ok{border-color:#9fd3b4;background:#f3fbf6}.q.done-ko{border-color:#e5a29a;background:#fef6f5}
+.choice{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+label.f{display:block;font-size:13px;color:var(--muted);margin-top:8px}input[type=range]{width:100%}
+input.num{width:90px;padding:6px 8px;border:1px solid #aebdcb;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}th{background:#f1f5f9;font-size:12px}
+svg{display:block;max-width:100%}
+.panel{max-height:calc(100vh - 120px);overflow:auto}
+.who{display:flex;gap:6px}.who input{width:140px;padding:6px 9px;border-radius:8px;border:0}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.panel{max-height:none}}
+@media print{.actions,.tabs,header a.back{display:none!important}.pane[hidden]{display:block!important}.layout{display:block}.panel{max-height:none}body{background:#fff}}
+.serie{display:flex;gap:8px;align-items:center;background:#ffffff1f;border-radius:10px;padding:5px 9px;font-size:13px}.serie button{background:#fff;color:var(--navy);border:0;border-radius:7px;padding:4px 8px;cursor:pointer;font-size:12.5px;font-weight:650}
+header .right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}header .right a.back{margin-left:0}
+.okc{color:var(--green);font-weight:700}.ko{color:var(--red);font-weight:700}
+
+.layout{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+.ordre{border:2px solid #102b48;border-radius:8px;padding:10px 12px;background:#fff;font-size:13.5px}.ordre h3{margin:0 0 6px;font-size:15px}
+.ordre dl{display:grid;grid-template-columns:150px 1fr;gap:4px 8px;margin:6px 0}.ordre dt{color:var(--muted)}.ordre dd{margin:0}
+.cmr{display:grid;grid-template-columns:1fr 1fr;border:2px solid #c0392b;border-radius:6px;background:#fff}
+.case{border:1px solid #e5b4ae;padding:6px 7px 7px;position:relative;min-height:62px}.case.w2{grid-column:span 2}
+.case .no{position:absolute;left:6px;top:5px;background:#c0392b;color:#fff;border-radius:4px;font:800 11px system-ui;padding:0 5px}
+.case label{display:block;padding-left:30px;font-size:11.5px;color:#7a2a20;font-weight:700;text-transform:uppercase;letter-spacing:.02em;margin-bottom:4px}
+.case select,.case input{width:100%;padding:5px 6px;border:1px solid #aebdcb;border-radius:6px;font-size:13px}
+.case.ok{background:#eaf7ef}.case.ko{background:#fdecea}.case .sol{font-size:12px;color:#8d2219;margin-top:3px}
+.cmrhead{grid-column:span 2;background:#c0392b;color:#fff;font-weight:800;padding:5px 9px;font-size:13px}
+.fixed{font-size:12.5px;color:#53677b;padding-left:30px}
+</style></head>
+<body><main>
+<header><div><span class="badge">GATL · Transport · Documents</span><h1>Remplir une lettre de voiture CMR</h1><p>À partir de l'ordre de transport, complète les cases de la lettre de voiture internationale, puis réponds aux questions.</p></div><div class="right"><a class="back" href="index.html">← Tous les modules</a></div></header>
+<div class="layout">
+<section class="card panel">
+  <div class="ordre" id="ordre"></div>
+  <h3>Questions</h3><div id="qcm"></div>
+  <div class="actions"><button class="btn ok" id="check">✓ Vérifier la CMR</button><button class="btn sec" id="reset">Recommencer</button><button class="btn sec" onclick="print()">🖨 Imprimer</button></div>
+  <div id="fb" role="status" aria-live="polite"></div>
+  <details style="margin-top:10px"><summary><b>Rappel</b></summary>
+    <p style="font-size:13.5px">La <b>lettre de voiture CMR</b> est le document du transport routier <b>international</b> de marchandises (convention CMR de 1956). Elle prouve le contrat de transport. Elle est établie en <b>3 exemplaires originaux</b> au moins : le 1<sup>er</sup> (rouge) pour l'expéditeur, le 2<sup>e</sup> (bleu) accompagne la marchandise et est remis au destinataire, le 3<sup>e</sup> (vert) est conservé par le transporteur. Le modèle ci-contre est <b>simplifié</b>.</p></details>
+</section>
+<section class="card">
+  <div class="cmr" id="cmr"></div>
+</section>
+</div></main>
+<script>
+// --- Séries (variantes aléatoires reproductibles) ---
+// Chaque élève reçoit une série (numéro à 4 chiffres) ; ?serie=1234 dans l'adresse impose la même série à toute la classe.
+const GATLSerie = (MOD, SALT) => {
+  const url = new URLSearchParams(location.search).get('serie'), imposee = !!(url && /^\d{1,6}$/.test(url));
+  let n = imposee ? +url : 0;
+  if (!n) { try { n = +localStorage.getItem('gatl-modules:serie:' + MOD) || 0; } catch {} }
+  if (!n) { n = 1000 + Math.floor(Math.random() * 9000); try { localStorage.setItem('gatl-modules:serie:' + MOD, n); } catch {} }
+  let seed = (n * 7919 + SALT) | 0;
+  const r = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const api = { n, imposee, r, int: (a, b) => a + Math.floor(r() * (b - a + 1)), pick: a => a[Math.floor(r() * a.length)],
+    shuffle: a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+    key: k => `gatl-modules:${MOD}:${k}:${n}`,
+    badge(host) { const d = document.createElement('div'); d.className = 'serie';
+      d.innerHTML = `<span title="Numéro de ta série d'exercices">Série <b>${n}</b>${imposee ? ' (imposée)' : ''}</span>` + (imposee ? '' : ' <button type="button">🔀 Nouvelle série</button>');
+      const b = d.querySelector('button'); if (b) b.onclick = () => { if (!confirm('Changer de série ? Tes réponses de la série actuelle restent enregistrées, mais tu recommences avec de nouvelles données.')) return;
+        try { localStorage.setItem('gatl-modules:serie:' + MOD, 1000 + Math.floor(Math.random() * 9000)); } catch {} location.reload(); };
+      host.append(d); } };
+  return api;
+};
+
+(() => {
+'use strict';
+const $ = id => document.getElementById(id), SR = GATLSerie('cmr', 23); SR.badge(document.querySelector('header .right'));
+const EXP = "Château d'Épluches Log · 4 rue du Port · 95310 Saint-Ouen-l'Aumône · France";
+const DEST = SR.pick([
+  { nom: 'Belgo Distribution SA · Avenue Louise 120 · 1050 Bruxelles · Belgique', liv: 'Entrepôt Belgo · Zoning Nord, Quai 4 · 1800 Vilvoorde · Belgique', pays: 'Belgique' },
+  { nom: 'Iberlog SL · Carrer de Balmes 88 · 08008 Barcelona · Espagne', liv: 'Plataforma Iberlog · Polígono Zona Franca, Nave 12 · 08040 Barcelona · Espagne', pays: 'Espagne' },
+  { nom: 'Rheinwaren GmbH · Domstraße 15 · 50668 Köln · Allemagne', liv: 'Lager Rheinwaren · Industriestraße 40, Tor 3 · 50354 Hürth · Allemagne', pays: 'Allemagne' },
+  { nom: 'Lombarda Forniture SpA · Via Torino 21 · 20123 Milano · Italie', liv: 'Magazzino Lombarda · Via dell’Industria 7, Baia 2 · 20090 Segrate · Italie', pays: 'Italie' } ]);
+const TR = SR.pick(['Transports Leroy · Zone des Bellevues · 95610 Éragny · France', 'Noroît Logistique · 12 av. de l’Europe · 95100 Argenteuil · France', 'Fret Vexin · ZI du Vert Galant · 95310 Saint-Ouen-l’Aumône · France']);
+const NAT = SR.pick([['Équipements de protection individuelle', 'EPI-'], ['Fournitures d’emballage', 'EMB-'], ['Petit outillage', 'OUT-'], ['Articles de papeterie', 'PAP-']]);
+const NPAL = SR.int(4, 12), CART = SR.int(16, 40), KGC = SR.int(8, 22) / 2, H = SR.pick([1.2, 1.4, 1.5, 1.6, 1.8]);
+const DAY = SR.int(14, 19), DATE = `${DAY}/12/2026`, CMD = NAT[1] + SR.int(2400, 2999), FACT = 'F-' + SR.int(10500, 10999);
+const POIDS = Math.round(NPAL * CART * KGC + NPAL * 25), VOL = Math.round(NPAL * 1.2 * 0.8 * H * 100) / 100;
+const FRANCO = SR.r() < 0.5;
+// ---------- cases (valeur attendue + options) ----------
+const ADDR = SR.shuffle([EXP, DEST.nom, DEST.liv, TR, "Château d'Épluches Log · Entrepôt B · 95000 Cergy · France"]);
+const CASES = [
+  { n: 1, t: 'Expéditeur', ok: EXP, o: ADDR }, { n: 2, t: 'Destinataire', ok: DEST.nom, o: ADDR },
+  { n: 3, t: 'Lieu prévu pour la livraison', ok: DEST.liv, o: ADDR },
+  { n: 4, t: 'Lieu et date de prise en charge', ok: `Saint-Ouen-l'Aumône, le ${DATE}`, o: SR.shuffle([`Saint-Ouen-l'Aumône, le ${DATE}`, `Saint-Ouen-l'Aumône, le ${DAY + 2}/12/2026`, `${DEST.liv.split('·').at(-2).trim()}, le ${DATE}`]) },
+  { n: 5, t: 'Documents annexés', ok: `Facture ${FACT} + liste de colisage`, o: SR.shuffle([`Facture ${FACT} + liste de colisage`, 'Aucun', `Bon de commande ${CMD}`]) },
+  { n: 6, t: 'Marques et numéros', ok: `${CMD} / palettes 1 à ${NPAL}`, o: SR.shuffle([`${CMD} / palettes 1 à ${NPAL}`, `${CMD} / cartons 1 à ${NPAL * CART}`, `${FACT}`]) },
+  { n: 7, t: 'Nombre de colis', num: NPAL, unit: '' },
+  { n: 8, t: 'Mode d’emballage', ok: 'Palettes Europe filmées', o: SR.shuffle(['Palettes Europe filmées', 'Vrac', 'Conteneur 20 pieds', 'Fûts']) },
+  { n: 9, t: 'Nature de la marchandise', ok: NAT[0], o: SR.shuffle([NAT[0], 'Matières dangereuses ADR', 'Denrées périssables']) },
+  { n: 11, t: 'Poids brut (kg)', num: POIDS, unit: 'kg', tol: 1 },
+  { n: 12, t: 'Cubage (m³)', num: VOL, unit: 'm³', tol: 0.011 },
+  { n: 14, t: 'Prescriptions d’affranchissement', ok: FRANCO ? 'Franco (port payé par l’expéditeur)' : 'Non franco (port dû par le destinataire)', o: ['Franco (port payé par l’expéditeur)', 'Non franco (port dû par le destinataire)'] },
+  { n: 16, t: 'Transporteur', ok: TR, o: ADDR },
+  { n: 21, t: 'Établi à … le …', ok: `Saint-Ouen-l'Aumône, le ${DATE}`, o: SR.shuffle([`Saint-Ouen-l'Aumône, le ${DATE}`, `${DEST.liv.split('·').at(-2).trim()}, le ${DATE}`, `Saint-Ouen-l'Aumône, le ${DAY - 3}/12/2026`]) }
+];
+const QCM = [
+  { q: 'Combien d’exemplaires originaux de la CMR au minimum, et à qui va l’exemplaire bleu ?', o: SR.shuffle([['3 ; l’exemplaire bleu accompagne la marchandise et va au destinataire', true], ['2 ; l’exemplaire bleu reste chez l’expéditeur', false], ['1 seul, scanné pour tout le monde', false]]) },
+  { q: 'Qui remplit la case 18 « Réserves et observations du transporteur », et quand ?', o: SR.shuffle([['Le transporteur, à la prise en charge, s’il constate un problème (emballage abîmé, nombre de colis…)', true], ['L’expéditeur, avant le départ, pour décrire la marchandise', false], ['Le destinataire, à la livraison', false]]) },
+  { q: 'À la livraison, qui signe la case 24 « Marchandises reçues » ?', o: SR.shuffle([['Le destinataire, en notant ses éventuelles réserves', true], ['Le chauffeur seul', false], ['Personne : la case 23 suffit', false]]) }
+];
+// ---------- ordre de transport ----------
+$('ordre').innerHTML = `<h3>ORDRE DE TRANSPORT n° OT-${SR.int(7000, 7999)}</h3><dl>
+  <dt>Donneur d'ordre</dt><dd>${EXP}</dd><dt>Client (destinataire)</dt><dd>${DEST.nom}</dd>
+  <dt>Adresse de livraison</dt><dd><b>${DEST.liv}</b></dd><dt>Transporteur retenu</dt><dd>${TR}</dd>
+  <dt>Enlèvement</dt><dd>à notre entrepôt, le <b>${DATE}</b> à 8 h 00</dd><dt>Commande client</dt><dd>${CMD}</dd>
+  <dt>Marchandise</dt><dd>${NAT[0]} · <b>${NPAL} palettes Europe filmées</b>, numérotées de 1 à ${NPAL}</dd>
+  <dt>Colisage</dt><dd>${CART} cartons par palette · ${String(KGC).replace('.', ',')} kg par carton · palette vide 25 kg</dd>
+  <dt>Dimensions</dt><dd>1,20 × 0,80 m · hauteur ${String(H).replace('.', ',')} m (palette comprise)</dd>
+  <dt>Documents à joindre</dt><dd>facture ${FACT} et liste de colisage</dd><dt>Frais de transport</dt><dd>payés par ${FRANCO ? '<b>nous (expéditeur)</b>' : 'le <b>destinataire</b>'}</dd></dl>`;
+// ---------- état ----------
+let st = { v: {}, q: {}, done: false };
+try { const s = JSON.parse(localStorage.getItem(SR.key('etat')) || 'null'); if (s) st = s; } catch {}
+const save = () => { try { localStorage.setItem(SR.key('etat'), JSON.stringify(st)); } catch {} };
+const num = v => parseFloat(String(v ?? '').replace(',', '.').replace(/\s/g, ''));
+const good = c => c.num != null ? Math.abs(num(st.v[c.n]) - c.num) <= (c.tol ?? 0.001) : st.v[c.n] === c.ok;
+function cmr() {
+  const cell = c => { const cls = st.done ? (good(c) ? ' ok' : ' ko') : '', w = [1, 2, 3, 16].includes(c.n) ? '' : '';
+    const ctl = c.num != null ? `<input data-c="${c.n}" inputmode="decimal" value="${st.v[c.n] ?? ''}" placeholder="${c.unit || 'nombre'}" aria-label="Case ${c.n} ${c.t}">`
+      : `<select data-c="${c.n}" aria-label="Case ${c.n} ${c.t}"><option value="">— choisir —</option>${c.o.map(o => `<option ${st.v[c.n] === o ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
+    return `<div class="case${cls}${w}"><span class="no">${c.n}</span><label>${c.t}</label>${ctl}${st.done && !good(c) ? `<div class="sol">Attendu : ${c.num != null ? String(c.num).replace('.', ',') + ' ' + c.unit : c.ok}</div>` : ''}</div>`; };
+  const C = n => cell(CASES.find(c => c.n === n));
+  const fixe = (n, t, txt) => `<div class="case"><span class="no">${n}</span><label>${t}</label><div class="fixed">${txt}</div></div>`;
+  $('cmr').innerHTML = `<div class="cmrhead">LETTRE DE VOITURE INTERNATIONALE · CMR · exemplaire n° 1 (expéditeur)</div>
+   ${C(1)}${C(16)}${C(2)}${fixe(17, 'Transporteurs successifs', '—')}${C(3)}${fixe(18, 'Réserves et observations du transporteur', '<i>à remplir par le transporteur</i>')}${C(4)}${C(5)}
+   ${C(6)}${C(7)}${C(8)}${C(9)}${fixe(10, 'N° statistique', '—')}${C(11)}${C(12)}${C(14)}${C(21)}
+   ${fixe(22, 'Signature de l’expéditeur', 'cachet + signature')}${fixe(23, 'Signature du transporteur', '')}${fixe(24, 'Marchandises reçues', 'à la livraison')}`;
+  document.querySelectorAll('[data-c]').forEach(e => { const f = () => { st.v[e.dataset.c] = e.value; save(); }; e.oninput = f; e.onchange = f; });
+}
+function qcm() { $('qcm').innerHTML = QCM.map((q, k) => `<div class="q"><b>${q.q}</b>${q.o.map(([t, ok], i) => { const sel = st.q[k] === i, cls = st.done ? (ok ? 'ok' : sel ? 'or' : 'sec') : sel ? 'or' : 'sec'; return `<button class="btn ${cls}" style="display:block;width:100%;text-align:left;margin:4px 0" data-k="${k}" data-i="${i}" ${st.done ? 'disabled' : ''}>${t}</button>`; }).join('')}</div>`).join('');
+  document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { st.q[b.dataset.k] = +b.dataset.i; save(); qcm(); }); }
+$('check').onclick = () => {
+  const miss = CASES.filter(c => !st.v[c.n]).length + (3 - Object.keys(st.q).length);
+  if (miss > 0 && !confirm(`Il reste ${miss} réponse(s) vide(s). Vérifier quand même ?`)) return;
+  st.done = true; save(); cmr(); qcm();
+  const nc = CASES.filter(good).length, nq = QCM.filter((q, k) => q.o[st.q[k]]?.[1]).length, s1 = nc, s2 = nq * 2, tot = s1 + s2;
+  $('fb').innerHTML = `<p><span class="score">${tot} / 20</span></p><table><tr><td>Cases de la CMR</td><td><b>${nc} / ${CASES.length}</b></td></tr><tr><td>Questions</td><td><b>${s2} / 6</b></td></tr></table>
+    <p class="info">Calculs : poids brut = ${NPAL} × ${CART} × ${String(KGC).replace('.', ',')} + ${NPAL} × 25 = <b>${POIDS} kg</b> ; cubage = ${NPAL} × 1,20 × 0,80 × ${String(H).replace('.', ',')} = <b>${String(VOL).replace('.', ',')} m³</b>. Le <b>lieu de livraison</b> (case 3) n'est pas toujours l'adresse du destinataire (case 2).</p>`;
+  try { localStorage.setItem('gatl-modules:cmr', JSON.stringify({ note: tot, serie: SR.n, date: Date.now() })); } catch {}
+};
+$('reset').onclick = () => { st = { v: {}, q: {}, done: false }; save(); cmr(); qcm(); $('fb').replaceChildren(); };
+cmr(); qcm();
+window.__module = { CASES, QCM, POIDS, VOL };
+})();
+</script></body></html>

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GATL · Préparation de commandes : le parcours</title>
+<style>:root{--navy:#102b48;--navy2:#173b60;--orange:#f07628;--orange2:#f4ad37;--blue:#0d628d;--green:#1f8a52;--red:#c0392b;--ink:#14263c;--muted:#53677b;--line:#dbe3eb;--bg:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+button,input,select,textarea{font:inherit}main{max-width:1320px;margin:auto;padding:14px}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;border-radius:16px;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;opacity:.85;font-size:14px}header a.back{margin-left:auto;color:#fff;font-size:13px;opacity:.85}
+.badge{display:inline-block;background:#e3f2e8;color:#175b38;padding:3px 10px;border-radius:30px;font-size:12px;font-weight:650}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.card h2{margin:0 0 8px;font-size:17px}.card h3{margin:12px 0 6px;font-size:15px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:650}.btn.sec{background:#e8edf2;color:#1b3347}.btn.ok{background:var(--green)}.btn.or{background:var(--orange)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.note{background:#fff5e3;border-left:4px solid #e8a43d;padding:9px 11px;border-radius:6px;margin:6px 0}.info{background:#eef5fb;border-left:4px solid var(--blue);padding:9px 11px;border-radius:6px;margin:6px 0;font-size:14px}
+.good{background:#eaf7ef;border-left:4px solid var(--green);padding:9px 11px;border-radius:6px;margin:6px 0}.bad{background:#fdecea;border-left:4px solid var(--red);padding:9px 11px;border-radius:6px;margin:6px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}.kpi{background:#f6f9fc;border:1px solid var(--line);border-radius:10px;padding:7px 9px}.kpi small{display:block;color:var(--muted);font-size:11.5px}.kpi b{font-size:18px}
+.kpi.ok{border-color:#9fd3b4;background:#eaf7ef}.kpi.ko{border-color:#e5a29a;background:#fdecea}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:4px 0 10px;flex-wrap:wrap}.tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:7px 10px;cursor:pointer;color:var(--muted);font-weight:650}.tabs button.on{color:var(--navy);border-color:var(--orange)}
+.pane[hidden]{display:none}
+.score{font-size:28px;font-weight:800;color:var(--navy)}
+.q{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.q.done-ok{border-color:#9fd3b4;background:#f3fbf6}.q.done-ko{border-color:#e5a29a;background:#fef6f5}
+.choice{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+label.f{display:block;font-size:13px;color:var(--muted);margin-top:8px}input[type=range]{width:100%}
+input.num{width:90px;padding:6px 8px;border:1px solid #aebdcb;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}th{background:#f1f5f9;font-size:12px}
+svg{display:block;max-width:100%}
+.panel{max-height:calc(100vh - 120px);overflow:auto}
+.who{display:flex;gap:6px}.who input{width:140px;padding:6px 9px;border-radius:8px;border:0}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.panel{max-height:none}}
+@media print{.actions,.tabs,header a.back{display:none!important}.pane[hidden]{display:block!important}.layout{display:block}.panel{max-height:none}body{background:#fff}}
+.serie{display:flex;gap:8px;align-items:center;background:#ffffff1f;border-radius:10px;padding:5px 9px;font-size:13px}.serie button{background:#fff;color:var(--navy);border:0;border-radius:7px;padding:4px 8px;cursor:pointer;font-size:12.5px;font-weight:650}
+header .right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}header .right a.back{margin-left:0}
+.okc{color:var(--green);font-weight:700}.ko{color:var(--red);font-weight:700}
+
+.loc{cursor:pointer}.loc rect{fill:#dfe7ee;stroke:#a8b6c3}.loc.pick rect{fill:#fff1de;stroke:#f07628;stroke-width:2}.loc.pick:hover rect,.loc.pick:focus rect{fill:#ffd3a8}.loc.done rect{fill:#1f8a52;stroke:#145c37}
+.path,.pathS,.pathB{pointer-events:none}
+.path{fill:none;stroke:#f07628;stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}.pathS{fill:none;stroke:#8e44ad;stroke-width:2.5;stroke-dasharray:7 5}.pathB{fill:none;stroke:#1f8a52;stroke-width:3;stroke-dasharray:9 6}
+.bon td{font-size:13px}.bon tr.done td{color:#1f8a52;text-decoration:line-through}
+.cmd{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.cmd button.on{background:var(--orange);color:#fff}
+</style></head>
+<body><main>
+<header><div><span class="badge">GATL · Préparation de commandes</span><h1>Le parcours du préparateur</h1><p>Prélève tous les articles du bon de préparation en marchant le moins possible, puis reviens au quai d'expédition.</p></div><div class="right"><a class="back" href="index.html">← Tous les modules</a></div></header>
+<div class="layout">
+<section class="card">
+  <h2>Zone de préparation (vue de dessus)</h2>
+  <svg id="plan" viewBox="0 0 640 430" role="group" aria-label="Plan de la zone de préparation"></svg>
+  <div class="kpis"><div class="kpi" id="kDist"><small>Distance parcourue</small><b>0 m</b></div><div class="kpi" id="kTime"><small>Temps estimé</small><b>0 min</b></div><div class="kpi" id="kDone"><small>Lignes prélevées</small><b>0</b></div></div>
+  <p class="info" style="font-size:12.5px">Hypothèses : on circule dans les allées et par les deux allées transversales (avant et fond) ; 1 m/s à pied ; 20 s par prélèvement.</p>
+</section>
+<section class="card panel">
+  <div class="cmd" id="cmds"></div>
+  <div class="tabs"><button class="on" data-tab="bon">1. Bon de préparation</button><button data-tab="cours">2. Méthodes</button></div>
+  <div class="pane" id="p-bon">
+    <p style="font-size:14px">Clique sur les emplacements <b style="color:#f07628">orange</b> dans l'ordre où tu veux les prélever. Le retour au quai est automatique.</p>
+    <table class="bon"><thead><tr><th>#</th><th>Adresse</th><th>Article</th><th>Qté</th></tr></thead><tbody id="bon"></tbody></table>
+    <div class="actions"><button class="btn sec" id="undo">↶ Annuler le dernier</button><button class="btn sec" id="reset">Recommencer</button><button class="btn ok" id="check">✓ Valider mon parcours</button></div>
+    <div id="fb" role="status" aria-live="polite"></div>
+  </div>
+  <div class="pane" id="p-cours" hidden>
+    <h3>Méthode en S (serpentin)</h3><p>On entre dans chaque allée qui contient au moins un article et on la traverse entièrement, en zigzag. Simple, sans réflexion, mais on marche souvent pour rien au fond des allées.</p>
+    <h3>Méthode du retour (aller-retour)</h3><p>On entre dans l'allée jusqu'au dernier article puis on ressort par le même côté. Efficace quand les articles sont près de l'allée transversale avant.</p>
+    <h3>Le meilleur parcours</h3><p>Il combine les deux selon la position des articles. Le WMS le calcule souvent automatiquement et trie le bon de préparation dans l'ordre du parcours.</p>
+    <p class="note">Un préparateur peut marcher plus de 10 km par jour : réduire les déplacements = gain de productivité et moins de fatigue.</p>
+  </div>
+</section>
+</div></main>
+<script>
+// --- Séries (variantes aléatoires reproductibles) ---
+// Chaque élève reçoit une série (numéro à 4 chiffres) ; ?serie=1234 dans l'adresse impose la même série à toute la classe.
+const GATLSerie = (MOD, SALT) => {
+  const url = new URLSearchParams(location.search).get('serie'), imposee = !!(url && /^\d{1,6}$/.test(url));
+  let n = imposee ? +url : 0;
+  if (!n) { try { n = +localStorage.getItem('gatl-modules:serie:' + MOD) || 0; } catch {} }
+  if (!n) { n = 1000 + Math.floor(Math.random() * 9000); try { localStorage.setItem('gatl-modules:serie:' + MOD, n); } catch {} }
+  let seed = (n * 7919 + SALT) | 0;
+  const r = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const api = { n, imposee, r, int: (a, b) => a + Math.floor(r() * (b - a + 1)), pick: a => a[Math.floor(r() * a.length)],
+    shuffle: a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+    key: k => `gatl-modules:${MOD}:${k}:${n}`,
+    badge(host) { const d = document.createElement('div'); d.className = 'serie';
+      d.innerHTML = `<span title="Numéro de ta série d'exercices">Série <b>${n}</b>${imposee ? ' (imposée)' : ''}</span>` + (imposee ? '' : ' <button type="button">🔀 Nouvelle série</button>');
+      const b = d.querySelector('button'); if (b) b.onclick = () => { if (!confirm('Changer de série ? Tes réponses de la série actuelle restent enregistrées, mais tu recommences avec de nouvelles données.')) return;
+        try { localStorage.setItem('gatl-modules:serie:' + MOD, 1000 + Math.floor(Math.random() * 9000)); } catch {} location.reload(); };
+      host.append(d); } };
+  return api;
+};
+
+(() => {
+'use strict';
+const SR = GATLSerie('picking', 9); SR.badge(document.querySelector('header .right'));
+const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
+const el = (t, a = {}, x) => { const e = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); if (x != null) e.textContent = x; return e; };
+// Géométrie (mètres) : 5 allées verticales, 10 travées de 2,7 m, allées transversales avant (y=0) et fond (y=L)
+const NA = 5, NT = 10, PITCH = 2.7, AW = 6, L = (NT + 1) * PITCH, X0 = 4;
+const ax = a => X0 + (a - 1) * AW, ty = t => (t - 0.5) * PITCH + PITCH / 2;
+const DEPOT = { a: 0, x: 0, y: 0 };
+const pt = p => p.a === 0 ? { x: 0, y: 0 } : { x: ax(p.a), y: ty(p.t) };
+function dist(p, q) { const A = pt(p), B = pt(q);
+  if (p.a === q.a && p.a !== 0) return Math.abs(A.y - B.y);
+  return Math.min(A.y + Math.abs(A.x - B.x) + B.y, (L - A.y) + Math.abs(A.x - B.x) + (L - B.y)); }
+function route(p, q) { const A = pt(p), B = pt(q);
+  if (p.a === q.a && p.a !== 0) return [A, B];
+  const front = A.y + Math.abs(A.x - B.x) + B.y, back = (L - A.y) + Math.abs(A.x - B.x) + (L - B.y), yy = front <= back ? 0 : L;
+  return [A, { x: A.x, y: yy }, { x: B.x, y: yy }, B]; }
+const ARTICLES = ['Carton gants nitrile', 'Rouleau film étirable', 'Ruban adhésif', 'Étiquettes A4', 'Cutter sécurité', 'Feuillard PET', 'Gilet haute visibilité', 'Coin de palette', 'Lecteur code-barres', 'Housse palette', 'Chaussures sécurité', 'Casque antibruit', 'Gants manutention', 'Sangle d’arrimage', 'Roues de transpalette', 'Diable pliant', 'Bac plastique 60 L', 'Palette Europe', 'Lampe frontale', 'Marqueur indélébile'];
+const CMDS = [4, 6, 8].map((n, k) => { const seen = new Set(), arts = SR.shuffle(ARTICLES), lines = [];
+  while (lines.length < n) { const a = SR.int(1, NA), t = SR.int(1, NT); if (seen.has(a * 100 + t)) continue; seen.add(a * 100 + t); lines.push({ i: lines.length, a, t, art: arts[lines.length], q: SR.int(1, 12), adr: `A${a}-${String(t).padStart(2, '0')}` }); }
+  return { id: 'c' + (k + 1), name: `Commande ${k + 1} · ${n} lignes`, lines }; });
+let ci = 0, seq = [];
+try { const s = JSON.parse(localStorage.getItem(SR.key('etat')) || 'null'); if (s) { ci = s.ci; seq = s.seq; } } catch {}
+const C = () => CMDS[ci];
+const total = s => { const pts = [DEPOT, ...s.map(i => C().lines[i]), DEPOT]; let d = 0; for (let k = 1; k < pts.length; k++) d += dist(pts[k - 1], pts[k]); return d; };
+function best() { const n = C().lines.length, idx = [...Array(n).keys()]; let b = null;
+  // programmation dynamique (Held-Karp) : exact et rapide jusqu'à ~12 lignes
+  const P = [DEPOT, ...C().lines], N = n + 1, D = P.map(p => P.map(q => dist(p, q))), full = (1 << n) - 1, dp = new Map(), par = new Map();
+  for (let j = 0; j < n; j++) { dp.set((1 << j) * N + j + 1, D[0][j + 1]); }
+  for (let mask = 1; mask <= full; mask++) for (let j = 0; j < n; j++) { if (!(mask & (1 << j))) continue; const key = mask * N + j + 1, cur = dp.get(key); if (cur == null) continue;
+    for (let k = 0; k < n; k++) { if (mask & (1 << k)) continue; const nm = mask | (1 << k), nk = nm * N + k + 1, v = cur + D[j + 1][k + 1]; if (dp.get(nk) == null || v < dp.get(nk)) { dp.set(nk, v); par.set(nk, j); } } }
+  let bj = 0, bv = Infinity; for (let j = 0; j < n; j++) { const v = dp.get(full * N + j + 1) + D[j + 1][0]; if (v < bv) { bv = v; bj = j; } }
+  const out = []; let mask = full, j = bj; while (j != null) { out.unshift(j); const p = par.get(mask * N + j + 1); mask &= ~(1 << j); j = p; }
+  return { seq: out, d: bv }; }
+function sShape() { const ls = C().lines, aisles = [...new Set(ls.map(l => l.a))].sort((a, b) => a - b), out = [];
+  aisles.forEach((a, k) => { const inA = ls.filter(l => l.a === a).sort((x, y) => k % 2 ? y.t - x.t : x.t - y.t); out.push(...inA.map(l => l.i)); });
+  // distance du serpentin : on traverse chaque allée entièrement (sauf la dernière si nombre pair d'allées : retour)
+  let d = 0, x = 0, y = 0; aisles.forEach((a, k) => { d += Math.abs(ax(a) - x); x = ax(a); d += L; y = k % 2 ? 0 : L; }); d += Math.abs(x) + y;
+  return { seq: out, d }; }
+function draw(showBest) {
+  const g = $('plan'); g.replaceChildren(); const OY = 38, sx = 640 / (X0 + (NA - 1) * AW + 6), sy = (392 - OY) / (L + 2), P = p => `${(p.x + 1.5) * sx},${(L - p.y + 1) * sy + OY}`;
+  g.append(el('rect', { x: 0, y: 0, width: 640, height: 430, fill: '#f6f9fc' }));
+  g.append(el('rect', { x: 0, y: (L + 1) * sy + OY - 6, width: 640, height: 40, fill: '#e3ecf3' }), el('rect', { x: 0, y: OY - 6, width: 640, height: sy + 12, fill: '#e3ecf3' }), el('text', { x: 320, y: (L + 1) * sy + OY + 24, 'text-anchor': 'middle', 'font-size': 12, fill: '#53677b' }, 'Allée transversale avant'));
+  g.append(el('text', { x: 320, y: 13, 'text-anchor': 'middle', 'font-size': 12, fill: '#53677b' }, 'Allée transversale du fond (en haut du plan)'));
+  const q = el('g'); q.append(el('rect', { x: 4, y: (L + 1) * sy + OY - 2, width: 46, height: 28, rx: 5, fill: '#102b48' }), el('text', { x: 27, y: (L + 1) * sy + OY + 16, fill: '#fff', 'font-size': 11, 'font-weight': 800, 'text-anchor': 'middle' }, 'QUAI')); g.append(q);
+  for (let a = 1; a <= NA; a++) { const x = (ax(a) + 1.5) * sx;
+    g.append(el('text', { x, y: 30, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: '#0d628d' }, 'Allée ' + a));
+    for (let t = 1; t <= NT; t++) { const y = (L - ty(t) + 1) * sy + OY, line = C().lines.find(l => l.a === a && l.t === t), done = line && seq.includes(line.i);
+      for (const side of [-1, 1]) g.append(el('rect', { x: x + side * 12 - (side < 0 ? 22 : 0), y: y - 11, width: 22, height: 22, fill: '#cfd9e2', stroke: '#a8b6c3' }));
+      if (line) { const b = el('g', { class: 'loc pick' + (done ? ' done' : ''), tabindex: 0, role: 'button', 'aria-label': `${line.adr} ${line.art}` });
+        b.append(el('rect', { x: x - 34, y: y - 12, width: 68, height: 24, rx: 5 }), el('text', { x, y: y + 4, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 800, fill: done ? '#fff' : '#8a4c00' }, done ? '✓ ' + (seq.indexOf(line.i) + 1) : line.adr));
+        const f = () => add(line.i); b.addEventListener('click', f); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }); g.append(b); }
+      else g.append(el('text', { x, y: y + 4, 'text-anchor': 'middle', 'font-size': 9, fill: '#b3c0cc' }, String(t).padStart(2, '0'))); } }
+  const poly = (s, cls, closed) => { const pts = [DEPOT, ...s.map(i => C().lines[i]), ...(closed ? [DEPOT] : [])]; let path = []; for (let k = 1; k < pts.length; k++) path.push(...route(pts[k - 1], pts[k])); if (path.length) g.append(el('polyline', { class: cls, points: path.map(P).join(' ') })); };
+  if (showBest) { poly(sShape().seq, 'pathS', true); poly(best().seq, 'pathB', true); }
+  poly(seq, 'path', seq.length === C().lines.length);
+  const d = seq.length === C().lines.length ? total(seq) : (() => { const pts = [DEPOT, ...seq.map(i => C().lines[i])]; let s = 0; for (let k = 1; k < pts.length; k++) s += dist(pts[k - 1], pts[k]); return s; })();
+  $('kDist').querySelector('b').textContent = Math.round(d) + ' m'; $('kTime').querySelector('b').textContent = Math.round((d + seq.length * 20) / 60 * 10) / 10 + ' min'; $('kDone').querySelector('b').textContent = seq.length + ' / ' + C().lines.length;
+}
+function table() { $('bon').innerHTML = C().lines.map(l => `<tr class="${seq.includes(l.i) ? 'done' : ''}"><td>${seq.includes(l.i) ? seq.indexOf(l.i) + 1 : ''}</td><td><b>${l.adr}</b></td><td>${l.art}</td><td>${l.q}</td></tr>`).join(''); }
+function cmds() { $('cmds').replaceChildren(); CMDS.forEach((c, i) => { let r = null; try { r = JSON.parse(localStorage.getItem(SR.key(c.id)) || 'null'); } catch {}
+  const b = document.createElement('button'); b.className = 'btn sec' + (i === ci ? ' on' : ''); b.textContent = c.name + (r ? ` · ${r.note}/20` : ''); b.onclick = () => { ci = i; seq = []; persist(); render(); }; $('cmds').append(b); }); }
+function add(i) { if (seq.includes(i)) return; seq.push(i); persist(); render(); }
+function persist() { try { localStorage.setItem(SR.key('etat'), JSON.stringify({ ci, seq })); } catch {} }
+function render(showBest) { draw(showBest); table(); cmds(); $('fb').replaceChildren(); }
+$('undo').onclick = () => { seq.pop(); persist(); render(); };
+$('reset').onclick = () => { seq = []; persist(); render(); };
+$('check').onclick = () => {
+  if (seq.length < C().lines.length) { $('fb').innerHTML = `<p class="note">Il reste ${C().lines.length - seq.length} ligne(s) à prélever.</p>`; return; }
+  const d = total(seq), b = best(), s = sShape(), gap = (d - b.d) / b.d, note = gap <= 0.005 ? 20 : gap <= 0.05 ? 17 : gap <= 0.10 ? 14 : gap <= 0.20 ? 11 : gap <= 0.35 ? 8 : 5;
+  render(true);
+  $('fb').innerHTML = `<p><span class="score">${note} / 20</span></p><table><tr><th>Parcours</th><th>Distance</th></tr><tr><td><b style="color:#f07628">━ Le tien</b></td><td>${Math.round(d)} m</td></tr><tr><td><b style="color:#8e44ad">┅ Méthode en S</b></td><td>${Math.round(s.d)} m</td></tr><tr><td><b style="color:#1f8a52">┅ Meilleur parcours</b></td><td>${Math.round(b.d)} m</td></tr></table>
+  <p class="${gap <= 0.005 ? 'good' : 'info'}">${gap <= 0.005 ? '🏆 Parcours optimal !' : `Écart avec le meilleur parcours : ${(gap * 100).toFixed(0)} %. Ordre conseillé : ${b.seq.map(i => C().lines[i].adr).join(' → ')}.`} ${d < s.d ? 'Tu fais mieux que la méthode en S.' : 'La méthode en S ferait au moins aussi bien : regarde les allées où tu marches pour rien.'}</p>`;
+  try { localStorage.setItem(SR.key(C().id), JSON.stringify({ note, d: Math.round(d), date: Date.now() })); localStorage.setItem('gatl-modules:picking', JSON.stringify({ note, serie: SR.n, date: Date.now() })); } catch {}
+  cmds();
+};
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('.pane').forEach(p => p.hidden = p.id !== 'p-' + b.dataset.tab); });
+render();
+window.__module = { CMDS, best, sShape, total, get seq() { return seq; }, set seq(v) { seq = v; render(); }, select(i) { ci = i; seq = []; render(); } };
+})();
+</script></body></html>

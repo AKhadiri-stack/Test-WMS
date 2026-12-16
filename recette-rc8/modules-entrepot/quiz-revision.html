@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GATL · Quiz de révision</title>
+<style>:root{--navy:#102b48;--navy2:#173b60;--orange:#f07628;--orange2:#f4ad37;--blue:#0d628d;--green:#1f8a52;--red:#c0392b;--ink:#14263c;--muted:#53677b;--line:#dbe3eb;--bg:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+button,input,select,textarea{font:inherit}main{max-width:1320px;margin:auto;padding:14px}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;border-radius:16px;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;opacity:.85;font-size:14px}header a.back{margin-left:auto;color:#fff;font-size:13px;opacity:.85}
+.badge{display:inline-block;background:#e3f2e8;color:#175b38;padding:3px 10px;border-radius:30px;font-size:12px;font-weight:650}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.card h2{margin:0 0 8px;font-size:17px}.card h3{margin:12px 0 6px;font-size:15px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:650}.btn.sec{background:#e8edf2;color:#1b3347}.btn.ok{background:var(--green)}.btn.or{background:var(--orange)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.note{background:#fff5e3;border-left:4px solid #e8a43d;padding:9px 11px;border-radius:6px;margin:6px 0}.info{background:#eef5fb;border-left:4px solid var(--blue);padding:9px 11px;border-radius:6px;margin:6px 0;font-size:14px}
+.good{background:#eaf7ef;border-left:4px solid var(--green);padding:9px 11px;border-radius:6px;margin:6px 0}.bad{background:#fdecea;border-left:4px solid var(--red);padding:9px 11px;border-radius:6px;margin:6px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}.kpi{background:#f6f9fc;border:1px solid var(--line);border-radius:10px;padding:7px 9px}.kpi small{display:block;color:var(--muted);font-size:11.5px}.kpi b{font-size:18px}
+.kpi.ok{border-color:#9fd3b4;background:#eaf7ef}.kpi.ko{border-color:#e5a29a;background:#fdecea}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:4px 0 10px;flex-wrap:wrap}.tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:7px 10px;cursor:pointer;color:var(--muted);font-weight:650}.tabs button.on{color:var(--navy);border-color:var(--orange)}
+.pane[hidden]{display:none}
+.score{font-size:28px;font-weight:800;color:var(--navy)}
+.q{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.q.done-ok{border-color:#9fd3b4;background:#f3fbf6}.q.done-ko{border-color:#e5a29a;background:#fef6f5}
+.choice{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+label.f{display:block;font-size:13px;color:var(--muted);margin-top:8px}input[type=range]{width:100%}
+input.num{width:90px;padding:6px 8px;border:1px solid #aebdcb;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}th{background:#f1f5f9;font-size:12px}
+svg{display:block;max-width:100%}
+.panel{max-height:calc(100vh - 120px);overflow:auto}
+.who{display:flex;gap:6px}.who input{width:140px;padding:6px 9px;border-radius:8px;border:0}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.panel{max-height:none}}
+@media print{.actions,.tabs,header a.back{display:none!important}.pane[hidden]{display:block!important}.layout{display:block}.panel{max-height:none}body{background:#fff}}
+.serie{display:flex;gap:8px;align-items:center;background:#ffffff1f;border-radius:10px;padding:5px 9px;font-size:13px}.serie button{background:#fff;color:var(--navy);border:0;border-radius:7px;padding:4px 8px;cursor:pointer;font-size:12.5px;font-weight:650}
+header .right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}header .right a.back{margin-left:0}
+.okc{color:var(--green);font-weight:700}.ko{color:var(--red);font-weight:700}
+
+main{max-width:860px}
+.qbox{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:12px}
+.qbox h2{font-size:19px;margin:6px 0 12px}
+.ans{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:11px;padding:11px 13px;margin:7px 0;cursor:pointer;font-size:15px}
+.ans:hover:not(:disabled){border-color:var(--orange)}.ans.ok{border-color:#1f8a52;background:#eaf7ef}.ans.ko{border-color:#c0392b;background:#fdecea}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:var(--muted)}
+.prog{height:8px;background:#e8edf2;border-radius:5px;overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;background:var(--orange)}
+.tag{background:#eef5fb;color:var(--blue);border-radius:20px;padding:2px 9px;font-weight:700;font-size:12px}
+</style></head>
+<body><main>
+<header><div><span class="badge">GATL · Révision</span><h1>Quiz de révision</h1><p>15 questions tirées au hasard sur tous les thèmes. Réponds le plus juste possible : le temps est affiché, mais il ne compte pas dans la note.</p></div><div class="right"><a class="back" href="index.html">← Tous les modules</a></div></header>
+<div class="qbox" id="box"></div>
+</main>
+<script>
+// --- Séries (variantes aléatoires reproductibles) ---
+// Chaque élève reçoit une série (numéro à 4 chiffres) ; ?serie=1234 dans l'adresse impose la même série à toute la classe.
+const GATLSerie = (MOD, SALT) => {
+  const url = new URLSearchParams(location.search).get('serie'), imposee = !!(url && /^\d{1,6}$/.test(url));
+  let n = imposee ? +url : 0;
+  if (!n) { try { n = +localStorage.getItem('gatl-modules:serie:' + MOD) || 0; } catch {} }
+  if (!n) { n = 1000 + Math.floor(Math.random() * 9000); try { localStorage.setItem('gatl-modules:serie:' + MOD, n); } catch {} }
+  let seed = (n * 7919 + SALT) | 0;
+  const r = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const api = { n, imposee, r, int: (a, b) => a + Math.floor(r() * (b - a + 1)), pick: a => a[Math.floor(r() * a.length)],
+    shuffle: a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+    key: k => `gatl-modules:${MOD}:${k}:${n}`,
+    badge(host) { const d = document.createElement('div'); d.className = 'serie';
+      d.innerHTML = `<span title="Numéro de ta série d'exercices">Série <b>${n}</b>${imposee ? ' (imposée)' : ''}</span>` + (imposee ? '' : ' <button type="button">🔀 Nouvelle série</button>');
+      const b = d.querySelector('button'); if (b) b.onclick = () => { if (!confirm('Changer de série ? Tes réponses de la série actuelle restent enregistrées, mais tu recommences avec de nouvelles données.')) return;
+        try { localStorage.setItem('gatl-modules:serie:' + MOD, 1000 + Math.floor(Math.random() * 9000)); } catch {} location.reload(); };
+      host.append(d); } };
+  return api;
+};
+
+(() => {
+'use strict';
+const $ = id => document.getElementById(id), SR = GATLSerie('quiz', 53); SR.badge(document.querySelector('header .right'));
+// [thème, question, bonne réponse, mauvaise 1, mauvaise 2, explication]
+const BANK = [
+  ['Sécurité', 'Comment circule un chariot élévateur avec une charge ?', 'Fourches basses (≈ 15 cm), mât incliné vers l’arrière', 'Fourches hautes pour mieux voir devant', 'Mât incliné vers l’avant', 'Charge basse = centre de gravité bas = stabilité.'],
+  ['Sécurité', 'Que fais-tu devant une échelle de rack tordue ?', 'Je signale, la travée est déchargée et condamnée', 'Je continue, elle tient encore', 'Je la redresse moi-même au marteau', 'Un rack endommagé peut s’effondrer.'],
+  ['Sécurité', 'Une issue de secours encombrée, c’est…', 'Interdit : elle doit rester libre en permanence', 'Toléré si c’est pour moins d’une heure', 'Autorisé si les palettes sont filmées', 'L’évacuation doit être possible à tout moment.'],
+  ['Sécurité', 'Quel équipement rend un piéton visible dans un entrepôt ?', 'Le gilet haute visibilité', 'Les gants de manutention', 'Le casque antibruit', 'Le risque n° 1 : collision piéton – engin.'],
+  ['Sécurité', 'Quelle autorisation faut-il pour conduire un chariot élévateur au travail ?', 'Une autorisation de conduite délivrée par l’employeur (après une formation, souvent le CACES)', 'Le permis B suffit', 'Aucune, si on est majeur', 'L’employeur délivre l’autorisation de conduite après avoir vérifié l’aptitude, la formation et la connaissance du site.'],
+  ['Réception', 'Une réserve « sous réserve de déballage » est…', 'Sans valeur : elle n’est pas assez précise', 'La meilleure réserve possible', 'Obligatoire sur chaque livraison', 'Une réserve doit dire quoi, combien, quel dommage.'],
+  ['Réception', 'En combien de temps confirmer les réserves au transporteur ?', '3 jours (hors jours fériés), par lettre recommandée', '1 mois', '24 heures, par téléphone', 'Délai court : il faut agir vite.'],
+  ['Réception', 'Que contrôle-t-on à la réception ?', 'La quantité et l’état de la marchandise, par rapport au bon de livraison', 'Seulement le nom du chauffeur', 'Seulement la date', 'Contrôle quantitatif et qualitatif.'],
+  ['Réception', 'Une palette arrive effondrée, colis éventrés. Que fais-tu ?', 'Je la refuse et je l’indique sur la lettre de voiture', 'Je l’accepte sans rien dire', 'Je la range au fond du stock', 'Marchandise inutilisable = refus motivé.'],
+  ['Stock', 'Dans l’adresse C-07-2, que représente le 2 ?', 'Le niveau (hauteur)', 'L’allée', 'La travée', 'Allée – travée – niveau.'],
+  ['Stock', 'Que signifie FEFO ?', 'Premier périmé, premier sorti', 'Premier entré, premier sorti', 'Dernier entré, premier sorti', 'On sort d’abord la date limite la plus proche.'],
+  ['Stock', 'Stock d’alerte = …', 'consommation par jour × délai de livraison + stock de sécurité', 'stock maximum − stock minimum', 'quantité commandée × prix', 'C’est le niveau qui déclenche la commande.'],
+  ['Stock', 'À quoi sert le stock de sécurité ?', 'À éviter la rupture en cas d’imprévu (retard, hausse des ventes)', 'À remplir les racks vides', 'À diminuer le coût du stock', 'C’est une protection.'],
+  ['Stock', 'Un écart d’inventaire de −10 sur un emplacement et +10 sur un autre, même article : la cause probable ?', 'Une erreur d’emplacement au rangement', 'Un vol', 'Une erreur de prix', 'Le stock est là, mais mal rangé.'],
+  ['Stock', 'Taux de fiabilité du stock = …', 'lignes sans écart ÷ lignes comptées × 100', 'valeur du stock ÷ nombre d’articles', 'entrées − sorties', 'Mesure la justesse du stock informatique.'],
+  ['Stock', 'Qu’est-ce qu’un inventaire tournant ?', 'Compter une partie du stock régulièrement, sans arrêter l’activité', 'Compter tout le stock une fois par an', 'Faire tourner les palettes', 'Il complète l’inventaire annuel.'],
+  ['Conditionnement', 'Dimensions d’une palette Europe (EPAL) ?', '1 200 × 800 mm', '1 200 × 1 000 mm', '1 000 × 1 000 mm', 'Hauteur de la palette : 144 mm.'],
+  ['Conditionnement', 'Que signifie le pictogramme avec deux flèches vers le haut ?', 'Haut : garder le colis dans ce sens', 'Fragile', 'Gerbage limité', 'Norme ISO 780 (manutention).'],
+  ['Conditionnement', 'Que signifie le pictogramme avec un parapluie ?', 'Protéger de l’humidité', 'Fragile', 'Produit toxique', 'Garder au sec.'],
+  ['Conditionnement', 'Le SSCC d’une étiquette palette sert à…', 'Identifier cette palette de façon unique', 'Donner le prix', 'Indiquer le poids', 'Code AI (00), 18 chiffres.'],
+  ['Conditionnement', 'Où poser les étiquettes logistiques d’une palette ?', 'Sur deux côtés adjacents, à mi-hauteur', 'Sur le dessus uniquement', 'Sous la palette', 'Lisibles quel que soit le sens.'],
+  ['Conditionnement', 'Un losange rouge avec une flamme signale…', 'Un produit inflammable', 'Un produit fragile', 'Un produit à garder au froid', 'Pictogramme de danger (CLP).'],
+  ['Préparation', 'La « méthode en S » en préparation de commandes, c’est…', 'Parcourir entièrement chaque allée qui contient un article, en zigzag', 'Préparer seulement les petits articles', 'Préparer en sens inverse du bon', 'Simple mais pas toujours optimale.'],
+  ['Préparation', 'Pourquoi rapprocher des quais les articles les plus demandés ?', 'Pour réduire les déplacements des préparateurs', 'Pour qu’ils soient plus beaux', 'Pour faciliter l’inventaire annuel', 'Gain de productivité.'],
+  ['Préparation', 'Productivité de préparation = …', 'lignes préparées ÷ heures de préparation', 'commandes ÷ camions', 'palettes ÷ jours', 'En lignes par heure.'],
+  ['Conduite', 'Que se passe-t-il si le centre de gravité de la charge s’éloigne du talon des fourches ?', 'La capacité autorisée du chariot diminue', 'La capacité augmente', 'Rien ne change', 'Règle des moments : risque de basculement.'],
+  ['Conduite', 'Où lit-on la capacité d’un chariot selon la hauteur de levée ?', 'Sur la plaque de charge (abaque)', 'Sur le bon de livraison', 'Sur l’étiquette de la palette', 'À lire avant toute manœuvre inhabituelle.'],
+  ['Transport', 'Comment charge-t-on une tournée à plusieurs clients ?', 'Le dernier client livré au fond, le premier près des portes', 'Le premier client livré au fond', 'Au hasard', 'Ordre inverse de la tournée.'],
+  ['Transport', 'Combien de palettes Europe dans une semi-remorque standard (13,60 m) ?', '33', '22', '48', '11 rangées de 3.'],
+  ['Transport', 'La lettre de voiture CMR concerne…', 'Le transport routier international de marchandises', 'Le transport aérien', 'Les colis postaux en France', 'Convention CMR de 1956.'],
+  ['Transport', 'Qui reçoit l’exemplaire bleu de la CMR ?', 'Le destinataire (il accompagne la marchandise)', 'L’expéditeur', 'La douane', 'Rouge : expéditeur ; vert : transporteur.'],
+  ['Transport', 'Qui remplit la case 18 de la CMR (réserves du transporteur) ?', 'Le transporteur, à la prise en charge', 'Le client', 'L’expéditeur, après le départ', 'Il note l’état apparent et le nombre de colis.'],
+  ['Transport', 'Le mode le plus rapide sur longue distance ?', 'L’aérien', 'Le maritime', 'Le fluvial', 'Mais le plus cher et le plus émetteur.'],
+  ['Transport', 'Le seul mode qui fait du porte-à-porte sans changer de mode ?', 'La route', 'Le ferroviaire', 'Le maritime', 'Souplesse de la route.'],
+  ['Transport', 'Transporter un conteneur par camion puis train puis camion, sans ouvrir le conteneur, c’est…', 'Du transport combiné', 'Du transport aérien', 'De la messagerie', 'Même unité de chargement tout au long du trajet.'],
+  ['Réglementation', 'Après combien de temps de conduite faut-il une pause ?', '4 h 30', '6 h', '2 h', 'Pause de 45 min (ou 15 + 30 min).'],
+  ['Réglementation', 'Le chargement du camion pendant 45 min, est-ce une pause ?', 'Non, c’est de l’autre travail', 'Oui, le camion ne roule pas', 'Oui, si c’est au dépôt', 'Une pause, c’est un temps de repos.'],
+  ['Réglementation', 'Conduite journalière maximale ?', '9 h (10 h deux fois par semaine)', '12 h', '8 h', 'Règlement (CE) 561/2006.'],
+  ['Réglementation', 'Repos journalier normal d’un conducteur ?', '11 h (réductible à 9 h trois fois)', '6 h', '8 h', 'Entre deux journées de travail.'],
+  ['International', 'Avec l’Incoterm EXW, qui supporte les risques dès la mise à disposition ?', 'L’acheteur', 'Le vendeur', 'Le transporteur', 'Le vendeur en fait le minimum.'],
+  ['International', 'Avec un Incoterm en C (CPT, CIF…), où passe le risque ?', 'Au départ, alors que le vendeur paie le transport principal', 'À l’arrivée chez l’acheteur', 'Au passage en douane', 'Piège classique des Incoterms en C.'],
+  ['International', 'Quels Incoterms obligent le vendeur à assurer la marchandise ?', 'CIP et CIF', 'EXW et FCA', 'DAP et DPU', 'Les deux Incoterms avec un « I » d’insurance.'],
+  ['International', 'Avec DDP, qui paie les droits de douane à l’import ?', 'Le vendeur', 'L’acheteur', 'Le transporteur', 'Rendu droits acquittés.'],
+  ['Gestion', 'Si le prix du gazole augmente, quel terme du coût de revient augmente ?', 'Le coût kilométrique', 'Le coût journalier', 'Le coût horaire', 'Le carburant dépend des km parcourus.'],
+  ['Gestion', 'Un camion qui revient à vide, c’est…', 'Un coût sans recette : on cherche un fret de retour', 'Une bonne nouvelle : il consomme moins', 'Sans importance', 'Optimiser les retours améliore la rentabilité.'],
+  ['Pilotage', 'Taux de service = …', 'commandes livrées complètes et à l’heure ÷ commandes × 100', 'camions ÷ palettes', 'heures ÷ lignes', 'Mesure la satisfaction du client.'],
+  ['Pilotage', 'Un taux de service de 95 % signifie que sur 100 commandes…', '5 n’ont pas été livrées complètes et à l’heure', '95 ont été livrées en retard', '5 ont été livrées', 'Lecture d’un indicateur.'],
+  ['Pilotage', 'Taux de remplissage d’un camion de 33 places avec 27 palettes ?', 'Environ 82 %', 'Environ 27 %', 'Environ 122 %', '27 ÷ 33 × 100 ≈ 81,8 %.']
+];
+const Q = SR.shuffle(BANK).slice(0, 15).map(([th, q, ok, a, b, ex]) => ({ th, q, ok, ex, o: SR.shuffle([ok, a, b]) }));
+let i = 0, rep = [], t0 = Date.now(), tick;
+function show() {
+  clearInterval(tick);
+  if (i >= Q.length) { const g = rep.filter(Boolean).length, note = Math.round(g / Q.length * 20 * 2) / 2, s = Math.round((Date.now() - t0) / 1000);
+    const parTheme = [...new Set(Q.map(q => q.th))].map(th => { const l = Q.map((q, k) => [q, rep[k]]).filter(([q]) => q.th === th); return `<tr><td>${th}</td><td><b>${l.filter(x => x[1]).length} / ${l.length}</b></td></tr>`; }).join('');
+    $('box').innerHTML = `<h2>Terminé !</h2><p><span class="score">${String(note).replace('.', ',')} / 20</span> · ${g} bonne${g > 1 ? 's' : ''} réponse${g > 1 ? 's' : ''} sur ${Q.length} · ${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s</p><table>${parTheme}</table>
+      <div class="actions"><button class="btn or" onclick="document.querySelector('.serie button')?.click()">🔀 Nouveau quiz (autres questions)</button><a class="btn sec" href="bilan.html" style="text-decoration:none">Voir mon bilan</a></div>`;
+    try { localStorage.setItem('gatl-modules:quiz', JSON.stringify({ note, serie: SR.n, date: Date.now() })); } catch {} return; }
+  const q = Q[i];
+  $('box').innerHTML = `<div class="top"><span>Question ${i + 1} / ${Q.length} · <span class="tag">${q.th}</span></span><span id="clock">⏱ 0:00</span></div><div class="prog"><i style="width:${i / Q.length * 100}%"></i></div><h2>${q.q}</h2>${q.o.map((o, k) => `<button class="ans" data-k="${k}">${o}</button>`).join('')}<div id="ex"></div>`;
+  tick = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); const c = $('clock'); if (c) c.textContent = `⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 500);
+  document.querySelectorAll('.ans').forEach(b => b.onclick = () => { const good = q.o[+b.dataset.k] === q.ok; rep[i] = good;
+    document.querySelectorAll('.ans').forEach(x => { x.disabled = true; if (q.o[+x.dataset.k] === q.ok) x.classList.add('ok'); else if (x === b) x.classList.add('ko'); });
+    $('ex').innerHTML = `<p class="${good ? 'good' : 'bad'}">${good ? '✓ Exact.' : '✗ Non.'} ${q.ex}</p><div class="actions"><button class="btn" id="next">${i + 1 < Q.length ? 'Question suivante →' : 'Voir mon résultat'}</button></div>`;
+    $('next').onclick = () => { i++; show(); }; $('next').focus(); });
+}
+show();
+window.__module = { Q, BANK_SIZE: BANK.length };
+})();
+</script></body></html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GATL · Mon bilan des modules</title>
+<style>:root{--navy:#102b48;--navy2:#173b60;--orange:#f07628;--orange2:#f4ad37;--blue:#0d628d;--green:#1f8a52;--red:#c0392b;--ink:#14263c;--muted:#53677b;--line:#dbe3eb;--bg:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+button,input,select,textarea{font:inherit}main{max-width:1320px;margin:auto;padding:14px}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;border-radius:16px;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;opacity:.85;font-size:14px}header a.back{margin-left:auto;color:#fff;font-size:13px;opacity:.85}
+.badge{display:inline-block;background:#e3f2e8;color:#175b38;padding:3px 10px;border-radius:30px;font-size:12px;font-weight:650}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.card h2{margin:0 0 8px;font-size:17px}.card h3{margin:12px 0 6px;font-size:15px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:650}.btn.sec{background:#e8edf2;color:#1b3347}.btn.ok{background:var(--green)}.btn.or{background:var(--orange)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.note{background:#fff5e3;border-left:4px solid #e8a43d;padding:9px 11px;border-radius:6px;margin:6px 0}.info{background:#eef5fb;border-left:4px solid var(--blue);padding:9px 11px;border-radius:6px;margin:6px 0;font-size:14px}
+.good{background:#eaf7ef;border-left:4px solid var(--green);padding:9px 11px;border-radius:6px;margin:6px 0}.bad{background:#fdecea;border-left:4px solid var(--red);padding:9px 11px;border-radius:6px;margin:6px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}.kpi{background:#f6f9fc;border:1px solid var(--line);border-radius:10px;padding:7px 9px}.kpi small{display:block;color:var(--muted);font-size:11.5px}.kpi b{font-size:18px}
+.kpi.ok{border-color:#9fd3b4;background:#eaf7ef}.kpi.ko{border-color:#e5a29a;background:#fdecea}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:4px 0 10px;flex-wrap:wrap}.tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:7px 10px;cursor:pointer;color:var(--muted);font-weight:650}.tabs button.on{color:var(--navy);border-color:var(--orange)}
+.pane[hidden]{display:none}
+.score{font-size:28px;font-weight:800;color:var(--navy)}
+.q{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.q.done-ok{border-color:#9fd3b4;background:#f3fbf6}.q.done-ko{border-color:#e5a29a;background:#fef6f5}
+.choice{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+label.f{display:block;font-size:13px;color:var(--muted);margin-top:8px}input[type=range]{width:100%}
+input.num{width:90px;padding:6px 8px;border:1px solid #aebdcb;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}th{background:#f1f5f9;font-size:12px}
+svg{display:block;max-width:100%}
+.panel{max-height:calc(100vh - 120px);overflow:auto}
+.who{display:flex;gap:6px}.who input{width:140px;padding:6px 9px;border-radius:8px;border:0}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.panel{max-height:none}}
+@media print{.actions,.tabs,header a.back{display:none!important}.pane[hidden]{display:block!important}.layout{display:block}.panel{max-height:none}body{background:#fff}}
+.serie{display:flex;gap:8px;align-items:center;background:#ffffff1f;border-radius:10px;padding:5px 9px;font-size:13px}.serie button{background:#fff;color:var(--navy);border:0;border-radius:7px;padding:4px 8px;cursor:pointer;font-size:12.5px;font-weight:650}
+header .right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}header .right a.back{margin-left:0}
+.okc{color:var(--green);font-weight:700}.ko{color:var(--red);font-weight:700}
+
+.layout{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.id{display:flex;gap:8px;flex-wrap:wrap}.id input{padding:8px 10px;border:1px solid #aebdcb;border-radius:8px;min-width:160px}
+.bar{height:12px;border-radius:6px;background:#e8edf2;overflow:hidden;min-width:80px}.bar i{display:block;height:100%}
+td.n{font-weight:800;text-align:right;white-space:nowrap}
+.big{font-size:40px;font-weight:800;color:var(--navy)}
+@media print{.id input{border:0;font-weight:700}}
+</style></head>
+<body><main>
+<header><div><span class="badge">GATL · Château d'Épluches Log</span><h1>Mon bilan des modules</h1><p>Toutes tes notes sur cet ordinateur. Imprime-le, ou copie-le pour l'envoyer à ton professeur.</p></div><div class="right"><a class="back" href="index.html">← Tous les modules</a></div></header>
+<div class="layout">
+<section class="card">
+  <div class="id"><input id="nom" placeholder="Prénom NOM" aria-label="Prénom et nom"><input id="classe" placeholder="Classe" aria-label="Classe" style="min-width:90px"></div>
+  <table style="margin-top:10px"><thead><tr><th>Module</th><th>Thème</th><th>Série</th><th>Date</th><th></th><th style="text-align:right">Note</th></tr></thead><tbody id="rows"></tbody></table>
+</section>
+<section class="card">
+  <h2>Synthèse</h2><div id="synth"></div>
+  <div class="actions"><button class="btn" onclick="print()">🖨 Imprimer / PDF</button><button class="btn sec" id="copy">Copier le bilan</button></div><div id="msg"></div>
+  <p class="info" style="font-size:12.5px">Les notes sont <b>indicatives</b> : elles sont enregistrées dans ce navigateur, sur cet ordinateur. Si tu changes d'ordinateur, tes résultats n'y sont pas.</p>
+</section>
+</div></main>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const MODS = [['plateau-visite', 'Plateau 3D · visite guidée', 'Plateau 3D'], ['plateau', 'Plateau 3D · préparation de commande', 'Plateau 3D'], ['risques', 'Chasse aux risques', 'Sécurité'], ['reception', 'Réception de marchandises', 'Réception'], ['adressage', 'Adressage des emplacements', 'Stock'], ['stocks', 'Gestion des stocks', 'Stock'], ['inventaire', 'Inventaire et écarts', 'Stock'],
+  ['palettisation', 'Plan de palettisation', 'Conditionnement'], ['emballage', 'Emballage et étiquetage', 'Conditionnement'], ['picking', 'Le parcours du préparateur', 'Préparation'], ['plaque', 'Plaque de charge du chariot', 'Conduite'],
+  ['chargement', 'Chargement de la semi-remorque', 'Transport'], ['cmr', 'Lettre de voiture CMR', 'Transport'], ['incoterms', 'Incoterms 2020', 'International'], ['modes', 'Choisir le mode de transport', 'Transport'], ['tournee', 'Plan de tournée chauffeur', 'Transport'],
+  ['conduite', 'Temps de conduite et de repos', 'Réglementation'], ['cout', 'Coût de revient d’un transport', 'Gestion'], ['indicateurs', 'Indicateurs logistiques', 'Pilotage'], ['quiz', 'Quiz de révision', 'Révision']];
+const get = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
+const res = k => { if (k !== 'tournee') return get('gatl-modules:' + k);
+  const r = ['m1', 'm2', 'm3', 'm4'].map(m => get('gatl-tournee:res:' + m)).filter(Boolean); if (!r.length) return null;
+  return { note: Math.round(r.reduce((s, x) => s + x.auto, 0) / r.length / 16 * 20 * 2) / 2, serie: r.length + '/4 missions', date: Math.max(...r.map(x => Date.parse(x.date) || 0)) }; };
+const who = get('gatl-tournee:who') || {}; $('nom').value = localStorage.getItem('gatl-bilan:nom') || who.eleve || ''; $('classe').value = localStorage.getItem('gatl-bilan:classe') || who.classe || '';
+['nom', 'classe'].forEach(id => $(id).oninput = e => { try { localStorage.setItem('gatl-bilan:' + id, e.target.value); } catch {} });
+const R = MODS.map(([k, t, th]) => ({ k, t, th, r: res(k) })), faits = R.filter(x => x.r && typeof x.r.note === 'number');
+const col = n => n >= 14 ? '#1f8a52' : n >= 10 ? '#f4ad37' : '#c0392b', f = n => String(n).replace('.', ',');
+$('rows').innerHTML = R.map(x => `<tr><td>${x.t}</td><td>${x.th}</td><td>${x.r?.serie ?? ''}</td><td>${x.r?.date ? new Date(x.r.date).toLocaleDateString('fr-FR') : ''}</td><td>${x.r ? `<div class="bar"><i style="width:${x.r.note * 5}%;background:${col(x.r.note)}"></i></div>` : ''}</td><td class="n">${x.r ? f(x.r.note) + ' / 20' : '<span style="color:#8aa;font-weight:400">à faire</span>'}</td></tr>`).join('');
+const moy = faits.length ? Math.round(faits.reduce((s, x) => s + x.r.note, 0) / faits.length * 10) / 10 : null;
+const themes = [...new Set(MODS.map(m => m[2]))].map(th => { const l = faits.filter(x => x.th === th); return l.length ? [th, l.reduce((s, x) => s + x.r.note, 0) / l.length] : null; }).filter(Boolean).sort((a, b) => a[1] - b[1]);
+$('synth').innerHTML = faits.length ? `<p><span class="big">${f(moy)}</span> / 20 de moyenne · <b>${faits.length}</b> module${faits.length > 1 ? 's' : ''} sur ${MODS.length}</p>
+  <svg viewBox="0 0 320 ${themes.length * 26 + 10}" style="width:100%" aria-label="Moyenne par thème">${themes.map(([th, n], i) => `<text x="0" y="${i * 26 + 18}" font-size="12">${th}</text><rect x="120" y="${i * 26 + 6}" width="${n * 9}" height="16" rx="4" fill="${col(n)}"/><text x="${124 + n * 9}" y="${i * 26 + 18}" font-size="12" font-weight="700">${f(Math.round(n * 10) / 10)}</text>`).join('')}</svg>
+  ${themes[0] && themes[0][1] < 12 ? `<p class="note">À retravailler en priorité : <b>${themes[0][0]}</b>.</p>` : '<p class="good">Bon travail : aucun thème sous 12/20.</p>'}` : '<p class="note">Aucun module terminé sur cet ordinateur pour l’instant.</p>';
+$('copy').onclick = async () => { const t = [`Bilan GATL · ${$('nom').value || 'Élève'} (${$('classe').value || 'classe ?'}) · ${new Date().toLocaleDateString('fr-FR')}`, ...R.map(x => `- ${x.t} : ${x.r ? f(x.r.note) + '/20' + (x.r.serie ? ' (série ' + x.r.serie + ')' : '') : 'à faire'}`), moy != null ? `Moyenne : ${f(moy)}/20 sur ${faits.length} modules` : ''].join('\n');
+  try { await navigator.clipboard.writeText(t); $('msg').innerHTML = '<p class="good">Bilan copié.</p>'; } catch { $('msg').innerHTML = '<p class="note">Copie impossible ici : utilise Imprimer.</p>'; } };
+window.__module = { R, moy };
+})();
+</script></body></html>

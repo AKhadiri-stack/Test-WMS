@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GATL · Logos, schémas et illustrations</title>
+<style>:root{--navy:#102b48;--navy2:#173b60;--orange:#f07628;--orange2:#f4ad37;--blue:#0d628d;--green:#1f8a52;--red:#c0392b;--ink:#14263c;--muted:#53677b;--line:#dbe3eb;--bg:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+button,input,select,textarea{font:inherit}main{max-width:1320px;margin:auto;padding:14px}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;border-radius:16px;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;opacity:.85;font-size:14px}header a.back{margin-left:auto;color:#fff;font-size:13px;opacity:.85}
+.badge{display:inline-block;background:#e3f2e8;color:#175b38;padding:3px 10px;border-radius:30px;font-size:12px;font-weight:650}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.card h2{margin:0 0 8px;font-size:17px}.card h3{margin:12px 0 6px;font-size:15px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:650}.btn.sec{background:#e8edf2;color:#1b3347}.btn.ok{background:var(--green)}.btn.or{background:var(--orange)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.note{background:#fff5e3;border-left:4px solid #e8a43d;padding:9px 11px;border-radius:6px;margin:6px 0}.info{background:#eef5fb;border-left:4px solid var(--blue);padding:9px 11px;border-radius:6px;margin:6px 0;font-size:14px}
+.good{background:#eaf7ef;border-left:4px solid var(--green);padding:9px 11px;border-radius:6px;margin:6px 0}.bad{background:#fdecea;border-left:4px solid var(--red);padding:9px 11px;border-radius:6px;margin:6px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}.kpi{background:#f6f9fc;border:1px solid var(--line);border-radius:10px;padding:7px 9px}.kpi small{display:block;color:var(--muted);font-size:11.5px}.kpi b{font-size:18px}
+.kpi.ok{border-color:#9fd3b4;background:#eaf7ef}.kpi.ko{border-color:#e5a29a;background:#fdecea}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:4px 0 10px;flex-wrap:wrap}.tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:7px 10px;cursor:pointer;color:var(--muted);font-weight:650}.tabs button.on{color:var(--navy);border-color:var(--orange)}
+.pane[hidden]{display:none}
+.score{font-size:28px;font-weight:800;color:var(--navy)}
+.q{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.q.done-ok{border-color:#9fd3b4;background:#f3fbf6}.q.done-ko{border-color:#e5a29a;background:#fef6f5}
+.choice{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+label.f{display:block;font-size:13px;color:var(--muted);margin-top:8px}input[type=range]{width:100%}
+input.num{width:90px;padding:6px 8px;border:1px solid #aebdcb;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}th{background:#f1f5f9;font-size:12px}
+svg{display:block;max-width:100%}
+.panel{max-height:calc(100vh - 120px);overflow:auto}
+.who{display:flex;gap:6px}.who input{width:140px;padding:6px 9px;border-radius:8px;border:0}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.panel{max-height:none}}
+@media print{.actions,.tabs,header a.back{display:none!important}.pane[hidden]{display:block!important}.layout{display:block}.panel{max-height:none}body{background:#fff}}
+.serie{display:flex;gap:8px;align-items:center;background:#ffffff1f;border-radius:10px;padding:5px 9px;font-size:13px}.serie button{background:#fff;color:var(--navy);border:0;border-radius:7px;padding:4px 8px;cursor:pointer;font-size:12.5px;font-weight:650}
+header .right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}header .right a.back{margin-left:0}
+.okc{color:var(--green);font-weight:700}.ko{color:var(--red);font-weight:700}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:12px;margin-top:12px}
+.it{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.it .pic{background:#f8fafc;padding:10px;display:grid;place-items:center;border-bottom:1px solid var(--line)}.it .pic svg{width:100%;height:auto;max-height:300px}
+.it .body{padding:10px 12px;flex:1}.it h2{margin:0 0 3px;font-size:15px}.it p{margin:0;font-size:13px;color:var(--muted)}
+.it .dl{display:flex;gap:6px;padding:0 12px 12px}.it .dl button{font-size:13px;padding:6px 10px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.filters button.on{background:var(--orange);color:#fff}
+</style></head>
+<body><main>
+<header><div><span class="badge">GATL · Ressources pour la classe</span><h1>Logos, schémas et illustrations</h1><p>Dessins originaux, libres d'utilisation pour tes cours, fiches et diaporamas. Clique pour télécharger en SVG (net à toutes les tailles) ou en PNG.</p></div><div class="right"><a class="back" href="index.html">← Tous les modules</a></div></header>
+<div class="filters" id="filters"></div>
+<div class="grid" id="grid"></div>
+</main>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const C = { navy: '#102b48', blue: '#0d628d', orange: '#f07628', gold: '#f4ad37', green: '#1f8a52', grey: '#53677b', light: '#e8edf2', wood: '#c99a5a', card: '#e8c48f' };
+const F = 'font-family="system-ui,Segoe UI,Roboto,Arial,sans-serif"';
+// tour de château stylisée + palette : logo original
+const tour = (x, y, s, c1, c2) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M10 92V30h12V18h10v12h12V18h10v12h12V18h10v12h12v62z" fill="${c1}"/><path d="M40 92V66a10 10 0 0 1 20 0v26z" fill="${c2}"/><rect x="18" y="44" width="10" height="12" rx="2" fill="${c2}"/><rect x="72" y="44" width="10" height="12" rx="2" fill="${c2}"/><rect x="0" y="92" width="100" height="8" fill="${c2 === '#fff' ? c1 : C.orange}"/><rect x="6" y="100" width="12" height="7" fill="${c1}"/><rect x="44" y="100" width="12" height="7" fill="${c1}"/><rect x="82" y="100" width="12" height="7" fill="${c1}"/></g>`;
+const ITEMS = [
+  ['Logos', 'logo-horizontal', 'Logo Château d’Épluches Log (horizontal)', 'Pour les en-têtes de documents, bons de livraison et diaporamas.', 600, 150,
+   `<rect width="600" height="150" fill="#fff"/>${tour(24, 16, 1.1, C.navy, '#fff')}<text x="160" y="72" ${F} font-size="38" font-weight="800" fill="${C.navy}">Château d’Épluches</text><text x="162" y="112" ${F} font-size="30" font-weight="800" fill="${C.orange}" letter-spacing="6">LOG</text><rect x="246" y="92" width="330" height="5" rx="2" fill="${C.orange}"/><text x="246" y="124" ${F} font-size="13" fill="${C.grey}">Plateforme logistique pédagogique</text>`],
+  ['Logos', 'logo-badge', 'Logo rond (badge)', 'Pour une affiche, une page de garde, un tampon ou une icône.', 300, 300,
+   `<circle cx="150" cy="150" r="146" fill="${C.navy}"/><circle cx="150" cy="150" r="128" fill="none" stroke="${C.orange}" stroke-width="5"/>${tour(95, 62, 1.1, '#fff', C.navy)}<path id="arcT" d="M50 150a100 100 0 0 1 200 0" fill="none"/><text ${F} font-size="19" font-weight="800" fill="#fff" letter-spacing="2"><textPath href="#arcT" startOffset="50%" text-anchor="middle">CHÂTEAU D’ÉPLUCHES</textPath></text><text x="150" y="232" ${F} font-size="26" font-weight="800" fill="${C.orange}" text-anchor="middle" letter-spacing="6">LOG</text>`],
+  ['Logos', 'logo-mono', 'Logo monochrome', 'Pour l’impression noir et blanc ou les tampons.', 470, 130,
+   `<rect width="470" height="130" fill="#fff"/>${tour(18, 12, 0.95, '#111', '#fff')}<text x="138" y="64" ${F} font-size="30" font-weight="800" fill="#111">Château d’Épluches</text><text x="140" y="100" ${F} font-size="24" font-weight="800" fill="#111" letter-spacing="5">LOG</text>`],
+  ['Schémas', 'flux-entrepot', 'Les flux d’un entrepôt', 'Les 6 grandes étapes, de la réception à l’expédition.', 760, 210,
+   `<rect width="760" height="210" fill="#fff"/><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="${C.orange}"/></marker></defs>` +
+   [['Réception', 'déchargement', C.blue], ['Contrôle', 'quantité, qualité', C.blue], ['Stockage', 'rangement, adresse', C.navy], ['Préparation', 'prélèvement', C.green], ['Emballage', 'colisage, étiquette', C.green], ['Expédition', 'chargement', C.orange]].map(([t, s, c], i) => `<rect x="${14 + i * 124}" y="60" width="106" height="80" rx="12" fill="${c}"/><text x="${67 + i * 124}" y="96" ${F} font-size="15" font-weight="800" fill="#fff" text-anchor="middle">${t}</text><text x="${67 + i * 124}" y="118" ${F} font-size="11.5" fill="#fff" text-anchor="middle">${s}</text>${i < 5 ? `<line x1="${122 + i * 124}" y1="100" x2="${136 + i * 124}" y2="100" stroke="${C.orange}" stroke-width="4" marker-end="url(#ar)"/>` : ''}<text x="${67 + i * 124}" y="40" ${F} font-size="22" font-weight="800" fill="${c}" text-anchor="middle">${i + 1}</text>`).join('') +
+   `<text x="380" y="180" ${F} font-size="13" fill="${C.grey}" text-anchor="middle">Le WMS (logiciel de gestion d’entrepôt) suit chaque étape : chaque mouvement est enregistré.</text>`],
+  ['Schémas', 'plan-entrepot', 'Plan type d’un entrepôt', 'Les zones à connaître et le sens de circulation de la marchandise.', 760, 420,
+   `<rect width="760" height="420" fill="#fff"/><rect x="20" y="20" width="720" height="380" fill="#f6f9fc" stroke="${C.navy}" stroke-width="4"/>` +
+   [0, 1, 2, 3].map(i => `<rect x="${34 + i * 60}" y="6" width="44" height="18" fill="${C.blue}"/>`).join('') + [0, 1, 2, 3].map(i => `<rect x="${496 + i * 60}" y="6" width="44" height="18" fill="${C.orange}"/>`).join('') +
+   `<text x="140" y="50" ${F} font-size="13" font-weight="800" fill="${C.blue}" text-anchor="middle">QUAIS DE RÉCEPTION</text><text x="610" y="50" ${F} font-size="13" font-weight="800" fill="${C.orange}" text-anchor="middle">QUAIS D’EXPÉDITION</text>
+   <rect x="36" y="64" width="200" height="70" rx="6" fill="#dbeaf5"/><text x="136" y="104" ${F} font-size="13" text-anchor="middle">Zone de contrôle réception</text>
+   <rect x="524" y="64" width="200" height="70" rx="6" fill="#fde3cf"/><text x="624" y="96" ${F} font-size="13" text-anchor="middle">Zone de consolidation</text><text x="624" y="114" ${F} font-size="13" text-anchor="middle">avant chargement</text>` +
+   [0, 1, 2, 3, 4, 5].map(i => `<rect x="${60 + i * 66}" y="160" width="26" height="170" fill="${C.navy}"/><rect x="${60 + i * 66}" y="160" width="26" height="170" fill="url(#hh)" opacity=".25"/>`).join('') +
+   `<text x="230" y="352" ${F} font-size="13" font-weight="800" text-anchor="middle" fill="${C.navy}">STOCKAGE (racks à palettes)</text>
+   <rect x="470" y="160" width="250" height="80" rx="6" fill="#dff2e6"/><text x="595" y="196" ${F} font-size="13" text-anchor="middle">Préparation de commandes</text><text x="595" y="214" ${F} font-size="12" text-anchor="middle" fill="${C.grey}">(picking)</text>
+   <rect x="470" y="250" width="160" height="60" rx="6" fill="#dff2e6"/><text x="550" y="285" ${F} font-size="13" text-anchor="middle">Emballage</text>
+   <rect x="640" y="250" width="80" height="60" rx="6" fill="#fdecea"/><text x="680" y="278" ${F} font-size="12" text-anchor="middle">Zone</text><text x="680" y="294" ${F} font-size="12" text-anchor="middle">litiges</text>
+   <rect x="470" y="322" width="120" height="64" rx="6" fill="#eef1f6"/><text x="530" y="350" ${F} font-size="12" text-anchor="middle">Charge des</text><text x="530" y="366" ${F} font-size="12" text-anchor="middle">batteries</text>
+   <rect x="600" y="322" width="120" height="64" rx="6" fill="#eef1f6"/><text x="660" y="358" ${F} font-size="12" text-anchor="middle">Bureaux</text>
+   <defs><pattern id="hh" width="6" height="12" patternUnits="userSpaceOnUse"><rect width="6" height="2" fill="#fff"/></pattern><marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="${C.orange}"/></marker></defs>
+   <path d="M136 136 V150 H440 V200 H466" fill="none" stroke="${C.orange}" stroke-width="4" stroke-dasharray="10 6" marker-end="url(#ar2)"/><path d="M595 160 V140" fill="none" stroke="${C.orange}" stroke-width="4" stroke-dasharray="10 6" marker-end="url(#ar2)"/>
+   <text x="300" y="145" ${F} font-size="12" fill="${C.orange}" font-weight="700">sens du flux →</text>`],
+  ['Schémas', 'chaine-logistique', 'La chaîne logistique (supply chain)', 'Flux physiques de l’amont vers l’aval, flux d’informations en sens inverse.', 780, 230,
+   `<rect width="780" height="230" fill="#fff"/><defs><marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="${C.orange}"/></marker><marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="${C.blue}"/></marker></defs>` +
+   [['Fournisseur', '🏭'], ['Usine', '⚙️'], ['Entrepôt', '📦'], ['Plateforme', '🔀'], ['Magasin', '🏬'], ['Client', '🙂']].map(([t], i) => `<circle cx="${70 + i * 128}" cy="100" r="44" fill="${i === 2 ? C.orange : C.navy}"/><text x="${70 + i * 128}" y="106" ${F} font-size="13" font-weight="800" fill="#fff" text-anchor="middle">${t}</text>${i < 5 ? `<line x1="${116 + i * 128}" y1="86" x2="${150 + i * 128}" y2="86" stroke="${C.orange}" stroke-width="4" marker-end="url(#a3)"/><line x1="${152 + i * 128}" y1="116" x2="${118 + i * 128}" y2="116" stroke="${C.blue}" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#a4)"/>` : ''}`).join('') +
+   `<text x="20" y="34" ${F} font-size="14" font-weight="800" fill="${C.orange}">━ flux physiques (marchandises) : amont → aval</text><text x="20" y="200" ${F} font-size="14" font-weight="800" fill="${C.blue}">┅ flux d’informations (commandes, prévisions) : aval → amont</text>`],
+  ['Matériel', 'palette-europe', 'Palette Europe (EPAL) cotée', 'Dimensions normalisées : 1 200 × 800 × 144 mm.', 580, 300,
+   `<rect width="580" height="300" fill="#fff"/><g transform="translate(30 0)"><polygon points="80,170 340,170 440,110 180,110" fill="${C.card}" stroke="#7a5326" stroke-width="2"/>` + [0, 1, 2].map(i => `<polygon points="${80 + i * 130},170 ${80 + i * 130 + 30},170 ${80 + i * 130 + 30},200 ${80 + i * 130},200" fill="${C.wood}" stroke="#7a5326"/>`).join('') +
+   `<polygon points="340,170 440,110 440,140 340,200" fill="#a0703b" stroke="#7a5326"/><rect x="80" y="170" width="260" height="10" fill="#b98a4e" stroke="#7a5326"/><rect x="80" y="190" width="260" height="10" fill="#b98a4e" stroke="#7a5326"/>
+   <line x1="80" y1="225" x2="340" y2="225" stroke="${C.navy}" stroke-width="2"/><text x="210" y="248" ${F} font-size="18" font-weight="800" text-anchor="middle" fill="${C.navy}">1 200 mm</text>
+   <line x1="352" y1="214" x2="452" y2="154" stroke="${C.navy}" stroke-width="2"/><text x="440" y="200" ${F} font-size="18" font-weight="800" fill="${C.navy}">800 mm</text>
+   <line x1="60" y1="170" x2="60" y2="200" stroke="${C.navy}" stroke-width="2"/><text x="54" y="192" ${F} font-size="16" font-weight="800" text-anchor="end" fill="${C.navy}">144 mm</text></g>
+   <text x="260" y="40" ${F} font-size="16" font-weight="800" text-anchor="middle" fill="${C.orange}">Masse à vide ≈ 25 kg</text>`],
+  ['Matériel', 'engins', 'Les engins de manutention', 'Du plus simple au plus spécialisé : transpalette, gerbeur, chariot frontal, chariot à mât rétractable.', 760, 260,
+   `<rect width="760" height="260" fill="#fff"/><line x1="0" y1="200" x2="760" y2="200" stroke="${C.grey}" stroke-width="2"/>
+   <g><rect x="40" y="186" width="120" height="8" fill="${C.grey}"/><circle cx="50" cy="196" r="6" fill="#1b2633"/><circle cx="150" cy="196" r="5" fill="#1b2633"/><rect x="34" y="150" width="14" height="40" rx="3" fill="${C.orange}"/><line x1="40" y1="150" x2="26" y2="100" stroke="#1b2633" stroke-width="6"/><rect x="14" y="92" width="26" height="10" rx="4" fill="#1b2633"/></g>
+   <g><rect x="230" y="70" width="10" height="126" fill="#2c3e50"/><rect x="240" y="150" width="90" height="7" fill="#7f8c8d"/><rect x="196" y="150" width="34" height="44" rx="6" fill="${C.orange}"/><circle cx="210" cy="196" r="7" fill="#1b2633"/><rect x="240" y="188" width="90" height="6" fill="${C.grey}"/><circle cx="322" cy="196" r="5" fill="#1b2633"/><line x1="200" y1="150" x2="182" y2="110" stroke="#1b2633" stroke-width="5"/></g>
+   <g><rect x="380" y="140" width="110" height="50" rx="10" fill="${C.orange}"/><rect x="372" y="118" width="34" height="68" rx="8" fill="${C.grey}"/><rect x="412" y="80" width="60" height="62" fill="none" stroke="${C.navy}" stroke-width="5"/><circle cx="398" cy="190" r="13" fill="#1b2633"/><circle cx="476" cy="188" r="15" fill="#1b2633"/><rect x="494" y="60" width="9" height="136" fill="#2c3e50"/><rect x="500" y="182" width="60" height="6" fill="#7f8c8d"/></g>
+   <g><rect x="600" y="140" width="70" height="50" rx="8" fill="${C.orange}"/><rect x="610" y="96" width="44" height="44" fill="none" stroke="${C.navy}" stroke-width="4"/><rect x="670" y="186" width="74" height="6" fill="${C.grey}"/><circle cx="614" cy="192" r="9" fill="#1b2633"/><circle cx="736" cy="194" r="6" fill="#1b2633"/><rect x="688" y="40" width="9" height="146" fill="#2c3e50"/><rect x="694" y="120" width="54" height="6" fill="#7f8c8d"/><path d="M676 160h20" stroke="${C.navy}" stroke-width="3" marker-end="url(#ar5)"/><defs><marker id="ar5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="${C.navy}"/></marker></defs></g>` +
+   [['Transpalette manuel', 95], ['Gerbeur', 265], ['Chariot frontal', 460], ['Chariot à mât rétractable', 668]].map(([t, x]) => `<text x="${x}" y="232" ${F} font-size="13" font-weight="800" text-anchor="middle" fill="${C.navy}">${t}</text>`).join('')],
+  ['Matériel', 'stockage', 'Les modes de stockage', 'Rack à palettes, stockage au sol (gerbage), rayonnage pour le picking, rack dynamique (FIFO).', 760, 270,
+   `<rect width="760" height="270" fill="#fff"/><line x1="0" y1="210" x2="760" y2="210" stroke="${C.grey}" stroke-width="2"/>` +
+   `<g>${[30, 160].map(x => `<rect x="${x}" y="40" width="8" height="170" fill="${C.blue}"/>`).join('')}${[100, 160].map(y => `<rect x="30" y="${y}" width="138" height="7" fill="${C.orange}"/>`).join('')}${[[40, 60], [100, 60], [40, 120], [100, 120], [40, 172], [100, 172]].map(([x, y]) => `<rect x="${x}" y="${y}" width="54" height="${y === 172 ? 38 : 40}" fill="${C.card}" stroke="#8a5a1c"/>`).join('')}</g>` +
+   `<g>${[0, 1, 2].map(r => [0, 1].map(c => `<rect x="${220 + c * 60}" y="${150 - r * 52}" width="56" height="48" fill="${C.card}" stroke="#8a5a1c"/><rect x="${220 + c * 60}" y="${198 - r * 52}" width="56" height="6" fill="${C.wood}"/>`).join('')).join('')}</g>` +
+   `<g><rect x="390" y="40" width="160" height="170" fill="none" stroke="${C.grey}" stroke-width="5"/>${[80, 120, 160].map(y => `<rect x="390" y="${y}" width="160" height="5" fill="${C.grey}"/>`).join('')}${[[398, 54], [440, 60], [486, 50], [400, 92], [450, 96], [500, 94], [402, 134], [446, 140], [494, 132], [400, 176], [470, 180]].map(([x, y]) => `<rect x="${x}" y="${y}" width="${30 + (x % 3) * 6}" height="${y % 2 ? 22 : 26}" fill="${[C.card, '#cfe3f3', '#d8efdf'][x % 3]}" stroke="#8a5a1c"/>`).join('')}</g>` +
+   `<g><polygon points="590,90 740,130 740,138 590,98" fill="${C.grey}"/><polygon points="590,170 740,210 740,218 590,178" fill="${C.grey}"/>${[0, 1, 2].map(i => `<rect x="${596 + i * 48}" y="${48 + i * 13}" width="44" height="40" fill="${C.card}" stroke="#8a5a1c" transform="rotate(15 ${618 + i * 48} ${68 + i * 13})"/><rect x="${596 + i * 48}" y="${128 + i * 13}" width="44" height="40" fill="${C.card}" stroke="#8a5a1c" transform="rotate(15 ${618 + i * 48} ${148 + i * 13})"/>`).join('')}<text x="604" y="30" ${F} font-size="11" fill="${C.green}" font-weight="700">entrée ↘ (chargement)</text><text x="756" y="236" ${F} font-size="11" fill="${C.green}" font-weight="700" text-anchor="end">sortie (prélèvement)</text></g>` +
+   [['Rack à palettes', 100], ['Stockage au sol (gerbage)', 280], ['Rayonnage (picking)', 470], ['Rack dynamique (FIFO)', 665]].map(([t, x]) => `<text x="${x}" y="258" ${F} font-size="14" font-weight="800" text-anchor="middle" fill="${C.navy}">${t}</text>`).join('')],
+  ['Graphiques', 'dents-de-scie', 'Évolution d’un stock « en dents de scie »', 'Stock maximum, stock d’alerte, stock de sécurité, délai de livraison.', 920, 330,
+   (() => { const x = d => 70 + d * 20, y = v => 270 - v * 0.9; let p = `M${x(0)} ${y(240)}`; let s = 240, d = 0; for (let k = 0; k < 3; k++) { const dd = 10; p += ` L${x(d + dd)} ${y(s - dd * 18)}`; d += dd; s = s - dd * 18; p += ` L${x(d)} ${y(s + 180)}`; s += 180; }
+     return `<rect width="920" height="330" fill="#fff"/><line x1="70" y1="270" x2="680" y2="270" stroke="${C.grey}" stroke-width="2"/><line x1="70" y1="270" x2="70" y2="30" stroke="${C.grey}" stroke-width="2"/><text x="680" y="292" ${F} font-size="13" text-anchor="end" fill="${C.grey}">temps (jours)</text><text x="76" y="26" ${F} font-size="13" fill="${C.grey}">quantité en stock</text>
+     <path d="${p}" fill="none" stroke="${C.blue}" stroke-width="4" stroke-linejoin="round"/>
+     <line x1="70" y1="${y(240)}" x2="680" y2="${y(240)}" stroke="${C.navy}" stroke-dasharray="4 4"/><text x="690" y="${y(240) + 5}" ${F} font-size="13" fill="${C.navy}" font-weight="700">stock maximum</text>
+     <line x1="70" y1="${y(114)}" x2="680" y2="${y(114)}" stroke="${C.orange}" stroke-width="2.5" stroke-dasharray="8 5"/><text x="690" y="${y(114) + 5}" ${F} font-size="13" fill="${C.orange}" font-weight="700">stock d’alerte : on commande</text>
+     <line x1="70" y1="${y(60)}" x2="680" y2="${y(60)}" stroke="${C.green}" stroke-width="2.5" stroke-dasharray="3 4"/><text x="690" y="${y(60) + 5}" ${F} font-size="13" fill="${C.green}" font-weight="700">stock de sécurité</text>
+     <line x1="${x(7)}" y1="300" x2="${x(10)}" y2="300" stroke="${C.navy}" stroke-width="2"/><line x1="${x(7)}" y1="${y(114)}" x2="${x(7)}" y2="304" stroke="${C.navy}" stroke-dasharray="2 3"/><text x="${x(8.5)}" y="318" ${F} font-size="12" text-anchor="middle" fill="${C.navy}" font-weight="700">délai de livraison</text>
+     <circle cx="${x(10)}" cy="${y(60)}" r="6" fill="${C.orange}"/><text x="${x(10) + 10}" y="${y(60) - 10}" ${F} font-size="12" fill="${C.orange}" font-weight="700">livraison</text>`; })()],
+  ['Graphiques', 'abc', 'Classement ABC (courbe de Pareto)', 'Exemple typique : environ 20 % des articles font environ 80 % des sorties (classe A).', 640, 340,
+   (() => { const pts = [[0, 0], [10, 55], [20, 80], [30, 88], [50, 95], [70, 98], [100, 100]], x = p => 70 + p * 5.2, y = p => 290 - p * 2.5;
+     return `<rect width="640" height="340" fill="#fff"/><rect x="${x(0)}" y="40" width="${x(20) - x(0)}" height="250" fill="#fde3cf"/><rect x="${x(20)}" y="40" width="${x(50) - x(20)}" height="250" fill="#fff3d6"/><rect x="${x(50)}" y="40" width="${x(100) - x(50)}" height="250" fill="#e9f2fa"/>
+     <text x="${x(10)}" y="60" ${F} font-size="26" font-weight="800" text-anchor="middle" fill="${C.orange}">A</text><text x="${x(35)}" y="60" ${F} font-size="26" font-weight="800" text-anchor="middle" fill="#b07a00">B</text><text x="${x(75)}" y="60" ${F} font-size="26" font-weight="800" text-anchor="middle" fill="${C.blue}">C</text>
+     <line x1="${x(0)}" y1="290" x2="${x(100)}" y2="290" stroke="${C.grey}" stroke-width="2"/><line x1="${x(0)}" y1="290" x2="${x(0)}" y2="40" stroke="${C.grey}" stroke-width="2"/>
+     <polyline points="${pts.map(([a, b]) => `${x(a)},${y(b)}`).join(' ')}" fill="none" stroke="${C.navy}" stroke-width="4"/>${[0, 20, 50, 100].map(p => `<text x="${x(p)}" y="308" ${F} font-size="12" text-anchor="middle" fill="${C.grey}">${p} %</text>`).join('')}${[0, 80, 100].map(p => `<text x="${x(0) - 6}" y="${y(p) + 4}" ${F} font-size="12" text-anchor="end" fill="${C.grey}">${p} %</text>`).join('')}
+     <line x1="${x(0)}" y1="${y(80)}" x2="${x(20)}" y2="${y(80)}" stroke="${C.orange}" stroke-dasharray="4 4"/><line x1="${x(20)}" y1="${y(80)}" x2="${x(20)}" y2="290" stroke="${C.orange}" stroke-dasharray="4 4"/>
+     <text x="${x(50)}" y="330" ${F} font-size="13" text-anchor="middle" fill="${C.grey}">% des articles (classés du plus vendu au moins vendu)</text><text x="18" y="170" ${F} font-size="13" fill="${C.grey}" transform="rotate(-90 18 170)" text-anchor="middle">% cumulé des sorties</text>`; })()],
+  ['Schémas', 'semi-33', 'Semi-remorque : 33 palettes Europe', 'Plan de chargement vu de dessus : 11 rangées de 3 palettes.', 760, 200,
+   `<rect width="760" height="200" fill="#fff"/><rect x="10" y="40" width="70" height="120" rx="12" fill="${C.grey}"/><rect x="90" y="30" width="650" height="140" rx="4" fill="#fff" stroke="${C.navy}" stroke-width="4"/>` +
+   Array.from({ length: 33 }, (_, k) => { const r = Math.floor(k / 3), c = k % 3; return `<rect x="${96 + r * 58.6}" y="${36 + c * 44}" width="54" height="40" rx="3" fill="${C.card}" stroke="#8a5a1c"/><text x="${123 + r * 58.6}" y="${61 + c * 44}" ${F} font-size="11" text-anchor="middle" fill="#5b3a12">${k + 1}</text>`; }).join('') +
+   `<text x="415" y="192" ${F} font-size="14" font-weight="800" text-anchor="middle" fill="${C.navy}">13,60 m × 2,48 m · 33 palettes 1 200 × 800 mm</text><text x="50" y="24" ${F} font-size="12" text-anchor="middle" fill="${C.grey}">tracteur</text><text x="735" y="24" ${F} font-size="12" text-anchor="end" fill="${C.grey}">portes ▶</text>`]
+];
+const CATS = ['Tout', ...new Set(ITEMS.map(i => i[0]))]; let cat = 'Tout';
+const svgOf = it => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${it[4]} ${it[5]}" width="${it[4]}" height="${it[5]}" role="img" aria-label="${it[2]}">${it[6]}</svg>`;
+function dl(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+function png(it) { const img = new Image(), k = 3; img.onload = () => { const c = document.createElement('canvas'); c.width = it[4] * k; c.height = it[5] * k; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => dl(`GATL-${it[1]}.png`, b), 'image/png'); };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgOf(it)); }
+function render() {
+  $('filters').innerHTML = CATS.map(c => `<button class="btn ${c === cat ? 'on' : 'sec'}" data-cat="${c}">${c}</button>`).join('');
+  $('filters').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { cat = b.dataset.cat; render(); });
+  $('grid').innerHTML = ITEMS.filter(i => cat === 'Tout' || i[0] === cat).map(it => `<article class="it"><div class="pic">${svgOf(it)}</div><div class="body"><h2>${it[2]}</h2><p>${it[3]}</p></div><div class="dl"><button class="btn sec" data-svg="${it[1]}">⬇ SVG</button><button class="btn sec" data-png="${it[1]}">⬇ PNG</button></div></article>`).join('');
+  $('grid').querySelectorAll('[data-svg]').forEach(b => b.onclick = () => { const it = ITEMS.find(i => i[1] === b.dataset.svg); dl(`GATL-${it[1]}.svg`, new Blob([svgOf(it)], { type: 'image/svg+xml' })); });
+  $('grid').querySelectorAll('[data-png]').forEach(b => b.onclick = () => png(ITEMS.find(i => i[1] === b.dataset.png)));
+}
+render();
+window.__module = { n: ITEMS.length, ids: ITEMS.map(i => i[1]), svgOf: id => svgOf(ITEMS.find(i => i[1] === id)) };
+})();
+</script></body></html>

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script src="acces.js"></script>
+<title>CAP Conducteur · Une journée sur la ligne 95</title>
+<style>:root{--navy:#102b48;--navy2:#173b60;--orange:#f07628;--orange2:#f4ad37;--blue:#0d628d;--green:#1f8a52;--red:#c0392b;--ink:#14263c;--muted:#53677b;--line:#dbe3eb;--bg:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+button,input,select,textarea{font:inherit}main{max-width:1320px;margin:auto;padding:14px}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;border-radius:16px;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;opacity:.85;font-size:14px}header a.back{margin-left:auto;color:#fff;font-size:13px;opacity:.85}
+.badge{display:inline-block;background:#e3f2e8;color:#175b38;padding:3px 10px;border-radius:30px;font-size:12px;font-weight:650}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.card h2{margin:0 0 8px;font-size:17px}.card h3{margin:12px 0 6px;font-size:15px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:650}.btn.sec{background:#e8edf2;color:#1b3347}.btn.ok{background:var(--green)}.btn.or{background:var(--orange)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.note{background:#fff5e3;border-left:4px solid #e8a43d;padding:9px 11px;border-radius:6px;margin:6px 0}.info{background:#eef5fb;border-left:4px solid var(--blue);padding:9px 11px;border-radius:6px;margin:6px 0;font-size:14px}
+.good{background:#eaf7ef;border-left:4px solid var(--green);padding:9px 11px;border-radius:6px;margin:6px 0}.bad{background:#fdecea;border-left:4px solid var(--red);padding:9px 11px;border-radius:6px;margin:6px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}.kpi{background:#f6f9fc;border:1px solid var(--line);border-radius:10px;padding:7px 9px}.kpi small{display:block;color:var(--muted);font-size:11.5px}.kpi b{font-size:18px}
+.kpi.ok{border-color:#9fd3b4;background:#eaf7ef}.kpi.ko{border-color:#e5a29a;background:#fdecea}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:4px 0 10px;flex-wrap:wrap}.tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:7px 10px;cursor:pointer;color:var(--muted);font-weight:650}.tabs button.on{color:var(--navy);border-color:var(--orange)}
+.pane[hidden]{display:none}
+.score{font-size:28px;font-weight:800;color:var(--navy)}
+.q{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.q.done-ok{border-color:#9fd3b4;background:#f3fbf6}.q.done-ko{border-color:#e5a29a;background:#fef6f5}
+.choice{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+label.f{display:block;font-size:13px;color:var(--muted);margin-top:8px}input[type=range]{width:100%}
+input.num{width:90px;padding:6px 8px;border:1px solid #aebdcb;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}th{background:#f1f5f9;font-size:12px}
+svg{display:block;max-width:100%}
+.panel{max-height:calc(100vh - 120px);overflow:auto}
+.who{display:flex;gap:6px}.who input{width:140px;padding:6px 9px;border-radius:8px;border:0}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.panel{max-height:none}}
+@media print{.actions,.tabs,header a.back{display:none!important}.pane[hidden]{display:block!important}.layout{display:block}.panel{max-height:none}body{background:#fff}}
+.serie{display:flex;gap:8px;align-items:center;background:#ffffff1f;border-radius:10px;padding:5px 9px;font-size:13px}.serie button{background:#fff;color:var(--navy);border:0;border-radius:7px;padding:4px 8px;cursor:pointer;font-size:12.5px;font-weight:650}
+header .right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}header .right a.back{margin-left:0}
+.okc{color:var(--green);font-weight:700}.ko{color:var(--red);font-weight:700}
+
+main{max-width:1100px}
+.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.g{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px}.g small{display:block;font-weight:700;font-size:12.5px}
+.g .bar{height:14px;border-radius:8px;background:#e8edf2;overflow:hidden;margin-top:5px}.g .bar i{display:block;height:100%;transition:width .5s}
+.stage{background:#fff;border:1px solid var(--line);border-radius:16px;margin-top:12px;overflow:hidden}
+.scene{background:linear-gradient(#cfe6f7,#eaf4fb 60%,#c9d2da 60%);position:relative}
+.scene svg{width:100%;height:190px;display:block}
+.dial{padding:14px 16px}.who{display:flex;gap:10px;align-items:flex-start}
+.bubble{background:#f1f5f9;border-radius:14px;padding:10px 13px;font-size:15.5px;position:relative;flex:1}
+.choice{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 13px;margin:7px 0;cursor:pointer;font-size:15px}
+.choice:hover:not(:disabled){border-color:var(--orange)}.choice.best{border-color:#1f8a52;background:#eaf7ef}.choice.mid{border-color:#e8a43d;background:#fff5e3}.choice.bad{border-color:#c0392b;background:#fdecea}
+.delta{font-size:13px;font-weight:700;margin-left:6px}
+.line95{display:flex;align-items:flex-start;gap:0;margin:10px 0 0;overflow-x:auto;padding-bottom:4px}
+.stop{display:flex;flex-direction:column;align-items:center;flex:0 0 64px;font-size:11px;line-height:1.15;text-align:center;color:var(--muted)}
+.stop i{width:16px;height:16px;border-radius:50%;border:3px solid #0d628d;background:#fff;display:block}.stop.done i{background:#0d628d}.stop.cur i{background:#f07628;border-color:#f07628;box-shadow:0 0 0 4px #f0762833}
+.seg{flex:1;height:4px;background:#0d628d;min-width:6px;margin-top:6px;align-self:flex-start}
+.prof{margin-top:12px}
+</style></head>
+<body><main>
+<header><div><span class="badge">CAP Conducteur · Relation client · Prendre en charge le client</span><h1>Une journée sur la ligne 95 🚌</h1><p>Tu conduis le bus de la ligne 95. À chaque arrêt, une situation avec un voyageur : choisis la meilleure réaction pour garder des voyageurs satisfaits, en sécurité, et un bus à l'heure.</p></div><div class="right"><a class="back" href="index.html">← Modules CAP</a></div></header>
+<div class="gauges"><div class="g"><small>😊 Satisfaction des voyageurs</small><div class="bar"><i id="gS"></i></div></div><div class="g"><small>🛡️ Sécurité</small><div class="bar"><i id="gT"></i></div></div><div class="g"><small>⏱️ Ponctualité</small><div class="bar"><i id="gP"></i></div></div></div>
+<div class="line95" id="line"></div>
+<div class="stage"><div class="scene" id="scene"></div><div class="dial" id="dial"></div></div>
+<details class="card prof"><summary><b>👩‍🏫 Pour le professeur : déroulé conseillé (1 h)</b></summary><ol style="font-size:14px">
+<li><b>5 min</b> · Lancement collectif : « Qu'est-ce qu'un bon accueil dans un bus ? » (3 idées au tableau).</li>
+<li><b>25 min</b> · Les élèves jouent la journée seuls ou en binôme (12 arrêts, une série différente par poste).</li>
+<li><b>15 min</b> · Mise en commun : on rejoue à l'oral 3 situations où les choix divergent (jeu de rôle conducteur / voyageur).</li>
+<li><b>10 min</b> · Les élèves complètent leur fiche réflexe (affichée à la fin) et notent 2 phrases à réutiliser.</li>
+<li><b>5 min</b> · Bilan : note sur 20 et relance « Nouvelle journée » pour ceux qui veulent battre leur score.</li></ol>
+<p style="font-size:13px;color:var(--muted)">Compétence travaillée : <b>prendre en charge le client</b> (accueil, publics particuliers, prévention des conflits, sécurité). Les règles exactes (titres, vente à bord, enfants seuls…) dépendent du réseau : à préciser avec les élèves.</p></details>
+</main>
+<script>
+// --- Séries (variantes aléatoires reproductibles) ---
+// Chaque élève reçoit une série (numéro à 4 chiffres) ; ?serie=1234 dans l'adresse impose la même série à toute la classe.
+const GATLSerie = (MOD, SALT) => {
+  const url = new URLSearchParams(location.search).get('serie'), imposee = !!(url && /^\d{1,6}$/.test(url));
+  let n = imposee ? +url : 0;
+  if (!n) { try { n = +localStorage.getItem('gatl-modules:serie:' + MOD) || 0; } catch {} }
+  if (!n) { n = 1000 + Math.floor(Math.random() * 9000); try { localStorage.setItem('gatl-modules:serie:' + MOD, n); } catch {} }
+  let seed = (n * 7919 + SALT) | 0;
+  const r = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const api = { n, imposee, r, int: (a, b) => a + Math.floor(r() * (b - a + 1)), pick: a => a[Math.floor(r() * a.length)],
+    shuffle: a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+    key: k => `gatl-modules:${MOD}:${k}:${n}`,
+    badge(host) { const d = document.createElement('div'); d.className = 'serie';
+      d.innerHTML = `<span title="Numéro de ta série d'exercices">Série <b>${n}</b>${imposee ? ' (imposée)' : ''}</span>` + (imposee ? '' : ' <button type="button">🔀 Nouvelle série</button>');
+      const b = d.querySelector('button'); if (b) b.onclick = () => { if (!confirm('Changer de série ? Tes réponses de la série actuelle restent enregistrées, mais tu recommences avec de nouvelles données.')) return;
+        try { localStorage.setItem('gatl-modules:serie:' + MOD, 1000 + Math.floor(Math.random() * 9000)); } catch {} location.reload(); };
+      host.append(d); } };
+  return api;
+};
+
+(() => {
+'use strict';
+const $ = id => document.getElementById(id), SR = GATLSerie('ligne95', 61); SR.badge(document.querySelector('header .right'));
+// Personnages (SVG simples) : couleur de peau, vêtement, accessoire
+const perso = (x, peau, haut, acc = '', taille = 1) => `<g transform="translate(${x} ${168 - 60 * taille}) scale(${taille})"><circle cx="0" cy="-36" r="13" fill="${peau}"/><rect x="-14" y="-22" width="28" height="40" rx="9" fill="${haut}"/><rect x="-11" y="18" width="9" height="34" fill="#34495e"/><rect x="2" y="18" width="9" height="34" fill="#34495e"/>${acc}</g>`;
+const ACC = { canne: '<path d="M18 -4 L22 52" stroke="#7a5326" stroke-width="3"/><path d="M14 -6 q4 -6 8 2" stroke="#7a5326" stroke-width="3" fill="none"/>', valise: '<rect x="16" y="20" width="22" height="30" rx="3" fill="#8e44ad"/><path d="M23 20v-6h8v6" stroke="#53677b" stroke-width="2" fill="none"/>', tel: '<rect x="12" y="-20" width="7" height="12" rx="2" fill="#111"/>', casque: '<path d="M-14 -38 a14 14 0 0 1 28 0" stroke="#111" stroke-width="4" fill="none"/>', poussette: '<g transform="translate(24 14)"><rect x="0" y="0" width="26" height="18" rx="6" fill="#0d628d"/><circle cx="5" cy="24" r="5" fill="#111"/><circle cx="22" cy="24" r="5" fill="#111"/><path d="M26 0 l8 -10" stroke="#111" stroke-width="3"/></g>', fauteuil: '<g transform="translate(-20 10)"><circle cx="20" cy="36" r="16" fill="none" stroke="#111" stroke-width="4"/><rect x="6" y="0" width="30" height="10" fill="#53677b"/></g>', lunettes: '<path d="M-9 -38h7M2 -38h7" stroke="#111" stroke-width="3"/>', sac: '<rect x="-20" y="-16" width="10" height="24" rx="3" fill="#e67e22"/>', carte: '<rect x="12" y="-6" width="20" height="14" fill="#fff" stroke="#111"/>' };
+const S = [
+  { id: 'bonjour', t: 'Montée à l’arrêt « Gare »', p: perso(260, '#c68642', '#16a085', ACC.sac), d: 'Un voyageur monte en même temps que 8 autres personnes. Il te regarde.', o: [['Je dis « Bonjour » avec un regard et un sourire, puis je vérifie que tout le monde est monté avant de fermer les portes.', 3, 0, 0], ['Je fais un signe de tête sans parler : il y a du monde.', 1, 0, 0], ['Je ferme les portes dès que la file avance, pour rester à l’heure.', -2, -2, 1]], k: 'Le « bonjour » + le regard : c’est le premier geste de la relation client. On ne ferme les portes qu’une fois la montée terminée.' },
+  { id: 'titre', t: 'Titre de transport oublié', p: perso(260, '#f1c27d', '#c0392b'), d: '« J’ai oublié ma carte à la maison, je peux monter quand même ? Je fais ce trajet tous les jours ! »', o: [['Je reste calme et poli, je rappelle qu’il faut un titre valable et je propose la solution prévue par le réseau (achat d’un ticket à bord ou à l’application).', 3, 1, 0], ['« Bon, allez-y pour cette fois. »', 0, 0, 1], ['« Non. Descendez, vous retardez tout le monde. »', -3, -1, 0]], k: 'On applique la règle du réseau sans agressivité et en proposant une solution. Laisser passer « une fois » crée de l’injustice pour les autres voyageurs.' },
+  { id: 'fauteuil', t: 'Voyageur en fauteuil roulant', p: perso(270, '#8d5524', '#2c3e50', ACC.fauteuil, 0.85), d: 'Un voyageur en fauteuil roulant attend à l’arrêt « Mairie ». Le bus est assez chargé.', o: [['J’accoste au plus près du trottoir, je déploie la palette (rampe), je demande poliment de libérer l’emplacement réservé et je repars seulement quand il est installé.', 3, 2, -1], ['Je lui fais signe de prendre le bus suivant : il y a trop de monde.', -3, 0, 1], ['J’ouvre la porte et j’attends qu’il se débrouille.', -2, -2, 0]], k: 'L’accessibilité est une obligation de service : accostage, rampe, emplacement réservé, démarrage en douceur une fois la personne installée.' },
+  { id: 'touriste', t: 'Touriste perdu', p: perso(260, '#ffdbac', '#2980b9', ACC.carte), d: '« Excuse me… Musée des Arts ? Is this bus going there? »', o: [['Je souris : « Yes! Three stops. I will tell you when. » et je le préviens à l’arrêt.', 3, 0, 0], ['« Je parle pas anglais. » et je démarre.', -2, 0, 1], ['Je lui explique longuement en français tout le plan du réseau pendant que la file attend.', 0, 0, -2]], k: 'Quelques mots d’anglais simples et un geste (3 doigts) suffisent. Prévenir à l’arrêt fidélise le voyageur.' },
+  { id: 'malaise', t: 'Malaise d’un voyageur', p: perso(260, '#c68642', '#7f8c8d', '', 0.7), d: 'Un passager crie : « Monsieur ! Une dame s’est évanouie au fond du bus ! »', o: [['Je m’arrête dès que c’est possible en sécurité, je mets les feux de détresse, je préviens la régulation et les secours (15 ou 112) et je rassure les voyageurs.', 2, 3, -1], ['Je continue jusqu’au terminus, c’est dans 10 minutes.', -3, -3, 1], ['Je freine d’un coup au milieu de la voie pour aller voir.', 0, -3, 0]], k: 'Sécurité d’abord : arrêt sécurisé, alerte (régulation + secours), rassurer. La ponctualité passe après.' },
+  { id: 'conflit', t: 'Deux voyageurs se disputent', p: perso(220, '#f1c27d', '#c0392b') + perso(300, '#8d5524', '#2c3e50'), d: 'Deux voyageurs s’insultent pour une place assise. Le ton monte.', o: [['Je reste calme, je parle d’une voix posée au micro : « Messieurs, merci de vous calmer, il y a des places au fond. » Si cela dégénère, j’alerte la régulation.', 3, 2, 0], ['Je me lève et je vais crier sur les deux.', -2, -3, -1], ['Je fais semblant de ne rien voir.', -2, -2, 0]], k: 'Prévenir et désamorcer sans entrer dans le conflit ; ne jamais quitter le poste de conduite pour s’interposer physiquement ; alerter si besoin.' },
+  { id: 'poussette', t: 'Maman avec une poussette', p: perso(250, '#ffdbac', '#e84393', ACC.poussette), d: 'Une maman monte avec une poussette dépliée et un enfant qui pleure.', o: [['Je la laisse monter par la porte adaptée, je lui indique l’espace poussette et j’attends qu’elle soit installée avant de démarrer.', 3, 2, -1], ['Je lui dis de plier la poussette tout de suite.', -1, 0, 0], ['Je démarre pendant qu’elle s’installe.', -2, -3, 1]], k: 'Repérer les besoins, orienter vers l’espace adapté, démarrer en douceur.' },
+  { id: 'retard', t: 'Bus en retard', p: perso(260, '#c68642', '#34495e', ACC.tel), d: 'Le bus a 10 minutes de retard à cause d’un accident. Un voyageur, énervé : « Encore en retard ! Je vais rater mon train ! »', o: [['« Je comprends, c’est pénible. Un accident bloque la route. Pour la gare, le bus arrive vers 8 h 40 ; sinon la ligne 12 passe aussi à la gare. »', 3, 0, 0], ['« C’est pas ma faute ! »', -2, 0, 0], ['« Prenez un taxi. »', -2, 0, 0]], k: 'Comprendre (empathie), expliquer la cause, donner une information utile et une solution.' },
+  { id: 'aveugle', t: 'Voyageur malvoyant', p: perso(260, '#ffdbac', '#8e44ad', ACC.canne + ACC.lunettes), d: 'Un voyageur avec une canne blanche demande : « C’est bien la 95 ? Pour l’hôpital ? »', o: [['« Oui monsieur, c’est la 95. L’hôpital, c’est dans 5 arrêts, je vous l’annoncerai. Il y a une place assise juste à votre droite. »', 3, 1, 0], ['Je montre l’écran d’information du doigt.', -2, 0, 0], ['« Oui oui » et je démarre aussitôt.', 0, -2, 1]], k: 'Pour un voyageur malvoyant : tout dire à voix haute (ligne, nombre d’arrêts, place), annoncer l’arrêt.' },
+  { id: 'objet', t: 'Objet oublié', p: perso(260, '#f1c27d', '#27ae60'), d: 'Au terminus, tu trouves un sac à dos oublié sur un siège.', o: [['Je le remets selon la procédure de l’entreprise (objets trouvés), avec l’heure, la ligne et l’endroit où je l’ai trouvé.', 3, 1, 0], ['Je le garde dans ma cabine au cas où.', -1, 0, 0], ['Je l’ouvre pour voir s’il y a de l’argent.', -3, -1, 0]], k: 'Procédure « objets trouvés » : on ne fouille pas et on trace l’heure, la ligne et l’endroit.' },
+  { id: 'musique', t: 'Musique à fond', p: perso(260, '#8d5524', '#f39c12', ACC.casque), d: 'Un jeune écoute de la musique très fort avec son téléphone. Des voyageurs se plaignent.', o: [['Au prochain arrêt, poliment : « S’il te plaît, peux-tu baisser le son ou mettre des écouteurs ? Merci ! »', 3, 1, 0], ['Au micro : « Le jeune au fond, tu coupes ça tout de suite ! »', -1, -1, 0], ['Je ne dis rien, ce n’est pas grave.', -2, 0, 0]], k: 'Rappeler la règle avec courtoisie, sans humilier la personne devant les autres.' },
+  { id: 'monnaie', t: 'Achat d’un ticket à bord', p: perso(260, '#ffdbac', '#d35400'), d: 'Une dame veut acheter un ticket à bord et te tend un billet de 50 €.', o: [['Je reste aimable ; j’applique les règles de vente du réseau (montant maximum accepté, autres moyens de paiement) et je lui propose une solution.', 3, 0, -1], ['« Vous rigolez ? Avec un billet de 50 ? »', -3, 0, 0], ['Je lui fais signe de passer sans payer.', 0, 0, 1]], k: 'La vente à bord suit des règles (rendu de monnaie, plafond) : les connaître et les expliquer calmement.' },
+  { id: 'ados', t: 'Groupe d’élèves bruyants', p: perso(220, '#c68642', '#2980b9', '', 0.85) + perso(270, '#ffdbac', '#e74c3c', '', 0.85) + perso(320, '#8d5524', '#16a085', '', 0.85), d: 'Un groupe d’élèves chahute debout dans l’allée centrale pendant que le bus roule.', o: [['Au micro, calmement : « Pour votre sécurité, merci de vous asseoir ou de vous tenir aux barres. » et je redouble de douceur dans la conduite.', 3, 3, 0], ['Je pile pour leur faire peur.', -3, -3, 0], ['Je les laisse faire, ils sont jeunes.', -1, -2, 0]], k: 'Le message de sécurité se donne calmement et s’adresse à tous ; la conduite reste souple.' },
+  { id: 'question', t: 'Question sur l’itinéraire', p: perso(260, '#f1c27d', '#2c3e50', ACC.valise), d: '« Pardon, pour aller au centre commercial, je descends où ? »', o: [['« À l’arrêt Les Arcades, dans 4 arrêts. Je l’annoncerai. Bonne journée ! »', 3, 0, 0], ['« Regardez le plan. »', -2, 0, 0], ['« Je sais pas, je suis pas guide. »', -3, 0, 0]], k: 'Renseigner précisément, simplement, et proposer d’aider : c’est du service.' },
+  { id: 'retard2', t: 'Un voyageur court derrière le bus', p: perso(300, '#8d5524', '#7f8c8d'), d: 'Le bus vient de quitter l’arrêt. Un voyageur court en tapant sur la carrosserie.', o: [['Je ne m’arrête pas hors arrêt (sécurité) ; si possible je fais un geste rassurant, le prochain bus passe dans 8 minutes.', 2, 3, 1], ['Je pile au milieu de la circulation pour le laisser monter.', 1, -3, -1], ['Je klaxonne pour lui faire signe de laisser tomber.', -2, 0, 0]], k: 'On ne prend et ne dépose les voyageurs qu’aux arrêts, pour la sécurité de tous.' },
+  { id: 'fin', t: 'Terminus et dernier voyageur', p: perso(260, '#ffdbac', '#16a085'), d: 'Un voyageur régulier descend au terminus : « Merci chef, bonne fin de journée ! »', o: [['« Merci à vous, bonne soirée et à demain ! »', 3, 0, 0], ['Je ne réponds pas, je suis fatigué.', -2, 0, 0], ['« Ouais. »', -1, 0, 0]], k: 'La dernière impression compte autant que la première : c’est ce qui fidélise le client.' }
+];
+const ARRETS = ['Gare', 'Mairie', 'Marché', 'Hôpital', 'Lycée', 'Les Arcades', 'Musée des Arts', 'Parc', 'Stade', 'Collège', 'Piscine', 'Terminus'];
+const JOUR = [S[0], ...SR.shuffle(S.slice(1, -1)).slice(0, 10), S.at(-1)];
+let st = { i: 0, sat: 60, sec: 60, pon: 60, rep: [] };
+const clamp = v => Math.max(0, Math.min(100, v));
+function gauges() { for (const [id, v] of [['gS', st.sat], ['gT', st.sec], ['gP', st.pon]]) { const e = $(id); e.style.width = v + '%'; e.style.background = v >= 60 ? '#1f8a52' : v >= 35 ? '#f4ad37' : '#c0392b'; } }
+function line() { $('line').innerHTML = ARRETS.map((a, k) => `${k ? '<span class="seg"></span>' : ''}<span class="stop ${k < st.i ? 'done' : k === st.i ? 'cur' : ''}"><i></i>${a}</span>`).join(''); }
+function bus(x) { return `<g transform="translate(${x} 92)"><rect x="0" y="0" width="190" height="86" rx="14" fill="#0d628d"/><rect x="10" y="10" width="34" height="34" rx="4" fill="#cfe6f7"/>${[0, 1, 2].map(i => `<rect x="${54 + i * 42}" y="10" width="36" height="34" rx="4" fill="#cfe6f7"/>`).join('')}<rect x="10" y="50" width="30" height="34" rx="3" fill="#0a4f73"/><text x="160" y="68" font-size="20" font-weight="800" fill="#f4ad37">95</text><circle cx="40" cy="90" r="13" fill="#1b2633"/><circle cx="150" cy="90" r="13" fill="#1b2633"/></g>`; }
+function scene(s) { $('scene').innerHTML = `<svg viewBox="0 0 700 200" preserveAspectRatio="xMidYMax meet"><rect x="0" y="178" width="700" height="22" fill="#9aa7b4"/><rect x="0" y="168" width="700" height="10" fill="#bdc6cf"/>${bus(430)}<rect x="350" y="70" width="8" height="98" fill="#53677b"/><rect x="330" y="48" width="48" height="26" rx="4" fill="#f07628"/><text x="354" y="66" font-size="13" font-weight="800" text-anchor="middle" fill="#fff">BUS</text><text x="40" y="34" font-size="16" font-weight="800" fill="#102b48">Arrêt « ${ARRETS[st.i]} »</text>${s.p}</svg>`; }
+function show() {
+  gauges(); line();
+  if (st.i >= JOUR.length) return fin();
+  const s = JOUR[st.i]; scene(s);
+  const opts = SR.shuffle(s.o.map((o, k) => ({ t: o[0], d: o.slice(1), k })));
+  $('dial').innerHTML = `<div class="who"><div style="font-size:30px">💬</div><div class="bubble"><b>${s.t}</b><br>${s.d}</div></div><p style="margin:10px 0 2px;font-weight:700">Que fais-tu ?</p>${opts.map(o => `<button class="choice" data-k="${o.k}">${o.t}</button>`).join('')}<div id="fb"></div>`;
+  document.querySelectorAll('.choice').forEach(b => b.onclick = () => {
+    const o = s.o[+b.dataset.k], best = Math.max(...s.o.map(x => x[1] + x[2] + x[3])), score = o[1] + o[2] + o[3], qual = score === best ? 'best' : score > 0 ? 'mid' : 'bad';
+    st.sat = clamp(st.sat + o[1] * 4); st.sec = clamp(st.sec + o[2] * 4); st.pon = clamp(st.pon + o[3] * 4); st.rep.push({ id: s.id, q: qual }); gauges();
+    document.querySelectorAll('.choice').forEach(x => { x.disabled = true; const oo = s.o[+x.dataset.k], sc = oo[1] + oo[2] + oo[3]; if (sc === best) x.classList.add('best'); else if (x === b) x.classList.add(qual); });
+    const dd = (v, e) => v ? `<span class="delta" style="color:${v > 0 ? '#1f8a52' : '#c0392b'}">${e} ${v > 0 ? '+' : ''}${v * 4}</span>` : '';
+    $('fb').innerHTML = `<p class="${qual === 'best' ? 'good' : qual === 'mid' ? 'note' : 'bad'}">${qual === 'best' ? '✓ Excellent réflexe !' : qual === 'mid' ? '≈ Pas mal, mais il y avait mieux.' : '✗ Mauvaise idée.'} ${dd(o[1], '😊')}${dd(o[2], '🛡️')}${dd(o[3], '⏱️')}<br>${s.k}</p><div class="actions"><button class="btn" id="next">${st.i + 1 < JOUR.length ? 'Arrêt suivant 🚌 →' : 'Fin de service'}</button></div>`;
+    $('next').onclick = () => { st.i++; show(); }; $('next').focus();
+  });
+}
+function fin() {
+  const best = st.rep.filter(r => r.q === 'best').length, mid = st.rep.filter(r => r.q === 'mid').length, note = Math.round((best + mid * 0.4) / JOUR.length * 20 * 2) / 2;
+  const titre = note >= 17 ? '🏆 Conducteur 5 étoiles' : note >= 13 ? '⭐ Très bon conducteur' : note >= 9 ? '👍 Conducteur en progrès' : '📚 À retravailler';
+  $('scene').innerHTML = `<svg viewBox="0 0 700 120"><rect width="700" height="120" fill="#eaf4fb"/>${bus(255)}<text x="350" y="40" font-size="24" font-weight="800" text-anchor="middle" fill="#102b48">Fin de service · Terminus</text></svg>`;
+  $('dial').innerHTML = `<h2 style="margin:0">${titre}</h2><p><span class="score">${String(note).replace('.', ',')} / 20</span> · ${best} réflexe${best > 1 ? 's' : ''} parfait${best > 1 ? 's' : ''}, ${mid} correct${mid > 1 ? 's' : ''} sur ${JOUR.length} situations</p>
+   <p>Satisfaction ${st.sat} % · Sécurité ${st.sec} % · Ponctualité ${st.pon} %</p>
+   <h3>Ma fiche réflexe du conducteur</h3><ul>${JOUR.map(s => `<li><b>${s.t}</b> : ${s.k}</li>`).join('')}</ul>
+   <p class="info">À retenir : <b>sécurité d'abord</b>, puis <b>le client</b> (accueil, information, solution), et seulement ensuite <b>l'horaire</b>.</p>
+   <div class="actions">${SR.imposee ? '' : `<button class="btn or" onclick="document.querySelector('.serie button')?.click()">🔀 Nouvelle journée (autres situations)</button>`}<button class="btn sec" onclick="print()">🖨 Imprimer ma fiche</button></div>`;
+  try { localStorage.setItem('gatl-modules:capr-ligne95', JSON.stringify({ note, serie: SR.n, date: Date.now() })); } catch {}
+}
+show();
+window.__module = { JOUR: JOUR.map(s => ({ id: s.id, best: s.o.reduce((m, o, k) => (o[1] + o[2] + o[3] > s.o[m][1] + s.o[m][2] + s.o[m][3] ? k : m), 0), o: s.o.map(o => o[0]) })), get st() { return st; } };
+})();
+</script></body></html>
+

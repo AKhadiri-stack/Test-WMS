@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GATL · Temps de conduite et de repos</title>
+<style>:root{--navy:#102b48;--navy2:#173b60;--orange:#f07628;--orange2:#f4ad37;--blue:#0d628d;--green:#1f8a52;--red:#c0392b;--ink:#14263c;--muted:#53677b;--line:#dbe3eb;--bg:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+button,input,select,textarea{font:inherit}main{max-width:1320px;margin:auto;padding:14px}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;border-radius:16px;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;opacity:.85;font-size:14px}header a.back{margin-left:auto;color:#fff;font-size:13px;opacity:.85}
+.badge{display:inline-block;background:#e3f2e8;color:#175b38;padding:3px 10px;border-radius:30px;font-size:12px;font-weight:650}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.card h2{margin:0 0 8px;font-size:17px}.card h3{margin:12px 0 6px;font-size:15px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:650}.btn.sec{background:#e8edf2;color:#1b3347}.btn.ok{background:var(--green)}.btn.or{background:var(--orange)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.note{background:#fff5e3;border-left:4px solid #e8a43d;padding:9px 11px;border-radius:6px;margin:6px 0}.info{background:#eef5fb;border-left:4px solid var(--blue);padding:9px 11px;border-radius:6px;margin:6px 0;font-size:14px}
+.good{background:#eaf7ef;border-left:4px solid var(--green);padding:9px 11px;border-radius:6px;margin:6px 0}.bad{background:#fdecea;border-left:4px solid var(--red);padding:9px 11px;border-radius:6px;margin:6px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}.kpi{background:#f6f9fc;border:1px solid var(--line);border-radius:10px;padding:7px 9px}.kpi small{display:block;color:var(--muted);font-size:11.5px}.kpi b{font-size:18px}
+.kpi.ok{border-color:#9fd3b4;background:#eaf7ef}.kpi.ko{border-color:#e5a29a;background:#fdecea}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:4px 0 10px;flex-wrap:wrap}.tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:7px 10px;cursor:pointer;color:var(--muted);font-weight:650}.tabs button.on{color:var(--navy);border-color:var(--orange)}
+.pane[hidden]{display:none}
+.score{font-size:28px;font-weight:800;color:var(--navy)}
+.q{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.q.done-ok{border-color:#9fd3b4;background:#f3fbf6}.q.done-ko{border-color:#e5a29a;background:#fef6f5}
+.choice{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+label.f{display:block;font-size:13px;color:var(--muted);margin-top:8px}input[type=range]{width:100%}
+input.num{width:90px;padding:6px 8px;border:1px solid #aebdcb;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}th{background:#f1f5f9;font-size:12px}
+svg{display:block;max-width:100%}
+.panel{max-height:calc(100vh - 120px);overflow:auto}
+.who{display:flex;gap:6px}.who input{width:140px;padding:6px 9px;border-radius:8px;border:0}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.panel{max-height:none}}
+@media print{.actions,.tabs,header a.back{display:none!important}.pane[hidden]{display:block!important}.layout{display:block}.panel{max-height:none}body{background:#fff}}
+.serie{display:flex;gap:8px;align-items:center;background:#ffffff1f;border-radius:10px;padding:5px 9px;font-size:13px}.serie button{background:#fff;color:var(--navy);border:0;border-radius:7px;padding:4px 8px;cursor:pointer;font-size:12.5px;font-weight:650}
+header .right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}header .right a.back{margin-left:0}
+.okc{color:var(--green);font-weight:700}.ko{color:var(--red);font-weight:700}
+
+.layout{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;margin:6px 0}.leg i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.day{border:1px solid var(--line);border-radius:10px;padding:7px 9px;margin:6px 0}.day h4{margin:0 0 4px;font-size:14px}
+.chk{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;margin-top:4px}.chk label{display:flex;gap:4px;align-items:center;background:#f6f9fc;border:1px solid var(--line);border-radius:7px;padding:3px 7px;cursor:pointer}
+.chk label.good{background:#eaf7ef;border-color:#9fd3b4}.chk label.bad{background:#fdecea;border-color:#e5a29a}
+</style></head>
+<body><main>
+<header><div><span class="badge">GATL · Transport · Réglementation</span><h1>Temps de conduite et de repos</h1><p>Analyse la semaine d'un chauffeur comme sur un chronotachygraphe : repère les <b>infractions</b> à la réglementation.</p></div><div class="right"><a class="back" href="index.html">← Tous les modules</a></div></header>
+<div class="layout">
+<section class="card">
+  <h2>Activités de la semaine</h2>
+  <div class="leg"><span><i style="background:#0d628d"></i>Conduite</span><span><i style="background:#1f8a52"></i>Pause / repos</span><span><i style="background:#f4ad37"></i>Autre travail (chargement, attente…)</span></div>
+  <svg id="tl" viewBox="0 0 720 300" aria-label="Frise des activités du chauffeur sur 5 jours"></svg>
+  <div id="detail"></div>
+</section>
+<section class="card panel">
+  <div class="note" id="regles"><b>Règles (règlement européen 561/2006, simplifiées)</b><ul style="margin:4px 0 0;padding-left:18px;font-size:13.5px">
+    <li><b>Pause</b> : après <b>4 h 30</b> de conduite, pause d'au moins <b>45 min</b> (ou 15 min puis 30 min). L'« autre travail » n'est <b>pas</b> une pause.</li>
+    <li><b>Conduite journalière</b> : <b>9 h</b> maximum, <b>10 h</b> au plus 2 fois par semaine.</li>
+    <li><b>Repos journalier</b> : <b>11 h</b>, réductible à <b>9 h</b> au plus 3 fois entre deux repos hebdomadaires.</li></ul></div>
+  <div id="days"></div>
+  <p>Conduite totale de la semaine : <input class="num" id="week" placeholder="h:mm" aria-label="Conduite totale de la semaine"> <small style="color:var(--muted)">(56 h maximum par semaine)</small></p>
+  <div class="actions"><button class="btn ok" id="check">✓ Vérifier</button><button class="btn sec" id="reset">Recommencer</button><button class="btn sec" onclick="print()">🖨 Imprimer</button></div>
+  <div id="fb" role="status" aria-live="polite"></div>
+</section>
+</div></main>
+<script>
+// --- Séries (variantes aléatoires reproductibles) ---
+// Chaque élève reçoit une série (numéro à 4 chiffres) ; ?serie=1234 dans l'adresse impose la même série à toute la classe.
+const GATLSerie = (MOD, SALT) => {
+  const url = new URLSearchParams(location.search).get('serie'), imposee = !!(url && /^\d{1,6}$/.test(url));
+  let n = imposee ? +url : 0;
+  if (!n) { try { n = +localStorage.getItem('gatl-modules:serie:' + MOD) || 0; } catch {} }
+  if (!n) { n = 1000 + Math.floor(Math.random() * 9000); try { localStorage.setItem('gatl-modules:serie:' + MOD, n); } catch {} }
+  let seed = (n * 7919 + SALT) | 0;
+  const r = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const api = { n, imposee, r, int: (a, b) => a + Math.floor(r() * (b - a + 1)), pick: a => a[Math.floor(r() * a.length)],
+    shuffle: a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+    key: k => `gatl-modules:${MOD}:${k}:${n}`,
+    badge(host) { const d = document.createElement('div'); d.className = 'serie';
+      d.innerHTML = `<span title="Numéro de ta série d'exercices">Série <b>${n}</b>${imposee ? ' (imposée)' : ''}</span>` + (imposee ? '' : ' <button type="button">🔀 Nouvelle série</button>');
+      const b = d.querySelector('button'); if (b) b.onclick = () => { if (!confirm('Changer de série ? Tes réponses de la série actuelle restent enregistrées, mais tu recommences avec de nouvelles données.')) return;
+        try { localStorage.setItem('gatl-modules:serie:' + MOD, 1000 + Math.floor(Math.random() * 9000)); } catch {} location.reload(); };
+      host.append(d); } };
+  return api;
+};
+
+(() => {
+'use strict';
+const $ = id => document.getElementById(id), SR = GATLSerie('conduite', 37); SR.badge(document.querySelector('header .right'));
+const JOURS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'], hm = m => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`, clk = m => { m = ((m % 1440) + 1440) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+const r15 = (a, b) => SR.int(a / 15, b / 15) * 15;
+// ---------- génération ----------
+function jour(type) {
+  if (type === 'pause') { const a = r15(150, 210), b = r15(300 - a, 240); return [['T', 30], ['C', a], ['T', 45], ['C', b], ['P', 45], ['C', r15(60, 120)], ['T', 30]]; }
+  if (type === 'fraction') { const a = r15(105, 150), b = r15(90, 270 - a); return [['T', 30], ['C', a], ['P', 15], ['C', b], ['P', 30], ['C', r15(120, 210)], ['T', 30]]; }
+  if (type === 'long') return [['T', 30], ['C', 240], ['P', 45], ['C', 240], ['P', 45], ['C', r15(150, 180)], ['T', 30]];
+  if (type === 'dix') { const a = r15(240, 270); return [['T', 30], ['C', a], ['P', 45], ['C', 240], ['P', 45], ['C', 600 - a - 240], ['T', 30]]; }
+  const a = r15(150, 240), b = r15(120, 210); return [['T', 30], ['C', a], ['P', 45], ['C', b], ['T', 30], ['C', r15(30, Math.max(30, Math.min(270 - b, 510 - a - b)))], ['T', 30]];
+}
+function analyse(segs) { let drive = 0, since = 0, part = false, pauseKo = false;
+  for (const [t, m] of segs) { if (t === 'C') { drive += m; since += m; if (since > 270) pauseKo = true; }
+    else if (t === 'P') { if (m >= 45 || (part && m >= 30)) { since = 0; part = false; } else if (m >= 15) part = true; } }
+  return { drive, pauseKo }; }
+const W = (() => { for (let k = 0; k < 500; k++) {
+  const types = SR.shuffle(['pause', 'fraction', 'long', 'dix', 'normal']), D = types.map(t => ({ type: t, segs: jour(t) }));
+  const rests = SR.shuffle(['court', 'reduit', 'normal', 'normal']).map(r => r === 'court' ? r15(450, 510) : r === 'reduit' ? r15(570, 630) : r15(690, 780));
+  // construction à rebours : on fixe la prise de poste du vendredi, puis chaque fin de journée = prise de poste du lendemain − repos
+  D.forEach(d => d.dur = d.segs.reduce((s, x) => s + x[1], 0)); D[4].start = r15(300, 420); D[4].end = D[4].start + D[4].dur;
+  for (let i = 3; i >= 0; i--) { D[i].rest = rests[i]; D[i].end = D[i + 1].start + 1440 - rests[i]; D[i].start = D[i].end - D[i].dur; }
+  if (D.some(d => d.start < 180 || d.start > 840 || d.end > 1440)) continue;
+  D.forEach(d => Object.assign(d, analyse(d.segs)));
+  let dix = 0; D.forEach(d => { d.driveKo = d.drive > 600 || (d.drive > 540 && ++dix > 2); d.restKo = d.rest != null && d.rest < 540; });
+  if (D.filter(d => d.drive > 540).length > 2) continue;
+  return D; } })();
+const WEEK = W.reduce((s, d) => s + d.drive, 0);
+// ---------- frise ----------
+function frise() { const ox = 74, w = 630, sx = w / 1440; let s = '';
+  for (let h = 0; h <= 24; h += 2) s += `<line x1="${ox + h * 60 * sx}" y1="18" x2="${ox + h * 60 * sx}" y2="${18 + 5 * 54}" stroke="#eef2f5"/><text x="${ox + h * 60 * sx}" y="12" font-size="10" text-anchor="middle" fill="#53677b">${h}h</text>`;
+  W.forEach((d, i) => { const y = 24 + i * 54; s += `<text x="4" y="${y + 20}" font-size="12" font-weight="700">${JOURS[i]}</text><rect x="${ox}" y="${y}" width="${w}" height="30" fill="#f6f9fc" stroke="#dbe3eb"/>`;
+    let t = d.start; for (const [k, m] of d.segs) { const x = ox + (t % 1440) * sx, ww = m * sx; s += `<rect x="${x}" y="${y + (k === 'C' ? 0 : 8)}" width="${ww}" height="${k === 'C' ? 30 : 14}" fill="${k === 'C' ? '#0d628d' : k === 'P' ? '#1f8a52' : '#f4ad37'}"><title>${k === 'C' ? 'Conduite' : k === 'P' ? 'Pause' : 'Autre travail'} ${hm(m)}</title></rect>`; if (k === 'C' && ww > 26) s += `<text x="${x + ww / 2}" y="${y + 19}" font-size="9.5" fill="#fff" text-anchor="middle">${hm(m).replace(' h ', 'h')}</text>`; t += m; }
+    s += `<text x="${ox}" y="${y + 43}" font-size="10" fill="#53677b">début ${clk(d.start)} · fin ${clk(d.end)}${d.rest != null ? ` · repos jusqu'au lendemain ${clk(d.end + d.rest)}` : ' · repos hebdomadaire'}</text>`; });
+  $('tl').innerHTML = s;
+  $('detail').innerHTML = `<details><summary style="cursor:pointer;font-size:13.5px"><b>Détail des activités (tableau)</b></summary>${W.map((d, i) => { let t = d.start; return `<p style="font-size:12.5px;margin:4px 0"><b>${JOURS[i]}</b> : ${d.segs.map(([k, m]) => { const a = clk(t); t += m; return `${a}–${clk(t)} ${k === 'C' ? 'conduite' : k === 'P' ? 'pause' : 'autre travail'}`; }).join(' · ')}</p>`; }).join('')}</details>`; }
+// ---------- saisie ----------
+let st = { d: {}, k: {}, week: '', done: false };
+try { const s = JSON.parse(localStorage.getItem(SR.key('etat')) || 'null'); if (s) st = s; } catch {}
+const save = () => { try { localStorage.setItem(SR.key('etat'), JSON.stringify(st)); } catch {} };
+const parseHM = v => { const m = String(v || '').trim().match(/^(\d{1,2})\s*(?:h|:)\s*(\d{1,2})?$/i); return m ? +m[1] * 60 + (+m[2] || 0) : NaN; };
+const RULES = [['pause', 'Pause', 'pauseKo'], ['drive', 'Conduite journalière', 'driveKo'], ['rest', 'Repos journalier', 'restKo']];
+function days() { $('days').innerHTML = W.map((d, i) => { const okD = parseHM(st.d[i]) === d.drive;
+  return `<div class="day"><h4>${JOURS[i]}</h4>Conduite du jour : <input class="num" data-d="${i}" placeholder="h:mm" value="${st.d[i] ?? ''}" aria-label="Conduite ${JOURS[i]}">${st.done ? (okD ? ' <span class="okc">✓</span>' : ` <span class="ko">✗ ${hm(d.drive)}</span>`) : ''}
+   <div class="chk">Infraction(s) : ${RULES.filter(r => r[0] !== 'rest' || d.rest != null).map(([k, t, f]) => { const on = !!st.k[i + k], cls = st.done ? (on === d[f] ? ' good' : ' bad') : ''; return `<label class="${cls}"><input type="checkbox" data-k="${i + k}" ${on ? 'checked' : ''} ${st.done ? 'disabled' : ''}> ${t}</label>`; }).join('')}</div></div>`; }).join('');
+  document.querySelectorAll('[data-d]').forEach(e => e.oninput = () => { st.d[e.dataset.d] = e.value; save(); });
+  document.querySelectorAll('[data-k]').forEach(e => e.onchange = () => { st.k[e.dataset.k] = e.checked; save(); }); }
+$('week').value = st.week; $('week').oninput = e => { st.week = e.target.value; save(); };
+$('check').onclick = () => {
+  st.done = true; save(); days();
+  const nd = W.filter((d, i) => parseHM(st.d[i]) === d.drive).length, cells = W.flatMap((d, i) => RULES.filter(r => r[0] !== 'rest' || d.rest != null).map(([k, , f]) => !!st.k[i + k] === d[f]));
+  const ni = cells.filter(Boolean).length, wk = parseHM(st.week) === WEEK ? 2 : 0;
+  const s1 = nd, s2 = Math.round(ni / cells.length * 13 * 2) / 2, tot = s1 + s2 + wk, f = x => String(x).replace('.', ',');
+  const inf = W.flatMap((d, i) => [d.pauseKo && `${JOURS[i]} : plus de 4 h 30 de conduite sans pause valable (l'autre travail ne compte pas)`, d.driveKo && `${JOURS[i]} : ${hm(d.drive)} de conduite (${d.drive > 600 ? 'plus de 10 h' : 'troisième journée de plus de 9 h'})`, d.restKo && `${JOURS[i]} → ${JOURS[i + 1]} : repos de ${hm(d.rest)} seulement (moins de 9 h)`].filter(Boolean));
+  const pieges = W.flatMap((d, i) => [d.type === 'fraction' && `${JOURS[i]} : pause fractionnée 15 min + 30 min, <b>autorisée</b>`, d.type === 'dix' && `${JOURS[i]} : ${hm(d.drive)}, entre 9 h et 10 h, <b>autorisé</b> (2 fois par semaine)`, d.rest != null && d.rest >= 540 && d.rest < 660 && `${JOURS[i]} → ${JOURS[i + 1]} : repos réduit de ${hm(d.rest)}, <b>autorisé</b>`].filter(Boolean));
+  $('fb').innerHTML = `<p><span class="score">${f(tot)} / 20</span></p><table><tr><td>Conduite par jour</td><td><b>${s1} / 5</b></td></tr><tr><td>Infractions repérées (${ni}/${cells.length} cases justes)</td><td><b>${f(s2)} / 13</b></td></tr><tr><td>Conduite de la semaine (${hm(WEEK)})</td><td><b>${wk} / 2</b></td></tr></table>
+   <div class="bad"><b>Infractions</b><br>${inf.join('<br>')}</div><div class="good"><b>Situations autorisées (pièges)</b><br>${pieges.join('<br>') || '—'}</div>`;
+  try { localStorage.setItem('gatl-modules:conduite', JSON.stringify({ note: tot, serie: SR.n, date: Date.now() })); } catch {}
+};
+$('reset').onclick = () => { st = { d: {}, k: {}, week: '', done: false }; save(); $('week').value = ''; days(); $('fb').replaceChildren(); };
+frise(); days();
+window.__module = { W: W.map(d => ({ type: d.type, drive: d.drive, pauseKo: d.pauseKo, driveKo: d.driveKo, restKo: d.restKo, rest: d.rest })), WEEK };
+})();
+</script></body></html>

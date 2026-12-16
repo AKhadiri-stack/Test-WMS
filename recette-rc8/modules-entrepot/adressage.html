@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GATL · Adressage des emplacements</title>
+<style>:root{--navy:#102b48;--navy2:#173b60;--orange:#f07628;--orange2:#f4ad37;--blue:#0d628d;--green:#1f8a52;--red:#c0392b;--ink:#14263c;--muted:#53677b;--line:#dbe3eb;--bg:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+button,input,select,textarea{font:inherit}main{max-width:1320px;margin:auto;padding:14px}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;border-radius:16px;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;opacity:.85;font-size:14px}header a.back{margin-left:auto;color:#fff;font-size:13px;opacity:.85}
+.badge{display:inline-block;background:#e3f2e8;color:#175b38;padding:3px 10px;border-radius:30px;font-size:12px;font-weight:650}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.card h2{margin:0 0 8px;font-size:17px}.card h3{margin:12px 0 6px;font-size:15px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:650}.btn.sec{background:#e8edf2;color:#1b3347}.btn.ok{background:var(--green)}.btn.or{background:var(--orange)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.note{background:#fff5e3;border-left:4px solid #e8a43d;padding:9px 11px;border-radius:6px;margin:6px 0}.info{background:#eef5fb;border-left:4px solid var(--blue);padding:9px 11px;border-radius:6px;margin:6px 0;font-size:14px}
+.good{background:#eaf7ef;border-left:4px solid var(--green);padding:9px 11px;border-radius:6px;margin:6px 0}.bad{background:#fdecea;border-left:4px solid var(--red);padding:9px 11px;border-radius:6px;margin:6px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}.kpi{background:#f6f9fc;border:1px solid var(--line);border-radius:10px;padding:7px 9px}.kpi small{display:block;color:var(--muted);font-size:11.5px}.kpi b{font-size:18px}
+.kpi.ok{border-color:#9fd3b4;background:#eaf7ef}.kpi.ko{border-color:#e5a29a;background:#fdecea}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:4px 0 10px;flex-wrap:wrap}.tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:7px 10px;cursor:pointer;color:var(--muted);font-weight:650}.tabs button.on{color:var(--navy);border-color:var(--orange)}
+.pane[hidden]{display:none}
+.score{font-size:28px;font-weight:800;color:var(--navy)}
+.q{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.q.done-ok{border-color:#9fd3b4;background:#f3fbf6}.q.done-ko{border-color:#e5a29a;background:#fef6f5}
+.choice{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+label.f{display:block;font-size:13px;color:var(--muted);margin-top:8px}input[type=range]{width:100%}
+input.num{width:90px;padding:6px 8px;border:1px solid #aebdcb;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}th{background:#f1f5f9;font-size:12px}
+svg{display:block;max-width:100%}
+.panel{max-height:calc(100vh - 120px);overflow:auto}
+.who{display:flex;gap:6px}.who input{width:140px;padding:6px 9px;border-radius:8px;border:0}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.panel{max-height:none}}
+@media print{.actions,.tabs,header a.back{display:none!important}.pane[hidden]{display:block!important}.layout{display:block}.panel{max-height:none}body{background:#fff}}
+.serie{display:flex;gap:8px;align-items:center;background:#ffffff1f;border-radius:10px;padding:5px 9px;font-size:13px}.serie button{background:#fff;color:var(--navy);border:0;border-radius:7px;padding:4px 8px;cursor:pointer;font-size:12.5px;font-weight:650}
+header .right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}header .right a.back{margin-left:0}
+.okc{color:var(--green);font-weight:700}.ko{color:var(--red);font-weight:700}
+
+.bay{cursor:pointer}.bay rect{fill:#dfe7ee;stroke:#7f93a6;stroke-width:1}.bay:hover rect,.bay:focus rect{fill:#ffe2c7;stroke:#f07628}
+.bay.sel rect{fill:#f4ad37;stroke:#8a4c00;stroke-width:2}.bay.target rect{fill:#f07628;stroke:#8a4c00;stroke-width:2}
+.lvl{cursor:pointer}.lvl rect{fill:#eef3f7;stroke:#53677b}.lvl:hover rect,.lvl:focus rect{fill:#ffe2c7}.lvl.sel rect{fill:#f4ad37}.lvl.target rect{fill:#f07628}
+.addr{font:800 26px ui-monospace,Consolas,monospace;letter-spacing:2px;color:var(--navy);background:#fff7ea;border:2px dashed var(--orange2);border-radius:10px;padding:6px 12px;display:inline-block}
+.decomp{display:flex;gap:8px;margin:8px 0}.decomp div{flex:1;text-align:center;border-radius:10px;padding:8px;color:#fff}.decomp b{display:block;font-size:22px}
+</style></head>
+<body><main>
+<header><div><span class="badge">GATL · Stock · Emplacements</span><h1>Adressage des emplacements</h1><p>Une adresse = <b>Allée – Travée – Niveau</b>. Sache retrouver une palette et lire une adresse sans hésiter.</p></div><div class="right"><a class="back" href="index.html">← Tous les modules</a></div></header>
+<div class="layout">
+<section class="card">
+  <h2>Plan de l'entrepôt (vue de dessus)</h2>
+  <svg id="plan" viewBox="0 0 640 380" role="group" aria-label="Plan de l'entrepôt : 6 allées de racks, 12 travées chacune"></svg>
+  <h3>Vue de face de la travée choisie</h3>
+  <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
+    <svg id="elev" viewBox="0 0 200 250" style="width:190px" role="group" aria-label="Niveaux de la travée"></svg>
+    <div style="flex:1;min-width:200px"><p>Emplacement sélectionné :</p><div class="addr" id="cur">—</div>
+    <div class="decomp"><div style="background:#0d628d"><small>Allée</small><b id="dA">?</b></div><div style="background:#f07628"><small>Travée</small><b id="dT">?</b></div><div style="background:#1f8a52"><small>Niveau</small><b id="dN">?</b></div></div>
+    <p class="info" style="font-size:13px">Niveau <b>0 = au sol</b>. Les travées sont numérotées depuis l'<b>allée principale</b> (côté quai, à gauche).</p></div>
+  </div>
+</section>
+<section class="card panel">
+  <div class="tabs"><button class="on" data-tab="cours">1. Comprendre</button><button data-tab="exo">2. S'entraîner</button></div>
+  <div class="pane" id="p-cours">
+    <p>Dans un entrepôt, chaque emplacement a une <b>adresse unique</b>, comme une adresse postale. Le WMS indique au préparateur ou au cariste <b>où</b> prendre ou poser une palette.</p>
+    <div class="addr">C-07-2</div>
+    <ul><li><b>C</b> : l'allée (la rangée de racks) ;</li><li><b>07</b> : la travée (la colonne, entre deux échelles du rack), sur 2 chiffres ;</li><li><b>2</b> : le niveau (0 = sol, 1 = première lisse…).</li></ul>
+    <p class="note">Une palette mal rangée est une palette <b>perdue</b> : le stock informatique ne correspond plus au stock physique (écart d'inventaire).</p>
+    <p>Essaie : clique une travée sur le plan, puis un niveau sur la vue de face.</p>
+  </div>
+  <div class="pane" id="p-exo" hidden>
+    <div id="question" class="q"></div>
+    <div class="actions"><button class="btn ok" id="valider">Valider</button><button class="btn sec" id="restart">Recommencer</button></div>
+    <div id="fb" role="status" aria-live="polite"></div>
+    <div id="result"></div>
+  </div>
+</section>
+</div></main>
+<script>
+// --- Séries (variantes aléatoires reproductibles) ---
+// Chaque élève reçoit une série (numéro à 4 chiffres) ; ?serie=1234 dans l'adresse impose la même série à toute la classe.
+const GATLSerie = (MOD, SALT) => {
+  const url = new URLSearchParams(location.search).get('serie'), imposee = !!(url && /^\d{1,6}$/.test(url));
+  let n = imposee ? +url : 0;
+  if (!n) { try { n = +localStorage.getItem('gatl-modules:serie:' + MOD) || 0; } catch {} }
+  if (!n) { n = 1000 + Math.floor(Math.random() * 9000); try { localStorage.setItem('gatl-modules:serie:' + MOD, n); } catch {} }
+  let seed = (n * 7919 + SALT) | 0;
+  const r = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const api = { n, imposee, r, int: (a, b) => a + Math.floor(r() * (b - a + 1)), pick: a => a[Math.floor(r() * a.length)],
+    shuffle: a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+    key: k => `gatl-modules:${MOD}:${k}:${n}`,
+    badge(host) { const d = document.createElement('div'); d.className = 'serie';
+      d.innerHTML = `<span title="Numéro de ta série d'exercices">Série <b>${n}</b>${imposee ? ' (imposée)' : ''}</span>` + (imposee ? '' : ' <button type="button">🔀 Nouvelle série</button>');
+      const b = d.querySelector('button'); if (b) b.onclick = () => { if (!confirm('Changer de série ? Tes réponses de la série actuelle restent enregistrées, mais tu recommences avec de nouvelles données.')) return;
+        try { localStorage.setItem('gatl-modules:serie:' + MOD, 1000 + Math.floor(Math.random() * 9000)); } catch {} location.reload(); };
+      host.append(d); } };
+  return api;
+};
+
+(() => {
+'use strict';
+const S = GATLSerie('adressage', 3);
+const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
+const el = (t, a = {}, x) => { const e = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); if (x != null) e.textContent = x; return e; };
+const ALL = ['A', 'B', 'C', 'D', 'E', 'F'], NT = 12, NL = 5;
+S.badge(document.querySelector('header .right'));
+const addr = (a, t, n) => `${a}-${String(t).padStart(2, '0')}-${n}`;
+let sel = { a: null, t: null, n: null }, target = null;
+// questions déterministes : 6 « trouve », 4 « lis »
+const Q = (() => { const modes = S.shuffle(['find', 'find', 'find', 'find', 'find', 'find', 'read', 'read', 'read', 'read']), seen = new Set(), out = [];
+  for (const m of modes) { let a, t, n, k; do { a = S.pick(ALL); t = S.int(1, NT); n = S.int(0, NL - 1); k = a + t + n; } while (seen.has(k)); seen.add(k); out.push([m, a, t, n]); } return out; })();
+let qi = 0, results = [];
+try { const s = JSON.parse(localStorage.getItem(S.key('etat')) || 'null'); if (s) { qi = s.qi; results = s.results; } } catch {}
+function drawPlan() {
+  const g = $('plan'); g.replaceChildren();
+  g.append(el('rect', { x: 0, y: 0, width: 640, height: 380, fill: '#f6f9fc' }), el('rect', { x: 0, y: 0, width: 58, height: 380, fill: '#e3ecf3' }),
+    el('text', { x: 29, y: 190, 'font-size': 12, fill: '#53677b', 'text-anchor': 'middle', transform: 'rotate(-90 29 190)' }, 'Allée principale · quais →'));
+  ALL.forEach((a, i) => { const y = 22 + i * 58;
+    g.append(el('text', { x: 72, y: y + 22, 'font-size': 18, 'font-weight': 800, fill: '#0d628d' }, a));
+    for (let t = 1; t <= NT; t++) { const x = 92 + (t - 1) * 44, b = el('g', { class: 'bay' + (sel.a === a && sel.t === t ? ' sel' : '') + (target && target.mode === 'read' && target.a === a && target.t === t ? ' target' : ''), tabindex: 0, role: 'button', 'aria-label': `Allée ${a}, travée ${t}` });
+      b.append(el('rect', { x, y, width: 40, height: 34, rx: 3 }), el('text', { x: x + 20, y: y + 22, 'font-size': 11, 'text-anchor': 'middle', fill: '#33495e' }, String(t).padStart(2, '0')));
+      const pick = () => { if (target?.mode === 'read') return; sel = { a, t, n: null }; drawPlan(); drawElev(); show(); };
+      b.addEventListener('click', pick); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+      g.append(b); }
+    if (i < ALL.length - 1) g.append(el('text', { x: 360, y: y + 49, 'font-size': 10, fill: '#9aabbb', 'text-anchor': 'middle' }, 'circulation'));
+  });
+}
+function drawElev() {
+  const g = $('elev'); g.replaceChildren(); const a = target?.mode === 'read' ? target.a : sel.a, t = target?.mode === 'read' ? target.t : sel.t;
+  g.append(el('rect', { x: 20, y: 10, width: 8, height: 225, fill: '#0d628d' }), el('rect', { x: 172, y: 10, width: 8, height: 225, fill: '#0d628d' }), el('rect', { x: 0, y: 235, width: 200, height: 15, fill: '#c9d3dc' }));
+  if (!a) { g.append(el('text', { x: 100, y: 125, 'text-anchor': 'middle', 'font-size': 12, fill: '#53677b' }, 'Choisis une travée')); return; }
+  for (let n = 0; n < NL; n++) { const y = 235 - (n + 1) * 45, l = el('g', { class: 'lvl' + (sel.n === n && target?.mode !== 'read' ? ' sel' : '') + (target?.mode === 'read' && target.n === n ? ' target' : ''), tabindex: 0, role: 'button', 'aria-label': 'Niveau ' + n });
+    l.append(el('rect', { x: 30, y: y + 6, width: 140, height: 36, rx: 3 }), el('text', { x: 100, y: y + 30, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700 }, `Niveau ${n}${n === 0 ? ' (sol)' : ''}`));
+    if (n > 0) g.append(el('rect', { x: 28, y: y + 42, width: 144, height: 5, fill: '#f07628' }));
+    const pick = () => { if (target?.mode === 'read') return; sel.n = n; drawElev(); show(); };
+    l.addEventListener('click', pick); l.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } }); g.append(l); }
+  g.append(el('text', { x: 100, y: 8, 'text-anchor': 'middle', 'font-size': 11, fill: '#33495e' }, `Allée ${a} · travée ${String(t).padStart(2, '0')}`));
+}
+function show() { const s = target?.mode === 'read' ? target : sel;
+  $('cur').textContent = s.a && s.t != null && s.n != null ? addr(s.a, s.t, s.n) : s.a ? `${s.a}-${String(s.t).padStart(2, '0')}-?` : '—';
+  $('dA').textContent = s.a || '?'; $('dT').textContent = s.t ? String(s.t).padStart(2, '0') : '?'; $('dN').textContent = s.n ?? '?';
+  if (target?.mode === 'read') { $('cur').textContent = '?-??-?'; $('dA').textContent = $('dT').textContent = $('dN').textContent = '?'; } }
+function options(q) { const [_, a, t, n] = q, ok = addr(a, t, n);
+  return [ok, addr(a, n, t > 9 ? 1 : t), addr(ALL[(ALL.indexOf(a) + 1) % 6], t, n), addr(a, t, (n + 1) % NL)].filter((v, i, s) => s.indexOf(v) === i).sort(); }
+function ask() {
+  $('fb').replaceChildren();
+  if (qi >= Q.length) { target = null; const good = results.filter(Boolean).length, note = good * 2;
+    $('question').innerHTML = '<b>Terminé !</b>'; $('valider').hidden = true;
+    $('result').innerHTML = `<p><span class="score">${note} / 20</span> · ${good} bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''} sur ${Q.length}</p>`;
+    try { localStorage.setItem('gatl-modules:adressage', JSON.stringify({ note, serie: S.n, date: Date.now() })); } catch {}
+    drawPlan(); drawElev(); show(); return; }
+  $('valider').hidden = false; $('result').innerHTML = `<p class="info">Question ${qi + 1} / ${Q.length} · ${results.filter(Boolean).length} juste${results.filter(Boolean).length > 1 ? 's' : ''}</p>`;
+  const [mode, a, t, n] = Q[qi]; target = { mode, a, t, n }; sel = { a: null, t: null, n: null };
+  if (mode === 'find') $('question').innerHTML = `<b>Question ${qi + 1}.</b> Le WMS t'envoie chercher une palette en <span class="addr" style="font-size:20px">${addr(a, t, n)}</span><br>Clique la bonne <b>travée</b> sur le plan, puis le bon <b>niveau</b>.`;
+  else { $('question').innerHTML = `<b>Question ${qi + 1}.</b> Quelle est l'adresse de l'emplacement en <b style="color:#f07628">orange</b> (plan + vue de face) ?<div class="choice" id="opts"></div>`;
+    options(Q[qi]).forEach(o => { const b = document.createElement('button'); b.className = 'btn sec'; b.textContent = o; b.style.fontFamily = 'ui-monospace,monospace'; b.onclick = () => { document.querySelectorAll('#opts button').forEach(x => x.classList.remove('or')); b.classList.add('or'); target.choice = o; }; $('opts').append(b); }); }
+  drawPlan(); drawElev(); show(); }
+function check() {
+  const [mode, a, t, n] = Q[qi], ok = addr(a, t, n); let good, given;
+  if (mode === 'find') { if (sel.n == null) { $('fb').innerHTML = '<p class="note">Choisis une travée puis un niveau.</p>'; return; } given = addr(sel.a, sel.t, sel.n); good = given === ok; }
+  else { if (!target.choice) { $('fb').innerHTML = '<p class="note">Choisis une réponse.</p>'; return; } given = target.choice; good = given === ok; }
+  results.push(good); qi++; persist();
+  const why = good ? '' : ` Tu as indiqué ${given}. Rappel : <b>${a}</b> = allée, <b>${String(t).padStart(2, '0')}</b> = travée, <b>${n}</b> = niveau${n === 0 ? ' (au sol)' : ''}.`;
+  ask(); $('fb').innerHTML = `<p class="${good ? 'good' : 'bad'}">${good ? '✓ Exact' : '✗ Non'} : la bonne adresse était <b>${ok}</b>.${why}</p>`; }
+function persist() { try { localStorage.setItem(S.key('etat'), JSON.stringify({ qi, results })); } catch {} }
+$('valider').onclick = check; $('restart').onclick = () => { qi = 0; results = []; persist(); ask(); };
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('.pane').forEach(p => p.hidden = p.id !== 'p-' + b.dataset.tab);
+  if (b.dataset.tab === 'exo') ask(); else { target = null; drawPlan(); drawElev(); show(); } });
+drawPlan(); drawElev(); show();
+window.__module = { Q, get sel() { return sel; }, get target() { return target; }, get results() { return results; }, addr };
+})();
+</script></body></html>

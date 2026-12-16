@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GATL · Plan de tournée chauffeur · Château d'Épluches Log</title>
+<style>
+:root{--navy:#102b48;--navy2:#173b60;--orange:#f07628;--orange2:#f4ad37;--blue:#0d628d;--green:#1f8a52;--red:#c0392b;--ink:#14263c;--muted:#53677b;--line:#dbe3eb;--bg:#f3f6fa;--sea:#dcecf7;--land:#e4efe6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+button,input,select,textarea{font:inherit}
+main{max-width:1320px;margin:auto;padding:14px}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;border-radius:16px;padding:14px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:21px}
+header p{margin:2px 0 0;opacity:.85;font-size:14px}
+.badge{display:inline-block;background:#e3f2e8;color:#175b38;padding:3px 10px;border-radius:30px;font-size:12px;font-weight:650}
+.who{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.who input{width:150px;padding:7px 9px;border-radius:8px;border:0}
+.missions{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.mbtn{flex:1 1 200px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:9px 12px;cursor:pointer;color:var(--ink)}
+.mbtn b{display:block;font-size:14px}.mbtn span{font-size:12px;color:var(--muted)}
+.mbtn.on{border-color:var(--orange);box-shadow:0 0 0 3px #f0762822}
+.mbtn .st{float:right;font-size:12px;font-weight:700}
+.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h2{margin:0 0 6px;font-size:17px}.card h3{margin:14px 0 6px;font-size:15px}
+.mapwrap{position:relative}
+svg.map{width:100%;height:auto;height:max(300px,calc(100vh - 385px));display:block;background:var(--sea);border-radius:12px;touch-action:manipulation}
+.land{fill:var(--land);stroke:#7c9e8d;stroke-width:calc(2px * var(--k,1));pointer-events:none}
+.sea{font-size:calc(12px * var(--k,1));fill:#6f8ea6;font-style:italic;text-anchor:middle}
+.city{cursor:default}
+.city .dot{fill:#fff;stroke:#7f93a6;stroke-width:calc(2px * var(--k,1))}
+.city text{font-size:calc(12px * var(--k,1));font-weight:600;fill:#4b6176;paint-order:stroke;stroke:#fff;stroke-width:calc(3.5px * var(--k,1));pointer-events:none}
+.city.client{cursor:pointer;outline:none}
+.city.client .dot{stroke:var(--blue);stroke-width:calc(3px * var(--k,1));fill:#fff}
+.city.client text{fill:#123454;font-weight:750;font-size:calc(14px * var(--k,1));pointer-events:auto}
+.hit{fill:transparent;pointer-events:all}
+.city.client:hover .dot,.city.client:focus .dot{stroke:var(--orange);stroke-width:calc(5px * var(--k,1))}
+.city.done .dot{fill:var(--orange2);stroke:#8a4c00}
+.city .ring{fill:none;stroke:var(--orange);stroke-width:calc(2px * var(--k,1));stroke-dasharray:calc(3px * var(--k,1));opacity:.8}
+.num{fill:var(--navy);}.numt{fill:#fff;font-size:calc(11px * var(--k,1));font-weight:800;text-anchor:middle;pointer-events:none}
+.depot rect{fill:var(--navy);stroke:#fff;stroke-width:calc(2px * var(--k,1))}.depot text{font-size:calc(13px * var(--k,1));font-weight:800;fill:var(--navy);paint-order:stroke;stroke:#fff;stroke-width:calc(4px * var(--k,1))}
+.route{fill:none;stroke:var(--orange);stroke-width:calc(4px * var(--k,1));stroke-linecap:round;stroke-linejoin:round}
+.opt{fill:none;stroke:var(--green);stroke-width:calc(3px * var(--k,1));stroke-dasharray:calc(9px * var(--k,1)) calc(6px * var(--k,1));opacity:.9}
+.tip{position:absolute;pointer-events:none;background:var(--navy);color:#fff;border-radius:8px;padding:6px 9px;font-size:12.5px;max-width:230px;box-shadow:0 6px 18px #0003;display:none;z-index:3}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:4px;vertical-align:middle;margin-right:4px;border-radius:2px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.kpi{background:#f6f9fc;border:1px solid var(--line);border-radius:10px;padding:7px 9px}
+.kpi small{display:block;color:var(--muted);font-size:11.5px}.kpi b{font-size:18px}
+.kpi.warn{border-color:#e8a43d;background:#fff5e3}.kpi.bad{border-color:#e5a29a;background:#fdecea}.kpi.ok{border-color:#9fd3b4;background:#eaf7ef}
+.note{background:#fff5e3;border-left:4px solid #e8a43d;padding:9px 11px;border-radius:6px;margin:6px 0}
+.info{background:#eef5fb;border-left:4px solid var(--blue);padding:9px 11px;border-radius:6px;margin:6px 0;font-size:14px}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:10px 0 8px;flex-wrap:wrap}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:7px 10px;cursor:pointer;color:var(--muted);font-weight:650}
+.tabs button.on{color:var(--navy);border-color:var(--orange)}
+.pane[hidden]{display:none}
+.clients{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.cl{border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-size:13.5px;background:#fff;text-align:left;cursor:pointer;color:var(--ink)}
+.cl b{font-size:14px}.cl small{display:block;color:var(--muted)}
+.cl.on{background:#fff7ea;border-color:var(--orange2);cursor:default}
+.cl:disabled{opacity:1}
+ol.steps{list-style:none;padding:0;margin:0}
+.step{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin:5px 0;background:#fff}
+.step.fixed{background:#f1f5f9}
+.step[draggable=true]{cursor:grab}.step.drag{opacity:.4}.step.over{border-color:var(--orange);box-shadow:0 0 0 2px #f0762833}
+.step .n{width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.step .t{flex:1;min-width:0}.step .t small{display:block;color:var(--muted);font-size:12px}
+.ib{background:#e8edf2;color:#1b3347;border:0;border-radius:7px;width:30px;height:30px;cursor:pointer;flex:none}
+.ib:disabled{opacity:.35;cursor:not-allowed}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:650}
+.btn.sec{background:#e8edf2;color:#1b3347}.btn.ok{background:var(--green)}.btn.or{background:var(--orange)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+th{background:#f1f5f9;font-size:12px;color:#33495e}
+td.r,th.r{text-align:right}
+tr.pause td{background:#fff5e3;color:#7a4b00}tr.late td{background:#fdecea}
+.ko{color:var(--red);font-weight:700}.okc{color:var(--green);font-weight:700}
+textarea{width:100%;min-height:86px;border:1px solid #aebdcb;border-radius:8px;padding:8px;resize:vertical}
+.score{font-size:30px;font-weight:800;color:var(--navy)}
+.crit td:last-child{white-space:nowrap;text-align:right;font-weight:700}
+.load{display:flex;gap:4px;flex-wrap:wrap;align-items:flex-end;border:2px solid var(--navy);border-left-width:10px;border-radius:6px;padding:6px;min-height:60px;background:#f8fafc}
+.pal{width:30px;height:30px;border-radius:4px;color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center}
+.pal.empty{background:#e1e7ee;color:#8aa}
+.feedback{margin-top:8px}
+.hint{background:#eaf7ef;border-left:4px solid var(--green);padding:8px 10px;border-radius:6px;margin-top:8px}
+.panel{max-height:calc(100vh - 150px);overflow:auto}
+.clock{position:absolute;left:10px;top:10px;background:#102b48e6;color:#fff;border-radius:9px;padding:5px 10px;font-weight:700;font-size:14px;display:none}
+.sr{position:absolute;left:-9999px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.panel{max-height:none}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{header .who input{border:1px solid #999}.missions,.actions,.tabs,.mapwrap .clock,#hintBox,.ib,.noprint{display:none!important}.layout{display:block}.panel{max-height:none;overflow:visible}.pane[hidden]{display:block!important}.card{break-inside:avoid;border:0}body{background:#fff}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <span class="badge">GATL · Transport · Château d'Épluches Log</span>
+    <h1>Construire une tournée de livraison</h1>
+    <p>Choisis l'ordre de passage du chauffeur, respecte la réglementation et les créneaux des clients, puis justifie tes choix.</p>
+  </div>
+  <a href="index.html" style="color:#fff;font-size:13px;opacity:.85" class="noprint">← Tous les modules</a>
+  <div class="who">
+    <input id="eleve" placeholder="Prénom NOM" aria-label="Prénom et nom de l'élève">
+    <input id="classe" placeholder="Classe" aria-label="Classe" style="width:90px">
+  </div>
+</header>
+
+<nav class="missions" id="missions" aria-label="Missions"></nav>
+
+<div class="layout">
+  <section class="card">
+    <h2 id="mTitle">Carte</h2>
+    <div class="mapwrap" id="mapwrap">
+      <svg class="map" id="map" viewBox="0 0 620 600" role="group" aria-label="Carte de France : clique sur un client pour l'ajouter à la tournée">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#f07628"/></marker>
+        </defs>
+        <g id="land"></g><g id="optLayer"></g><g id="routeLayer"></g><g id="points"></g><g id="nums"></g><g id="truck"></g>
+      </svg>
+      <div class="tip" id="tip"></div>
+      <div class="clock" id="clock"></div>
+    </div>
+    <div class="legend">
+      <span><i style="background:#f07628"></i>Ta tournée</span>
+      <span><i style="background:repeating-linear-gradient(90deg,#1f8a52 0 6px,transparent 6px 10px)"></i>Meilleure tournée (après validation)</span>
+      <span>◼ Dépôt · ◯ client à livrer · ● client ajouté</span>
+    </div>
+    <div class="kpis" aria-live="polite">
+      <div class="kpi" id="kDist"><small>Distance routière estimée</small><b>0 km</b></div>
+      <div class="kpi" id="kDrive"><small>Temps de conduite</small><b>0 h 00</b></div>
+      <div class="kpi" id="kEnd"><small>Retour au dépôt</small><b>—</b></div>
+      <div class="kpi" id="kLoad"><small>Chargement</small><b>0 / 0</b></div>
+    </div>
+    <div class="actions">
+      <button class="btn sec" id="sim" title="Voir le camion faire la tournée">▶ Simuler la tournée</button>
+      <button class="btn sec" id="zoom" aria-pressed="true">🗺 Voir toute la France</button>
+      <button class="btn sec" id="optBtn" hidden>Afficher / masquer la meilleure tournée</button>
+    </div>
+    <p class="info" style="font-size:12.5px">Carte simplifiée. <b>Hypothèses de l'exercice</b> : distance routière ≈ distance à vol d'oiseau × 1,25 ; vitesse moyenne d'un porteur 70 km/h ; 30 min de déchargement par client ; départ du dépôt à 6 h 00.</p>
+  </section>
+
+  <section class="card panel">
+    <h2>Bon de transport</h2>
+    <div id="mText" class="note"></div>
+
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="plan" class="on">1. Ordre de passage</button>
+      <button role="tab" data-tab="route">2. Feuille de route</button>
+      <button role="tab" data-tab="load">3. Plan de chargement</button>
+      <button role="tab" data-tab="bilan">4. Validation</button>
+    </div>
+
+    <div class="pane" id="p-plan">
+      <h3>Clients à livrer <small class="muted" style="font-weight:400;color:var(--muted)">(clique ici ou sur la carte)</small></h3>
+      <div class="clients" id="clients"></div>
+      <h3>Ordre de passage <small style="font-weight:400;color:var(--muted)">(↑ ↓ ou glisser-déposer pour changer)</small></h3>
+      <ol class="steps" id="steps" aria-live="polite"></ol>
+      <div class="actions">
+        <button class="btn sec" id="hint">💡 Coup de pouce</button>
+        <button class="btn sec" id="reset">Recommencer</button>
+        <button class="btn or" id="toCheck">Passer à la validation →</button>
+      </div>
+      <div id="hintBox"></div>
+    </div>
+
+    <div class="pane" id="p-route" hidden>
+      <p class="muted" style="color:var(--muted);font-size:13.5px">Calculée automatiquement à partir de ton ordre de passage. Les pauses obligatoires sont insérées (45 min après 4 h 30 de conduite).</p>
+      <div id="roadsheet"></div>
+    </div>
+
+    <div class="pane" id="p-load" hidden>
+      <p style="font-size:13.5px">On charge le camion <b>dans l'ordre inverse des livraisons</b> : les palettes du <b>dernier</b> client entrent en premier (au fond, côté cabine), celles du <b>premier</b> client en dernier (côté portes).</p>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)"><span>◀ Cabine (fond)</span><span>Portes arrière ▶</span></div>
+      <div class="load" id="loadPlan"></div>
+      <div id="loadTable" style="margin-top:8px"></div>
+    </div>
+
+    <div class="pane" id="p-bilan" hidden>
+      <h3>Justifie ton ordre de passage</h3>
+      <p style="font-size:13.5px;margin:0 0 6px">Explique en 3 ou 4 phrases <b>pourquoi</b> tu as choisi cet ordre (distance, créneaux, temps de conduite, retour au dépôt…).</p>
+      <textarea id="justif" placeholder="J'ai d'abord livré … parce que …"></textarea>
+      <div class="actions">
+        <button class="btn ok" id="check">✓ Valider ma tournée</button>
+        <button class="btn sec" id="print">🖨 Imprimer / PDF</button>
+        <button class="btn sec" id="copy">Copier le bilan</button>
+      </div>
+      <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+</div>
+</main>
+
+<script>
+(() => {
+'use strict';
+// ---------- Données ----------
+const DEPOT = { name: "Dépôt Château d'Épluches Log", short: 'Dépôt', sub: "Saint-Ouen-l'Aumône (95)", lat: 49.036, lon: 2.103 };
+const CITIES = {
+  'Lille':[50.629,3.057],'Amiens':[49.894,2.296],'Rouen':[49.443,1.099],'Le Havre':[49.494,0.107],'Caen':[49.183,-0.371],
+  'Évreux':[49.024,1.151],'Beauvais':[49.430,2.081],'Compiègne':[49.418,2.826],'Soissons':[49.381,3.323],'Reims':[49.258,4.032],
+  'Meaux':[48.960,2.879],'Paris':[48.857,2.352],'Melun':[48.540,2.655],'Chartres':[48.444,1.489],'Orléans':[47.903,1.909],
+  'Troyes':[48.297,4.074],'Metz':[49.120,6.176],'Strasbourg':[48.573,7.752],'Rennes':[48.117,-1.678],'Brest':[48.390,-4.486],
+  'Le Mans':[48.006,0.199],'Tours':[47.394,0.684],'Nantes':[47.218,-1.554],'Dijon':[47.322,5.041],'Limoges':[45.834,1.262],
+  'Clermont-Fd':[45.778,3.087],'Lyon':[45.764,4.836],'Grenoble':[45.188,5.724],'Bordeaux':[44.838,-0.579],'Toulouse':[43.605,1.444],
+  'Montpellier':[43.611,3.877],'Marseille':[43.297,5.370],'Nice':[43.710,7.262]
+};
+// créneau : [ouverture, fermeture] en minutes depuis minuit ; null = pas de contrainte
+const MISSIONS = [
+  { id:'m1', title:'1 · Découverte', sub:'4 clients · Normandie–Picardie', vehicle:{ name:'Porteur 19 t', cap:18 },
+    text:"Livre les 4 clients puis reviens au dépôt. Objectif : ne rouler <b>que le nécessaire</b>. Observe la carte : quel ordre évite les allers-retours ?",
+    clients:[ {city:'Évreux',name:'Brico Évreux',pal:4}, {city:'Rouen',name:'Quai Seine Distribution',pal:5}, {city:'Beauvais',name:'Picardie Pro',pal:3}, {city:'Compiègne',name:'Oise Équipement',pal:4} ] },
+  { id:'m2', title:'2 · Optimiser', sub:'5 clients · Centre & Île-de-France', vehicle:{ name:'Porteur 19 t', cap:18 },
+    text:"5 clients au sud et à l'est du dépôt. Trouve l'ordre le plus <b>court</b> : la note dépend de l'écart avec la meilleure tournée possible.",
+    clients:[ {city:'Chartres',name:'Beauce Matériaux',pal:3}, {city:'Orléans',name:'Loire Logistique',pal:4}, {city:'Melun',name:'Seine-et-Marne Agri',pal:2}, {city:'Meaux',name:'Brie Distribution',pal:3}, {city:'Beauvais',name:'Picardie Pro',pal:5} ] },
+  { id:'m3', title:'3 · Créneaux horaires', sub:'4 clients · Normandie', vehicle:{ name:'Porteur 19 t', cap:18 },
+    text:"Chaque client ne peut être livré que dans son <b>créneau</b>. Arriver trop tôt = attente ; trop tard = livraison refusée. Départ 6 h 00.",
+    clients:[ {city:'Rouen',name:'Quai Seine Distribution',pal:3,win:[480,600]}, {city:'Le Havre',name:'Port Océane',pal:4,win:[600,750]}, {city:'Caen',name:'Calvados Négoce',pal:5,win:[780,960]}, {city:'Évreux',name:'Brico Évreux',pal:2,win:[420,1080]} ] },
+  { id:'m4', title:'4 · Tournée complète', sub:'5 clients · Nord · créneaux + chargement', vehicle:{ name:'Porteur 19 t', cap:18 },
+    text:"Mission d'évaluation : distance, créneaux, temps de conduite <b>et</b> chargement. Vérifie bien ta feuille de route avant de valider.",
+    clients:[ {city:'Beauvais',name:'Picardie Pro',pal:3,win:[420,540]}, {city:'Amiens',name:'Somme Équipement',pal:4,win:[480,720]}, {city:'Lille',name:'Flandres Distribution',pal:5,win:[660,840]}, {city:'Soissons',name:'Aisne Agri',pal:3,win:[840,1080]}, {city:'Meaux',name:'Brie Distribution',pal:2,win:null} ] }
+];
+const H = { coef:1.25, speed:70, unload:30, start:360, pauseAfter:270, pause:45, maxDrive:540, maxDriveDerog:600, endTarget:1080 };
+const COLORS = ['#0d628d','#f07628','#1f8a52','#8e44ad','#c0392b','#16a085','#d35400'];
+
+// France métropolitaine simplifiée (lat, lon)
+const FR = [[51.05,2.55],[50.95,1.85],[50.72,1.60],[50.50,1.58],[50.20,1.55],[50.06,1.37],[49.93,1.08],[49.76,0.37],[49.49,0.10],[49.42,0.23],[49.33,-0.40],[49.39,-1.10],[49.67,-1.26],[49.65,-1.62],[49.72,-1.94],[49.40,-1.80],[48.84,-1.60],[48.64,-1.51],[48.65,-2.00],[48.53,-2.76],[48.82,-3.45],[48.72,-3.98],[48.60,-4.60],[48.38,-4.77],[48.25,-4.50],[48.04,-4.73],[47.80,-4.37],[47.87,-3.92],[47.73,-3.37],[47.48,-3.12],[47.60,-2.75],[47.27,-2.20],[47.10,-2.10],[46.95,-2.20],[46.50,-1.78],[46.15,-1.15],[45.62,-1.03],[45.57,-1.06],[44.65,-1.25],[44.00,-1.35],[43.48,-1.56],[43.36,-1.78],[43.00,-1.30],[42.80,-0.30],[42.70,0.70],[42.60,1.45],[42.45,2.20],[42.43,3.17],[42.70,3.04],[43.15,3.15],[43.40,3.70],[43.53,4.00],[43.35,4.60],[43.30,5.35],[43.10,5.93],[43.27,6.64],[43.55,7.00],[43.70,7.27],[43.78,7.50],[44.10,7.65],[44.40,6.90],[44.85,6.75],[45.10,7.10],[45.50,7.00],[45.90,6.95],[46.15,6.80],[46.20,6.10],[46.45,6.10],[46.60,6.30],[47.00,6.75],[47.45,7.00],[47.58,7.58],[48.00,7.60],[48.50,7.80],[48.95,8.20],[49.05,7.60],[49.15,6.75],[49.50,6.37],[49.55,5.47],[49.75,4.95],[50.15,4.82],[50.00,4.20],[50.30,4.10],[50.45,3.65],[50.70,3.20],[50.80,2.60]];
+const CORSE = [[43.00,9.40],[42.70,9.45],[42.00,9.55],[41.40,9.25],[41.60,8.80],[42.20,8.60],[42.55,8.75],[42.85,9.30]];
+
+// ---------- Outils ----------
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, txt) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (txt != null) e.textContent = txt; return e; };
+const proj = (lat, lon) => ({ x: 22 + (lon + 5.2) * 0.688 * 55.5, y: 22 + (51.2 - lat) * 55.5 });
+const posOf = name => name === DEPOT.short ? proj(DEPOT.lat, DEPOT.lon) : proj(...CITIES[name]);
+const llOf = name => name === DEPOT.short ? [DEPOT.lat, DEPOT.lon] : CITIES[name];
+function km(a, b) { const [la1, lo1] = llOf(a), [la2, lo2] = llOf(b), p = Math.PI / 180;
+  const h = Math.sin((la2 - la1) * p / 2) ** 2 + Math.cos(la1 * p) * Math.cos(la2 * p) * Math.sin((lo2 - lo1) * p / 2) ** 2;
+  return 2 * 6371 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h)) * H.coef; }
+const hm = m => { m = Math.round(m); return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`; };
+const clockOf = m => { m = Math.round(m); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const store = { get(k, d) { try { const v = localStorage.getItem('gatl-tournee:' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+                set(k, v) { try { localStorage.setItem('gatl-tournee:' + k, JSON.stringify(v)); } catch {} } };
+
+// ---------- État ----------
+let mi = Math.min(store.get('mission', 0), MISSIONS.length - 1);
+let order = [];       // noms de villes clientes dans l'ordre
+let hints = 0, showOpt = false, validated = null, zoomed = true, view = { x: 0, y: 0, w: 620, h: 600 };
+const M = () => MISSIONS[mi];
+const clientOf = city => M().clients.find(c => c.city === city);
+
+// ---------- Calcul de la tournée ----------
+function simulate(seq) {
+  const pts = [DEPOT.short, ...seq, DEPOT.short];
+  let t = H.start, drive = 0, sinceBreak = 0, dist = 0; const rows = [], lates = [], waits = [];
+  rows.push({ type: 'start', at: t, place: DEPOT.short });
+  for (let i = 1; i < pts.length; i++) {
+    const d = km(pts[i - 1], pts[i]), dur = d / H.speed * 60;
+    if (sinceBreak + dur > H.pauseAfter) {           // pause obligatoire
+      if (sinceBreak > 0 && dur <= H.pauseAfter) { rows.push({ type: 'pause', at: t, place: pts[i - 1], dur: H.pause }); t += H.pause; sinceBreak = 0; }
+      else { const before = H.pauseAfter - sinceBreak; t += before; rows.push({ type: 'pause', at: t, place: 'en route', dur: H.pause }); t += H.pause; t += dur - before; drive += dur; dist += d; sinceBreak = dur - before;
+             arrive(i, d, dur); continue; }
+    }
+    t += dur; drive += dur; sinceBreak += dur; dist += d; arrive(i, d, dur);
+  }
+  function arrive(i, d, dur) {
+    const name = pts[i];
+    if (i === pts.length - 1) { rows.push({ type: 'end', at: t, place: name, d, dur }); return; }
+    const c = clientOf(name), row = { type: 'stop', at: t, place: name, d, dur, client: c, wait: 0, late: false };
+    if (c?.win) { if (t < c.win[0]) { row.wait = c.win[0] - t; waits.push(name); t = c.win[0]; } else if (t > c.win[1]) { row.late = true; lates.push(name); } }
+    row.start = t; t += H.unload; row.leave = t; rows.push(row);
+  }
+  return { dist, drive, end: t, rows, lates, waits, pauses: rows.filter(r => r.type === 'pause').length };
+}
+function permutations(a) { if (a.length < 2) return [a]; return a.flatMap((x, i) => permutations([...a.slice(0, i), ...a.slice(i + 1)]).map(r => [x, ...r])); }
+const bestCache = {};
+function best() {
+  if (bestCache[mi]) return bestCache[mi];
+  let b = null;
+  for (const p of permutations(M().clients.map(c => c.city))) {
+    const s = simulate(p), key = [s.lates.length, s.drive > H.maxDrive ? 1 : 0, s.dist];
+    if (!b || key[0] < b.key[0] || (key[0] === b.key[0] && (key[1] < b.key[1] || (key[1] === b.key[1] && key[2] < b.key[2])))) b = { seq: p, sim: s, key };
+  }
+  return (bestCache[mi] = b);
+}
+
+// ---------- Carte ----------
+function setView() {
+  if (!zoomed) { const R = ratio(); view = R > 600 / 620 ? { x: 0, y: 300 - 310 * R, w: 620, h: 620 * R } : { x: 310 - 300 / R, y: 0, w: 600 / R, h: 600 }; }
+  else { const pts = [proj(DEPOT.lat, DEPOT.lon), ...M().clients.map(c => posOf(c.city))];
+    let x0 = Math.min(...pts.map(p => p.x)) - 55, x1 = Math.max(...pts.map(p => p.x)) + 85, y0 = Math.min(...pts.map(p => p.y)) - 45, y1 = Math.max(...pts.map(p => p.y)) + 45;
+    let w = x1 - x0, h = y1 - y0; const R = ratio();              // même proportion que la carte affichée
+    if (h / w < R) { const nh = w * R; y0 -= (nh - h) / 2; h = nh; } else { const nw = h / R; x0 -= (nw - w) / 2; w = nw; }
+    view = { x: x0, y: y0, w, h }; }
+  const svg = $('map'); svg.setAttribute('viewBox', `${view.x.toFixed(1)} ${view.y.toFixed(1)} ${view.w.toFixed(1)} ${view.h.toFixed(1)}`);
+  svg.style.setProperty('--k', K().toFixed(3));
+  $('zoom').textContent = zoomed ? '🗺 Voir toute la France' : '🔍 Zoomer sur la mission'; $('zoom').setAttribute('aria-pressed', zoomed);
+}
+function ratio() { const b = $('map').getBoundingClientRect(); return b.width > 0 && b.height > 0 ? b.height / b.width : 600 / 620; }
+// 1 unité de taille = 1 pixel à l'écran, quel que soit le zoom ou la taille de la fenêtre
+const K = () => { const b = $('map').getBoundingClientRect(); return b.width > 0 ? view.w / b.width : view.w / 620; };
+function drawLand() {
+  const g = $('land'); g.replaceChildren();
+  const poly = pts => pts.map(([la, lo]) => { const p = proj(la, lo); return `${p.x.toFixed(1)},${p.y.toFixed(1)}`; }).join(' ');
+  g.append(el('polygon', { class: 'land', points: poly(FR) }), el('polygon', { class: 'land', points: poly(CORSE) }));
+  const lab = (t, la, lo) => { const p = proj(la, lo); g.append(el('text', { class: 'sea', x: p.x, y: p.y }, t)); };
+  lab('Manche', 50.1, -1.6); lab('Océan Atlantique', 46.0, -3.6); lab('Méditerranée', 42.6, 5.6);
+}
+function drawPoints() {
+  const g = $('points'); g.replaceChildren();
+  for (const [name, [la, lo]] of Object.entries(CITIES)) {
+    const p = proj(la, lo), c = clientOf(name), done = order.includes(name);
+    const grp = el('g', { class: 'city' + (c ? ' client' : '') + (done ? ' done' : '') });
+    const k = K();
+    if (c) { grp.append(el('circle', { class: 'ring', cx: p.x, cy: p.y, r: 13 * k }));
+      grp.setAttribute('tabindex', '0'); grp.setAttribute('role', 'button');
+      grp.setAttribute('aria-label', `${done ? 'Déjà dans la tournée' : 'Ajouter'} ${name} : ${c.name}, ${c.pal} palettes${c.win ? ', créneau ' + clockOf(c.win[0]) + ' à ' + clockOf(c.win[1]) : ''}`);
+      grp.addEventListener('click', () => toggle(name));
+      grp.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(name); } });
+      grp.addEventListener('mouseenter', e => tipShow(name)); grp.addEventListener('mouseleave', tipHide);
+      grp.addEventListener('focus', () => tipShow(name)); grp.addEventListener('blur', tipHide);
+    } else {
+      grp.addEventListener('click', () => flash(`${name} n'est pas un client de cette mission.`));
+    }
+    if (c) grp.append(el('circle', { class: 'hit', cx: p.x, cy: p.y, r: 18 * k }));
+    grp.append(el('circle', { class: 'dot', cx: p.x, cy: p.y, r: (c ? 7 : 4) * k }));
+    const right = p.x < view.x + view.w * 0.8;
+    grp.append(el('text', { x: p.x + (right ? 10 : -10) * k, y: p.y - 8 * k, 'text-anchor': right ? 'start' : 'end' }, name));
+    g.append(grp);
+  }
+  const d = proj(DEPOT.lat, DEPOT.lon), dg = el('g', { class: 'depot' });
+  const k2 = K(); dg.append(el('rect', { x: d.x - 8 * k2, y: d.y - 8 * k2, width: 16 * k2, height: 16 * k2, rx: 3 * k2 }), el('text', { x: d.x - 12 * k2, y: d.y + 22 * k2, 'text-anchor': 'end' }, 'Dépôt'));
+  dg.addEventListener('mouseenter', () => tipShow(DEPOT.short)); dg.addEventListener('mouseleave', tipHide);
+  g.append(dg);
+}
+function drawRoute() {
+  const r = $('routeLayer'), n = $('nums'); r.replaceChildren(); n.replaceChildren();
+  const pts = [DEPOT.short, ...order, ...(order.length === M().clients.length ? [DEPOT.short] : [])];
+  if (order.length) {
+    for (let i = 1; i < pts.length; i++) { const a = posOf(pts[i - 1]), b = posOf(pts[i]);
+      r.append(el('line', { class: 'route', x1: a.x, y1: a.y, x2: a.x + (b.x - a.x) * 0.55, y2: a.y + (b.y - a.y) * 0.55, 'marker-end': 'url(#arr)' }), el('line', { class: 'route', x1: a.x + (b.x - a.x) * 0.5, y1: a.y + (b.y - a.y) * 0.5, x2: b.x, y2: b.y })); }
+  }
+  const k = K();
+  order.forEach((name, i) => { const p = posOf(name); n.append(el('circle', { class: 'num', cx: p.x + 11 * k, cy: p.y + 11 * k, r: 9 * k }), el('text', { class: 'numt', x: p.x + 11 * k, y: p.y + 15 * k }, i + 1)); });
+  const o = $('optLayer'); o.replaceChildren();
+  if (showOpt) { const b = best(), q = [DEPOT.short, ...b.seq, DEPOT.short].map(posOf);
+    o.append(el('polyline', { class: 'opt', points: q.map(p => `${p.x},${p.y}`).join(' ') })); }
+}
+function tipShow(name) {
+  const tip = $('tip'), q = posOf(name), svg = $('map'), box = svg.getBoundingClientRect(), k = box.width / view.w, p = { x: q.x - view.x, y: q.y - view.y };
+  if (name === DEPOT.short) tip.innerHTML = `<b>${esc(DEPOT.name)}</b><br>${esc(DEPOT.sub)}<br>Départ 6 h 00 · retour obligatoire`;
+  else { const c = clientOf(name); tip.innerHTML = `<b>${esc(name)}</b> · ${esc(c.name)}<br>${c.pal} palette${c.pal > 1 ? 's' : ''}<br>Créneau : ${c.win ? clockOf(c.win[0]) + ' – ' + clockOf(c.win[1]) : 'aucun'}<br>${order.includes(name) ? 'Étape n° ' + (order.indexOf(name) + 1) + ' (clique pour retirer)' : 'Clique pour ajouter'}`; }
+  tip.style.display = 'block';
+  const x = p.x * k + 14, y = p.y * k + 12;
+  tip.style.left = Math.min(x, box.width - 240) + 'px'; tip.style.top = Math.min(y, box.height - 90) + 'px';
+}
+function tipHide() { $('tip').style.display = 'none'; }
+let flashT;
+function flash(msg) { const f = $('hintBox'); f.innerHTML = `<div class="note">${esc(msg)}</div>`; clearTimeout(flashT); flashT = setTimeout(() => { if (f.firstChild?.classList?.contains('note')) f.replaceChildren(); }, 3500); }
+
+// ---------- Panneau ----------
+function renderMissions() {
+  const nav = $('missions'); nav.replaceChildren();
+  MISSIONS.forEach((m, i) => { const res = store.get('res:' + m.id, null);
+    const b = document.createElement('button'); b.className = 'mbtn' + (i === mi ? ' on' : ''); b.setAttribute('aria-pressed', i === mi);
+    b.innerHTML = `<span class="st">${res ? '✓ ' + res.auto + '/16' : ''}</span><b>${esc(m.title)}</b><span>${esc(m.sub)}</span>`;
+    b.onclick = () => { save(); mi = i; store.set('mission', mi); load(); };
+    nav.append(b); });
+}
+function renderClients() {
+  const box = $('clients'); box.replaceChildren();
+  for (const c of M().clients) { const on = order.includes(c.city), b = document.createElement('button');
+    b.className = 'cl' + (on ? ' on' : ''); b.setAttribute('aria-pressed', on);
+    b.innerHTML = `<b>${on ? '✓' : '+'} ${esc(c.city)}</b><small>${esc(c.name)} · ${c.pal} pal.${c.win ? ' · ' + clockOf(c.win[0]) + '–' + clockOf(c.win[1]) : ''}</small>`;
+    b.onclick = () => toggle(c.city); box.append(b); }
+}
+function renderSteps() {
+  const ol = $('steps'); ol.replaceChildren(); const sim = simulate(order), stops = sim.rows.filter(r => r.type === 'stop');
+  const fixed = (txt, sub) => { const li = document.createElement('li'); li.className = 'step fixed'; li.innerHTML = `<span class="n">⌂</span><span class="t">${txt}<small>${sub}</small></span>`; ol.append(li); };
+  fixed('Départ : ' + esc(DEPOT.name), '6 h 00');
+  order.forEach((name, i) => { const c = clientOf(name), r = stops[i], li = document.createElement('li');
+    li.className = 'step'; li.draggable = true; li.dataset.i = i;
+    const etat = r.late ? `<span class="ko">en retard (créneau ${clockOf(c.win[0])}–${clockOf(c.win[1])})</span>` : r.wait ? `attente ${hm(r.wait)} avant ouverture` : c.win ? '<span class="okc">créneau respecté</span>' : '';
+    li.innerHTML = `<span class="n">${i + 1}</span><span class="t"><b>${esc(name)}</b> · ${esc(c.name)}<small>arrivée ${clockOf(r.at)} · ${Math.round(r.d)} km · ${c.pal} pal. ${etat ? '· ' + etat : ''}</small></span>`;
+    const up = btn('↑', 'Monter ' + name, i === 0, () => move(i, -1)), dn = btn('↓', 'Descendre ' + name, i === order.length - 1, () => move(i, 1)), rm = btn('✕', 'Retirer ' + name, false, () => toggle(name));
+    li.append(up, dn, rm); dnd(li); ol.append(li); });
+  const restants = M().clients.length - order.length;
+  if (restants) { const li = document.createElement('li'); li.className = 'step fixed'; li.style.borderStyle = 'dashed';
+    li.innerHTML = `<span class="n" style="background:#aab7c4">…</span><span class="t" style="color:var(--muted)">Encore ${restants} client${restants > 1 ? 's' : ''} à placer</span>`; ol.append(li); }
+  else fixed('Retour au dépôt', 'arrivée ' + clockOf(sim.end));
+}
+function btn(t, label, dis, fn) { const b = document.createElement('button'); b.className = 'ib'; b.textContent = t; b.title = label; b.setAttribute('aria-label', label); b.disabled = dis; b.onclick = fn; return b; }
+let dragI = null;
+function dnd(li) {
+  li.addEventListener('dragstart', e => { dragI = +li.dataset.i; li.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', li.dataset.i); } catch {} });
+  li.addEventListener('dragend', () => { li.classList.remove('drag'); document.querySelectorAll('.step.over').forEach(x => x.classList.remove('over')); });
+  li.addEventListener('dragover', e => { e.preventDefault(); li.classList.add('over'); });
+  li.addEventListener('dragleave', () => li.classList.remove('over'));
+  li.addEventListener('drop', e => { e.preventDefault(); const to = +li.dataset.i; if (dragI == null || dragI === to) return; const [x] = order.splice(dragI, 1); order.splice(to, 0, x); dragI = null; changed(); });
+}
+function renderKpis() {
+  const sim = simulate(order), complete = order.length === M().clients.length, cap = M().vehicle.cap, load = M().clients.reduce((s, c) => s + c.pal, 0);
+  const set = (id, val, cls) => { const k = $(id); k.className = 'kpi' + (cls ? ' ' + cls : ''); k.querySelector('b').textContent = val; };
+  set('kDist', Math.round(complete ? sim.dist : sim.dist - km(order.at(-1) || DEPOT.short, DEPOT.short)) + ' km' + (complete ? '' : ' (en cours)'));
+  set('kDrive', hm(complete ? sim.drive : sim.drive - km(order.at(-1) || DEPOT.short, DEPOT.short) / H.speed * 60), sim.drive > H.maxDriveDerog ? 'bad' : sim.drive > H.maxDrive ? 'warn' : complete ? 'ok' : '');
+  set('kEnd', complete ? clockOf(sim.end) : '—', complete ? (sim.lates.length ? 'bad' : sim.end > H.endTarget ? 'warn' : 'ok') : '');
+  set('kLoad', `${load} / ${cap} pal.`, load > cap ? 'bad' : 'ok');
+}
+function renderRoadsheet() {
+  const sim = simulate(order), complete = order.length === M().clients.length;
+  if (!order.length) { $('roadsheet').innerHTML = '<p class="note">Ajoute au moins un client pour voir la feuille de route.</p>'; return; }
+  let h = `<table><thead><tr><th>Heure</th><th>Lieu</th><th>Opération</th><th class="r">km</th><th class="r">Conduite</th></tr></thead><tbody>`;
+  for (const r of sim.rows) {
+    if (r.type === 'end' && !complete) continue;
+    if (r.type === 'start') h += `<tr><td>${clockOf(r.at)}</td><td>${esc(DEPOT.short)}</td><td>Départ (camion chargé)</td><td></td><td></td></tr>`;
+    else if (r.type === 'pause') h += `<tr class="pause"><td>${clockOf(r.at)}</td><td>${esc(r.place)}</td><td>☕ Pause obligatoire 45 min (4 h 30 de conduite atteintes)</td><td></td><td></td></tr>`;
+    else if (r.type === 'stop') { const c = r.client;
+      h += `<tr class="${r.late ? 'late' : ''}"><td>${clockOf(r.at)}${r.wait ? `<br><small>début ${clockOf(r.start)}</small>` : ''}</td><td><b>${esc(r.place)}</b><br><small>${esc(c.name)}</small></td><td>Livraison ${c.pal} pal. (30 min)${c.win ? `<br><small>Créneau ${clockOf(c.win[0])}–${clockOf(c.win[1])} : ${r.late ? '<span class="ko">RETARD, livraison refusée</span>' : r.wait ? 'attente ' + hm(r.wait) : '<span class="okc">respecté</span>'}</small>` : ''}</td><td class="r">${Math.round(r.d)}</td><td class="r">${hm(r.dur)}</td></tr>`; }
+    else h += `<tr><td>${clockOf(r.at)}</td><td>${esc(DEPOT.short)}</td><td>Retour au dépôt, fin de tournée</td><td class="r">${Math.round(r.d)}</td><td class="r">${hm(r.dur)}</td></tr>`;
+  }
+  h += `</tbody><tfoot><tr><th colspan="3">Total${complete ? '' : ' (tournée incomplète)'}</th><th class="r">${Math.round(sim.dist)}</th><th class="r">${hm(sim.drive)}</th></tr></tfoot></table>`;
+  if (complete) h += `<p class="info">Amplitude de la journée : ${clockOf(H.start)} → ${clockOf(sim.end)} (${hm(sim.end - H.start)}). Conduite : ${hm(sim.drive)} / 9 h maximum par jour${sim.drive > H.maxDrive ? ' — <b class="ko">dépassement</b> (10 h possibles seulement 2 fois par semaine)' : ''}.</p>`;
+  $('roadsheet').innerHTML = h;
+}
+function renderLoad() {
+  const cap = M().vehicle.cap, seq = order.length === M().clients.length ? order : order.concat(M().clients.map(c => c.city).filter(c => !order.includes(c)));
+  const lp = $('loadPlan'); lp.replaceChildren(); const items = [];
+  [...seq].reverse().forEach(city => { const c = clientOf(city), col = COLORS[M().clients.indexOf(c) % COLORS.length];
+    for (let k = 0; k < c.pal; k++) items.push({ city, col }); });
+  for (let i = 0; i < cap; i++) { const d = document.createElement('div'), it = items[i];
+    d.className = 'pal' + (it ? '' : ' empty'); if (it) { d.style.background = it.col; d.textContent = it.city.slice(0, 3).toUpperCase(); d.title = it.city; } lp.append(d); }
+  const total = items.length;
+  let t = `<table><thead><tr><th>Ordre de chargement</th><th>Client</th><th class="r">Palettes</th><th>Position</th></tr></thead><tbody>`;
+  [...seq].reverse().forEach((city, i) => { const c = clientOf(city); t += `<tr><td>${i + 1}</td><td><span class="pal" style="display:inline-grid;width:14px;height:14px;vertical-align:middle;background:${COLORS[M().clients.indexOf(c) % COLORS.length]}"></span> ${esc(city)} · ${esc(c.name)}</td><td class="r">${c.pal}</td><td>${i === 0 ? 'Fond (cabine)' : i === seq.length - 1 ? 'Portes arrière' : 'Milieu'}</td></tr>`; });
+  t += `</tbody></table><p class="${total > cap ? 'note' : 'info'}">${total} palettes pour ${cap} places (${esc(M().vehicle.name)}).${total > cap ? ' <b>Capacité dépassée !</b>' : ' Capacité respectée.'}${order.length < M().clients.length ? ' <i>Ordre provisoire : place tous les clients.</i>' : ''}</p>`;
+  $('loadTable').innerHTML = t;
+}
+
+// ---------- Actions ----------
+function toggle(city) { if (!clientOf(city)) return; const i = order.indexOf(city); if (i >= 0) order.splice(i, 1); else order.push(city); changed(); }
+function move(i, d) { const j = i + d; if (j < 0 || j >= order.length) return; [order[i], order[j]] = [order[j], order[i]]; changed(); }
+function changed() { validated = null; $('feedback').replaceChildren(); if (!$('hintBox').querySelector('.note')) $('hintBox').replaceChildren(); save(); renderAll(); }
+function renderAll() { drawPoints(); drawRoute(); renderClients(); renderSteps(); renderKpis(); renderRoadsheet(); renderLoad(); renderMissions(); $('optBtn').hidden = !validated; }
+function save() { store.set('ord:' + M().id, { order, hints, justif: $('justif').value }); store.set('who', { eleve: $('eleve').value, classe: $('classe').value }); }
+function load() {
+  const s = store.get('ord:' + M().id, { order: [], hints: 0, justif: '' });
+  order = (s.order || []).filter(c => clientOf(c)); hints = s.hints || 0; $('justif').value = s.justif || '';
+  validated = null; showOpt = false; $('feedback').replaceChildren(); $('hintBox').replaceChildren();
+  $('mTitle').textContent = 'Carte · Mission ' + M().title; setView();
+  $('mText').innerHTML = `<b>${esc(M().title)}</b> — ${M().text}<br><small>Véhicule : ${esc(M().vehicle.name)}, ${M().vehicle.cap} places palettes.</small>`;
+  renderAll();
+}
+function hint() {
+  const rest = M().clients.filter(c => !order.includes(c.city)); if (!rest.length) { flash('Tous les clients sont placés : vérifie la feuille de route, puis passe à la validation.'); return; }
+  hints++; save();
+  const from = order.at(-1) || DEPOT.short, t = simulate(order).end;
+  const near = rest.map(c => ({ c, d: km(from, c.city) })).sort((a, b) => a.d - b.d)[0];
+  const urgent = rest.filter(c => c.win).sort((a, b) => a.win[1] - b.win[1])[0];
+  let msg = `Depuis <b>${esc(from)}</b>, le client le plus proche est <b>${esc(near.c.city)}</b> (${Math.round(near.d)} km).`;
+  if (urgent && urgent.city !== near.c.city) msg += ` Attention : le créneau de <b>${esc(urgent.city)}</b> ferme le plus tôt (${clockOf(urgent.win[1])}).`;
+  msg += ` <small>(Coup de pouce n° ${hints} : chacun retire 0,5 point, au maximum 2 points.)</small>`;
+  $('hintBox').innerHTML = `<div class="hint">💡 ${msg}</div>`;
+}
+function grade() {
+  const m = M(), sim = simulate(order), b = best(), complete = order.length === m.clients.length;
+  const crit = [];
+  crit.push(['Tous les clients desservis, retour au dépôt', complete ? 4 : 0, 4, complete ? 'Oui' : 'Il manque : ' + m.clients.filter(c => !order.includes(c.city)).map(c => c.city).join(', ')]);
+  const gap = complete ? (sim.dist - b.sim.dist) / b.sim.dist : 1;
+  const ptsDist = gap <= 0.01 ? 6 : gap <= 0.05 ? 5 : gap <= 0.10 ? 4 : gap <= 0.20 ? 2 : 0;
+  crit.push(['Distance (écart avec la meilleure tournée)', complete ? ptsDist : 0, 6, complete ? `${Math.round(sim.dist)} km pour ${Math.round(b.sim.dist)} km au mieux (écart ${(gap * 100).toFixed(1).replace('.', ',')} %)` : '—']);
+  const ptsReg = !complete ? 0 : sim.drive <= H.maxDrive ? 3 : sim.drive <= H.maxDriveDerog ? 1 : 0;
+  crit.push(['Temps de conduite (9 h max/jour, pause 45 min après 4 h 30)', ptsReg, 3, complete ? `${hm(sim.drive)} de conduite, ${sim.pauses} pause${sim.pauses > 1 ? 's' : ''}` : '—']);
+  const withWin = m.clients.filter(c => c.win);
+  if (withWin.length) { const ok = withWin.length - sim.lates.length; const p = complete ? Math.round(3 * ok / withWin.length * 2) / 2 : 0;
+    crit.push(['Créneaux de livraison respectés', p, 3, complete ? `${ok} / ${withWin.length}${sim.lates.length ? ' · en retard : ' + sim.lates.join(', ') : ''}` : '—']); }
+  else crit.push(['Fin de tournée avant 18 h 00', complete && sim.end <= H.endTarget ? 3 : 0, 3, complete ? 'Retour à ' + clockOf(sim.end) : '—']);
+  const malus = Math.min(2, hints * 0.5);
+  if (malus) crit.push(['Coups de pouce utilisés', -malus, 0, `${hints} × 0,5 point`]);
+  const auto = Math.max(0, crit.reduce((s, c) => s + c[1], 0));
+  return { crit, auto, sim, b, complete };
+}
+function check() {
+  save();
+  const g = grade(), words = $('justif').value.trim().split(/\s+/).filter(Boolean).length, m = M();
+  if (!g.complete) { $('feedback').innerHTML = `<p class="note">Tournée incomplète : ajoute ${m.clients.filter(c => !order.includes(c.city)).map(c => '<b>' + esc(c.city) + '</b>').join(', ')} avant de valider.</p>`; return; }
+  validated = g; showOpt = false;
+  let h = `<p><span class="score">${String(g.auto).replace('.', ',')} / 16</span> <span style="color:var(--muted)">note automatique · justification notée par le professeur sur 4</span></p>`;
+  h += `<table class="crit"><thead><tr><th>Critère</th><th>Détail</th><th class="r">Points</th></tr></thead><tbody>${g.crit.map(c => `<tr><td>${esc(c[0])}</td><td>${esc(c[3])}</td><td>${String(c[1]).replace('.', ',')}${c[2] ? ' / ' + c[2] : ''}</td></tr>`).join('')}</tbody></table>`;
+  const same = g.b.seq.join() === order.join() || [...g.b.seq].reverse().join() === order.join();
+  h += same ? `<p class="hint">🏆 Bravo : ta tournée est la meilleure possible${g.b.seq.join() !== order.join() ? ' (même circuit, parcouru dans l’autre sens)' : ''}.</p>`
+            : `<p class="info">Compare avec la <b>meilleure tournée</b> : clique sur « Afficher la meilleure tournée » sous la carte (trait vert). Ordre conseillé : Dépôt → ${g.b.seq.map(esc).join(' → ')} → Dépôt (${Math.round(g.b.sim.dist)} km).</p>`;
+  if (words < 15) h += `<p class="note">Ta justification est trop courte (${words} mot${words > 1 ? 's' : ''}). Écris au moins 3 phrases : elle compte pour 4 points.</p>`;
+  h += `<p style="font-size:13px;color:var(--muted)">Pour aller plus loin : dans la réalité, il faut aussi tenir compte des bouchons, des péages, des restrictions de circulation des poids lourds et des quais de déchargement disponibles chez le client.</p>`;
+  $('feedback').innerHTML = h; $('optBtn').hidden = false;
+  store.set('res:' + m.id, { auto: g.auto, km: Math.round(g.sim.dist), date: new Date().toISOString() });
+  renderMissions();
+}
+function bilanTexte() {
+  const g = validated || grade(), m = M(), who = `${$('eleve').value || 'Élève'} (${$('classe').value || 'classe ?'})`;
+  return [`GATL · Plan de tournée · ${m.title}`, who, `Ordre : Dépôt → ${order.join(' → ')} → Dépôt`, `Distance : ${Math.round(g.sim.dist)} km · Conduite : ${hm(g.sim.drive)} · Retour : ${clockOf(g.sim.end)}`,
+    ...g.crit.map(c => `- ${c[0]} : ${c[1]}${c[2] ? '/' + c[2] : ''} (${c[3]})`), `Note automatique : ${g.auto}/16 (+ justification /4)`, `Justification : ${$('justif').value.trim() || '(vide)'}`].join('\n');
+}
+
+// ---------- Simulation animée ----------
+let anim = null;
+function simulateAnim() {
+  if (order.length !== M().clients.length) { flash('Place tous les clients pour simuler la tournée.'); return; }
+  if (anim) { cancelAnimationFrame(anim); anim = null; $('truck').replaceChildren(); $('clock').style.display = 'none'; $('sim').textContent = '▶ Simuler la tournée'; return; }
+  const sim = simulate(order), ev = []; // segments : [t0, t1, from, to] en minutes
+  let prev = DEPOT.short;
+  for (const r of sim.rows) if (r.type === 'stop' || r.type === 'end') { ev.push({ t0: r.at - r.dur, t1: r.at, a: prev, b: r.place }); prev = r.place; }
+  const truck = el('g', {}); truck.append(el('rect', { x: -9, y: -6, width: 18, height: 12, rx: 3, fill: '#f07628', stroke: '#fff', 'stroke-width': 2 }), el('rect', { x: 5, y: -5, width: 6, height: 10, rx: 2, fill: '#102b48' }));
+  $('truck').replaceChildren(truck); const kz = K(); $('clock').style.display = 'block'; $('sim').textContent = '■ Arrêter';
+  const T0 = H.start, T1 = sim.end, dur = Math.min(14000, 4000 + order.length * 1800), s0 = performance.now();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const step = now => { const k = reduce ? 1 : Math.min(1, (now - s0) / dur), t = T0 + (T1 - T0) * k;
+    let seg = ev.find(e => t >= e.t0 && t <= e.t1), pos;
+    if (seg) { const f = (t - seg.t0) / (seg.t1 - seg.t0 || 1), a = posOf(seg.a), b = posOf(seg.b); pos = { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, ang: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI }; }
+    else { const last = [...ev].reverse().find(e => e.t1 <= t) || ev[0]; const p = posOf(last.t1 <= t ? last.b : last.a); pos = { ...p, ang: 0 }; }
+    truck.setAttribute('transform', `translate(${pos.x},${pos.y}) rotate(${pos.ang}) scale(${kz * 1.3})`);
+    const row = sim.rows.filter(r => r.at <= t).at(-1);
+    $('clock').textContent = `🕒 ${clockOf(t)} · ${seg ? 'en route vers ' + seg.b : row?.type === 'pause' && t < row.at + row.dur ? 'pause' : row?.type === 'stop' ? 'livraison ' + row.place : row?.type === 'end' ? 'fin de tournée' : 'départ'}`;
+    if (k < 1) anim = requestAnimationFrame(step); else { anim = null; $('sim').textContent = '▶ Rejouer la simulation'; }
+  };
+  anim = requestAnimationFrame(step);
+}
+
+// ---------- Branchements ----------
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
+  document.querySelectorAll('.pane').forEach(p => p.hidden = p.id !== 'p-' + b.dataset.tab);
+});
+const tab = name => document.querySelector(`.tabs button[data-tab="${name}"]`).click();
+$('reset').onclick = () => { order = []; hints = 0; changed(); };
+$('hint').onclick = hint;
+$('toCheck').onclick = () => tab('bilan');
+$('check').onclick = check;
+$('optBtn').onclick = () => { showOpt = !showOpt; drawRoute(); };
+$('sim').onclick = simulateAnim;
+$('zoom').onclick = () => { zoomed = !zoomed; setView(); drawPoints(); drawRoute(); };
+$('print').onclick = () => window.print();
+$('copy').onclick = async () => { const t = bilanTexte(); try { await navigator.clipboard.writeText(t); flashFb('Bilan copié : tu peux le coller dans ton cahier numérique ou un message.'); } catch { flashFb('Copie impossible ici : sélectionne le texte du bilan à la main.'); } };
+function flashFb(t) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = t; $('feedback').prepend(p); setTimeout(() => p.remove(), 4000); }
+$('justif').addEventListener('input', () => save());
+['eleve', 'classe'].forEach(id => $(id).addEventListener('input', save));
+let rz; window.addEventListener('resize', () => { tipHide(); clearTimeout(rz); rz = setTimeout(() => { setView(); drawLand(); drawPoints(); drawRoute(); }, 120); });
+const who = store.get('who', {}); $('eleve').value = who.eleve || ''; $('classe').value = who.classe || '';
+drawLand(); load();
+window.__tournee = { simulate, best, grade, get order() { return order; }, set order(v) { order = v; changed(); }, MISSIONS, selectMission(i) { mi = i; load(); } };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Château d’Épluches Log · V34</title></head>
+<body><p id="status" role="status">Chargement de Château d’Épluches 3D…</p>
+<script>
+function applyPackage(bundle){
+  const key='@cel/js/jeu3d.js';
+  let s=bundle.modules[key];
+  const replace=(before,after)=>{
+    if(s.split(before).length!==2)throw new Error('Version du module de manutention incompatible.');
+    s=s.replace(before,()=>after);
+  };
+  replace(`    dyn.push(p); return p;`,`    p.origin = palletPosition(p);
+    dyn.push(p); return p;`);
+  replace(`  // ---------------------------------------------------------------- engin : création, physique, collisions`, `  function palletPosition(p) {
+    return { x:p.obj.position.x,y:p.base,z:p.obj.position.z,yaw:p.obj.rotation.y,slot:p.onRack };
+  }
+  function placePallet(p, pose) {
+    scene.add(p.obj);
+    p.obj.rotation.set(0,pose.yaw,0);
+    p.obj.position.set(pose.x,pose.y,pose.z);
+    p.base = pose.y; p.onRack = pose.slot || null;
+  }
+
+  // ---------------------------------------------------------------- engin : création, physique, collisions`);
+  replace(`    for (const lvl of [3,2,1,0]) {
+      const top = G.site === 'NOR' ? norRack.levels[lvl]`, `    for (const lvl of G.dockMode ? [] : [3,2,1,0]) {
+      const top = G.site === 'NOR' ? norRack.levels[lvl]`);
+  replace(`        if (v.carried && Math.abs(v.v)>1.2) dropLoad('chute');`,`        if (v.carried && Math.abs(v.v)>1.2) { dropLoad('chute'); return; }`);
+  replace(`    if (v.carried && v.lift > 1.2 && Math.abs(v.steer) > 0.55 && Math.abs(v.v) > 1.5) dropLoad('renversement');`,`    if (v.carried && v.lift > 1.2 && Math.abs(v.steer) > 0.55 && Math.abs(v.v) > 1.5) { dropLoad('renversement'); return; }`);
+  replace(`    G.extra ||= {}; G.extra.depose = null; G.extra.mount = { x:p.obj.position.x,y:p.obj.position.y,z:p.obj.position.z,yaw:p.obj.rotation.y };
+    if (G.step === 'pick' || G.step === 'scan') setStep('transport'); beep(660, 90, 0.04); toast('Palette prise : fourches basses pour transporter', 'good');`, `    G.extra ||= {};
+    if (G.extra.fallen) delete G.extra.fallen[p.id];
+    G.extra.depose = null; G.extra.mount = { x:p.obj.position.x,y:p.obj.position.y,z:p.obj.position.z,yaw:p.obj.rotation.y };
+    if (G.step === 'pick' || G.step === 'scan') setStep('transport'); else renderPanel();
+    beep(660, 90, 0.04); toast('Palette prise : fourches basses pour transporter', 'good');`);
+  replace(`  function dropLoad(reason) {
+    const p = veh.carried; if (!p) return; veh.carried = null; scene.attach(p.obj); p.obj.position.y = 0; p.base = 0; p.onRack = null; p.obj.rotation.x = 0.25; p.obj.rotation.z = -0.2;
+    G.m.load_dropped = true; beep(90, 400, 0.1, 'sawtooth'); toast(\`Charge tombée (\${reason}) : faute grave de sécurité\`);
+  }`, `  function fallenPallet() {
+    return !veh?.carried && dyn.find(p => G?.extra?.fallen?.[p.id]);
+  }
+  function groundClearAfterFall(p, position, yaw) {
+    const shape = palletSolids(position,yaw,p.obj.userData.height || 0.98);
+    const blocked = obstacle => shape.some(part => intersects(part,obstacle));
+    const hitsBounds = b => {
+      const height = b.y1 ?? 6.6;
+      return blocked(solid((b.x0+b.x1)/2,height/2,(b.z0+b.z1)/2,b.x1-b.x0,height,b.z1-b.z0));
+    };
+    if (colliders.some(hitsBounds) || G.truckWalls?.some(hitsBounds)) return false;
+    if (bodyCircles(veh).some(b => Math.hypot(b.x-position.x,b.z-position.z) < b.r+0.65)) return false;
+    if (forkSolids(veh).some(blocked)) return false;
+    return !dyn.some(other => {
+      if (other === p) return false;
+      const pose = palletFootprint(other);
+      return palletSolids(pose.c,pose.yaw,other.obj.userData.height || 0.98).some(blocked);
+    });
+  }
+  function pickStepAfterFall() {
+    if (G.act.family === 'engin') {
+      for (const step of ['pick','transport','depose','retrait']) G.done.delete(step);
+      G.step = G.m.scanned_pallet === G.sc.target ? 'pick' : 'scan';
+    }
+    renderPanel();
+  }
+  function syncVehiclePosition() {
+    veh.e.g.position.set(veh.x,0,veh.z); veh.e.g.rotation.y = veh.yaw;
+    player.g.position.set(veh.x,0,veh.z);
+  }
+  function restoreLoadAtStart(p) {
+    releaseDriveControls();
+    const start = G.recoveryVehicle;
+    Object.assign(veh,{x:WX+start.x,z:WZ+start.z,yaw:start.yaw,lift:start.lift||0,reach:start.reach||0,v:0,steer:0});
+    syncVehiclePosition();
+    veh.e.setLift(veh.lift); veh.e.setReach(veh.reach);
+    delete G.extra.fallen[p.id];
+    if (G.act.family === 'conduite') {
+      veh.e.load.add(p.obj); p.obj.position.set(0,0,0); p.obj.rotation.set(0,0,0);
+      veh.carried = p; delete G.extra.mount;
+    } else placePallet(p,p.origin);
+    G.engaged = null;
+    pickStepAfterFall();
+  }
+  function recoverFallenLoad() {
+    const p = fallenPallet();
+    if (!p) return;
+    if (Math.abs(veh.v) > 0.05) { toast('Arrête le chariot avant de replacer la palette.'); return; }
+    restoreLoadAtStart(p);
+    toast('Palette et chariot replacés au départ.', 'info');
+    canvas.focus();
+  }
+  function dropLoad(reason) {
+    const p = veh.carried;
+    if (!p) return;
+    const { c,yaw } = carriedPose(veh); c.y = 0;
+    veh.carried = null; releaseDriveControls();
+    G.m.load_dropped = true;
+    G.extra ||= {}; G.extra.fallen ||= {};
+    delete G.extra.mount; delete G.extra.depose;
+    delete G.m.dropped_address; delete G.m.drop_offset_m; delete G.m.drop_angle_deg;
+    G.m.forks_lowered_after = false; G.dropAt = null;
+    if (groundClearAfterFall(p,c,yaw)) {
+      placePallet(p,{x:c.x,y:0,z:c.z,yaw}); syncVehiclePosition();
+      G.extra.fallen[p.id] = palletPosition(p); G.engaged = null;
+      pickStepAfterFall();
+      toast(\`Charge tombée (\${reason}). Reprends-la au sol ou replace-la au départ.\`);
+    } else {
+      restoreLoadAtStart(p);
+      toast(\`Charge tombée (\${reason}). Zone encombrée : chariot et palette replacés au départ.\`);
+    }
+    beep(90, 400, 0.1, 'sawtooth');
+  }`);
+  replace(`      <div class="row">\${extra}<button class="hud-btn" id="g-stop"`, `      \${fallenPallet() ? '<p class="warn">Charge tombée. Reprends-la au sol ou replace-la au départ.</p>' : ''}
+      <div class="row">\${extra}\${fallenPallet() ? '<button class="hud-btn" id="g-recover" type="button">Replacer la palette</button>' : ''}<button class="hud-btn" id="g-stop"`);
+  replace(`  function bindFoot() {
+    $('#g-stop').onclick`, `  function bindFoot() {
+    const recover = $('#g-recover');
+    if (recover) recover.onclick = recoverFallenLoad;
+    $('#g-stop').onclick`);
+  replace(`  SETUP.conduite = st => {
+    const sv = st.veh || { x: COURSE.start[0], z: COURSE.start[1], yaw: COURSE.start[2], lift: 0 };`, `  SETUP.conduite = st => {
+    G.extra = st.extra || {};
+    G.recoveryVehicle = { x:COURSE.start[0],z:COURSE.start[1],yaw:COURSE.start[2],lift:0 };
+    const sv = st.veh || G.recoveryVehicle;`);
+  replace(`    if (G.sc.loaded) { const p = spawnPallet({ id: 'CHARGE', ref: 'Charge école' }, 0, 0); veh.e.load.add(p.obj); p.obj.position.set(0, 0, 0); p.obj.rotation.set(0, 0, 0); veh.carried = p; }`, `    if (G.sc.loaded) {
+      const p = spawnPallet({id:'CHARGE',ref:'Charge école'},0,0);
+      const fallen = G.extra.fallen?.[p.id], mount = G.extra.mount;
+      if (fallen && !st.carried) placePallet(p,fallen);
+      else {
+        veh.e.load.add(p.obj);
+        p.obj.position.set(mount?.x||0,mount?.y||0,mount?.z||0);
+        p.obj.rotation.set(0,mount?.yaw||0,0); veh.carried = p;
+      }
+    }`);
+  replace(`    const inside={x,z:z-3.1}, outside={x:x+2.6,z:z+4.4};`, `    const inside={x,z:z-3.1}, outside={x,z:z+4.4};`);
+  replace(`    veh=makeVehicle('frontal',origin.x-WX,origin.z+3.1-WZ,Math.PI);
+    G.step='scan'; setView('fourches');`, `    G.extra = {};
+    G.recoveryVehicle = {x:origin.x-WX,z:origin.z+3.1-WZ,yaw:Math.PI,lift:0.04};
+    veh=makeVehicle('frontal',G.recoveryVehicle.x,G.recoveryVehicle.z,G.recoveryVehicle.yaw);
+    veh.lift=G.recoveryVehicle.lift; veh.e.setLift(veh.lift);
+    G.step='scan'; setView('fourches');`);
+  replace(`        obj.obj.rotation.y=source.yaw || 0; obj.onRack=G.extra.source; obj.base=source.y;`,`        obj.obj.rotation.y=source.yaw || 0; obj.onRack=G.extra.source; obj.base=source.y;
+        obj.origin=palletPosition(obj);`);
+  replace(`    const sv=st.veh||initial;
+    veh=makeVehicle(type,sv.x,sv.z,sv.yaw);`, `    G.recoveryVehicle = initial;
+    const sv=st.veh||initial;
+    veh=makeVehicle(type,sv.x,sv.z,sv.yaw);`);
+  replace(`    if (st.carried) {
+      const p=dyn.find(x=>x.id===st.carried);`, `    for (const p of dyn) {
+      const fallen = G.extra.fallen?.[p.id];
+      if (fallen && p.id !== st.carried) placePallet(p,fallen);
+    }
+    if (st.carried) {
+      const p=dyn.find(x=>x.id===st.carried);`);
+  replace(`    G.step ||= 'scan';
+    setView(source?'fourches':'proche');`, `    if (!veh.carried && G.m.load_dropped && G.step === 'transport' && !drop && !fallenPallet()) {
+      const p = dyn.find(item => item.id === G.m.picked_pallet) || dyn.find(item => item.id === G.sc.target);
+      if (p) { G.extra.fallen ||= {}; restoreLoadAtStart(p); }
+    }
+    G.step ||= 'scan';
+    setView(source?'fourches':'proche');`);
+  bundle.modules[key]=s;
+}
+(async () => {
+  try {
+    const response = await fetch('entrepot-v34-portail.html');
+    if (!response.ok) throw new Error('Simulation indisponible');
+    const page = await response.text();
+    const content = page.match(/(<script type="application\/json" id="cel-package">)([\s\S]*?)(<\/script>)/);
+    if (!content) throw new Error('Simulation indisponible');
+    const bundle = JSON.parse(content[2]);
+    applyPackage(bundle);
+    const payload = JSON.stringify(bundle).replace(/</g, '\\u003c');
+    const patched = page.replace(content[0], () => content[1] + payload + content[3]);
+    document.open();
+    document.write(patched);
+    document.close();
+  } catch (error) {
+    console.error(error);
+    const status = document.getElementById('status');
+    if (status) status.textContent = 'Le monde 3D n’a pas pu être chargé. Essaie de recharger la page.';
+  }
+})();
+</script></body></html>
