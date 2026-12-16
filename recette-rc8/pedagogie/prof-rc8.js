@@ -206,6 +206,38 @@
         tb.append(tr);
       }
       t.append(th, tb); const sc = el('div', null, 'scroll'); sc.append(t); s.lastChild.replaceWith(sc);
+    },
+    // 16/12 · Classement live (gatl_t_leaderboard) : liste complète, jetons, projection plein écran, mise à jour toutes les 20 s.
+    async classement() {
+      const s = document.getElementById('rc8Classement'); if (!s) return;
+      s.replaceChildren(el('h2', '🏆 Classement live'), el('p', 'Chargement des classes…'));
+      let classes;
+      try { classes = (await rpc('cel_t_classes') || []).filter(c => !c.archived); }
+      catch (error) { s.lastChild.textContent = 'Classes indisponibles : ' + (error?.message || 'réessaie.'); return; }
+      const select = el('select'); for (const c of classes) select.append(new Option(c.code + ' · ' + c.label, c.id));
+      const per = el('select'); for (const [v, t] of [['jour', 'Aujourd’hui'], ['semaine', 'Cette semaine'], ['tout', 'Depuis le début']]) per.append(new Option(t, v)); per.value = 'semaine';
+      const projeter = el('button', '⛶ Projeter en plein écran'); projeter.type = 'button';
+      const zone = el('div'); zone.style.cssText = 'background:#fff;padding:12px;border-radius:12px';
+      const info = el('p', '', 'subtle');
+      const regle = el('p', 'Jetons : pour chaque exercice (meilleure note de chaque élève), 1er = 3 jetons, 2e = 2, 3e = 1, et +1 jeton pour une note ≥ 14/20. Les élèves ne voient que les 5 premiers et leur propre place.', 'subtle');
+      const barre = el('div'); barre.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px;align-items:center';
+      barre.append(el('label', 'Classe'), select, el('label', 'Période'), per, projeter);
+      s.replaceChildren(el('h2', '🏆 Classement live'), barre, info, zone, regle);
+      projeter.onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : zone.requestFullscreen(); } catch {} };
+      const render = async () => {
+        if (!s.isConnected || s.hidden) return;
+        try {
+          const d = await rpc('gatl_t_leaderboard', { p_class: select.value, p_periode: per.value });
+          const t = el('table'); t.style.cssText = 'width:100%;border-collapse:collapse;font-size:1.05rem';
+          const th = el('tr'); for (const h of ['Rang', 'Élève', 'Jetons', 'Moyenne /20', 'Exercices rendus']) { const c = el('th', h); c.style.cssText = 'text-align:left;padding:6px;border-bottom:2px solid #d6e0ea'; th.append(c); }
+          t.append(th);
+          for (const x of d.liste || []) { const tr = el('tr'); for (const v of [['🥇', '🥈', '🥉'][x.rang - 1] || x.rang, x.nom, '🪙 ' + x.jetons, String(x.moyenne).replace('.', ','), x.rendus]) { const c = el('td', String(v)); c.style.cssText = 'padding:6px;border-bottom:1px solid #eef2f6'; tr.append(c); } t.append(tr); }
+          zone.replaceChildren(el('h3', '🏆 ' + select.selectedOptions[0].text + ' · ' + per.selectedOptions[0].text), (d.liste || []).length ? t : el('p', 'Aucun exercice rendu sur cette période.'));
+          info.textContent = 'Mis à jour à ' + new Date(d.mis_a_jour).toLocaleTimeString('fr-FR') + ' · actualisation automatique toutes les 20 s.';
+        } catch (error) { info.textContent = 'Classement indisponible : ' + (error?.message || 'réessaie.'); }
+      };
+      select.onchange = per.onchange = render; render();
+      clearInterval(this._clTimer); this._clTimer = setInterval(() => { if (!document.hidden) render(); }, 20000);
     }
   };
   window.RC8Prof = RC8Prof;
