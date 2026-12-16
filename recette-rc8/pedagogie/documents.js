@@ -31,7 +31,7 @@ const GATLDocuments=(()=>{
   // ================= élève
   async function eleve(hote,ctx){
     hote.replaceChildren(el('p','Chargement des documents…'));
-    const r=await ctx.rpc('cel_get_mission',{p_id:INDEX}).catch(()=>null),l=(r?.liste||[]).filter(d=>d.classes.includes(ctx.user.class?.id));
+    const r=await ctx.rpc('cel_get_mission',{p_id:INDEX,p_token:ctx.token}).catch(()=>null),l=(r?.liste||[]).filter(d=>d.classes.includes(ctx.user.class?.id));
     const msg=el('p','','status');msg.setAttribute('role','status');
     hote.replaceChildren(el('h1','Mes documents'),el('p','Les documents partagés par ton professeur, rangés par module.'),msg);
     if(!l.length){hote.append(el('p','Aucun document pour l’instant.'));return;}
@@ -43,7 +43,7 @@ const GATLDocuments=(()=>{
         if(d.codes.length)c.append(el('p','Compétences : '+d.codes.join(', ')));
         const b=bt(/^(image|application\/pdf)/.test(d.format)?'Ouvrir':'Télécharger',async()=>{
           const w=/^(image|application\/pdf)/.test(d.format)?window.open('','_blank'):null;b.disabled=true;msg.textContent='';
-          try{const x=await ctx.rpc('cel_get_mission',{p_id:d.id,p_version:d.version});if(!x?.fichier)throw 0;montrer(x.fichier,w);}
+          try{const x=await ctx.rpc('cel_get_mission',{p_id:d.id,p_version:d.version,p_token:ctx.token});if(!x?.fichier)throw 0;montrer(x.fichier,w);}
           catch{w?.close();msg.textContent='Ce document n’est pas disponible pour le moment.';}finally{b.disabled=false;}
         },'');c.append(b);s.append(c);
       }

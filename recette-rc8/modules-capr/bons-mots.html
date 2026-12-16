@@ -44,7 +44,7 @@ main{max-width:1100px}
 .match{display:grid;grid-template-columns:1.1fr 1fr;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:#fff}
 .match select{width:100%;padding:7px;border-radius:8px;border:1px solid #aebdcb}.match.mok{background:#eaf7ef}.match.mko{background:#fdecea}
 .mime{font-size:46px;text-align:center}
-</style><script src="../pedagogie/fenetres-docs.js" defer></script></head>
+</style><script src="../pedagogie/fenetres-docs.js" defer></script><script src="resultats.js"></script></head>
 <body><main>
 <header><div><span class="badge">CAP Conducteur · Relation client · Communiquer</span><h1>Les bons mots 🗣️</h1><p>Ce qu'on dit (et ce qu'on ne dit pas) à un voyageur, le non-verbal, les publics particuliers, et quelques mots d'anglais pour le bus.</p></div><div class="right"><a class="back" href="index.html">← Modules CAP</a></div></header>
 <section class="card" style="margin-top:12px">
@@ -83,8 +83,9 @@ const GATLSerie = (MOD, SALT) => {
   return api;
 };
 
-(() => {
+(async () => {
 'use strict';
+await (window.GATLCapR?.pret || 0);   // 16/12 : brouillon et notes repris depuis le serveur
 const $ = id => document.getElementById(id), SR = GATLSerie('capr-mots', 71); SR.badge(document.querySelector('header .right')); const f = x => String(x).replace('.', ',');
 const speak = (t, l) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = l; u.rate = 0.9; speechSynthesis.speak(u); } catch {} };
 // ---------- Manche 1 ----------

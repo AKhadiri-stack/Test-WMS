@@ -40,6 +40,8 @@ function show(id) {
   if ($('accessWrap')) $('accessWrap').hidden = id !== 'login';
   $('logout').hidden = id === 'login';
 }
+const MESSAGES_ACCES = {EXERCICE_FERME:'Cet exercice vient d’être fermé par ton professeur.', MISSION_NON_AFFECTEE:'Cet exercice n’est pas ouvert à ta classe.', VERSION_NON_AFFECTEE:'Cette version de l’exercice n’est plus celle de ta classe. Recharge la page.', SESSION_INVALIDE:'Ta session a expiré. Reconnecte-toi avec ton code.', ACCES_ELEVES_FERME:'L’accès élève est fermé en dehors des heures de cours.'};
+const texteAcces = e => MESSAGES_ACCES[String(e?.message || '').trim()] || e?.message || 'Exercice indisponible';
 function errText() { return 'Connexion au serveur impossible. Réessaie dans un instant.'; }
 $('login').addEventListener('submit', async event => {
   event.preventDefault();
@@ -50,6 +52,7 @@ $('login').addEventListener('submit', async event => {
     const result = await rpc('gatl_portal_login', {p_code: $('code').value});
     if (result.error) { $('loginStatus').textContent = 'Code incorrect ou expiré. Vérifie le message reçu sur Pronote.'; return; }
     if (!result.demo) sessionStorage.setItem(sessionKey, result.token);
+    if (result.demo) result.demoCode = $('code').value;
     user = result;
     $('code').value = '';
     $('loginStatus').textContent = '';
@@ -270,7 +273,7 @@ async function openMission(item, access, button) {
       const inline = document.getElementById('bank-content')?.textContent;
       if (inline) {try {mission = JSON.parse(inline);} catch {}}
     }
-    if (!mission) mission = await rpc('cel_get_mission',{p_id:item.id,p_version:version});
+    if (!mission) mission = await rpc('cel_get_mission',{p_id:item.id,p_version:version,p_token:user.token || user.demoCode || null});
     if (!mission?.steps) throw new Error('Mission indisponible');
     const storage = 'gatl-brouillon:' + (user.student?.id || 'demo') + ':' + item.id + ':' + version;
     const closed = saved?.status === 'submitted';
@@ -284,7 +287,7 @@ async function openMission(item, access, button) {
     window.scrollTo(0,0);
     $('sheet').querySelector('h1')?.focus({preventScroll:true});
     if (current.dirty) flush();
-  } catch { $('catalogStatus').textContent = 'Impossible d’ouvrir cette mission. Réessaie.'; }
+  } catch (error) { $('catalogStatus').textContent = texteAcces(error); }
   finally { button.disabled = false; }
 }
 function stopAudio() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
@@ -624,6 +627,7 @@ $('submit').addEventListener('click', async () => {
   if (!current) return;
   if (!Object.values(current.answers).some(filled)) { $('saveStatus').textContent = 'Saisis au moins une réponse avant de remettre ta copie.'; return; }
   if (!confirm('Veux-tu remettre ta copie ? Elle deviendra non modifiable.')) return;
+  window.GATLDocsFlottants?.fermerTout?.();   // 16/12 : les documents détachés reviennent dans la page avant la remise
   const button = $('submit');
   button.disabled = true;
   const inputs = [...$('sheet').querySelectorAll('input,textarea,select')];

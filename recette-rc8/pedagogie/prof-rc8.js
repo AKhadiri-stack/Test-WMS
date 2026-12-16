@@ -207,6 +207,91 @@
       }
       t.append(th, tb); const sc = el('div', null, 'scroll'); sc.append(t); s.lastChild.replaceWith(sc);
     },
+    // 16/12 (P1) · Résultats CAP R, séparés des résultats GATL (gatl_t_capr_results / gatl_t_capr_detail).
+    // Les notes viennent de gatl_platform.capr_runs : une ligne par élève, module et tentative.
+    async caprNotes() {
+      const s = document.getElementById('rc8CaprNotes'); if (!s) return;
+      s.replaceChildren(el('h2', '📊 Résultats CAP R · Relation clientèle'), el('p', 'Chargement des classes…'));
+      let classes;
+      try { classes = (await rpc('cel_t_classes') || []).filter(c => !c.archived); }
+      catch (error) { s.lastChild.textContent = 'Classes indisponibles : ' + (error?.message || 'réessaie.'); return; }
+      const select = el('select');
+      for (const c of classes) select.append(new Option(c.code + ' · ' + c.label, c.id));
+      const prefere = classes.find(c => /CAP/i.test(c.code)); if (prefere) select.value = prefere.id;
+      const zone = el('div'); const info = el('p', '', 'subtle');
+      const barre = el('div'); barre.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px;align-items:center';
+      const recharger = el('button', '↻ Actualiser'); recharger.type = 'button';
+      const csv = el('button', '⬇ Export CSV'); csv.type = 'button';
+      barre.append(el('label', 'Classe'), select, recharger, csv);
+      s.replaceChildren(el('h2', '📊 Résultats CAP R · Relation clientèle'), barre, info, zone,
+        el('p', 'Ces résultats ne se mélangent pas avec les copies GATL : ils viennent des 4 modules de relation clientèle. La note est calculée par le module dans le navigateur de l’élève, puis bornée au barème et adoucie par le serveur ; le détail des réponses est conservé pour contrôle.', 'subtle'));
+      let dernier = null;
+      const render = async () => {
+        if (!s.isConnected || s.hidden) return;
+        try {
+          const d = await rpc('gatl_t_capr_results', { p_class: select.value });
+          dernier = d;
+          const mods = Object.entries(d.modules || {});
+          const t = el('table'); t.style.cssText = 'width:100%;border-collapse:collapse';
+          const th = el('tr');
+          for (const h of ['Élève', ...mods.map(([, m]) => m.titre), 'Moyenne']) { const c = el('th', h); c.style.cssText = 'text-align:left;padding:6px;border-bottom:2px solid #d6e0ea;font-size:.95rem'; th.append(c); }
+          t.append(th);
+          let avec = 0;
+          for (const e of d.eleves || []) {
+            const tr = el('tr');
+            const nom = el('td', e.nom); nom.style.cssText = 'padding:6px;border-bottom:1px solid #eef2f6'; tr.append(nom);
+            const notes = [];
+            for (const [id, m] of mods) {
+              const r = e.resultats?.[id];
+              const c = el('td'); c.style.cssText = 'padding:6px;border-bottom:1px solid #eef2f6';
+              if (r && typeof r.note === 'number') {
+                notes.push(r.note);
+                const b = el('button', String(r.note).replace('.', ',') + ' / ' + (r.max ?? 20) + (r.tentatives > 1 ? ' (' + r.tentatives + ' essais)' : ''));
+                b.type = 'button'; b.style.cssText = 'border:0;background:none;color:#0d628d;text-decoration:underline;cursor:pointer;font:inherit;padding:0';
+                b.onclick = () => detail(e, id, m);
+                c.append(b);
+              } else if (r?.en_cours) c.append(el('span', '⏳ en cours'));
+              else c.append(el('span', '—'));
+              tr.append(c);
+            }
+            const moy = el('td', notes.length ? String(Math.round(notes.reduce((x, y) => x + y, 0) / notes.length * 10) / 10).replace('.', ',') : '—');
+            moy.style.cssText = 'padding:6px;border-bottom:1px solid #eef2f6;font-weight:700'; tr.append(moy);
+            if (notes.length) avec++;
+            t.append(tr);
+          }
+          zone.replaceChildren((d.eleves || []).length ? t : el('p', 'Aucun élève actif dans cette classe.'));
+          info.textContent = avec + ' élève(s) avec au moins une note · mis à jour à ' + new Date().toLocaleTimeString('fr-FR');
+        } catch (error) { info.textContent = 'Résultats indisponibles : ' + (error?.message || 'réessaie.'); zone.replaceChildren(); }
+      };
+      async function detail(eleve, module, meta) {
+        const fen = el('div'); fen.style.cssText = 'background:#fff;border:1px solid #d6e0ea;border-radius:12px;padding:12px;margin-top:10px';
+        fen.append(el('h3', meta.titre + ' · ' + eleve.nom), el('p', 'Chargement du détail…'));
+        zone.append(fen);
+        try {
+          const list = await rpc('gatl_t_capr_detail', { p_student: eleve.id, p_module: module });
+          const corps = el('div');
+          for (const r of list) {
+            const bloc = el('details'); bloc.append(el('summary', 'Tentative ' + r.tentative + ' · ' + (r.statut === 'remis' ? (String(r.note).replace('.', ',') + '/' + r.max + (r.detail?.brut != null ? ' (brut ' + r.detail.brut + ')' : '')) : 'en cours') + (r.serie ? ' · série ' + r.serie : '') + (r.remis ? ' · ' + new Date(r.remis).toLocaleString('fr-FR') : '')));
+            const pre = el('pre', JSON.stringify(r.detail ?? {}, null, 1)); pre.style.cssText = 'white-space:pre-wrap;font-size:12px;max-height:280px;overflow:auto;background:#f6f9fc;padding:8px;border-radius:8px';
+            bloc.append(pre); corps.append(bloc);
+          }
+          const fermer = el('button', '✕ Fermer le détail'); fermer.type = 'button'; fermer.onclick = () => fen.remove();
+          fen.replaceChildren(el('h3', meta.titre + ' · ' + eleve.nom), list.length ? corps : el('p', 'Aucune tentative.'), fermer);
+        } catch (error) { fen.replaceChildren(el('h3', meta.titre), el('p', 'Détail indisponible : ' + (error?.message || 'réessaie.'))); }
+      }
+      csv.onclick = () => {
+        if (!dernier) return;
+        const mods = Object.entries(dernier.modules || {});
+        const lignes = [['Eleve', ...mods.map(([, m]) => m.titre)].join(';')];
+        for (const e of dernier.eleves || []) lignes.push([e.nom, ...mods.map(([id]) => { const r = e.resultats?.[id]; return typeof r?.note === 'number' ? String(r.note).replace('.', ',') : ''; })].join(';'));
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob(['\ufeff' + lignes.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+        a.download = 'resultats-capr-' + (select.selectedOptions[0]?.text || 'classe').replace(/[^\w-]+/g, '-') + '.csv'; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      };
+      select.onchange = recharger.onclick = render; render();
+      clearInterval(this._caprTimer); this._caprTimer = setInterval(() => { if (!document.hidden) render(); }, 30000);
+    },
     // 16/12 · Classement live (gatl_t_leaderboard) : liste complète, jetons, projection plein écran, mise à jour toutes les 20 s.
     async classement() {
       const s = document.getElementById('rc8Classement'); if (!s) return;

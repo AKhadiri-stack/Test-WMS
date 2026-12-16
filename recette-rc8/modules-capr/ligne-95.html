@@ -49,7 +49,7 @@ main{max-width:1100px}
 .stop i{width:16px;height:16px;border-radius:50%;border:3px solid #0d628d;background:#fff;display:block}.stop.done i{background:#0d628d}.stop.cur i{background:#f07628;border-color:#f07628;box-shadow:0 0 0 4px #f0762833}
 .seg{flex:1;height:4px;background:#0d628d;min-width:6px;margin-top:6px;align-self:flex-start}
 .prof{margin-top:12px}
-</style><script src="../pedagogie/fenetres-docs.js" defer></script></head>
+</style><script src="../pedagogie/fenetres-docs.js" defer></script><script src="resultats.js"></script></head>
 <body><main>
 <header><div><span class="badge">CAP Conducteur · Relation client · Prendre en charge le client</span><h1>Une journée sur la ligne 95 🚌</h1><p>Tu conduis le bus de la ligne 95. À chaque arrêt, une situation avec un voyageur : choisis la meilleure réaction pour garder des voyageurs satisfaits, en sécurité, et un bus à l'heure.</p></div><div class="right"><a class="back" href="index.html">← Modules CAP</a></div></header>
 <div class="gauges"><div class="g"><small>😊 Satisfaction des voyageurs</small><div class="bar"><i id="gS"></i></div></div><div class="g"><small>🛡️ Sécurité</small><div class="bar"><i id="gT"></i></div></div><div class="g"><small>⏱️ Ponctualité</small><div class="bar"><i id="gP"></i></div></div></div>
@@ -84,8 +84,9 @@ const GATLSerie = (MOD, SALT) => {
   return api;
 };
 
-(() => {
+(async () => {
 'use strict';
+await (window.GATLCapR?.pret || 0);   // 16/12 : brouillon et notes repris depuis le serveur
 const $ = id => document.getElementById(id), SR = GATLSerie('ligne95', 61); SR.badge(document.querySelector('header .right'));
 // Personnages (SVG simples) : couleur de peau, vêtement, accessoire
 const perso = (x, peau, haut, acc = '', taille = 1) => `<g transform="translate(${x} ${168 - 60 * taille}) scale(${taille})"><circle cx="0" cy="-36" r="13" fill="${peau}"/><rect x="-14" y="-22" width="28" height="40" rx="9" fill="${haut}"/><rect x="-11" y="18" width="9" height="34" fill="#34495e"/><rect x="2" y="18" width="9" height="34" fill="#34495e"/>${acc}</g>`;
@@ -111,13 +112,15 @@ const S = [
 const ARRETS = ['Gare', 'Mairie', 'Marché', 'Hôpital', 'Lycée', 'Les Arcades', 'Musée des Arts', 'Parc', 'Stade', 'Collège', 'Piscine', 'Terminus'];
 const JOUR = [S[0], ...SR.shuffle(S.slice(1, -1)).slice(0, 10), S.at(-1)];
 let st = { i: 0, sat: 60, sec: 60, pon: 60, rep: [] };
+try { const sauve = JSON.parse(localStorage.getItem(SR.key('etat')) || 'null'); if (sauve && Array.isArray(sauve.rep) && sauve.i <= JOUR.length) st = sauve; } catch {}
+const garder = () => { try { localStorage.setItem(SR.key('etat'), JSON.stringify(st)); } catch {} };
 const clamp = v => Math.max(0, Math.min(100, v));
 function gauges() { for (const [id, v] of [['gS', st.sat], ['gT', st.sec], ['gP', st.pon]]) { const e = $(id); e.style.width = v + '%'; e.style.background = v >= 60 ? '#1f8a52' : v >= 35 ? '#f4ad37' : '#c0392b'; } }
 function line() { $('line').innerHTML = ARRETS.map((a, k) => `${k ? '<span class="seg"></span>' : ''}<span class="stop ${k < st.i ? 'done' : k === st.i ? 'cur' : ''}"><i></i>${a}</span>`).join(''); }
 function bus(x) { return `<g transform="translate(${x} 92)"><rect x="0" y="0" width="190" height="86" rx="14" fill="#0d628d"/><rect x="10" y="10" width="34" height="34" rx="4" fill="#cfe6f7"/>${[0, 1, 2].map(i => `<rect x="${54 + i * 42}" y="10" width="36" height="34" rx="4" fill="#cfe6f7"/>`).join('')}<rect x="10" y="50" width="30" height="34" rx="3" fill="#0a4f73"/><text x="160" y="68" font-size="20" font-weight="800" fill="#f4ad37">95</text><circle cx="40" cy="90" r="13" fill="#1b2633"/><circle cx="150" cy="90" r="13" fill="#1b2633"/></g>`; }
 function scene(s) { $('scene').innerHTML = `<svg viewBox="0 0 700 200" preserveAspectRatio="xMidYMax meet"><rect x="0" y="178" width="700" height="22" fill="#9aa7b4"/><rect x="0" y="168" width="700" height="10" fill="#bdc6cf"/>${bus(430)}<rect x="350" y="70" width="8" height="98" fill="#53677b"/><rect x="330" y="48" width="48" height="26" rx="4" fill="#f07628"/><text x="354" y="66" font-size="13" font-weight="800" text-anchor="middle" fill="#fff">BUS</text><text x="40" y="34" font-size="16" font-weight="800" fill="#102b48">Arrêt « ${ARRETS[st.i]} »</text>${s.p}</svg>`; }
 function show() {
-  gauges(); line();
+  gauges(); line(); garder();
   if (st.i >= JOUR.length) return fin();
   const s = JOUR[st.i]; scene(s);
   const opts = SR.shuffle(s.o.map((o, k) => ({ t: o[0], d: o.slice(1), k })));
@@ -141,6 +144,7 @@ function fin() {
    <p class="info">À retenir : <b>sécurité d'abord</b>, puis <b>le client</b> (accueil, information, solution), et seulement ensuite <b>l'horaire</b>.</p>
    <div class="actions">${SR.imposee ? '' : `<button class="btn or" onclick="document.querySelector('.serie button')?.click()">🔀 Nouvelle journée (autres situations)</button>`}<button class="btn sec" onclick="print()">🖨 Imprimer ma fiche</button></div>`;
   try { localStorage.setItem('gatl-modules:capr-ligne95', JSON.stringify({ note, serie: SR.n, date: Date.now() })); } catch {}
+  try { localStorage.removeItem(SR.key('etat')); } catch {}   // la tentative suivante repart à zéro
 }
 show();
 window.__module = { JOUR: JOUR.map(s => ({ id: s.id, best: s.o.reduce((m, o, k) => (o[1] + o[2] + o[3] > s.o[m][1] + s.o[m][2] + s.o[m][3] ? k : m), 0), o: s.o.map(o => o[0]) })), get st() { return st; } };

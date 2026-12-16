@@ -43,7 +43,7 @@ table.fh{font-size:12.5px}table.fh th,table.fh td{padding:3px 5px;text-align:cen
 .chrono{float:right;font-weight:800;color:var(--navy)}
 .vf{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0}
 .vf .b{display:flex;gap:6px}.vf.vok{background:#eaf7ef}.vf.vko{background:#fdecea}
-</style><script src="../pedagogie/fenetres-docs.js" defer></script></head>
+</style><script src="../pedagogie/fenetres-docs.js" defer></script><script src="resultats.js"></script></head>
 <body><main>
 <header><div><span class="badge">CAP Conducteur · Relation client · Traiter l'information</span><h1>Info voyageurs 📢</h1><p>Lis le plan de ligne et la fiche horaire, renseigne les voyageurs, puis fais les annonces comme un pro.</p></div><div class="right"><a class="back" href="index.html">← Modules CAP</a></div></header>
 <div class="layout">
@@ -83,8 +83,9 @@ const GATLSerie = (MOD, SALT) => {
   return api;
 };
 
-(() => {
+(async () => {
 'use strict';
+await (window.GATLCapR?.pret || 0);   // 16/12 : brouillon et notes repris depuis le serveur
 const $ = id => document.getElementById(id), SR = GATLSerie('capr-info', 67); SR.badge(document.querySelector('header .right'));
 const hm = m => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`, f = x => String(x).replace('.', ',');
 // ---------- Ligne et horaires (série) ----------

@@ -66,27 +66,14 @@
     };
     if (back) back.replaceWith(b); else document.querySelector('header .right, header')?.append(b);
   }
-  // Correctif 16/12 : les notes des modules sont gardées dans le navigateur ; sur un poste partagé,
-  // l'élève suivant ne doit pas voir (ni « hériter ») des notes du précédent.
-  async function ownNotes(token) {
-    try {
-      const r = await fetch(base + '/rest/v1/rpc/cel_student_me', { method:'POST', headers:{apikey:key,'Content-Type':'application/json'}, body:JSON.stringify({p_token:token}), cache:'no-store' });
-      if (!r.ok) return; const me = await r.json(), id = me?.student?.id; if (!id) return;
-      if (localStorage.getItem('gatl-capr:eleve') !== id) {
-        for (const k of Object.keys(localStorage)) if (/^gatl-modules:capr-/.test(k) || /^gatl-modules:serie:capr-|^gatl-modules:serie:ligne95$/.test(k)) localStorage.removeItem(k);
-        localStorage.setItem('gatl-capr:eleve', id);
-        localStorage.setItem('gatl-capr:nom', me.student.display_name || me.student.identifier || '');
-        localStorage.setItem('gatl-capr:classe', me.class?.code || '');
-        if (page === 'index.html' || page === '') location.reload();
-      }
-    } catch {}
-  }
+  // 16/12 (P1) : les brouillons et les notes vivent maintenant côté serveur (resultats.js : capr_open,
+  // capr_save, capr_submit). Le stockage local sert de copie de secours, rangée par élève.
+  // On n'efface donc plus rien au changement d'élève : les copies du précédent sont conservées.
   async function check() {
     keepQuery();
     if (await teacherPreview()) return;
     const token = sessionStorage.getItem('gatl-plateforme-eleve');
     if (!token) { fail('Connecte-toi avec ton code élève pour voir les exercices ouverts à ta classe.'); return; }
-    await ownNotes(token);
     if (page === 'index.html' || page === '') logoutButton(token);
     try {
       const response = await fetch(base + '/rest/v1/rpc/gatl_student_open_activities', {

@@ -1,0 +1,8 @@
+-- Appliqué sur gatl-dev le 16/12 (migrations rc8_1612_p1_capr_resultats_serveur et
+-- rc8_1612_p1_capr_results_simplifie) : table gatl_platform.capr_runs + fonctions
+-- capr_open / capr_save / capr_submit / capr_mine / gatl_t_capr_results / gatl_t_capr_detail.
+-- Retour arrière :
+--   drop function if exists public.capr_open(text,text,integer), public.capr_save(text,uuid,jsonb,integer),
+--     public.capr_submit(text,uuid,numeric,numeric,jsonb,integer), public.capr_mine(text),
+--     public.gatl_t_capr_results(uuid,text), public.gatl_t_capr_detail(uuid,text), public.gatl__capr_modules();
+--   drop table if exists gatl_platform.capr_runs;   -- supprime aussi les copies CAP R enregistrées

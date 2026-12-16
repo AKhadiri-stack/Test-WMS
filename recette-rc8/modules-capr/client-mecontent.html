@@ -46,7 +46,7 @@ main{max-width:1100px}
 .blk{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;margin:5px 0;cursor:pointer;font-size:13.5px}.blk.sel{border-color:var(--orange);background:#fff3e6}.blk.used{opacity:.3}
 .grid2{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}@media(max-width:900px){.grid2{grid-template-columns:1fr}}
 .pp{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:#fff}.pp.vok{background:#eaf7ef}.pp.vko{background:#fdecea}
-</style><script src="../pedagogie/fenetres-docs.js" defer></script></head>
+</style><script src="../pedagogie/fenetres-docs.js" defer></script><script src="resultats.js"></script></head>
 <body><main>
 <header><div><span class="badge">CAP Conducteur · Relation client · Suivre et fidéliser</span><h1>Client mécontent 😤→😊</h1><p>Fais redescendre la colère des voyageurs avec la bonne méthode, réponds par écrit à une réclamation, et sache ce que tu peux promettre (ou pas).</p></div><div class="right"><a class="back" href="index.html">← Modules CAP</a></div></header>
 <section class="card" style="margin-top:12px">
@@ -84,8 +84,9 @@ const GATLSerie = (MOD, SALT) => {
   return api;
 };
 
-(() => {
+(async () => {
 'use strict';
+await (window.GATLCapR?.pret || 0);   // 16/12 : brouillon et notes repris depuis le serveur
 const $ = id => document.getElementById(id), SR = GATLSerie('capr-reclam', 73); SR.badge(document.querySelector('header .right'));
 const f = x => String(x).replace('.', ',');
 const ETAPES = ['Écouter', 'Reformuler', 'S’excuser', 'Solution', 'Conclure'];

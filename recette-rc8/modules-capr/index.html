@@ -40,7 +40,7 @@ header{background:linear-gradient(120deg,#0b4a6b,#0d628d);flex-wrap:nowrap}
 .mod .meta{display:flex;justify-content:space-between;padding:8px 14px;border-top:1px solid var(--line);font-size:12.5px}.mod .pill{padding:2px 8px;border-radius:20px;font-weight:700}
 .ordre{counter-reset:n}.mod h2::before{counter-increment:n;content:counter(n) ". ";color:var(--orange)}
 #bil input{padding:7px 9px;border:1px solid #aebdcb;border-radius:8px;width:180px}
-</style><script src="../pedagogie/fenetres-docs.js" defer></script></head>
+</style><script src="../pedagogie/fenetres-docs.js" defer></script><script src="resultats.js"></script></head>
 <body><main>
 <header><div style="font-size:44px" aria-hidden="true">🚌</div><div><span class="badge">CAP R · Conducteur agent d'accueil · Recette RC8</span><h1>Gestion de la relation clientèle</h1><p>4 modules ludiques d'une heure chacun pour les futurs conducteurs de bus et de car. Espace séparé des modules GATL. Chaque module se termine par une note sur 20, enregistrée sur cet ordinateur.</p></div><a class="back" href="../plateforme-eleves.html">← Portail élèves</a></header>
 <p class="info">Compétences du pôle « Relation client » : <b>prendre en charge le client</b>, <b>traiter l'information liée au service</b>, <b>suivre et fidéliser le client</b>. Les situations changent d'un élève à l'autre (<b>série</b> numérotée) ; pour donner la même série à toute la classe, ajoute <code>?serie=1234</code> à l'adresse de cette page. Les règles exactes (titres, vente à bord…) dépendent de chaque réseau de transport : à préciser en classe.</p>
@@ -52,7 +52,8 @@ header{background:linear-gradient(120deg,#0b4a6b,#0d628d);flex-wrap:nowrap}
 </section>
 </main>
 <script>
-(() => {
+(async () => {
+await (window.GATLCapR?.pret || 0);   // 16/12 : notes et brouillons repris depuis le serveur
 const $ = id => document.getElementById(id), f = x => String(x).replace('.', ',');
 const M = [
   ['ligne-95.html', 'capr-ligne95', 'Une journée sur la ligne 95', 'Jeu de situations : 12 arrêts, 12 voyageurs (titre oublié, fauteuil roulant, touriste, malaise, conflit…). Garde satisfaction, sécurité et ponctualité au vert.', 'Prendre en charge le client', '🚌', '#e3f1fa'],
@@ -71,6 +72,7 @@ try { $('nom').value = localStorage.getItem('gatl-capr:nom') || ''; $('classe').
 $('nom').oninput = $('classe').oninput = () => { try { localStorage.setItem('gatl-capr:nom', $('nom').value); localStorage.setItem('gatl-capr:classe', $('classe').value); } catch {} };
 $('copy').onclick = async () => { const t = [`Bilan CAP R · Relation clientèle · ${$('nom').value || 'Élève'} (${$('classe').value || 'classe ?'}) · ${new Date().toLocaleDateString('fr-FR')}`, ...R.map(x => `- ${x.t} : ${x.r ? f(x.r.note) + '/20 (série ' + x.r.serie + ')' : 'à faire'}`), moy != null ? `Moyenne : ${f(moy)}/20 sur ${faits.length} modules` : ''].join('\n');
   try { await navigator.clipboard.writeText(t); $('cp').textContent = '✓ Copié : colle-le dans un message (ENT, mail) pour ton professeur.'; } catch { $('cp').textContent = t; } };
+if (window.GATLCapR?.mode === 'serveur') { const p = document.createElement('p'); p.className = 'info'; p.style.fontSize = '13px'; p.textContent = '☁️ Tes réponses et tes notes sont enregistrées sur le serveur du lycée : tu les retrouves sur n’importe quel ordinateur, et ton professeur les reçoit.'; $('bil').append(p); }
 window.__index = { M, R };
 })();
 </script></body></html>

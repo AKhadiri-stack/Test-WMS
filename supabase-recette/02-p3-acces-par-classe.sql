@@ -1,0 +1,5 @@
+-- Appliqué sur gatl-dev le 16/12 (migrations rc8_1612_p3_cel_get_mission_par_classe puis
+-- rc8_1612_p3_cel_get_mission_ouverture_prof). Voir la base pour la version exacte en vigueur.
+-- Retour arrière : recréer l'ancienne signature à 2 arguments.
+-- drop function public.cel_get_mission(text,integer,text);
+-- create or replace function public.cel_get_mission(p_id text, p_version integer default null) ... (version du 15/12)

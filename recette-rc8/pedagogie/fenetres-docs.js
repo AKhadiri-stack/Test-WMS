@@ -30,6 +30,7 @@
   @media (max-width:700px){.gdf-win{left:2vw!important;right:2vw;width:96vw!important;top:auto!important;bottom:70px;height:55vh!important}}
   .gdf-pin, .gdf-pin *{cursor:crosshair!important}.gdf-hover{outline:3px dashed #f07628!important;outline-offset:2px}
   .gdf-barre-doc{text-align:right;margin:-4px 0 4px}
+  .gdf-note-champs{margin:0 0 8px;padding:6px 9px;border-radius:8px;background:#eef5fb;color:#14263c;font:600 12.5px system-ui,sans-serif}
   @media print{.gdf-dock,.gdf-open,.gdf-win{display:none!important}}`;
   const style = document.createElement('style'); style.textContent = css; document.head.append(style);
 
@@ -52,6 +53,9 @@
     const head = document.createElement('div'); head.className = 'gdf-head';
     head.innerHTML = `<span></span><button type="button" data-a="fs" title="Plein écran">⛶</button><button type="button" data-a="min" title="Réduire">–</button><button type="button" data-a="x" title="Fermer et remettre le document dans la page">✕</button>`;
     head.querySelector('span').textContent = '📄 ' + titleOf(d);
+    // Les champs déplacés gardent leurs écouteurs (collage bloqué) et leurs réponses restent
+    // enregistrées : atelier.js conserve les réponses en mémoire, pas en relisant la page.
+    const champs = d.querySelectorAll('input:not([type=hidden]),textarea,select');
     const body = document.createElement('div'); body.className = 'gdf-body';
     // on déplace (sans copier) le contenu : les champs, cases et plans restent les mêmes
     const isDetails = d.matches('details');
@@ -60,6 +64,7 @@
     place.innerHTML = 'Ce document est ouvert dans une fenêtre à côté. <button type="button">Le remettre ici</button>';
     if (isDetails) { for (const n of moved) body.append(n); d.append(place); d.open = true; }
     else { d.replaceWith(place); body.append(d); }
+    if (champs.length) { const n = document.createElement('p'); n.className = 'gdf-note-champs'; n.textContent = '✍️ Tu peux répondre ici : tes réponses sont enregistrées comme dans la page, et le collage y reste bloqué.'; body.prepend(n); }
     win.append(head, body); document.body.append(win);
     const w = { el: win, d, moved, place };
     const close = () => { if (fsEl() === win) fsToggle(win); if (isDetails) { for (const n of moved) d.insertBefore(n, place); place.remove(); } else place.replaceWith(d); win.remove(); wins.delete(d); };
@@ -137,5 +142,17 @@
   let timer = 0; const later = () => { clearTimeout(timer); timer = setTimeout(scan, 150); };
   const start = () => { scan(); new MutationObserver(later).observe(document.body, { childList: true, subtree: true }); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true }); else start();
-  window.GATLDocsFlottants = { ouvrir: openWin, scan, fermerTout: () => [...wins.values()].forEach(w => w.close()) };
+  // P2 · 16/12 : un document détaché doit rester dans le PDF imprimé. Avant l'impression on le remet
+  // à sa place dans la page (les champs de réponse gardent leur valeur : le nœud est déplacé, pas recréé),
+  // et on rouvre les mêmes fenêtres juste après.
+  let aRouvrir = [];
+  const redocker = () => { if (!wins.size) return; if (!aRouvrir.length) aRouvrir = [...wins.keys()]; for (const w of [...wins.values()]) w.close(); };
+  const rouvrir = () => { const l = aRouvrir; aRouvrir = []; for (const d of l) if (d.isConnected) openWin(d); scan(); };
+  addEventListener('beforeprint', redocker);
+  addEventListener('afterprint', rouvrir);
+  if (window.matchMedia) { const mq = matchMedia('print'); mq.addEventListener?.('change', e => { if (e.matches) redocker(); else rouvrir(); }); }
+
+  window.GATLDocsFlottants = { ouvrir: openWin, scan, redocker, rouvrir,
+    fermerTout: () => { aRouvrir = []; for (const w of [...wins.values()]) w.close(); },
+    get ouvertes() { return wins.size; } };
 })();

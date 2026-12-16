@@ -65,7 +65,7 @@ const GATLMemos=(()=>{
   const frDate=s=>s.split('-').reverse().slice(0,2).join('/');
   async function eleve(hote,ctx){
     hote.replaceChildren(el('p','Chargement des mémos…'));
-    const r=await ctx.rpc('cel_get_mission',{p_id:ID}).catch(()=>null),pub=r?.publies?{regles:r.regles,suivi:r.suivi}:null,cls=ctx.user.class;
+    const r=await ctx.rpc('cel_get_mission',{p_id:ID,p_token:ctx.token}).catch(()=>null),pub=r?.publies?{regles:r.regles,suivi:r.suivi}:null,cls=ctx.user.class;
     const tous=fusion(r?.publies||[]).filter(m=>!m.masque);
     hote.replaceChildren(el('h1','Mes mémos'),el('p','Les notions et les compétences de ta progression. Lis-les, imprime-les et range-les dans ton classeur.'));
     const msg=el('p','','status');msg.setAttribute('role','status');
