@@ -28,12 +28,19 @@
   .gdf-place{border:2px dashed #9fb3c6;border-radius:10px;padding:8px 10px;color:#53677b;font:500 13.5px system-ui,sans-serif;margin:6px 0}
   .gdf-place button{border:0;background:none;color:#0d628d;font-weight:700;cursor:pointer;text-decoration:underline}
   @media (max-width:700px){.gdf-win{left:2vw!important;right:2vw;width:96vw!important;top:auto!important;bottom:70px;height:55vh!important}}
+  .gdf-pin, .gdf-pin *{cursor:crosshair!important}.gdf-hover{outline:3px dashed #f07628!important;outline-offset:2px}
+  .gdf-barre-doc{text-align:right;margin:-4px 0 4px}
   @media print{.gdf-dock,.gdf-open,.gdf-win{display:none!important}}`;
   const style = document.createElement('style'); style.textContent = css; document.head.append(style);
 
   const DOCS = '#sheet .docs > details, details.workDoc, details.gdf-doc';
+  // 16/12 (suite) : documents des autres modules et exercices, repérés par leur classe ou par leur titre.
+  const DOC_CLASSES = '.doc, .document, .documents > *, .source-card, .sheet.docs, [data-document], .gdf-bloc';
+  const DOC_TITRE = /^\s*(?:📄|📋|🗂|🧾|🗺)?\s*(document|doc\.|annexe|dr\s?\d|ressource|source|fiche|plan\b|bon de|bon d’|bon d'|extrait|relevé|tableau|facture|lettre de voiture|cmr|étiquette|catalogue|grille tarifaire|tarif|horaires?|fiche horaire|planning|carte|consigne|procédure|mail|message de|courriel|note de service|dossier|ligne\s*\d|bordereau|liste de|commande|bl[\s-]|packing|picking|devis|contrat|schéma|graphique)/i;
+  const HEAD = 'h2,h3,h4,legend,figcaption,caption,summary';
   const wins = new Map(); let zTop = 2147482000, cascade = 0;
-  const titleOf = d => (d.querySelector(':scope > summary')?.innerText || 'Document').replace(/\s*🪟.*$/, '').replace(/\s+/g, ' ').trim().slice(0, 90);
+  const headOf = d => d.matches('details') ? d.querySelector(':scope > summary') : (d.querySelector(':scope > .gdf-barre-doc') || d.querySelector(HEAD));
+  const titleOf = d => ((headOf(d)?.innerText) || d.getAttribute('aria-label') || 'Document').replace(/\s*🪟.*$/, '').replace(/\s+/g, ' ').trim().slice(0, 90);
   const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
   const fsToggle = el => { try { if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else (el.requestFullscreen || el.webkitRequestFullscreen).call(el); } catch {} };
 
@@ -47,14 +54,15 @@
     head.querySelector('span').textContent = '📄 ' + titleOf(d);
     const body = document.createElement('div'); body.className = 'gdf-body';
     // on déplace (sans copier) le contenu : les champs, cases et plans restent les mêmes
-    const moved = [...d.childNodes].filter(n => !(n.nodeType === 1 && n.matches('summary')));
-    for (const n of moved) body.append(n);
+    const isDetails = d.matches('details');
+    const moved = isDetails ? [...d.childNodes].filter(n => !(n.nodeType === 1 && n.matches('summary'))) : [d];
     const place = document.createElement('div'); place.className = 'gdf-place';
     place.innerHTML = 'Ce document est ouvert dans une fenêtre à côté. <button type="button">Le remettre ici</button>';
-    d.append(place); d.open = true;
+    if (isDetails) { for (const n of moved) body.append(n); d.append(place); d.open = true; }
+    else { d.replaceWith(place); body.append(d); }
     win.append(head, body); document.body.append(win);
     const w = { el: win, d, moved, place };
-    const close = () => { if (fsEl() === win) fsToggle(win); for (const n of moved) d.insertBefore(n, place); place.remove(); win.remove(); wins.delete(d); };
+    const close = () => { if (fsEl() === win) fsToggle(win); if (isDetails) { for (const n of moved) d.insertBefore(n, place); place.remove(); } else place.replaceWith(d); win.remove(); wins.delete(d); };
     w.close = close; wins.set(d, w);
     place.querySelector('button').onclick = close;
     head.onclick = e => { const a = e.target.closest('button')?.dataset.a; if (a === 'x') close(); else if (a === 'min') win.classList.toggle('gdf-min'); else if (a === 'fs') fsToggle(win); };
@@ -78,10 +86,34 @@
   const fsLabel = () => { const t = fsEl() === document.documentElement ? '🗗 Quitter le plein écran' : '⛶ Plein écran'; if (fsBtn.textContent !== t) fsBtn.textContent = t; };
   fsBtn.onclick = () => fsToggle(document.documentElement); document.addEventListener('fullscreenchange', fsLabel); fsLabel();
   docsBtn.onclick = () => { list.hidden = !list.hidden; if (!list.hidden) renderList(); };
-  dock.append(list, docsBtn, fsBtn);
+  const pinBtn = document.createElement('button'); pinBtn.type = 'button'; pinBtn.className = 'gdf-btn'; pinBtn.textContent = '📌 Détacher une zone'; pinBtn.title = 'Clique ensuite sur n’importe quel cadre de la page (plan, tableau, consigne…) pour l’ouvrir dans une fenêtre flottante';
+  let pinMode = false, hov = null;
+  const pinOff = () => { pinMode = false; hov?.classList.remove('gdf-hover'); hov = null; document.documentElement.classList.remove('gdf-pin'); pinBtn.textContent = '📌 Détacher une zone'; };
+  const pickable = t => { const b = t?.closest?.(ZONE); if (!b || b.closest('.gdf-win, .gdf-dock, header, nav') || b.matches('main, body, html, #sheet')) return null; return b; };
+  pinBtn.onclick = e => { e.stopPropagation(); if (pinMode) return pinOff(); pinMode = true; document.documentElement.classList.add('gdf-pin'); pinBtn.textContent = '✕ Annuler (clique un cadre)'; };
+  document.addEventListener('mouseover', e => { if (!pinMode) return; const b = pickable(e.target); if (b === hov) return; hov?.classList.remove('gdf-hover'); hov = b; b?.classList.add('gdf-hover'); }, true);
+  document.addEventListener('click', e => { if (!pinMode || e.target.closest('.gdf-dock')) return; e.preventDefault(); e.stopPropagation(); const b = pickable(e.target); pinOff(); if (b) openWin(b); }, true);
+  document.addEventListener('keydown', e => { if (pinMode && e.key === 'Escape') pinOff(); });
+  dock.append(list, docsBtn, pinBtn, fsBtn);
   const attach = () => { if (!dock.isConnected) document.body.append(dock); };
 
-  function docs() { return [...document.querySelectorAll(DOCS)].filter(d => d.querySelector(':scope > summary') && !d.closest('.gdf-win')); }
+  const ZONE = 'section, article, figure, fieldset, details, table, .card, .panel, .doc, [class*="doc"], [class*="card"], [class*="panel"], div[class]';
+  function blocFromHead(h) {
+    let b = h.closest('details') && h.matches('summary') ? h.parentElement : h.parentElement?.closest(ZONE);
+    if (h.matches('caption')) b = h.closest('table');
+    if (!b || b === document.body || b.matches('main, body, html, #sheet, #catalog, .gdf-win, .gdf-dock') || b.closest('.gdf-win, .gdf-dock, header, nav, #st-sms, #st-ring')) return null;
+    const r = b.getBoundingClientRect(); if (r.height > innerHeight * 2.6 || r.width < 120) return null;
+    if (b.querySelectorAll('input:not([type=hidden]), textarea, select').length > 3) return null; // zone de questions, pas un document
+    return b;
+  }
+  function docs() {
+    const set = new Set([...document.querySelectorAll(DOCS)].filter(d => d.querySelector(':scope > summary')));
+    for (const d of document.querySelectorAll(DOC_CLASSES)) if (d.getBoundingClientRect().height > 30 && !d.matches('main, body')) set.add(d);
+    for (const h of document.querySelectorAll(HEAD)) { if (!DOC_TITRE.test(h.textContent || '')) continue; const b = blocFromHead(h); if (b) set.add(b); }
+    // ni doublon imbriqué, ni élément déjà flottant, ni bloc invisible
+    const list = [...set].filter(d => !d.closest('.gdf-win, .gdf-dock') && d.isConnected && (d.offsetParent !== null || d.matches('details')));
+    return list.filter(d => !list.some(o => o !== d && o.contains(d)));
+  }
   function renderList() {
     list.replaceChildren(); const all = docs();
     const h = document.createElement('div'); h.style.cssText = 'padding:6px 10px;font:700 12.5px system-ui;color:#53677b'; h.textContent = 'Ouvrir un document à côté des questions'; list.append(h);
@@ -92,7 +124,7 @@
     for (const [d, w] of wins) if (!d.isConnected) { w.el.remove(); wins.delete(d); } // la page a été reconstruite
     const all = docs();
     for (const d of all) {
-      const s = d.querySelector(':scope > summary');
+      const s = headOf(d) || (() => { const x = document.createElement('div'); x.className = 'gdf-barre-doc'; d.prepend(x); return x; })();
       if (s && !s.querySelector('.gdf-open')) {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'gdf-open'; b.textContent = '🪟 Ouvrir à côté'; b.title = 'Lire ce document dans une fenêtre flottante, à côté des questions';
         b.onclick = e => { e.preventDefault(); e.stopPropagation(); openWin(d); };
