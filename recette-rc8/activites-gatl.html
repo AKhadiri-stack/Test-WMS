@@ -195,11 +195,39 @@ async function catalog() {
       card.append(button);
       $('cards').append(card);
     }
+    // 16/12 · Exercices retirés par le professeur (version archivée) : carte en LECTURE SEULE.
+    // On n'affiche que ce qui a déjà été communiqué à l'élève : le serveur ne renvoie « grade »
+    // que si la note a été publiée (cel_grades.released). Aucun bouton, aucun corrigé, pas d'énoncé.
+    const retires = new Map();
+    if (!user.demo) {
+      const auCatalogue = new Set(listing.map(m => m.id));
+      for (const a of attempts) {
+        if (auCatalogue.has(a.mission_id)) continue;
+        const vu = retires.get(a.mission_id);
+        if (!vu || (a.grade && !vu.grade) || (!vu.grade && new Date(a.updated_at) > new Date(vu.updated_at))) retires.set(a.mission_id, a);
+      }
+    }
+    for (const [missionId, record] of retires) {
+      const titre = assigned.get(missionId)?.title || missionId;
+      const card = el('article', null, 'card');
+      card.dataset.retire = '1';
+      card.style.cssText = 'opacity:.92;border-left:4px solid #8a93a0';
+      card.dataset.title = [titre, missionId].join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      card.append(el('small', 'Exercice retiré par le professeur'), el('h2', titre),
+        el('p', 'Version ' + (record.mission_version ?? '?') + ' · ' + (record.status === 'submitted' ? 'copie rendue' : 'travail commencé') + '. L’énoncé n’est plus accessible.'));
+      if (record.grade) {
+        card.append(el('p', 'Note : ' + new Intl.NumberFormat('fr-FR').format(record.grade.score) + '/' + record.grade.max
+          + (record.grade.comment ? ' · ' + record.grade.comment : '')));
+      } else {
+        card.append(el('p', 'Aucune note publiée pour cet exercice.'));
+      }
+      $('cards').append(card);
+    }
     if ($('courseSearch')) {
       $('courseSearch').value = '';
-      $('courseCount').textContent = modules.length + ' exercice(s)';
+      $('courseCount').textContent = modules.length + ' exercice(s)' + (retires.size ? ' + ' + retires.size + ' retiré(s)' : '');
     }
-    $('catalogStatus').textContent = user.demo ? 'Explore les missions. Les réponses saisies en démo restent dans cette page.' : (modules.length ? '' : 'Aucune activité attribuée pour le moment.');
+    $('catalogStatus').textContent = user.demo ? 'Explore les missions. Les réponses saisies en démo restent dans cette page.' : (modules.length ? '' : (retires.size ? 'Aucun exercice ouvert en ce moment. Les exercices retirés par ton professeur restent affichés avec leur note publiée.' : 'Aucune activité attribuée pour le moment.'));
   } catch (error) {
     if (/SESSION_INVALIDE/.test(error.message)) { await logout(); $('loginStatus').textContent = 'Session expirée. Entre de nouveau ton code.'; }
     else $('catalogStatus').textContent = errText();

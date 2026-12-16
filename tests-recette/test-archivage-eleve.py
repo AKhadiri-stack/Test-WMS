@@ -13,7 +13,7 @@ def noter(n, ok, d=''): R.append(bool(ok)); print(('✅' if ok else '❌'), n, s
 MISSION = {'id': 'CEL-LOG-01', 'version': 1, 'status': 'published', 'title': 'Essai archivage', 'service': 'Logistique',
            'summary': 'Test', 'steps': [{'title': 'E1', 'brief': 'b', 'questions': [{'id': 'q1', 'type': 'short', 'label': 'Réponse ?'}]}],
            'documents': [], 'objectives': [], 'competences': [], 'reflection': [], 'consolidation': [], 'rubric': [], 'hints': [], 'intro': []}
-etat = {'archive': False}
+etat = {'archive': False, 'note_publiee': True}
 
 def routeur(route):
     nom = route.request.url.rsplit('/', 1)[-1].split('?')[0]
@@ -28,9 +28,9 @@ def routeur(route):
     if nom == 'cel_student_dashboard':
         return route.fulfill(status=200, content_type='application/json', body=json.dumps({
             'assignments': [{'mission_id': 'CEL-LOG-01', 'version': 1, 'unlocked': not etat['archive'], 'title': 'Essai archivage'}],
-            'attempts': [{'id': 'a1', 'mission_id': 'CEL-LOG-01', 'mission_version': 1, 'status': 'submitted', 'rev': 2,
-                          'current_step': 0, 'steps_done': [], 'updated_at': '2026-12-17T10:00:00Z', 'submitted_at': '2026-12-17T10:00:00Z',
-                          'grade': {'score': 15, 'max': 20, 'comment': 'Bon travail'}}]}))
+            'attempts': [dict({'id': 'a1', 'mission_id': 'CEL-LOG-01', 'mission_version': 1, 'status': 'submitted', 'rev': 2,
+                          'current_step': 0, 'steps_done': [], 'updated_at': '2026-12-17T10:00:00Z', 'submitted_at': '2026-12-17T10:00:00Z'},
+                          **({'grade': {'score': 15, 'max': 20, 'comment': 'Bon travail'}} if etat['note_publiee'] else {}))]}))
     if nom == 'cel_get_mission':
         if etat['archive']:
             return route.fulfill(status=400, content_type='application/json', body='{"message":"EXERCICE_ARCHIVE"}')
@@ -54,11 +54,18 @@ with sync_playwright() as p:
         # le professeur archive
         etat['archive'] = True
         pg.reload(); pg.wait_for_timeout(2200)
-        noter(tag + ' après archivage : l’exercice a disparu du catalogue', 'Essai archivage' not in pg.locator('#cards').inner_text(), pg.locator('#cards').inner_text().replace('\n', ' ')[:110])
-        # constat : la carte de l'exercice disparaissant du catalogue, l'élève ne voit plus sa note ici.
-        # Côté professeur, copies et notes restent accessibles (vérifié sur gatl-dev, voir le fichier SQL).
-        noter(tag + ' après archivage, l’élève ne voit plus la carte de l’exercice (ni sa note)',
-              'Essai archivage' not in pg.locator('#cards').inner_text(), pg.locator('#cards').inner_text().replace('\n', ' ')[:70])
+        noter(tag + ' après archivage : plus d’exercice ouvrable au catalogue',
+              pg.locator('#cards article:not([data-retire])').count() == 0 and pg.locator('#cards button').count() == 0,
+              pg.locator('#cards').inner_text().replace('\n', ' ')[:110])
+        # carte « Exercice retiré » en lecture seule
+        carte = pg.locator('#cards article[data-retire]')
+        noter(tag + ' après archivage : une carte « Exercice retiré » remplace l’exercice', carte.count() == 1, pg.locator('#cards').inner_text().replace('\n', ' ')[:120])
+        txt_c = carte.inner_text()
+        noter(tag + ' la carte montre le titre et la version', 'Essai archivage' in txt_c and 'Version 1' in txt_c, txt_c.replace('\n', ' ')[:120])
+        noter(tag + ' la note publiée et le commentaire restent visibles', '15/20' in txt_c and 'Bon travail' in txt_c, txt_c.replace('\n', ' ')[:120])
+        noter(tag + ' la carte dit que l’énoncé n’est plus accessible', 'n’est plus accessible' in txt_c)
+        noter(tag + ' aucun bouton pour relancer l’exercice', carte.locator('button, a').count() == 0, carte.locator('button, a').count())
+        noter(tag + ' aucun corrigé affiché', 'corrig' not in txt_c.lower())
 
         # ouverture directe forcée (comme un lien gardé ou un appel direct)
         msg = pg.evaluate("""async () => {
@@ -69,6 +76,15 @@ with sync_playwright() as p:
         affiche = pg.evaluate("() => typeof texteAcces === 'function' ? texteAcces(new Error('EXERCICE_ARCHIVE')) : null")
         noter(tag + ' la page traduit le refus en message clair pour l’élève', affiche and 'retiré par ton professeur' in affiche and 'conservées' in affiche, affiche)
         pg.screenshot(path='/home/claude/tests-1612/archivage-eleve-%s.png' % w)
+
+        # --- note NON publiée : rien de la correction ne doit apparaître
+        etat['note_publiee'] = False
+        pg.reload(); pg.wait_for_timeout(2200)
+        carte = pg.locator('#cards article[data-retire]')
+        txt_n = carte.inner_text() if carte.count() else ''
+        noter(tag + ' note non publiée : la carte reste, sans note ni commentaire',
+              carte.count() == 1 and 'Aucune note publiée' in txt_n and '15/20' not in txt_n and 'Bon travail' not in txt_n, txt_n.replace('\n', ' ')[:120])
+        etat['note_publiee'] = True
         noter(tag + ' aucune erreur JavaScript', not err, err[:2])
         pg.close()
     b.close()

@@ -408,6 +408,40 @@ async function catalog({background = false} = {}) {
     const extra = await openActivities(token, attempts, gameStatus, listing.missions).catch(() => null);
     if (!isCurrent()) return;
     if (extra) cards.append(extra.fragment);
+    // 16/12 · Exercices retirés par le professeur (version archivée) : carte en LECTURE SEULE.
+    // On n'affiche que ce qui a déjà été communiqué : le serveur ne renvoie « grade » que si la note
+    // a été publiée (cel_grades.released). Pas d'énoncé, pas de corrigé, aucun bouton.
+    const auCatalogue = new Set((listing.missions || []).map(m => m.id));
+    for (const item of (extra?.items || [])) if (item?.id) auCatalogue.add(item.id);
+    const retires = new Map();
+    for (const a of attempts) {
+      if (!a.mission_id || auCatalogue.has(a.mission_id)) continue;
+      const vu = retires.get(a.mission_id);
+      if (!vu || (a.grade && !vu.grade) || (!vu.grade && new Date(a.updated_at) > new Date(vu.updated_at))) retires.set(a.mission_id, a);
+    }
+    if (retires.size) {
+      // même structure que les autres modules du portail : en-tête + grille d'exercices
+      const section = el('section', null, 'student-module');
+      const tete = el('div', null, 'module-heading');
+      tete.append(el('h2', 'Exercices retirés par ton professeur'), el('span', retires.size + (retires.size === 1 ? ' exercice' : ' exercices')));
+      const grille = el('div', null, 'module-exercises');
+      section.append(tete, el('p', 'L’énoncé n’est plus accessible. Ta copie est conservée ; la note s’affiche ici si ton professeur l’a publiée.', 'muted'), grille);
+      const assignations = new Map((dashboard.assignments || []).map(x => [x.mission_id, x]));
+      for (const [missionId, record] of retires) {
+        const titre = assignations.get(missionId)?.title || missionId;
+        const carte = el('article', null, 'card');
+        carte.dataset.retire = '1';
+        carte.dataset.title = [titre, 'exercice retire'].join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        carte.style.cssText = 'opacity:.92;border-left:4px solid #8a93a0';
+        carte.append(el('small', 'Exercice retiré'), el('h3', titre),
+          el('p', 'Version ' + (record.mission_version ?? '?') + ' · ' + (record.status === 'submitted' ? 'copie rendue' : 'travail commencé') + '.'));
+        carte.append(record.grade
+          ? el('p', 'Note : ' + new Intl.NumberFormat('fr-FR').format(record.grade.score) + '/' + record.grade.max + (record.grade.comment ? ' · ' + record.grade.comment : ''))
+          : el('p', 'Aucune note publiée pour cet exercice.'));
+        grille.append(carte);
+      }
+      cards.append(section);
+    }
     $('cards').replaceChildren(cards);
     try { window.GATLParcours?.afficher({missions:listing.missions, attempts, gameStatus, boutons:boutonsParId, isWms, avant:$('courseFilter')}); } catch (e) { console.warn('Parcours guidé indisponible', e); }
     progressBox(listing.missions, attempts, gameStatus, extra?.items || []);

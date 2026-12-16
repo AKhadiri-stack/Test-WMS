@@ -34,3 +34,10 @@
 --   drop function if exists public.gatl__mission_systeme(text);
 --   puis recréer cel_get_mission sans le contrôle « st is distinct from 'published' »
 --   (version du 16/12 décrite dans 02-p3-acces-par-classe.sql).
+
+-- Côté élève (16/12, suite) : carte « Exercice retiré », en lecture seule.
+--   · activites-gatl.html, logistique/atelier.js et plateforme-eleves.html affichent une carte
+--     pour toute copie dont l'exercice n'est plus au catalogue (version archivée).
+--   · Contenu : titre, version, état de la copie, puis la note et le commentaire UNIQUEMENT si
+--     cel_student_dashboard les renvoie — ce qui n'arrive que si cel_grades.released est vrai.
+--   · Aucun bouton, aucun lien, aucun énoncé, aucun corrigé.
