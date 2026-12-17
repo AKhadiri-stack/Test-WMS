@@ -90,6 +90,8 @@ const endpoint = 'https://bknuhbaitmtmtvkfeyxf.supabase.co/rest/v1/rpc/';
 const key = "sb_publishable_vu4hGF4zOuoVznb37djYMQ_IVRzmro0";
 const $ = id => document.getElementById(id);
 const sessionKey = 'gatl-portail-session';
+// 17/12 · hors simulateur 3D, un repère {{sim.xxx|valeur}} affiche sa valeur par défaut au lieu des accolades.
+const valeursSimulateur = t => String(t ?? '').replace(/\{\{\s*sim\.[A-Za-z0-9_]+\s*(?:\|\s*([^}]*?))?\s*\}\}/g, (_, v) => (v ?? '').trim() || '—');
 const previewParam = new URLSearchParams(location.search).get('apercu') || '';
 const individualPage = Boolean(document.body.dataset.exercise);
 const direct = document.body.dataset.exercise || (/^[A-Z0-9-]{2,60}$/.test(previewParam) ? previewParam : '');
@@ -933,8 +935,8 @@ function render(mission) {
         data.append(el('summary','Voir le relevé en tableau'),grid); paper.append(data);
       } else paper.append(grid);
     }
-    else if (doc.html) paper.append(safeDocument(doc.html));
-    else if (doc.text) paper.append(el('p',doc.text));
+    else if (doc.html) paper.append(safeDocument(valeursSimulateur(doc.html)));
+    else if (doc.text) paper.append(el('p',valeursSimulateur(doc.text)));
     if (mission.id === 'CEL-LOG-01' && ref === 'dr3') {
       const inrs = el('a','INRS · Les rayonnages métalliques (ED 771)','jobReference');
       inrs.href = 'https://www.inrs.fr/dam/inrs/CataloguePapier/ED/TI-ED-771.pdf';

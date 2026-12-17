@@ -1,4 +1,6 @@
 // Fermeture commune à tous les dossiers élève, y compris les liens directs.
+// 17/12 · hors simulateur 3D, un repère {{sim.xxx|valeur}} affiche sa valeur par défaut au lieu des accolades.
+const valeursSimulateur = t => String(t ?? '').replace(/\{\{\s*sim\.[A-Za-z0-9_]+\s*(?:\|\s*([^}]*?))?\s*\}\}/g, (_, v) => (v ?? '').trim() || '—');
 {
   const guard = document.createElement('script');
   guard.src = new URL('../horaires-eleves.js', document.currentScript.src).href;
@@ -565,8 +567,8 @@ function render(mission) {
         data.append(el('summary','Voir le relevé en tableau'),grid); disclosure.append(data);
       } else disclosure.append(grid);
     }
-    else if (doc.html) disclosure.append(safeDocument(doc.html));
-    else if (doc.text) disclosure.append(el('p',doc.text));
+    else if (doc.html) disclosure.append(safeDocument(valeursSimulateur(doc.html)));
+    else if (doc.text) disclosure.append(el('p',valeursSimulateur(doc.text)));
     if (doc.note) disclosure.append(el('p',doc.note,'muted'));
     if (mission.bank) disclosure.classList.add('paginated','workDoc');
     docs.append(disclosure);

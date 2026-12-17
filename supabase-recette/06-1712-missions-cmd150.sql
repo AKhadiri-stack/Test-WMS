@@ -1,0 +1,46 @@
+-- RC8 · 17 décembre 2026 · gatl-dev UNIQUEMENT (bknuhbaitmtmtvkfeyxf)
+-- Enregistrement en base des missions CMD150-03 à CMD150-09 de l'histoire « commande urgente de 150 ordinateurs ».
+-- gatl-pilote (production) n'a été ni lu ni modifié. L'ancienne plateforme n'a pas été touchée.
+--
+-- Origine des contenus : fichiers du simulateur demo-chateau-3d/src-v34/data/data/missions/CMD150-0X.v1.json,
+-- repris tels quels, avec la seule clé supplémentaire "open": false — exactement la forme des CMD150-01 et 02
+-- déjà présentes en base. Aucun énoncé n'a été réécrit ni inventé.
+-- Corrigé (answer_key) : '{}', comme CMD150-01 et 02 ; la correction reste manuelle (showAutoScore = false).
+--
+-- 1) Journal de retour arrière (migration rc8_1712_journal_synchronisation_missions)
+--    create schema gatl_sync; tables missions_importees et attributions_fermees, lot = 2026-12-17 10:00:00+01.
+--
+-- 2) Les sept insertions, sans écrasement possible :
+--    insert into public.cel_missions(id, version, status, title, service, content, answer_key, note)
+--    values ('CMD150-0X', 1, 'published', …, <contenu du simulateur + "open": false>, '{}',
+--            'Contenu repris du simulateur (src-v34/data/missions) · enregistré en recette le 17/12/2026')
+--    on conflict (id, version) do nothing;    -- une version propre à la recette aurait été conservée
+--
+-- 3) Attributions : les 9 lignes CMD150 de 2BACGTL1 existaient déjà (unlocked = true, échéance 26/11/2026 passée).
+--    Les sept nouvelles ont été explicitement fermées pour éviter toute ouverture accidentelle :
+--    update public.cel_assignments set unlocked = false
+--     where class_id = (select id from public.cel_classes where code = '2BACGTL1')
+--       and mission_id in ('CMD150-03', …, 'CMD150-09');
+--    (anciennes valeurs enregistrées dans gatl_sync.attributions_fermees)
+--    CMD150-01 et 02 n'ont pas été touchées. Aucune classe CAP n'a d'attribution CMD150.
+--
+-- 4) Classe fictive de test 2GATL-DEV : les sept missions y sont attribuées et ouvertes (cel_t_assign),
+--    pour permettre l'essai complet professeur puis élève sans toucher aux classes réelles.
+
+-- ---------------------------------------------------------------------------------------------
+-- RETOUR ARRIÈRE (à exécuter sur gatl-dev uniquement)
+-- ---------------------------------------------------------------------------------------------
+-- a) rouvrir les attributions dans l'état d'avant le 17/12 :
+-- update public.cel_assignments a set unlocked = j.ancien_unlocked, due_at = j.ancien_due_at
+--   from gatl_sync.attributions_fermees j
+--  where j.lot = '2026-12-17 10:00:00+01' and a.class_id = j.class_id and a.mission_id = j.mission_id;
+--
+-- b) retirer les attributions créées pour la classe fictive :
+-- delete from public.cel_assignments
+--  where class_id = (select id from public.cel_classes where code = '2GATL-DEV')
+--    and mission_id in ('CMD150-03','CMD150-04','CMD150-05','CMD150-06','CMD150-07','CMD150-08','CMD150-09');
+--
+-- c) retirer les missions ajoutées (uniquement si aucune copie élève n'y est rattachée) :
+-- delete from public.cel_missions m using gatl_sync.missions_importees j
+--  where j.lot = '2026-12-17 10:00:00+01' and m.id = j.id and m.version = j.version
+--    and not exists (select 1 from public.cel_attempts t where t.mission_id = m.id);
