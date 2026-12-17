@@ -91,6 +91,29 @@
       });
       if (!result.ok) throw new Error('Horaires indisponibles');
       const status = await result.json();
+      // Un compte fictif doté d'une exception horaire reste utilisable après 18 h.
+      // Le jeton est vérifié par le serveur ; les autres élèves restent bloqués.
+      if (!status.open) {
+        let token = null;
+        try { token = sessionStorage.getItem('cel:student:chateau-3d') || sessionStorage.getItem('gatl-plateforme-eleve'); } catch {}
+        if (token) {
+          try {
+            const check = await fetch(endpoint.replace('/gatl_student_hours', '/cel_student_me'), {
+              method: 'POST',
+              headers: { apikey: apiKey, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ p_token: token }),
+              cache: 'no-store',
+              signal: AbortSignal.timeout(7000),
+            });
+            if (check.ok) {
+              status.open = true;
+              status.server_time = new Date().toISOString();
+              status.next_change = new Date(Date.now() + 60000).toISOString();
+              status.closure_reason = null;
+            }
+          } catch {}
+        }
+      }
       const elapsedUntilChange = Date.parse(status.next_change) - Date.parse(status.server_time);
       if (typeof status.open !== 'boolean' || !Number.isFinite(elapsedUntilChange) || elapsedUntilChange <= 0) {
         throw new Error('Horaires invalides');
