@@ -288,11 +288,12 @@ $('login').addEventListener('submit', async event => {
     const result = await rpc('gatl_portal_login', {p_code: code});
     if (result.error || result.demo || !result.token) { $('loginStatus').textContent = 'Code incorrect ou expiré. Vérifie le message reçu sur Pronote.'; return; }
     sessionStorage.setItem(sessionKey, result.token);
+    sessionStorage.setItem('cel:student:chateau-3d', result.token);
     user = result;
     $('code').value = '';
     $('loginStatus').textContent = '';
     await entry();
-  } catch { $('loginStatus').textContent = errText(); }
+  } catch (error) { $('loginStatus').textContent = /ACCES_ELEVES_FERME/.test(String(error?.message)) ? 'Accès élèves fermé à cette heure pour ce code.' : errText(); }
   finally { button.disabled = false; }
 });
 let catalogRequest = 0;
@@ -300,6 +301,7 @@ let catalogLoading = false;
 let catalogSnapshot = '';
 let openingMission = false;
 function studentTrack() {
+  if (user?.student?.identifier === 'PROF-TEST-2GATL' && user?.class?.code === '2GATL-DEV') return 'testall';
   const classe = [user?.class?.code, user?.class?.name, user?.student?.class_code].filter(Boolean).join(' ');
   if (/\b(?:[12]?CAP\s*R|CAP-BUS(?:-ESSAI)?)\b/i.test(classe)) return 'capr';
   if (/\b(?:2\s*GATL|2BACGTL[12]?)\b/i.test(classe)) return '2gatl';
@@ -307,6 +309,7 @@ function studentTrack() {
   return '';
 }
 function missionForTrack(item, track) {
+  if (track === 'testall') return true;
   if (!track || track === 'capr') return false;
   if (/CAP\s*R|CAPR/i.test([item.id,item.module,item.service].join(' '))) return false;
   const levels = Array.isArray(item.levels) ? item.levels : [];
@@ -331,7 +334,7 @@ async function catalog({background = false} = {}) {
     const track = studentTrack();
     if (track === 'capr') { location.replace('modules-capr/index.html'); return; }
     if (track) listing.missions = listing.missions.filter(item => missionForTrack(item,track));
-    $('welcome').textContent = track === '2gatl' ? 'Tes activités · 2de GATL' : track === '1gatl' ? 'Tes activités · 1re GATL' : 'Tes activités';
+    $('welcome').textContent = track === 'testall' ? 'Catalogue de test · toutes les missions publiées' : track === '2gatl' ? 'Tes activités · 2de GATL' : track === '1gatl' ? 'Tes activités · 1re GATL' : 'Tes activités';
     const snapshot = JSON.stringify(listing);
     if (background && catalogSnapshot === snapshot) return;
     const [dashboard, scores3d] = await Promise.all([
@@ -1530,36 +1533,43 @@ async function checkAvailability() {
   enabledForStudents = false;
   entryControls().forEach(control => { control.disabled = true; });
   try {
-    const [ready,hours] = await Promise.all([rpc('gatl_platform_status'),rpc('gatl_student_hours')]);
+    const [ready, hours] = await Promise.all([rpc('gatl_platform_status'), rpc('gatl_student_hours')]);
     if (check !== availabilityGeneration) return false;
     if (ready !== true) throw new Error('Activation requise');
-    if (hours.open && !document.querySelector('[data-platform-hours]')) {
-      const guard=document.createElement('script');
-      guard.dataset.platformHours='true'; guard.src='horaires-eleves.js'; document.head.append(guard);
+    // La page doit laisser saisir un code hors horaires : le serveur vérifie ensuite
+    // l'exception individuelle, sans ouvrir l'accès aux autres élèves.
+    const token = user?.token || sessionStorage.getItem(sessionKey);
+    let allowed = !!hours.open;
+    if (!allowed && token) {
+      try { await rpc('cel_student_me', { p_token: token }); allowed = true; } catch {}
     }
-    if (!hours.open) {
+    if (hours.open && !document.querySelector('[data-platform-hours]')) {
+      const guard = document.createElement('script');
+      guard.dataset.platformHours = 'true'; guard.src = 'horaires-eleves.js'; document.head.append(guard);
+    }
+    if (!allowed) {
       if (current) localDraft();
       stopAudio();
       current = null;
       show('login');
       showNotice(hours.closure_reason === 'school_holiday'
-        ? 'Accès élèves fermé pendant les vacances scolaires.'
-        : 'Accès élèves ouvert du lundi au vendredi de 8 h 30 à 18 h, heure de Paris.');
+        ? 'Accès élèves fermé pendant les vacances scolaires. Un code de test autorisé peut se connecter ci-dessous.'
+        : 'Accès élèves ordinaire : du lundi au vendredi de 8 h 30 à 18 h. Un code de test autorisé peut se connecter ci-dessous.');
     } else {
-      enabledForStudents = true;
-      entryControls().forEach(control => { control.disabled = false; });
       showNotice('');
       if (current && user?.token) {
         const active = current;
-        const listing = await rpc('gatl_platform_catalog',{p_token:user.token});
+        const listing = await rpc('gatl_platform_catalog', { p_token: user.token });
         if (current === active && !listing.missions.some(item => item.id === active.item.id && item.version === active.version)) {
           localDraft(); stopAudio(); current = null; await catalog();
         }
       }
     }
-    const delta = Date.parse(hours.next_change)-Date.parse(hours.server_time);
-    availabilityTimer = setTimeout(checkAvailability,Math.max(250,Math.min(60000,delta || 60000)));
-    return hours.open;
+    enabledForStudents = true;
+    entryControls().forEach(control => { control.disabled = false; });
+    const delta = Date.parse(hours.next_change) - Date.parse(hours.server_time);
+    availabilityTimer = setTimeout(checkAvailability, Math.max(250, Math.min(60000, delta || 60000)));
+    return allowed;
   } catch {
     if (check !== availabilityGeneration) return false;
     if (current) localDraft();
@@ -1567,7 +1577,7 @@ async function checkAvailability() {
     current = null;
     show('login');
     showNotice('Le portail est en préparation. L’accès aux exercices sera ouvert après activation du service.');
-    availabilityTimer = setTimeout(checkAvailability,60000);
+    availabilityTimer = setTimeout(checkAvailability, 60000);
     return false;
   }
 }
@@ -1600,6 +1610,7 @@ if (teacherPreview) {
   try {
     const data = await rpc('cel_student_me',{p_token:token});
     user = {...data,token};
+    sessionStorage.setItem('cel:student:chateau-3d', token);
     await entry();
   } catch { sessionStorage.removeItem(sessionKey); user = null; }
 });
