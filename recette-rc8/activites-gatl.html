@@ -905,6 +905,59 @@ function render(mission) {
     sheet.append(missionDiagram(mission),toc,briefing(mission));
   }
   for (const entry of mission.intro || []) if (entry.text) sheet.append(el('p',entry.text,'notice'));
+
+  // 17/12 · Les documents rejoignent la question qui les utilise : les élèves n'ont plus à remonter
+  // en haut de page pour chercher lequel consulter. On suit step.docs quand l'exercice le renseigne,
+  // sinon les renvois écrits dans la consigne (DR2, preuve visuelle 1, document 3).
+  function styleDocsEtape() {
+    if (document.getElementById('gatl-docs-etape')) return;
+    const st = document.createElement('style'); st.id = 'gatl-docs-etape';
+    st.textContent = `
+      .docsEtape{margin:10px 0 14px;padding:10px 12px;border:1px solid #d8dee8;border-left:4px solid #ee7d1f;border-radius:10px;background:#fbfcfe}
+      .docsEtapeTitre{margin:0 0 8px;font-weight:700;color:#14324f;font-size:.95rem}
+      .docsRappel{display:inline-block;margin:2px 6px 2px 0;padding:6px 10px;border:1px solid #c6d0dc;border-radius:999px;background:#fff;color:#14324f;font:inherit;font-size:.9rem;cursor:pointer}
+      .docsRappel:hover{background:#eef4fb;border-color:#1a5a96}
+      @media print{.docsRappel{display:none}}`;
+    document.head.append(st);
+  }
+  function documentsParEtape(mission) {
+    const liste = mission.documents || [], etapes = mission.steps || [];
+    const parRenvoi = texte => {
+      const t = ' ' + String(texte || '').toLowerCase().replace(/\s+/g, ' ') + ' ', trouves = [];
+      liste.forEach((d, i) => {
+        const titre = String(d.title || '').toLowerCase();
+        const dr = titre.match(/^dr\s*([1-9])/);
+        const preuve = titre.match(/^preuve visuelle\s*([1-9])/);
+        let cite = false;
+        if (dr && new RegExp('\\bdr\\s*' + dr[1] + '\\b').test(t)) cite = true;
+        if (preuve && new RegExp('(preuve visuelle|preuve|relev\u00e9)\\s*' + preuve[1] + '\\b').test(t)) cite = true;
+        if (new RegExp('\\b(document|annexe|doc\\.?)\\s*' + (i + 1) + '\\b').test(t)) cite = true;
+        if (d.id && new RegExp('\\b' + String(d.id).toLowerCase() + '\\b').test(t)) cite = true;
+        if (cite) trouves.push(d);
+      });
+      return trouves;
+    };
+    return etapes.map(s => {
+      const refs = Array.isArray(s.docs) ? s.docs : [];
+      const declares = refs.map(r => liste.find(d => d.id === r || d.title === r ||
+        String(d.id || '').toLowerCase() === String(r).toLowerCase())).filter(Boolean);
+      if (declares.length) return declares;
+      const texte = [s.title, s.brief, ...(s.questions || []).map(q => [q.label, q.help, q.hint].join(' '))].join(' ');
+      return parRenvoi(texte);
+    });
+  }
+  function rappelDocument(noeud, doc) {
+    const b = el('button', '\ud83d\udcc4 ' + (doc.title || 'Document') + ' \u2014 ouvrir', 'docsRappel');
+    b.type = 'button';
+    b.addEventListener('click', () => {
+      noeud.open = true;
+      if (window.GATLDocsFlottants && window.GATLDocsFlottants.ouvrir) window.GATLDocsFlottants.ouvrir(noeud);
+      else noeud.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    return b;
+  }
+  styleDocsEtape();
+  const noeudsDoc = new Map();
   const docs = el('div',null,'docs');
   let proofIndex=0;
   for (const doc of mission.documents || []) {
@@ -950,9 +1003,13 @@ function render(mission) {
       disclosure.append(paper);
       disclosure.classList.add('paginated','workDoc');
     }
-    docs.append(disclosure);
+    noeudsDoc.set(doc, disclosure);
   }
-  if (docs.childElementCount) sheet.append(el('h2','Documents de travail'),docs);
+  const plansEtapes = documentsParEtape(mission);
+  const premiereEtape = new Map();                     // document -> première étape qui l'affiche
+  plansEtapes.forEach((l, i) => { for (const d of l) if (!premiereEtape.has(d)) premiereEtape.set(d, i); });
+  for (const [doc, noeud] of noeudsDoc) if (!premiereEtape.has(doc)) docs.append(noeud);
+  if (docs.childElementCount) sheet.append(el('h2', premiereEtape.size ? 'Autres documents de la mission' : 'Documents de travail'), docs);
   if (mission.bank) {
     const forms=el('div',null,'paperGroup');
     const key=stationFor(mission.service,mission.title).key;
@@ -971,6 +1028,17 @@ function render(mission) {
     if (mission.bank) {stepTitle.classList.add('annexHeading'); stepTitle.prepend(pictogram(['label','scan','moves','message'][i] || 'list'));}
     section.append(stepTitle);
     if (step.brief) section.append(el('p',step.brief));
+    const docsIci = (plansEtapes[i] || []).filter(d => noeudsDoc.has(d));
+    if (docsIci.length) {
+      const bloc = el('div', null, 'docs docsEtape');
+      bloc.append(el('p', docsIci.length > 1 ? 'Documents à utiliser pour cette partie' : 'Document à utiliser pour cette partie', 'docsEtapeTitre'));
+      for (const d of docsIci) {
+        const noeud = noeudsDoc.get(d);
+        if (premiereEtape.get(d) === i) { if (docsIci.length === 1) noeud.open = true; bloc.append(noeud); }
+        else bloc.append(rappelDocument(noeud, d));     // déjà posé à une partie précédente : rappel cliquable
+      }
+      section.append(bloc);
+    }
     if (mission.id === 'CEL-LOG-01' && i < 4) section.append(rackResourceLinks(i),rackAnnexAid(i));
     else if (mission.bank) section.append(methodCard(mission,i));
     for (const q of step.questions || []) {
