@@ -207,6 +207,12 @@
       }
       t.append(th, tb); const sc = el('div', null, 'scroll'); sc.append(t); s.lastChild.replaceWith(sc);
     },
+    // 18/12 · Bilan CPro global : toutes les preuves de l'élève converties en niveaux (pedagogie/cpro-bilan.js)
+    cpro() {
+      const s = document.getElementById('rc8Cpro'); if (!s) return;
+      if (!window.GATLCproBilan) { s.replaceChildren(el('h2', '🎯 Bilan CPro'), el('p', 'Module non chargé : actualise la page.')); return; }
+      return window.GATLCproBilan.ouvrir(s, rpc);
+    },
     // 16/12 (P4) · Atelier du professeur : création et correction des exercices (pedagogie/atelier-prof.js)
     atelier() {
       const s = document.getElementById('rc8Atelier'); if (!s) return;
