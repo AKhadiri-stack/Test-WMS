@@ -333,9 +333,9 @@ addEventListener('resize', taille);
 { const s = new THREE.Scene(), pan = (w, h, x, y, z, rx, c, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: 2 })); m.position.set(x, y, z); m.rotation.x = rx; s.add(m); };
   s.add(new THREE.Mesh(new THREE.BoxGeometry(30, 14, 30), new THREE.MeshBasicMaterial({ color: '#7f8d99', side: 1 }))); pan(30, 30, 0, -6.9, 0, PI / 2, '#6e6a64', 1);
   for (const x of [-9, -3, 3, 9]) pan(1.6, 22, x, 6.8, 0, PI / 2, '#ffffff', 9); pan(22, 4, 0, 2, -14.9, 0, '#cfe4f5', 2.2);
-  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(s, .03).texture; scene.environmentIntensity = .62; }
-scene.add(new THREE.HemisphereLight('#f4f8ff', '#8d8578', .42));
-const sun = new THREE.DirectionalLight('#fff3e0', 2.45); sun.position.set(-5, 15, 9); sun.target.position.set(.5, 0, .5); sun.shadow.mapSize.set(2048, 2048);
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(s, .03).texture; scene.environmentIntensity = .76; }
+scene.add(new THREE.HemisphereLight('#f4f8ff', '#8d8578', .5));
+const sun = new THREE.DirectionalLight('#fff3e0', 2.25); sun.position.set(-5, 15, 9); sun.target.position.set(.5, 0, .5); sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 13, bottom: -13, near: 2, far: 34 }); sun.shadow.bias = -.0005; sun.shadow.normalBias = .025; sun.shadow.radius = 3; scene.add(sun, sun.target);
 
 // ================= Textures dessinées =================
@@ -346,9 +346,12 @@ const nuage = (g, x, y, R, c, a) => { const q = g.createRadialGradient(x, y, 0, 
 const tSol = toile(1024, 1024, (g, w, h) => { const r = alea(11); g.fillStyle = '#9b9e9d'; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 130; i++) { const x = r() * w, y = r() * h, R = 60 + r() * 190, l = r() > .5; for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) nuage(g, x + ox, y + oy, R, l ? '205,207,203' : '92,98,102', l ? .17 : .13); }
   grain(g, w, h, 16000, .1, r); g.strokeStyle = 'rgba(58,64,68,.6)'; g.lineWidth = 3; g.strokeRect(0, 0, w, h);
-  g.strokeStyle = 'rgba(60,60,60,.09)'; g.lineWidth = 2; for (let i = 0; i < 12; i++) { const x = r() * w, y = r() * h; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + r() * 200 - 100, y + r() * 200 - 100, x + r() * 400 - 200, y + r() * 400 - 200); g.stroke(); } }, { rep: [6, 4] });
+  g.strokeStyle = 'rgba(60,60,60,.09)'; g.lineWidth = 2; for (let i = 0; i < 12; i++) { const x = r() * w, y = r() * h; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + r() * 200 - 100, y + r() * 200 - 100, x + r() * 400 - 200, y + r() * 400 - 200); g.stroke(); }
+  for (let i = 0; i < 80; i++) { const x = r() * w, y = r() * h, a = .02 + r() * .035; g.fillStyle = `rgba(36,44,47,${a})`; g.beginPath(); g.ellipse(x, y, 2 + r() * 6, 1 + r() * 2, r() * PI, 0, 7); g.fill(); } }, { rep: [6, 4] });
 const tSolR = toile(512, 512, (g, w, h) => { const r = alea(5); g.fillStyle = '#8a8a8a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { const v = r() > .5 ? 190 : 80; nuage(g, r() * w, r() * h, 20 + r() * 90, `${v},${v},${v}`, .35); } }, { rep: [5, 3.4], srgb: false });
-const tMur = toile(256, 256, (g, w, h) => { for (let x = 0; x < w; x++) { const v = 226 + Math.sin(x / w * PI * 16) * 13; g.fillStyle = `rgb(${v - 4},${v},${v + 3})`; g.fillRect(x, 0, 1, h); } }, { rep: [1, 1] });
+const tMur = toile(256, 256, (g, w, h) => { for (let x = 0; x < w; x++) { const v = 226 + Math.sin(x / w * PI * 16) * 13; g.fillStyle = `rgb(${v - 4},${v},${v + 3})`; g.fillRect(x, 0, 1, h); }
+  g.fillStyle = 'rgba(58,76,88,.13)'; g.fillRect(0, 126, w, 2); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(0, 129, w, 1);
+  for (const x of [16, 80, 144, 208]) for (const y of [26, 118, 148, 236]) { g.fillStyle = '#7f939f'; g.beginPath(); g.arc(x, y, 2.2, 0, 7); g.fill(); g.fillStyle = '#eff5f5'; g.fillRect(x - .5, y - .5, 1, 1); } }, { rep: [1, 1] });
 // faces de carton : 1 = dessus scotché, 2 = côté avec étiquette, 3 = kraft nu
 const carton = face => toile(256, 256, (g, w, h) => { const r = alea(face + 3); g.fillStyle = '#c69a66'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 4) { g.fillStyle = `rgba(110,72,30,${.03 + r() * .05})`; g.fillRect(x, 0, 2, h); } grain(g, w, h, 900, .08, r); g.strokeStyle = 'rgba(95,62,28,.5)'; g.lineWidth = 5; g.strokeRect(0, 0, w, h);
   if (face === 1) { g.fillStyle = 'rgba(90,60,30,.55)'; g.fillRect(0, h / 2 - 1, w, 3); g.fillStyle = 'rgba(214,178,120,.85)'; g.fillRect(0, h / 2 - 20, w, 40); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(0, h / 2 - 16, w, 7); }
@@ -394,7 +397,7 @@ const panneau = (t, x, y, z, w, h, ry = 0, { bg = '#17395c', fg = '#fff', acc } 
 
 // ================= Bâtiment : murs visibles de l'intérieur seulement (la caméra peut passer derrière) =================
 const LX = ROOM.x1 - ROOM.x0, LZ = ROOM.z1 - ROOM.z0, MX = (ROOM.x0 + ROOM.x1) / 2, MZ = (ROOM.z0 + ROOM.z1) / 2, toit = new THREE.Group(); scene.add(toit);
-const sol = new THREE.Mesh(new THREE.PlaneGeometry(LX, LZ), MS('#a9afb3', .8, .04, { map: tSol, roughnessMap: tSolR })); sol.rotation.x = -PI / 2; sol.position.set(MX, 0, MZ); sol.receiveShadow = true; scene.add(sol);
+const sol = new THREE.Mesh(new THREE.PlaneGeometry(LX, LZ), MS('#b9bfc1', .78, .04, { map: tSol, roughnessMap: tSolR })); sol.rotation.x = -PI / 2; sol.position.set(MX, 0, MZ); sol.receiveShadow = true; scene.add(sol);
 for (const [l, x, z, ry] of [[LX, MX, ROOM.z0, 0], [LX, MX, ROOM.z1, PI], [LZ, ROOM.x0, MZ, PI / 2], [LZ, ROOM.x1, MZ, -PI / 2]]) {
   const mur = (y0, y1, m, e = 0) => { const g = new THREE.PlaneGeometry(l, y1 - y0), u = g.attributes.uv; for (let i = 0; i < 4; i++) u.setX(i, u.getX(i) * l / 1.6); pose(g, m, T(x + Math.sin(ry) * e, (y0 + y1) / 2, z + Math.cos(ry) * e, 0, ry)); };
   mur(1.1, ROOM.h, mat.mur); mur(0, 1.1, mat.soub); mur(1.1, 1.17, mat.plinthe, .01); }
@@ -405,6 +408,9 @@ const trait = (x0, z0, x1, z1, m = mat.peint, e = .08) => plat(Math.abs(x1 - x0)
 trait(-6.95, 4.02, 12.3, 4.02); trait(-6.95, 5.42, 9.9, 5.42); trait(-6.2, -6.2, 12.3, -6.2); for (let x = -6.4; x < 12; x += 1.25) plat(.55, .05, mat.peintB, x, 4.72, .006);
 for (let i = 0; i < 6; i++) plat(.3, 1.1, mat.peintB, -10.9 + i * .52, 5.1, .006);
 plat(3.5, 1.75, mat.peintV, -9.55, -6.5, .005); trait(-11.3, -5.6, -7.8, -5.6, mat.peintB, .06); plat(1.5, 1.75, mat.peintR, -6.95, -6.5, .005);
+// Repères peints dans les deux couloirs libres ; géométrie fusionnée comme les autres marquages.
+{ const fleche = new THREE.Shape(); [[-.1, -.4], [.1, -.4], [.1, .08], [.28, .08], [0, .48], [-.28, .08], [-.1, .08]].forEach(([x, y], i) => i ? fleche.lineTo(x, y) : fleche.moveTo(x, y)); fleche.closePath();
+  const g = new THREE.ShapeGeometry(fleche); for (const [x, z] of [[-7.35, 2.2], [10.7, 2.2]]) pose(g, mat.peintB, T(x, .008, z, -PI / 2)); }
 
 // ================= Rayonnages =================
 const tEtq = toile(2048, 2048, (g, w) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, w); g.textBaseline = 'middle'; BINS.forEach((b, i) => { const x = i % 8 * 256, y = (i >> 3) * 85; g.fillStyle = ['#2f6fb0', '#e8761b', '#23875a', '#7d55a8'][b.n]; g.fillRect(x, y, 18, 85); g.fillStyle = '#10202f'; g.font = '800 46px ui-monospace,Consolas,monospace'; g.fillText(b.adr, x + 30, y + 30); const r = alea(i + 77); for (let k = x + 30; k < x + 240; k += 3 + r() * 6) g.fillRect(k, y + 58, 1 + r() * 4, 20); }); });
@@ -1028,7 +1034,7 @@ var ajMobile = null, ajPoussiere = null;
 function ajBloque(x, z) { const m = ajMobile; if (!m) return false; return m.zones.some(c => Math.hypot(x - c.x, z - c.z) < c.r); }
 
 // --- Ambiance : flaques de lumière sous les néons, voile léger, poussière dans la lumière
-{ const t = toile(128, 128, g => nuage(g, 64, 64, 64, '255,244,222', 1)), m = new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: .085, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 });
+{ const t = toile(128, 128, g => nuage(g, 64, 64, 64, '255,244,222', 1)), m = new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: .14, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 });
   for (const x of [-7.8, -1, 3, 7]) for (const z of [-4.4, -1, 2.4, 5.6]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 4.4), m); p.rotation.x = -PI / 2; p.position.set(x, .008, z); p.renderOrder = 1; scene.add(p); } }
 scene.fog = new THREE.Fog('#aab8c4', 17, 48);
 ajPoussiere = (() => { if (faible) return null; const n = 380, p = new Float32Array(n * 3), r = alea(77); for (let i = 0; i < n; i++) { p[i * 3] = ROOM.x0 + r() * LX; p[i * 3 + 1] = .4 + r() * 3.5; p[i * 3 + 2] = ROOM.z0 + r() * LZ; }
