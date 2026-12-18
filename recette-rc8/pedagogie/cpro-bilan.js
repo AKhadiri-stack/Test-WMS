@@ -41,7 +41,7 @@
   async function ouvrir(s, rpc) {
     s.replaceChildren(el('h2', '🎯 Bilan CPro'), el('p', 'Chargement des classes…'));
     let classes;
-    try { classes = (await rpc('cel_t_classes') || []).filter(c => !c.archived && !/CAP/i.test(c.code)); }
+    try { classes = (await rpc('cel_t_classes') || []).filter(c => !c.archived); }
     catch (e) { s.lastChild.textContent = 'Classes indisponibles : ' + (e?.message || 'réessaie.'); return; }
     const sel = el('select'); for (const c of classes) sel.append(new Option(c.code + ' · ' + c.label, c.id));
     const depuis = el('input'); depuis.type = 'date'; depuis.value = '2026-10-01';
@@ -52,13 +52,37 @@
     for (const b of [maj, csv, imp, print]) b.type = 'button';
     const fichier = el('input'); fichier.type = 'file'; fichier.accept = '.json,application/json'; fichier.hidden = true;
     const barre = el('div', null, 'cpbarre'); barre.append(el('label', 'Classe'), sel, el('label', 'Depuis le'), depuis, vue, eleve, scen, maj, csv, imp, print, fichier);
-    const info = el('p', '', 'subtle'), zone = el('div'), detail = el('div'), corr = el('details', null, 'cpcorr');
+    const info = el('p', '', 'subtle'), zone = el('div'), detail = el('div'), historique = el('div'), corr = el('details', null, 'cpcorr');
     const regle = el('p', 'Niveau proposé : moyenne des trois dernières preuves notées de la compétence (moins de 40 % → 1 · 40 à 69 % → 2 · 70 à 89 % → 3 · 90 % et plus → 4). Une évaluation saisie par le professeur remplace la proposition. Une copie rendue mais pas encore corrigée apparaît comme « à corriger » sans compter dans le niveau.', 'subtle');
-    s.replaceChildren(el('h2', '🎯 Bilan CPro · toutes les plateformes'), barre, info, zone, detail, regle, corr);
-    let D = null, B = {};
+    s.replaceChildren(el('h2', '🎯 Bilan CPro · toutes les plateformes'), barre, info, zone, detail, regle, historique, corr);
+    let D = null, B = {}, H = [], resumeH = {};
+
+    function afficherHistorique() {
+      historique.replaceChildren(el('h3', 'Historique des exercices · octobre à décembre 2026'),
+        el('p', 'Données retrouvées dans gatl-pilote et gatl-dev. La moyenne est indicative : elle utilise le dernier score de chaque activité, sans compter les brouillons ni les copies sans note. Elle ne valide aucune compétence CPro.', 'subtle'));
+      const table = el('table', null, 'cpfiche'), head = el('thead');
+      const trh = el('tr'); for (const x of ['Élève', 'Estimation', 'Activités notées', 'Copies sans note', 'Brouillons', 'Traces']) trh.append(el('th', x));
+      head.append(trh); table.append(head); const body = el('tbody'); resumeH = {};
+      for (const e of D.eleves) {
+        const lignes = H.filter(x => x.e === e.id).sort((a, b) => b.d.localeCompare(a.d));
+        const dernier = new Map();
+        for (const x of lignes) if (x.m > 0 && x.p != null && !dernier.has(x.s + ':' + x.t)) dernier.set(x.s + ':' + x.t, x.s === 'evaluation' ? pctNiv(x.p) : Math.max(0, Math.min(100, x.p / x.m * 100)));
+        const valeurs = [...dernier.values()];
+        const sansNote = lignes.filter(x => x.s === 'exercice' && x.statut === 'submitted' && !(x.m > 0)).length;
+        const brouillons = lignes.filter(x => x.statut === 'draft').length;
+        const moyenne = valeurs.length ? Math.round(valeurs.reduce((a, b) => a + b, 0) / valeurs.length) : null;
+        resumeH[e.id] = { moyenne, activites: valeurs.length, sansNote, brouillons };
+        const tr = el('tr');
+        for (const v of [e.nom, moyenne == null ? '—' : moyenne + ' % (indicatif)', String(valeurs.length), String(sansNote), String(brouillons)]) tr.append(el('td', v));
+        const cellule = el('td'), details = el('details'), summary = el('summary', lignes.length + ' trace(s)'); details.append(summary);
+        for (const x of lignes) details.append(el('p', `${dfr(x.d)} · ${x.s} · ${x.t} · ${x.m > 0 && x.p != null ? fr(x.p) + '/' + fr(x.m) : x.statut}`, 'subtle'));
+        cellule.append(details); tr.append(cellule); body.append(tr);
+      }
+      table.append(body); historique.append(table);
+    }
 
     const charger = async () => {
-      info.textContent = 'Chargement des preuves…'; zone.replaceChildren(); detail.replaceChildren();
+      info.textContent = 'Chargement des preuves…'; zone.replaceChildren(); detail.replaceChildren(); historique.replaceChildren();
       try { D = await rpc('gatl_t_cpro_preuves', { p_class: sel.value, p_depuis: depuis.value + 'T00:00:00+01:00' }); }
       catch (e) { info.textContent = 'Bilan indisponible : ' + (e?.message || 'réessaie.') + (/function|fonction|404/i.test(e?.message || '') ? ' (fonction gatl_t_cpro_preuves à installer sur cette base)' : ''); return; }
       B = bilan(D);
@@ -66,6 +90,8 @@
       const n = D.preuves.filter(x => x.s !== 'a_evaluer').length, att = new Set(D.preuves.filter(x => x.s === 'a_evaluer').map(x => x.k)).size, avec = Object.keys(B).length;
       info.textContent = `${n} preuves notées · ${att} copie(s) rendue(s) à corriger · ${avec} élève(s) sur ${D.eleves.length} avec au moins une preuve · depuis le ${dfr(D.depuis)} · mis à jour à ${new Date().toLocaleTimeString('fr-FR')}`;
       remplirScenarios(); dessiner(); correspondances();
+      try { H = await rpc('gatl_t_historique_2026', { p_class: sel.value, p_depuis: depuis.value + 'T00:00:00+01:00' }) || []; afficherHistorique(); }
+      catch (e) { H = []; historique.replaceChildren(el('p', 'Historique indisponible : ' + (e?.message || 'réessaie.'))); }
     };
     const codesVus = () => [...new Set((D?.preuves || []).map(x => x.c))].sort(ordre);
 
@@ -187,13 +213,13 @@
     }
 
     csv.onclick = () => {
-      if (!D) return; const codes = codesVus(), L = [['Eleve', 'Identifiant', ...codes].join(';')];
-      for (const e of D.eleves) L.push([e.nom, e.identifiant, ...codes.map(c => { const x = B[e.id]?.[c]; return x?.preuves.length ? (x.niveau + (x.valide ? ' valide' : '')) : x?.attente ? 'a corriger' : ''; })].join(';'));
-      L.push(['Libellé', '', ...codes.map(c => lib(c).replace(/;/g, ','))].join(';'));
+      if (!D) return; const codes = codesVus(), L = [['Eleve', 'Identifiant', ...codes, 'Estimation historique %', 'Activites notees', 'Copies sans note', 'Brouillons'].join(';')];
+      for (const e of D.eleves) { const h = resumeH[e.id] || {}; L.push([e.nom, e.identifiant, ...codes.map(c => { const x = B[e.id]?.[c]; return x?.preuves.length ? (x.niveau + (x.valide ? ' valide' : '')) : x?.attente ? 'a corriger' : ''; }), h.moyenne ?? '', h.activites ?? 0, h.sansNote ?? 0, h.brouillons ?? 0].join(';')); }
+      L.push(['Libellé', '', ...codes.map(c => lib(c).replace(/;/g, ',')), '', '', '', ''].join(';'));
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + L.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
       a.download = 'bilan-cpro-' + (sel.selectedOptions[0]?.text.split(' · ')[0] || 'classe') + '-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     };
-    print.onclick = () => { const w = open('', '_blank'); if (!w) return alert('Autorise les fenêtres surgissantes pour imprimer.'); w.document.write(`<!doctype html><html lang="fr"><meta charset="utf-8"><title>Bilan CPro</title><style>body{font:12px system-ui;margin:10mm}table{border-collapse:collapse;width:100%;margin-bottom:10px}td,th{border:1px solid #ccd;padding:3px 5px;text-align:left}small{display:block;color:#567}.cpb{font-weight:800}button{all:unset}.scroll{overflow:visible}</style><h1>Bilan CPro · ${sel.selectedOptions[0]?.text || ''}</h1><p>${info.textContent}</p>${zone.innerHTML}<p>${regle.textContent}</p></html>`); w.document.close(); setTimeout(() => w.print(), 300); };
+    print.onclick = () => { const w = open('', '_blank'); if (!w) return alert('Autorise les fenêtres surgissantes pour imprimer.'); w.document.write(`<!doctype html><html lang="fr"><meta charset="utf-8"><title>Bilan CPro</title><style>body{font:12px system-ui;margin:10mm}table{border-collapse:collapse;width:100%;margin-bottom:10px}td,th{border:1px solid #ccd;padding:3px 5px;text-align:left}small{display:block;color:#567}.cpb{font-weight:800}button{all:unset}.scroll{overflow:visible}</style><h1>Bilan CPro · ${sel.selectedOptions[0]?.text || ''}</h1><p>${info.textContent}</p>${zone.innerHTML}<p>${regle.textContent}</p>${historique.innerHTML}</html>`); w.document.close(); setTimeout(() => w.print(), 300); };
 
     imp.onclick = () => fichier.click();
     fichier.onchange = async () => {
