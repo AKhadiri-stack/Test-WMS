@@ -45,12 +45,13 @@
     catch (e) { s.lastChild.textContent = 'Classes indisponibles : ' + (e?.message || 'réessaie.'); return; }
     const sel = el('select'); for (const c of classes) sel.append(new Option(c.code + ' · ' + c.label, c.id));
     const depuis = el('input'); depuis.type = 'date'; depuis.value = '2026-10-01';
-    const vue = el('select'); for (const [v, t] of [['classe', 'Toute la classe'], ['eleve', 'Un élève']]) vue.append(new Option(t, v));
+    const vue = el('select'); for (const [v, t] of [['classe', 'Toute la classe'], ['eleve', 'Un élève'], ['scenario', 'Par scénario']]) vue.append(new Option(t, v));
     const eleve = el('select'); eleve.hidden = true;
+    const scen = el('select'); scen.hidden = true; scen.title = 'Scénario';
     const maj = el('button', '↻ Actualiser'), csv = el('button', '⬇ Export CSV'), imp = el('button', '⬆ Importer un bilan du plateau 3D'), print = el('button', '🖨 Imprimer');
     for (const b of [maj, csv, imp, print]) b.type = 'button';
     const fichier = el('input'); fichier.type = 'file'; fichier.accept = '.json,application/json'; fichier.hidden = true;
-    const barre = el('div', null, 'cpbarre'); barre.append(el('label', 'Classe'), sel, el('label', 'Depuis le'), depuis, vue, eleve, maj, csv, imp, print, fichier);
+    const barre = el('div', null, 'cpbarre'); barre.append(el('label', 'Classe'), sel, el('label', 'Depuis le'), depuis, vue, eleve, scen, maj, csv, imp, print, fichier);
     const info = el('p', '', 'subtle'), zone = el('div'), detail = el('div'), corr = el('details', null, 'cpcorr');
     const regle = el('p', 'Niveau proposé : moyenne des trois dernières preuves notées de la compétence (moins de 40 % → 1 · 40 à 69 % → 2 · 70 à 89 % → 3 · 90 % et plus → 4). Une évaluation saisie par le professeur remplace la proposition. Une copie rendue mais pas encore corrigée apparaît comme « à corriger » sans compter dans le niveau.', 'subtle');
     s.replaceChildren(el('h2', '🎯 Bilan CPro · toutes les plateformes'), barre, info, zone, detail, regle, corr);
@@ -64,14 +65,14 @@
       const v = eleve.value; eleve.replaceChildren(...D.eleves.map(e => new Option(e.nom, e.id))); if (v && D.eleves.some(e => e.id === v)) eleve.value = v;
       const n = D.preuves.filter(x => x.s !== 'a_evaluer').length, att = new Set(D.preuves.filter(x => x.s === 'a_evaluer').map(x => x.k)).size, avec = Object.keys(B).length;
       info.textContent = `${n} preuves notées · ${att} copie(s) rendue(s) à corriger · ${avec} élève(s) sur ${D.eleves.length} avec au moins une preuve · depuis le ${dfr(D.depuis)} · mis à jour à ${new Date().toLocaleTimeString('fr-FR')}`;
-      dessiner(); correspondances();
+      remplirScenarios(); dessiner(); correspondances();
     };
     const codesVus = () => [...new Set((D?.preuves || []).map(x => x.c))].sort(ordre);
 
     function dessiner() {
       detail.replaceChildren();
       if (!D) return;
-      vue.value === 'eleve' ? fiche(eleve.value) : matrice();
+      vue.value === 'eleve' ? fiche(eleve.value) : vue.value === 'scenario' ? scenario(scen.value) : matrice();
     }
     function matrice() {
       const codes = codesVus();
@@ -100,6 +101,49 @@
       for (const c of ordreCodes) { const L = D.eleves.map(e => B[e.id]?.[c]).filter(x => x?.preuves.length); pied.append(el('td', L.length ? Math.round(L.filter(x => x.niveau >= 3).length / L.length * 100) + ' %' : '')); }
       pied.append(el('td', '')); tb.append(pied); t.append(tb);
       const sc = el('div', null, 'scroll'); sc.append(t); zone.replaceChildren(sc);
+    }
+    /* 18/12 · Scénarios : une histoire professionnelle suivie (ex. CMD150, la commande urgente de 150 ordinateurs) regroupe
+       plusieurs exercices. Sources : missions de la base qui portent content.scenario (réponse « scenarios » de gatl_t_cpro_preuves),
+       les activités Noroît déclarées dans cpro-v4.js, et les missions du magasin 3D importées depuis les bilans du plateau. */
+    const NOMS_SCEN = { CMD150: 'Commande urgente de 150 ordinateurs (Numéria Formation)', NOROIT: 'Noroît Distribution · entrepôt 3D', PLATEAU: 'Magasin 3D · plateau technique (bilans importés)' };
+    let SCEN = [];
+    function remplirScenarios() {
+      const L = (D.scenarios || []).map(x => ({ id: x.id, missions: x.missions || [] }));
+      const nor = C().PAGES?.['logistique/noroit-rangement-palettes.html'];
+      if (nor?.length) L.push({ id: 'NOROIT', missions: nor.map((a, i) => ({ id: a.id, t: a.t, chain: i + 1, codes: (a.c || []).filter(c => /^C[1-4]/.test(c)) })) });
+      const pl = new Map(); for (const x of D.preuves || []) if (x.s === 'plateau') { const m = pl.get(x.r) || { id: x.r, t: x.t, codes: new Set() }; m.codes.add(x.c); pl.set(x.r, m); }
+      if (pl.size) L.push({ id: 'PLATEAU', missions: [...pl.values()].sort((a, b) => a.id.localeCompare(b.id, 'fr', { numeric: true })).map((m, i) => ({ id: m.id, t: m.t, chain: i + 1, codes: [...m.codes].sort(ordre) })) });
+      SCEN = L; const v = scen.value; scen.replaceChildren(...L.map(x => new Option(NOMS_SCEN[x.id] || 'Scénario ' + x.id, x.id))); if (L.some(x => x.id === v)) scen.value = v;
+    }
+    function scenario(id) {
+      const S = SCEN.find(x => x.id === id);
+      if (!S) { zone.replaceChildren(el('p', 'Aucun scénario sur cette base pour l’instant.')); return; }
+      const refs = new Set(S.missions.map(m => m.id)), P = (D.preuves || []).filter(x => refs.has(x.r)), BS = bilan({ preuves: P });
+      const codes = [...new Set([...S.missions.flatMap(m => m.codes || []), ...P.map(x => x.c)])].filter(c => /^C[1-4]/.test(c)).sort(ordre);
+      const box = el('div'), ol = el('ol', null, 'cpscen');
+      for (const m of S.missions) { const li = el('li'); li.append(el('b', m.id + ' '), m.t || ''); const k = el('span'); for (const c of m.codes || []) { const t = el('span', c, 'cptag'); t.title = lib(c); k.append(' ', t); } if (!(m.codes || []).length) k.append(el('small', ' · hors référentiel CPro (programme)')); li.append(k); ol.append(li); }
+      box.append(el('h3', NOMS_SCEN[S.id] || 'Scénario ' + S.id), el('p', `${S.missions.length} étape(s) · ${codes.length} compétence(s) CPro travaillée(s). Le niveau d’une compétence n’utilise ici que les preuves de ce scénario.`, 'subtle'), ol);
+      const t = el('table', null, 'cpmat'), hd = el('tr'); hd.append(el('th', 'Élève'));
+      for (const m of S.missions) { const th = el('th', String(m.chain ?? '')); th.title = m.id + ' · ' + (m.t || ''); th.className = 'code'; hd.append(th); }
+      hd.append(el('th', 'Étapes'));
+      for (const c of codes) { const th = el('th', c); th.title = lib(c); th.className = 'code bloc'; hd.append(th); }
+      const thead = el('thead'); thead.append(hd); t.append(thead); const tb = el('tbody');
+      for (const e of D.eleves) {
+        const tr = el('tr'), nom = el('td'), lien = el('button', e.nom, 'lien'); lien.type = 'button'; lien.onclick = () => { vue.value = 'eleve'; eleve.hidden = false; scen.hidden = true; eleve.value = e.id; dessiner(); }; nom.append(lien); tr.append(nom);
+        let faites = 0;
+        for (const m of S.missions) {
+          const L = P.filter(x => x.e === e.id && x.r === m.id), td = el('td'), notes = L.filter(x => x.m > 0 && x.p != null);
+          if (notes.length) { faites++; const pct = notes.reduce((s, x) => s + x.p, 0) / notes.reduce((s, x) => s + x.m, 0) * 100; td.append(badge(niveau(pct), `${m.id} · ${Math.round(pct)} %`)); }
+          else if (L.some(x => x.s === 'a_evaluer')) { faites++; td.append(el('small', 'à corriger')); }
+          else if (L.length) { faites++; td.textContent = '✓'; }
+          else td.textContent = '·';
+          tr.append(td);
+        }
+        tr.append(el('td', `${faites}/${S.missions.length}`));
+        for (const c of codes) { const x = BS[e.id]?.[c], td = el('td'); if (x?.preuves.length) { const b = badge(x.niveau, `${c} · ${NOMS[x.niveau]} · ${fr(x.pct)} %`); if (x.valide) b.classList.add('valide'); td.append(b); td.className = 'clic'; td.onclick = () => preuves(e, c); } else td.textContent = x?.attente ? '…' : '·'; tr.append(td); }
+        tb.append(tr);
+      }
+      t.append(tb); const sc = el('div', null, 'scroll'); sc.append(t); box.append(sc); zone.replaceChildren(box);
     }
     function preuves(e, c) {
       const x = B[e.id]?.[c] || { preuves: [] }, L = (D.preuves || []).filter(p => p.e === e.id && p.c === c).sort((a, b) => a.d < b.d ? 1 : -1);
@@ -166,14 +210,15 @@
       ok.onclick = async () => { ok.disabled = true; try { const n = await rpc('gatl_t_cpro_import', { p_student: choix.value, p_lignes: lignes }); dlg.replaceChildren(el('p', `✓ ${n} preuve(s) ajoutée(s)${n < lignes.length ? ` (${lignes.length - n} déjà importée(s) ou plus anciennes)` : ''}.`)); await charger(); } catch (e) { ok.disabled = false; alert('Import impossible : ' + (e?.message || '')); } };
       detail.replaceChildren(dlg); dlg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     };
-    vue.onchange = () => { eleve.hidden = vue.value !== 'eleve'; dessiner(); };
-    eleve.onchange = dessiner; sel.onchange = depuis.onchange = maj.onclick = charger;
+    vue.onchange = () => { eleve.hidden = vue.value !== 'eleve'; scen.hidden = vue.value !== 'scenario'; dessiner(); };
+    eleve.onchange = scen.onchange = dessiner; sel.onchange = depuis.onchange = maj.onclick = charger;
     if (!classes.length) { info.textContent = 'Aucune classe GATL active.'; return; }
     charger();
   }
   if (!document.getElementById('cpbilan-style')) {
     const st = document.createElement('style'); st.id = 'cpbilan-style';
     st.textContent = `.cpbarre{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.cpmat{border-collapse:collapse;font-size:.92rem}.cpmat th,.cpmat td{border-bottom:1px solid #e3eaf1;padding:5px 6px;text-align:center;white-space:nowrap}.cpmat td:first-child{text-align:left;position:sticky;left:0;background:#fff}.cpmat th.bloc{background:#eef3f8;font-size:.8rem}.cpmat th.code{font:700 .78rem ui-monospace,Consolas,monospace;writing-mode:vertical-rl;transform:rotate(180deg);height:62px}.cpmat tr.pied td{font-weight:700;background:#f6f9fc}.cpmat small{display:block;color:#a35b00;font-size:.7rem}.clic{cursor:pointer}.clic:hover{background:#fff6ec}
+.cpscen{margin:.3rem 0 .8rem;padding-left:1.4rem}.cpscen li{margin:.2rem 0}.cpscen small{color:#5d7080}.cptag{display:inline-block;background:#0f2a44;color:#fff;border-radius:5px;padding:0 5px;font-size:.8rem;font-weight:800}
 .cpb{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;color:#fff;font-weight:800;font-size:.85rem;background:#b0bec5}.cpb.n1{background:#e53935}.cpb.n2{background:#fb8c00}.cpb.n3{background:#43a047}.cpb.n4{background:#1b5e20}.cpb.valide{outline:2px solid #0d47a1;outline-offset:1px}
 .cpfiche{width:100%;border-collapse:collapse;margin-bottom:8px}.cpfiche td,.cpfiche th{border-bottom:1px solid #e3eaf1;padding:6px;text-align:left}.cpfiche small{display:block;color:#5d7080}.cpdetail{background:#fff;border:1px solid #d6e0ea;border-radius:12px;padding:12px;margin-top:12px}.cpdetail table{width:100%;border-collapse:collapse}.cpdetail td,.cpdetail th{border-bottom:1px solid #eef2f6;padding:5px;text-align:left}.cpcorr{margin-top:14px}.cpcorr td,.cpcorr th{padding:4px 6px;text-align:left}.lien{border:0;background:none;color:#0d628d;text-decoration:underline;cursor:pointer;font:inherit;padding:0}`;
     document.head.append(st);

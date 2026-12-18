@@ -184,7 +184,15 @@
     },
     magasin() {
       const s = document.getElementById('rc8Magasin'); if (!s || s.dataset.pret) return; s.dataset.pret = '1';
-      s.append(el('h2', 'Magasin 3D'), el('p', 'Le magasin 3D sera disponible ici après son intégration.', 'subtle'));
+      // Plateau technique 3D (magasin) : 20 missions reliées au référentiel CPro. Chargé à la demande, pour ne pas lancer la 3D à chaque ouverture du tableau de bord.
+      const url = 'modules-entrepot/plateau-technique-3d.html', zone = el('div');
+      const ouvrir = el('a', 'Ouvrir le magasin dans un nouvel onglet', 'btn'); ouvrir.href = url; ouvrir.target = '_blank'; ouvrir.rel = 'noopener';
+      const voir = el('button', 'Afficher le magasin ici', 'btn'); voir.type = 'button';
+      voir.onclick = () => { const f = el('iframe'); f.src = url; f.title = 'Magasin 3D, plateau technique'; f.allow = 'fullscreen; camera'; f.setAttribute('allowfullscreen', ''); f.style.cssText = 'width:100%;height:min(78vh,760px);border:0;border-radius:12px;background:#0f2238;margin-top:10px'; zone.replaceChildren(f); voir.hidden = true; };
+      const barre = el('div'); barre.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin:10px 0'; barre.append(voir, ouvrir);
+      const ul = el('ul'); for (const t of ['Réception, contrôle, dossier litige et retours (C1.4, C3.2.3)', 'Mise en stock, rotation FIFO / FEFO, inventaire tournant, réapprovisionnement, méthode ABC (C1.5, C1.6, C3.1, C3.3)', 'Préparation de commande, colisage, tournée, emballage, palettisation (C2.2)', 'Choix du transport et lettre de voiture (C2.6.1, C2.4.4)', 'Sécurité, manutention, déchets, indicateurs de performance (C1.2, C3.2.4, C3.2.2)']) ul.append(el('li', t));
+      s.append(el('h2', 'Magasin 3D'), el('p', 'Le plateau technique en 3D : l’élève se déplace dans le magasin et réalise 20 missions notées sur 20, chacune reliée aux compétences du référentiel.', 'subtle'), barre, ul,
+        el('p', 'Chaque mission terminée devient une preuve CPro. L’élève exporte son bilan (bouton « Mes compétences CPro », puis « Exporter pour le professeur ») et tu l’importes dans l’onglet 🎯 Bilan CPro, vue « Par scénario » ou « Par élève ».', 'subtle'), zone);
     },
     async bareme() {
       const s = document.getElementById('rc8Bareme'); if (!s) return;
