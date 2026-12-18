@@ -156,3 +156,6 @@
     fermerTout: () => { aRouvrir = []; for (const w of [...wins.values()]) w.close(); },
     get ouvertes() { return wins.size; } };
 })();
+
+// 18/12 · couche smartphone (mobile.js, même dossier) : uniquement sous 760 px de large.
+(() => { try { const src = document.currentScript && document.currentScript.src; if (!src || window.__gatlMobile || document.getElementById('gatl-mobile-js')) return; const s = document.createElement('script'); s.id = 'gatl-mobile-js'; s.src = new URL('mobile.js', src).href; document.head.append(s); } catch {} })();
