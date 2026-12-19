@@ -140,3 +140,20 @@ Plateforme professeur : planning, progression annuelle, suivi en direct, classem
 
 Rattachement à l'élève : un résultat en attente n'est renvoyé avec un nouveau jeton que si `cel_student_me` confirme le même élève (code relu, non testé avec deux élèves sur le même poste).
 Migration 11 (identifiant unique par envoi) : écrite, **non appliquée** — le client fonctionne avec ou sans elle.
+
+## Lot 4 · Indices et aides côté élève (navigateur réel, élève fictif TEST-ALPHA)
+
+- RH-ACCUEIL-01, LOG-INV-01, ECO-CONTRAT-01 : indices affichés (deux par étape, dépliables), aides des questions et objectifs visibles. ✅
+- Anomalie trouvée et corrigée : la fiche de présentation d'ECO-CONTRAT-01 plantait (n° 20).
+- Balayage de tout le catalogue de l'élève fictif (22 exercices hors 3D) : fiche de présentation présente partout, aucune erreur JavaScript. ✅
+- Migration 12 (10 missions avec indices, 4 avec objectifs) : PORT-ATL-01, PORT-INV-EXPEDITION-03 et CMD150-09 vérifiés côté élève. ✅ Les 7 autres (CEL-LOG-66/67/72/75/77/82, CAP-BUS-27) ne sont pas affectées à la classe de test : **vérifiées en base seulement**.
+- Chaque indice a été relu contre le corrigé pour qu'il ne donne pas la réponse ; deux indices ont été réécrits pour cette raison.
+
+## Lot 4 · Collisions 3D au clavier réel (Chrome, rendu logiciel, sans compte élève)
+
+| Scène | Obstacles | Essais (touche maintenue) | Arrivés au contact | Traversées | Processeur ralenti ×6 |
+|---|---|---|---|---|---|
+| Magasin (plateau technique) | 22 | 32 | 18 | **0** | 16 au contact, **0** traversée, images jusqu'à 340 ms |
+| Entrepôt (racks, palettes, murs) | 311 | 48 | 12 | **0** | 12 au contact, **0** traversée |
+
+Limites : navigateur sans carte graphique (images lentes) ; à refaire sur un Chromebook de la classe. Personnages et engins en mouvement non inclus.

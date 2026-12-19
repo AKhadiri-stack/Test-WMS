@@ -37,3 +37,6 @@
 ### Lot 4 (en cours)
 - Copies papier : pdf.js et tesseract.js hébergés localement (plus de CDN), PDF multipage vérifié, mesures OCR sur copies fictives (non fiable pour noter), option Ollama locale, pré-remplissage prudent.
 - Modules d'entraînement : file d'attente hors connexion, nouvelles tentatives automatiques (chargement, retour réseau, chaque minute), anti-doublon, accusé de réception, rattachement strict à l'élève.
+- Indices progressifs pour 10 missions prioritaires et objectifs pour 4 (migration 12, gatl-dev). Les devoirs sur table n'ont pas d'indices.
+- Correction : la fiche de présentation ne plante plus quand les compétences sont décrites par des objets (`schemas.js`).
+- Entrepôt 3D : la liste des obstacles est exposée sur l'accès de débogage (`?debug=1`) pour les tests de collision automatiques.
