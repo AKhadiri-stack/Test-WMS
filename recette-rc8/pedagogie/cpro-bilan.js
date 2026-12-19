@@ -14,7 +14,7 @@
   const lib = c => C().REF?.[c] || '';
   const ordre = (a, b) => { const A = a.slice(1).split('.').map(Number), B = b.slice(1).split('.').map(Number); for (let i = 0; i < 3; i++) if ((A[i] ?? -1) !== (B[i] ?? -1)) return (A[i] ?? -1) - (B[i] ?? -1); return 0; };
   const BLOCS = { C1: 'Bloc 1 · Opérations logistiques en sécurité', C2: 'Bloc 2 · Satisfaire le client', C3: 'Bloc 3 · Efficacité et responsabilité', C4: 'Bloc 4 · Conduite des chariots (CACES)' };
-  const SOURCES = { exercice: 'Exercice', '3d': 'Entrepôt 3D', quiz: 'Quiz', plateau: 'Plateau 3D (import)', 'evaluation:auto': 'Évaluation automatique', 'evaluation:prof': 'Évaluation du professeur', a_evaluer: 'Rendu, à corriger' };
+  const SOURCES = { module: 'Module d’entraînement', exercice: 'Exercice', '3d': 'Entrepôt 3D', quiz: 'Quiz', plateau: 'Plateau 3D (import)', 'evaluation:auto': 'Évaluation automatique', 'evaluation:prof': 'Évaluation du professeur', a_evaluer: 'Rendu, à corriger' };
   const fr = v => String(Math.round(v * 10) / 10).replace('.', ',');
   const dfr = d => new Date(d).toLocaleDateString('fr-FR');
   const badge = (n, titre) => { const b = el('span', n ? String(n) : 'NE', 'cpb n' + n); b.title = titre || NOMS[n]; return b; };
@@ -212,7 +212,7 @@
         const tr = el('tr'), inp = el('input'); inp.value = (m.codes || []).join(' '); inp.size = 22; const b = el('button', 'Enregistrer'); b.type = 'button';
         b.onclick = async () => { b.disabled = true; try { await rpc('gatl_t_cpro_map_set', { p_source: m.source, p_ref: m.ref, p_codes: inp.value.toUpperCase().split(/[\s,;]+/).filter(Boolean) }); b.textContent = '✓ Enregistré'; await charger(); } catch (e) { b.textContent = 'Échec'; alert('Enregistrement impossible : ' + (e?.message || '')); } finally { b.disabled = false; } };
         const td = el('td'); td.append(inp); const tdb = el('td'); tdb.append(b);
-        for (const v of [el('td', { mission: 'Exercice', jeu: 'Entrepôt 3D', quiz: 'Quiz' }[m.source] || m.source), el('td', m.ref), td, tdb]) tr.append(v); tb.append(tr);
+        for (const v of [el('td', { mission: 'Exercice', jeu: 'Entrepôt 3D', quiz: 'Quiz', module: 'Module d’entraînement' }[m.source] || m.source), el('td', m.ref), td, tdb]) tr.append(v); tb.append(tr);
       }
       t.append(tb); corr.append(el('p', 'Les exercices qui portent déjà leurs codes (par question ou dans leur fiche) les utilisent directement. Ici, tu règles les autres : sépare les codes par un espace.', 'subtle'), t);
     }
@@ -227,14 +227,14 @@
       const DEF = [['T1', '2026-09-01', '2026-12-19'], ['T2', '2027-01-04', '2027-03-20'], ['T3', '2027-03-22', '2027-07-04']];
       const ANNEE = '2026';
       const APPR = ['Pas encore de preuve exploitable.', 'Maîtrise insuffisante : à retravailler avec un accompagnement.', 'Maîtrise fragile : les bases sont posées, à consolider.', 'Maîtrise satisfaisante : compétence mobilisée de façon autonome.', 'Très bonne maîtrise : compétence sûre et transférable.'];
-      const NAT = { exercice: 'Exercice', 'jeu-3d': 'Entrepôt 3D', '3d': 'Entrepôt 3D', quiz: 'Quiz', plateau: 'Magasin 3D', evaluation: 'Évaluation', 'evaluation:prof': 'Évaluation du professeur', 'evaluation:auto': 'Évaluation automatique', 'simulation-commande': 'Simulation achat-vente', 'simulation-profil': 'Simulation achat-vente', a_evaluer: 'Copie à corriger' };
+      const NAT = { module: 'Module d’entraînement', exercice: 'Exercice', 'jeu-3d': 'Entrepôt 3D', '3d': 'Entrepôt 3D', quiz: 'Quiz', plateau: 'Magasin 3D', evaluation: 'Évaluation', 'evaluation:prof': 'Évaluation du professeur', 'evaluation:auto': 'Évaluation automatique', 'simulation-commande': 'Simulation achat-vente', 'simulation-profil': 'Simulation achat-vente', a_evaluer: 'Copie à corriger' };
       let periode = 'T1', ouverts = new Set();
       const trims = () => { try { const x = JSON.parse(localStorage.getItem(CLE)); if (Array.isArray(x) && x.length === 3 && x.every(t => /^\d{4}-\d\d-\d\d$/.test(t[1]) && /^\d{4}-\d\d-\d\d$/.test(t[2]))) return x; } catch {} return DEF.map(t => [...t]); };
       const bornes = p => { const T = trims(); if (p === 'ANNEE') return [T[0][1], T[2][2]]; const t = T.find(x => x[0] === p) || T[0]; return [t[1], t[2]]; };
       const jour = d => { const x = new Date(d); return isNaN(x) ? String(d).slice(0, 10) : x.toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' }); };
       const codesValides = L => [...new Set((L || []).map(c => String(c).toUpperCase()).filter(c => /^C[1-4](\.\d+){0,2}$/.test(c)))];
       function codesDe(s, t) {
-        const src = { 'jeu-3d': 'jeu', '3d': 'jeu', exercice: 'mission', quiz: 'quiz' }[s] || s;
+        const src = { 'jeu-3d': 'jeu', '3d': 'jeu', exercice: 'mission', quiz: 'quiz', module: 'module' }[s] || s;
         const m = (D?.correspondances || []).find(x => x.source === src && x.ref === t);
         if (m?.codes?.length) return codesValides(m.codes);
         return codesValides(C().IDS?.[t]?.c || C().IDS?.[String(t).replace(/^PORT-/, '')]?.c);

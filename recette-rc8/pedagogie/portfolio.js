@@ -128,7 +128,7 @@ const GATLPortfolio=(()=>{
     const reste=faites().filter(m=>!d.missions.some(x=>x.source===m.id));
     if(reste.length){const b=el('div',null,'pf-choix');b.append(el('p','Exercices que tu as faits :'));for(const m of reste)b.append(bouton('+ '+m.title,()=>{const a=ctx.attempts.find(x=>x.mission_id===m.id),q=a?.submitted_at||a?.updated_at;d.missions.push({id:uid(),source:m.id,titre:m.title,date:q?new Date(q).toLocaleDateString('fr-FR'):'',codes:codesDe(m.id)});changer();dessiner();}));s3.append(b);}
     // 19/12 · Traces des anciennes versions et plateformes (depuis octobre) : titre, date et statut, sans note.
-    {const STAT={draft:'brouillon',submitted:'remis',abandoned:'abandonné',repondu:'répondu',in_progress:'en cours'},NAT={exercice:'Exercice','jeu-3d':'Entrepôt 3D',quiz:'Quiz','simulation-commande':'Simulation achat-vente','simulation-profil':'Simulation achat-vente',evaluation:'Évaluation'};
+    {const STAT={draft:'brouillon',submitted:'remis',abandoned:'abandonné',repondu:'répondu',in_progress:'en cours'},NAT={module:'Module d’entraînement',exercice:'Exercice','jeu-3d':'Entrepôt 3D',quiz:'Quiz','simulation-commande':'Simulation achat-vente','simulation-profil':'Simulation achat-vente',evaluation:'Évaluation'};
      const vus=new Map();for(const h of ctx.historique||[]){if(h.source==='visite')continue;if(h.source==='exercice'&&ctx.attempts.some(a=>a.mission_id===h.titre))continue;const k=h.source+':'+h.titre;if(!vus.has(k))vus.set(k,h);}
      const libre=[...vus.values()].filter(h=>!d.missions.some(x=>x.source==='H:'+h.source+':'+h.titre));
      if(libre.length){const b=el('div',null,'pf-choix');b.append(el('p','Tes traces enregistrées depuis octobre (anciennes versions des modules) :'));
