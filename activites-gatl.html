@@ -75,7 +75,7 @@ body{font-family:Arial,sans-serif}a{color:#174a7b}.work h2{margin-top:1.65rem}.w
 <div class="heroCopy"><p class="overline">Rangement · 2 h</p><h2>Le rack est plein, où ranger les trois palettes&nbsp;?</h2><p>Lis le plan, contrôle les emplacements et trace les transferts.</p><button type="button" id="startPilot">Commencer le TP</button></div>
 <div class="heroArt" aria-hidden="true"></div>
 </section>
-<div class="courseFilter" id="courseFilter" hidden><label for="courseSearch">Rechercher un exercice<input id="courseSearch" type="search" placeholder="Ex. réception, inventaire…" autocomplete="off"></label><output id="courseCount" for="courseSearch"></output></div>
+<div class="courseFilter" id="courseFilter" hidden><label for="courseSearch">Rechercher un exercice<input id="courseSearch" type="search" placeholder="Ex. réception, inventaire, C2.4.3…" autocomplete="off"></label><output id="courseCount" for="courseSearch"></output></div>
 <div id="cards" class="grid"></div>
 </section>
 <section id="activity" hidden>
@@ -90,6 +90,228 @@ const endpoint = 'https://vcrodgslfonzcwfoaqsg.supabase.co/rest/v1/rpc/';
 const key = "sb_publishable_ikYImUebaJgUTjz_dMKZmA_7rzbBfYj";
 const $ = id => document.getElementById(id);
 const sessionKey = 'gatl-portail-session';
+const logisticsCodes = {
+  "CEL-LOG-01": [
+    "C1.5.1",
+    "C3.1"
+  ],
+  "CEL-LOG-02": [
+    "C1.4.1",
+    "C1.4.2"
+  ],
+  "CEL-LOG-03": [
+    "C1.4.1"
+  ],
+  "CEL-LOG-04": [
+    "C3.2.2"
+  ],
+  "CEL-LOG-05": [
+    "C3.1"
+  ],
+  "CEL-LOG-06": [
+    "C1.6.2"
+  ],
+  "CEL-LOG-07": [
+    "C3.2.2"
+  ],
+  "CEL-LOG-08": [
+    "C1.2.2"
+  ],
+  "CEL-LOG-09": [
+    "C1.5.1"
+  ],
+  "CEL-LOG-10": [
+    "C1.5.1",
+    "C3.1"
+  ],
+  "CEL-LOG-11": [
+    "C3.2.3",
+    "C1.5.1"
+  ],
+  "CEL-LOG-12": [
+    "C1.6.2"
+  ],
+  "CEL-LOG-13": [
+    "C1.6.2"
+  ],
+  "CEL-LOG-14": [
+    "C3.1"
+  ],
+  "CEL-LOG-15": [
+    "C1.6.2"
+  ],
+  "CEL-LOG-16": [
+    "C1.2.2"
+  ],
+  "CEL-LOG-17": [
+    "C1.6"
+  ],
+  "CEL-LOG-18": [
+    "C1.6",
+    "C2.1.2"
+  ],
+  "CEL-LOG-19": [
+    "C2.3.1"
+  ],
+  "CEL-LOG-20": [
+    "C1.6",
+    "C2.2"
+  ],
+  "CEL-LOG-21": [
+    "C2.3.1"
+  ],
+  "CEL-LOG-22": [
+    "C3.2.3",
+    "C2.1.2"
+  ],
+  "CEL-LOG-23": [
+    "C2.3.1"
+  ],
+  "CEL-LOG-24": [
+    "C2.3.1"
+  ],
+  "CEL-LOG-25": [
+    "C2.2"
+  ],
+  "CEL-LOG-26": [
+    "C2.2"
+  ],
+  "CEL-LOG-27": [
+    "C2.2"
+  ],
+  "CEL-LOG-28": [
+    "C2.2"
+  ],
+  "CEL-LOG-29": [
+    "C2.2"
+  ],
+  "CEL-LOG-30": [
+    "C2.2"
+  ],
+  "CEL-LOG-31": [
+    "C2.2.3"
+  ],
+  "CEL-LOG-32": [
+    "C2.2.3"
+  ],
+  "CEL-LOG-33": [
+    "C2.4.3"
+  ],
+  "CEL-LOG-34": [
+    "C2.6",
+    "C3.2.2"
+  ],
+  "CEL-LOG-35": [
+    "C2.6"
+  ],
+  "CEL-LOG-36": [
+    "C2.2.3"
+  ],
+  "CEL-LOG-37": [
+    "C2.2.3"
+  ],
+  "CEL-LOG-38": [
+    "C2.5"
+  ],
+  "CEL-LOG-39": [
+    "C2.6"
+  ],
+  "CEL-LOG-40": [
+    "C2.6"
+  ],
+  "CEL-LOG-41": [
+    "C3.2.1"
+  ],
+  "CEL-LOG-42": [
+    "C3.2.3"
+  ],
+  "CEL-LOG-43": [
+    "C3.2.1",
+    "C3.3"
+  ],
+  "CEL-LOG-44": [
+    "C3.2.2"
+  ],
+  "CEL-LOG-45": [
+    "C4.1.1"
+  ],
+  "CEL-LOG-46": [
+    "C1.2.2"
+  ],
+  "CEL-LOG-47": [
+    "C3.2.2",
+    "C3.3"
+  ],
+  "CEL-LOG-48": [
+    "C1.4.1",
+    "C3.4.1"
+  ],
+  "CMD150-01": [
+    "C2.1.2"
+  ],
+  "CMD150-03": [
+    "C1.6",
+    "C2.1.2"
+  ],
+  "CMD150-04": [
+    "C1.4.1",
+    "C1.4.2"
+  ],
+  "CMD150-05": [
+    "C1.5.1",
+    "C1.6",
+    "C1.2"
+  ],
+  "CMD150-06": [
+    "C2.2",
+    "C2.6"
+  ],
+  "CMD150-07": [
+    "C2.4.1",
+    "C2.4.3"
+  ],
+  "CMD150-09": [
+    "C2.1.2",
+    "C3.2.3"
+  ],
+  "LOG-INV-01": [
+    "C1.6.2"
+  ],
+  "RH-ACCUEIL-01": [
+    "C3.4.4",
+    "C1.2"
+  ]
+};
+const logisticsLabels = {
+  "C1.2": "Prévention des risques",
+  "C1.2.2": "Procédures de sécurité",
+  "C1.4.1": "Contrôle de réception",
+  "C1.4.2": "Dossier de litige",
+  "C1.5.1": "Transfert et mise en stock",
+  "C1.6": "Suivi des stocks",
+  "C1.6.2": "Inventaire",
+  "C2.1.2": "Besoin du client",
+  "C2.2": "Préparation des commandes",
+  "C2.2.3": "Emballage",
+  "C2.2.5": "Sorties de stock",
+  "C2.3.1": "Approvisionnement de production",
+  "C2.4.1": "Tournée de livraison",
+  "C2.4.3": "Plan de chargement",
+  "C2.5": "Retours des supports",
+  "C2.6": "Expédition par un prestataire",
+  "C3.1": "Adaptation du processus logistique",
+  "C3.2": "Traçabilité",
+  "C3.2.1": "Contrôle qualité",
+  "C3.2.2": "Suivi des produits",
+  "C3.2.3": "Traitement des retours",
+  "C3.3": "Amélioration logistique",
+  "C3.4.1": "Transmission à l’équipe",
+  "C3.4.4": "Accueil et sécurité de l’équipe",
+  "C4.1.1": "Choix de l’engin"
+};
+function logisticsSkills(id) {
+  return (logisticsCodes[id] || []).map(code => code + ' · ' + logisticsLabels[code]);
+}
 const previewParam = new URLSearchParams(location.search).get('apercu') || '';
 const individualPage = Boolean(document.body.dataset.exercise);
 const direct = document.body.dataset.exercise || (/^[A-Z0-9-]{2,60}$/.test(previewParam) ? previewParam : '');
@@ -180,9 +402,11 @@ async function catalog() {
         const {key,work:[icon]}=stationFor(item.service,item.title);
         const art=el('div',null,'cardPictogram'); art.dataset.station=key; art.append(pictogram(icon),el('strong',key==='logistique'?'Logistique':item.service && item.service.toLowerCase()!=='logistique' ? item.service : key.charAt(0).toUpperCase()+key.slice(1))); card.append(art);
       }
-      card.dataset.title = [item.title,item.service,item.summary].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+      const skills = logisticsSkills(item.id);
+      card.dataset.title = [item.title,item.service,item.summary,...skills].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
       card.append(el('small', [item.service,item.duration+' min'].filter(Boolean).join(' · ')), el('h2',item.title), el('p',item.summary));
       if (record?.grade) card.append(el('p', 'Note : ' + new Intl.NumberFormat('fr-FR').format(record.grade.score) + '/' + record.grade.max + (record.grade.comment ? ' · ' + record.grade.comment : '')));
+      if (skills.length) card.append(el('small',skills.join(' / '),'identity'));
       const button = el('button', record?.status === 'submitted' ? 'Voir ma copie' : (record ? 'Reprendre' : 'Ouvrir la mission'));
       button.disabled = Boolean(access && !access.unlocked);
       button.addEventListener('click', () => {
@@ -854,7 +1078,8 @@ function render(mission) {
     titleBar.append(brand(stationFor(mission.service,mission.title).work[0]),el('span',[mission.service,cls,mission.duration+' min'].filter(Boolean).join(' · '),'identity'));
     sheet.prepend(titleBar);
     if (user.student) sheet.append(el('p', [user.student.display_name || user.student.identifier, new Date().toLocaleDateString('fr-FR')].filter(Boolean).join(' · '),'identity'));
-    sheet.append(el('p','Compétences · ' + mission.competences.join(' / '),'info'));
+    const skills = logisticsSkills(current.item.id);
+    sheet.append(el('p','Compétences · ' + (skills.length ? skills : mission.competences).join(' / '),'info'));
     if (mission.objectives) {
       const list = el('ul');
       mission.objectives.forEach(goal => list.append(el('li',goal)));
@@ -871,6 +1096,8 @@ function render(mission) {
     });
     sheet.append(missionDiagram(mission),toc,briefing(mission));
   }
+  const skills = logisticsSkills(current.item.id);
+  if (!mission.bank && skills.length) sheet.append(el('p','Compétences logistiques · '+skills.join(' / '),'info'));
   for (const entry of mission.intro || []) if (entry.text) sheet.append(el('p',entry.text,'notice'));
   const docs = el('div',null,'docs');
   let proofIndex=0;
