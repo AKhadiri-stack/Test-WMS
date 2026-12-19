@@ -107,3 +107,22 @@ Plateforme professeur : planning, progression annuelle, suivi en direct, classem
 | Tutoriel et guidage de l'entrepôt 3D (prise de poste en 6 étapes, consigne permanente, Aide, Bloqué ?) | N | ☑ présents à l'écran ; jouabilité non évaluée |
 | CAP R · nouveau module « Jeux de rôle au volant » : visible pour la classe CAP-DEV, 8 situations, carte voyageur cachée, 2 situations jouées, bilan remis | N+S | ✅ note reçue côté professeur dans Résultats CAP R (18/20, séparée des résultats GATL) |
 | CAP R · contenu des 4 modules existants (durées, situations, enregistrement sur le serveur) | A | ☑ ligne 95 : 12 situations ; les 4 modules enregistrent sur le serveur |
+
+---
+
+# Lot 3 · 19/12/2026 (après `cc9ce3c`)
+
+| Test | Cat. | Résultat |
+|---|---|---|
+| Modules d'entraînement → serveur : « Temps de conduite » 14/20 et « Plan de tournée » joué jusqu'à la validation (16/16 → 20/20), avec une vraie session élève (TEST-ALPHA) | N+S | ✅ reçus en base ; double envoi en moins de 20 s ignoré |
+| Remontée côté professeur : historique (portfolio) et preuves CPro (C2.4.1, C2.4.2, C2.4.3) | S | ✅ |
+| Portfolio élève : modules remis visibles (titre, date, sans note) | S | ✅ |
+| Contrôles du serveur : module inconnu, note hors bornes, faux jeton | S | ✅ refusés (`MODULE_INCONNU`, `NOTE_INVALIDE`, `SESSION_INVALIDE`) |
+| Module sans session élève | N | ✅ le résultat reste dans le navigateur, avec un message pour l'élève |
+| Copies papier : deux photos, navigation entre les pages | N | ✅ |
+| Copies papier : PDF de plusieurs pages | N | ⚠ découpage en pages par pdf.js non testé ici (site cdnjs bloqué dans l'environnement de test) ; le repli « PDF affiché tel quel » fonctionne. À vérifier dans votre navigateur |
+| Copies papier : justification automatique (calcul à 1,75 % → moitié ; choix multiple avec une case en trop), statut « illisible », commentaire détaillé enregistré | N | ✅ |
+| Copies papier : lecture automatique de l'écriture (Tesseract.js, dans le navigateur) | H | ⏳ non testable ici (jsdelivr bloqué) ; expérimental, voir `ETUDE-CORRECTION-MANUSCRITE.md` |
+| Enrichissement RH-ACCUEIL-01, LOG-INV-01, ECO-CONTRAT-01 : objectifs, indices par étape, aides, explications de correction | S | ✅ en base ; format identique aux missions qui affichent déjà leurs indices ; affichage élève à confirmer |
+| Entrepôt 3D : collisions (lecture du code) | A | ☑ test sur le segment parcouru (aucune traversée), durée d'une image ≤ 0,05 s, personnes (rayon 0,5 m, glissement), chariots et palettes visibles. Jouabilité réelle : H |
+| Non-régression du parcours élève (connexion, catalogue, portfolio, sauvegarde, reprise, isolation) | N+S | ✅ identique au lot 1 |

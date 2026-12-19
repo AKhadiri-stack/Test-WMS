@@ -27,4 +27,7 @@
 | 13 | Info | Reconnaissance automatique de l'écriture manuscrite non réalisée. | Correction assistée : le professeur lit la copie et valide. Une lecture automatique demanderait un service d'IA extérieur, à décider. |
 | 14 | Info | Deux outils de correction papier coexistent : « Devoirs sur table – Correction automatique » (existant) et « Copies papier » (RC9 : copie affichée, tous exercices, CPro). | Les deux sont conservés ; à fusionner après votre essai. |
 | 15 | Moyenne | Audit pédagogique : 63 missions sans brief vidéo, 44 sans indice, 27 avec peu d'interactions, 25 sans visuel. | Liste priorisée dans `AUDIT-PEDAGOGIQUE.md` ; enrichissement à mener mission par mission. |
-| 16 | Info | Modules d'entraînement (carte des tournées, etc.) : résultats seulement par export et import. | Envoi direct au serveur à concevoir (nouvelle fonction élève soumise aux horaires). |
+| 16 | ~~Info~~ **Corrigée** | Modules d'entraînement : résultats seulement par export et import. | Envoi automatique au serveur (migration 09), visible dans l'historique, le CPro et les portfolios. |
+| 17 | Moyenne | Copies papier : la reconnaissance de l'écriture cursive reste peu fiable sans service extérieur. | Options chiffrées dans `ETUDE-CORRECTION-MANUSCRITE.md` ; aucune copie envoyée à l'extérieur. |
+| 18 | Info | Les explications de correction sont stockées avec les corrigés (privés) : elles ne sont pas dans le dépôt public. | Sauvegarde privée hors dépôt ; à reporter en production depuis gatl-dev. |
+| 19 | Moyenne | Refonte visuelle de la 3D (personnages, engins, textures, signalétique), chargement automatique et manuel, harmonisation graphique de toutes les interfaces : **pas encore réalisées**. | Lots suivants. |

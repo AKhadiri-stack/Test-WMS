@@ -28,3 +28,8 @@
 - Documents : `AUDIT-PEDAGOGIQUE.md` (64 missions), compléments du rapport de tests, des anomalies et de l'inventaire.
 - CAP R : module « 🎭 Jeux de rôle au volant » (`modules-capr/jeux-de-role.html`) : 8 situations professionnelles jouées en trio, cartes de rôle, minuteur de 3 min, grille d'observation sur 20, retour du conducteur, impression des cartes ; inscrit dans l'accueil CAP R, l'espace professeur et la base (migration 08).
 - Base de test : élève fictif TEST-ECHO (CAP-DEV) avec nouveau code et ouverture exceptionnelle n° 30 ; CAPR-ROLES ouvert pour CAP-DEV.
+
+## RC9 · lot 3 · 19/12/2026
+- `5afc580` · Résultats des 20 modules d'entraînement envoyés au serveur (`modules-entrepot/resultats-modules.js`, `gatl_module_submit`, table `gatl_platform.module_runs`) ; historique, preuves CPro (correspondances proposées, modifiables) et portfolios. Migration 09.
+- `32e5f3c` · Copies papier : photos multiples et PDF multipages, lecture automatique expérimentale dans le navigateur, statut de lecture et justification par question. Étude technique, coûts et confidentialité : `ETUDE-CORRECTION-MANUSCRITE.md`.
+- `72b6387` · Enrichissement de RH-ACCUEIL-01, LOG-INV-01 et ECO-CONTRAT-01 : objectifs, indices progressifs, aides et explications de correction. Migration 10, publique, sans corrigés.

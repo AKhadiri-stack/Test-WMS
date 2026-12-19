@@ -18,7 +18,7 @@
 | Remplacement d'un code élève (ancien code et sessions invalidés) | ✅ |
 | Planning hebdomadaire (emploi du temps en base) et « Ma progression » (36 semaines, statuts, préparation des séances, semaine prochaine) | ☑ données vérifiées ; affichage ⏳ |
 | Devoirs sur table : correction automatique (existant : barème, réponses saisies, validation) | ⏳ |
-| **Copies papier (RC9)** : copie scannée affichée, corrigé et barème, proposition de points, note sur 20 et CPro | ✅ (interface et serveur) |
+| **Copies papier (RC9)** : photos et PDF multipages, lecture automatique expérimentale, corrigé et explications, proposition de points justifiée, statut de lecture, note sur 20 et CPro | ✅ (interface et serveur) ; lecture automatique ⏳ |
 | Alertes : collage, ajout soudain de texte, sorties d'onglet | ⏳ |
 
 ## Plateforme élève (`recette-rc8/plateforme-eleves.html`)
@@ -52,7 +52,7 @@
 ## Modules autonomes
 | Fonction | État |
 |---|---|
-| 21 modules d'entraînement entrepôt (`modules-entrepot/`) | ⏳ ; carte des tournées ✅ |
+| 21 modules d'entraînement entrepôt (`modules-entrepot/`) | ⏳ ; carte des tournées ✅ ; **résultats envoyés au serveur** ✅ |
 | Documents flottants (ouvrir à côté, déplacer, redimensionner, plein écran) | ✅ |
 | 5 modules CAP R conducteur de bus (`modules-capr/`), dont « Jeux de rôle au volant » (RC9) | ✅ nouveau module testé de bout en bout ; ☑ les 4 autres |
 | Liens internes de toute la recette | ✅ 539 vérifiés |
