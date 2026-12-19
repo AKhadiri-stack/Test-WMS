@@ -232,6 +232,12 @@
       if (!window.GATLCproBilan) { s.replaceChildren(el('h2', '🎯 Bilan CPro'), el('p', 'Module non chargé : actualise la page.')); return; }
       return window.GATLCproBilan.ouvrir(s, rpc);
     },
+    // RC9 · Correction assistée des copies papier (pedagogie/copies-papier.js)
+    papier() {
+      const s = document.getElementById('rc9Papier'); if (!s) return;
+      if (!window.GATLCopiesPapier) { s.replaceChildren(el('h2', '📝 Copies papier'), el('p', 'Module non chargé : actualise la page.')); return; }
+      return window.GATLCopiesPapier.ouvrir(s, rpc);
+    },
     // 16/12 (P4) · Atelier du professeur : création et correction des exercices (pedagogie/atelier-prof.js)
     atelier() {
       const s = document.getElementById('rc8Atelier'); if (!s) return;

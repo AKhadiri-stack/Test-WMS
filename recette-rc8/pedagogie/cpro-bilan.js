@@ -250,7 +250,7 @@
         // 1. Preuves détaillées (points par question, évaluations de compétences)
         for (const x of D?.preuves || []) {
           if (x.e !== id || !dans(x.d)) continue;
-          const ev = /^evaluation/.test(x.s), a = prendre((ev ? 'eval:' : (x.s === 'a_evaluer' ? 'exercice' : x.s) + ':') + (ev ? x.c : x.r), { titre: ev ? 'Positionnement ' + x.c : (x.t || x.r), source: x.s === 'a_evaluer' ? 'exercice' : x.s, ref: x.r });
+          const ev = /^evaluation/.test(x.s), a = prendre((ev ? 'eval:' : (x.s === 'a_evaluer' ? 'exercice' : x.s) + ':') + (ev ? (x.r || x.c) : x.r), { titre: ev ? (x.t ? x.t + ' · évaluation' : 'Positionnement ' + x.c) : (x.t || x.r), source: x.s === 'a_evaluer' ? 'exercice' : x.s, ref: x.r }); // RC9 : une évaluation = une activité (copie papier, devoir sur table)
           plusRecent(a, x.d); a.origine.add('preuves');
           if (x.s === 'a_evaluer') { a.attente = true; a.codes.has(x.c) || a.codes.set(x.c, { p: 0, m: 0, n: [] }); continue; }
           const c = a.codes.get(x.c) || { p: 0, m: 0, n: [] };
