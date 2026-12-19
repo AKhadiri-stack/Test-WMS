@@ -105,7 +105,7 @@ const GATLPortfolio=(()=>{
     // Repères du référentiel : ne jamais transformer automatiquement un score en compétence validée.
     const ref=sec('Repères du référentiel · Métiers de la logistique','Les compétences sont positionnées par le professeur. Tes exercices et ton autoévaluation servent de preuves, pas de validation automatique.',false);
     ref.append(el('p','Référence : baccalauréat professionnel « Métiers de la logistique », arrêté du 8 janvier 2025 (JO du 7 février 2025), RNCP 40687. Les blocs ci-dessous reprennent les pôles d’activités du diplôme.','muted'));
-    ref.append(el('p','À vérifier : la correspondance entre les codes CPRO utilisés dans les exercices (ex. C1.6.1) et les blocs de compétences de 2025 n’est pas encore confirmée officiellement (guide d’accompagnement pédagogique de mars 2025 non consulté).','pf-avertissement'));
+    ref.append(el('p','Vérifié le 19/12/2026 : les codes CPRO des exercices (ex. C1.6.1) sont ceux de l’annexe III de l’arrêté du 8 janvier 2025 (blocs 1 à 4). Le guide d’accompagnement pédagogique n’a pas été consulté.','muted'));
     for(const [code,titre,description] of BLOCS){const bloc=el('div',null,'pf-comp');bloc.append(el('strong','Bloc '+code+' · '+titre),el('p',description));ref.append(bloc);}
     // missions
     const s3=sec('3. Mes missions réalisées','Choisis les missions dont tu es fier et raconte-les avec tes mots.',true);

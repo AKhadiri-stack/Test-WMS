@@ -55,7 +55,7 @@
     const info = el('p', '', 'subtle'), zone = el('div'), detail = el('div'), historique = el('div'), corr = el('details', null, 'cpcorr');
     const regle = el('p', 'Niveau proposé : moyenne des trois dernières preuves notées de la compétence (moins de 40 % → 1 · 40 à 69 % → 2 · 70 à 89 % → 3 · 90 % et plus → 4). Une évaluation saisie par le professeur remplace la proposition. Une copie rendue mais pas encore corrigée apparaît comme « à corriger » sans compter dans le niveau.', 'subtle');
     s.replaceChildren(el('h2', '🎯 Bilan CPro · toutes les plateformes'), barre, info, zone, detail, regle, historique, corr);
-    let D = null, B = {}, H = [], resumeH = {}, AP = null, APerr = '';
+    let D = null, B = {}, H = [], resumeH = {}, AP = null, APerr = '', PF = new Map(), PFcache = new Map();
 
     function afficherHistorique() {
       historique.replaceChildren(el('h3', 'Historique des exercices · octobre à décembre 2026'),
@@ -93,6 +93,7 @@
       try { H = await rpc('gatl_t_historique_2026', { p_class: sel.value, p_depuis: depuis.value + 'T00:00:00+01:00' }) || []; afficherHistorique(); }
       catch (e) { H = []; historique.replaceChildren(el('p', 'Historique indisponible : ' + (e?.message || 'réessaie.'))); }
       try { AP = await rpc('gatl_t_portfolio_appreciations', { p_class: sel.value }) || []; APerr = ''; } catch (e) { AP = null; APerr = e?.message || 'indisponible'; }
+      try { PF = new Map((await rpc('cel_t_attempts', { p_filter: { class_id: sel.value, mission_id: 'PORTFOLIO' } }) || []).sort((a, b) => String(a.updated_at).localeCompare(String(b.updated_at))).map(a => [a.owner_label, a])); } catch { PF = new Map(); }
       if (vue.value === 'portfolio') dessiner();
     };
     const codesVus = () => [...new Set((D?.preuves || []).map(x => x.c))].sort(ordre);
@@ -287,9 +288,9 @@
       /** Bilan CPro de la période : moyenne des niveaux d'activité, remplacée par l'évaluation du professeur puis par son positionnement du trimestre. */
       function bilanPeriode(id, L, fixes) {
         const R = new Map();
-        for (const a of L) for (const x of a.niveaux) { if (x.pct == null) continue; const r = R.get(x.c) || { c: x.c, pcts: [], activites: [], prof: null }; r.pcts.push(x.pct); r.activites.push(a.titre); R.set(x.c, r); }
+        for (const a of L) for (const x of a.niveaux) { if (x.pct == null) continue; const r = R.get(x.c) || { c: x.c, pcts: [], activites: [], prof: null, evalue: 0, estime: 0 }; r.pcts.push(x.pct); r.activites.push(a.titre); x.deduit ? r.estime++ : r.evalue++; R.set(x.c, r); }
         const [debut, fin] = bornes(periode);
-        for (const x of D?.preuves || []) if (x.e === id && x.s === 'evaluation:prof' && jour(x.d) >= debut && jour(x.d) <= fin) { const r = R.get(x.c) || { c: x.c, pcts: [], activites: [], prof: null }; if (!r.prof || x.d > r.prof.d) r.prof = { n: Number(x.n), d: x.d }; R.set(x.c, r); }
+        for (const x of D?.preuves || []) if (x.e === id && x.s === 'evaluation:prof' && jour(x.d) >= debut && jour(x.d) <= fin) { const r = R.get(x.c) || { c: x.c, pcts: [], activites: [], prof: null, evalue: 0, estime: 0 }; if (!r.prof || x.d > r.prof.d) r.prof = { n: Number(x.n), d: x.d }; R.set(x.c, r); }
         return [...R.values()].map(r => { const pct = r.pcts.length ? r.pcts.reduce((a, b) => a + b, 0) / r.pcts.length : null; const propose = pct == null ? 0 : niveau(pct); const fixe = Number(fixes?.[r.c]) || 0; return { ...r, pct, propose, fixe, retenu: fixe || r.prof?.n || propose }; }).sort((a, b) => ordre(a.c, b.c));
       }
       const court = c => { const t = lib(c); return t.length > 70 ? t.slice(0, 68) + '…' : t; };
@@ -332,7 +333,7 @@
         const sA = el('section', null, 'gpf-sec'); sA.append(el('h4', 'Bilan CPro de la période'));
         if (!Bp.length) sA.append(el('p', 'Aucune compétence ne peut encore être positionnée sur cette période : les activités réalisées ne sont pas notées ou ne sont reliées à aucune compétence.', 'subtle'));
         else {
-          const t = el('table', null, 'cpfiche'); t.innerHTML = '<thead><tr><th>Compétence</th><th>Activités</th><th>Moyenne</th><th>Proposé</th><th>Positionnement du professeur</th><th>Appréciation</th></tr></thead>'; const tb = el('tbody');
+          const t = el('table', null, 'cpfiche'); t.innerHTML = '<thead><tr><th>Compétence</th><th>Activités</th><th>Nature des preuves</th><th>Moyenne</th><th>Proposé</th><th>Positionnement du professeur</th><th>Appréciation</th></tr></thead>'; const tb = el('tbody');
           const selects = new Map();
           for (const x of Bp) {
             const tr = el('tr'), c0 = el('td'); c0.append(el('b', x.c + ' '), lib(x.c)); const act = el('td', String(x.activites.length)); act.title = [...new Set(x.activites)].join('\n');
@@ -340,7 +341,8 @@
             const cs = el('td'); cs.append(s); if (x.prof && !x.fixe) cs.append(el('small', 'Évaluation du ' + dfr(x.prof.d) + ' : niveau ' + x.prof.n));
             const prop = el('td'); prop.append(badge(x.propose));
             const ap = el('td', APPR[x.retenu]); ap.prepend(badge(x.retenu), ' ');
-            for (const v of [c0, act, el('td', x.pct == null ? '—' : fr(x.pct) + ' %'), prop, cs, ap]) tr.append(v); tb.append(tr);
+            const nat = el('td', x.fixe ? 'Positionné par le professeur' : x.prof ? 'Évaluée par le professeur' : x.evalue ? (x.estime ? `Évaluée (${x.evalue}) + estimée (${x.estime})` : 'Évaluée question par question') : 'Estimée d’après une note globale', x.evalue || x.prof || x.fixe ? 'gpf-evalue' : 'gpf-estime');
+            for (const v of [c0, act, nat, el('td', x.pct == null ? '—' : fr(x.pct) + ' %'), prop, cs, ap]) tr.append(v); tb.append(tr);
           }
           t.append(tb); const sc = el('div', null, 'scroll'); sc.append(t); sA.append(sc);
           sA._selects = selects;
@@ -386,8 +388,25 @@
         }
         const vues = (H || []).filter(x => x.e === id && x.s === 'visite' && jour(x.d) >= debut && jour(x.d) <= fin).length;
         if (vues) sB.append(el('p', `${vues} consultation(s) d’énoncés ou de modules sans production, non comptées.`, 'subtle'));
-        sB.append(el('p', 'Le portfolio rédigé par l’élève (profil, missions racontées, stages) reste consultable dans ses copies, mission PORTFOLIO.', 'subtle'));
-        box.append(sA, sB); zone.replaceChildren(box);
+        sB.append(el('p', 'Légende : pastille pleine = compétence évaluée (points par question ou évaluation du professeur) · pastille en pointillés = niveau estimé d’après la note globale de l’activité.', 'subtle'));
+        const sC = el('section', null, 'gpf-sec'); sC.append(el('h4', 'Portfolio rédigé par l’élève'));
+        const pfa = PF.get(e.identifiant);
+        if (!pfa) sC.append(el('p', 'L’élève n’a pas encore commencé son portfolio.', 'subtle'));
+        else { sC.append(el('p', `Dernière modification le ${new Date(pfa.updated_at).toLocaleString('fr-FR')} · ${pfa.status === 'submitted' ? 'remis' : 'brouillon enregistré'}`, 'subtle')); const corps = el('div'); sC.append(corps); redige(pfa.id, corps); }
+        box.append(sA, sB, sC); zone.replaceChildren(box);
+      }
+      const AUTO = ['Je découvre', 'J’y arrive avec de l’aide', 'J’y arrive seul', 'Je peux l’expliquer à un autre'];
+      async function redige(id, corps) {
+        corps.replaceChildren(el('p', 'Chargement du portfolio de l’élève…', 'subtle'));
+        let a = PFcache.get(id); if (!a) { try { a = (await rpc('cel_t_attempt', { p_attempt: id }))?.attempt?.answers || {}; PFcache.set(id, a); } catch (err) { corps.replaceChildren(el('p', 'Portfolio illisible : ' + (err?.message || 'réessaie.'), 'gpf-alerte')); return; } }
+        const champ = (t, v) => { if (!String(v || '').trim()) return null; const d = el('div', null, 'gpf-champ'); d.append(el('b', t), el('p', String(v))); return d; };
+        const L = []; const P = a.profil || {};
+        for (const [k, t] of [['presentation', 'Qui suis-je ?'], ['projet', 'Mon projet'], ['qualites', 'Mes qualités'], ['habilitations', 'Formations et habilitations']]) { const c = champ(t, P[k]); if (c) L.push(c); }
+        const comp = Object.entries(a.competences || {}).sort(([x], [y]) => ordre(x, y));
+        if (comp.length) { const ul = el('ul', null, 'gpf-cp'); for (const [c, o] of comp) { const li = el('li'); li.append(el('b', c + ' '), lib(c) + ' — autoévaluation : ' + (AUTO[(o.niveau || 0) - 1] || 'non renseignée') + (o.preuve ? ' · preuve : « ' + o.preuve + ' »' : '')); ul.append(li); } L.push(el('h5', 'Autoévaluation des compétences'), ul); }
+        for (const m of a.missions || []) { const d = el('div', null, 'gpf-champ'); d.append(el('b', (m.titre || 'Mission') + (m.date ? ' · ' + m.date : ''))); for (const [k, t] of [['contexte', 'Contexte'], ['fait', 'Ce que j’ai fait'], ['appris', 'Ce que j’ai appris'], ['progres', 'À améliorer'], ['bilan150', 'Bilan (150 mots)']]) if (String(m[k] || '').trim()) d.append(el('p', t + ' : ' + m[k])); L.push(d); }
+        for (const st of a.stages || []) { const c = champ('Période en entreprise', [st.entreprise, st.dates, st.taches].filter(Boolean).join(' · ')); if (c) L.push(c); }
+        corps.replaceChildren(...(L.length ? L : [el('p', 'Portfolio commencé mais encore vide.', 'subtle')]));
       }
       function imprimerPortfolio(e, box) {
         const w = open('', '_blank'); if (!w) return alert('Autorise les fenêtres surgissantes pour imprimer.');
@@ -436,7 +455,7 @@
 .cpscen{margin:.3rem 0 .8rem;padding-left:1.4rem}.cpscen li{margin:.2rem 0}.cpscen small{color:#5d7080}.cptag{display:inline-block;background:#0f2a44;color:#fff;border-radius:5px;padding:0 5px;font-size:.8rem;font-weight:800}
 .cpb{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;color:#fff;font-weight:800;font-size:.85rem;background:#b0bec5}.cpb.n1{background:#e53935}.cpb.n2{background:#fb8c00}.cpb.n3{background:#43a047}.cpb.n4{background:#1b5e20}.cpb.valide{outline:2px solid #0d47a1;outline-offset:1px}
 .cpfiche{width:100%;border-collapse:collapse;margin-bottom:8px}.cpfiche td,.cpfiche th{border-bottom:1px solid #e3eaf1;padding:6px;text-align:left}.cpfiche small{display:block;color:#5d7080}.cpdetail{background:#fff;border:1px solid #d6e0ea;border-radius:12px;padding:12px;margin-top:12px}.cpdetail table{width:100%;border-collapse:collapse}.cpdetail td,.cpdetail th{border-bottom:1px solid #eef2f6;padding:5px;text-align:left}.cpcorr{margin-top:14px}.cpcorr td,.cpcorr th{padding:4px 6px;text-align:left}.lien{border:0;background:none;color:#0d628d;text-decoration:underline;cursor:pointer;font:inherit;padding:0}
-.gpf-tete{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.gpf-tete h3{flex:1 1 100%;margin:.4rem 0}.gpf-alerte{background:#fff4e5;border-left:4px solid #fb8c00;padding:6px 10px;border-radius:6px}.gpf-dates{margin:8px 0}.gpf-dates label{display:block;margin:4px 0}.gpf-dates small{display:block;color:#5d7080}.gpf-kpi{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.gpf-kpi div{background:#eef6fb;border-radius:10px;padding:8px 14px;min-width:110px}.gpf-kpi b{display:block;font-size:1.35rem;color:#102e58}.gpf-kpi span{color:#5d7080;font-size:.85rem}.gpf-sec{border:1px solid #d6e0ea;border-radius:12px;padding:10px 14px;margin:12px 0;background:#fff}.gpf-sec h4{margin:.2rem 0 .6rem;color:#102e58}.gpf-sec select{max-width:220px}.gpf-appr{margin-top:10px;display:grid;gap:6px}.gpf-appr textarea{width:100%;font:inherit;padding:8px;border:1px solid #c9d6e2;border-radius:8px}.gpf-appr button{justify-self:start}.gpf-act{border-bottom:1px solid #eef2f6;padding:6px 0}.gpf-act summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.gpf-date{color:#5d7080;font-size:.85rem;min-width:78px}.gpf-nat{background:#eef3f8;border-radius:6px;padding:0 6px;font-size:.8rem}.gpf-score{font-weight:700;color:#0d628d}.gpf-score.att{color:#a35b00}.gpf-score.muet{color:#8a9aa8;font-weight:400}.gpf-past{display:inline-flex;gap:3px;margin-left:auto}.gpf-cp{margin:.3rem 0;padding-left:1.1rem}.gpf-cp li{margin:.25rem 0}.cpb.deduit{opacity:.75;border:2px dashed #fff}
+.gpf-tete{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.gpf-tete h3{flex:1 1 100%;margin:.4rem 0}.gpf-alerte{background:#fff4e5;border-left:4px solid #fb8c00;padding:6px 10px;border-radius:6px}.gpf-dates{margin:8px 0}.gpf-dates label{display:block;margin:4px 0}.gpf-dates small{display:block;color:#5d7080}.gpf-kpi{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.gpf-kpi div{background:#eef6fb;border-radius:10px;padding:8px 14px;min-width:110px}.gpf-kpi b{display:block;font-size:1.35rem;color:#102e58}.gpf-kpi span{color:#5d7080;font-size:.85rem}.gpf-sec{border:1px solid #d6e0ea;border-radius:12px;padding:10px 14px;margin:12px 0;background:#fff}.gpf-sec h4{margin:.2rem 0 .6rem;color:#102e58}.gpf-sec select{max-width:220px}.gpf-appr{margin-top:10px;display:grid;gap:6px}.gpf-appr textarea{width:100%;font:inherit;padding:8px;border:1px solid #c9d6e2;border-radius:8px}.gpf-appr button{justify-self:start}.gpf-act{border-bottom:1px solid #eef2f6;padding:6px 0}.gpf-act summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.gpf-date{color:#5d7080;font-size:.85rem;min-width:78px}.gpf-nat{background:#eef3f8;border-radius:6px;padding:0 6px;font-size:.8rem}.gpf-score{font-weight:700;color:#0d628d}.gpf-score.att{color:#a35b00}.gpf-score.muet{color:#8a9aa8;font-weight:400}.gpf-past{display:inline-flex;gap:3px;margin-left:auto}.gpf-cp{margin:.3rem 0;padding-left:1.1rem}.gpf-cp li{margin:.25rem 0}.cpb.deduit{opacity:.75;border:2px dashed #fff}.gpf-evalue{color:#1b5e20;font-weight:600}.gpf-estime{color:#a35b00}.gpf-champ{border-left:3px solid #d6e0ea;padding:2px 10px;margin:6px 0}.gpf-champ p{margin:.15rem 0;white-space:pre-wrap}.gpf-sec h5{margin:.6rem 0 .2rem}
 @media (max-width:700px){.gpf-past{margin-left:0}.gpf-kpi div{min-width:90px}}`;
     document.head.append(st);
   }
