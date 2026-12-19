@@ -1,0 +1,5 @@
+-- Retire les ajouts du lot 3 (objectifs, indices, aides ajoutées) ; les explications des corrigés se retirent avec : update ... set answer_key = (select jsonb_object_agg(k, v - 'explication') ...)
+update public.cel_missions set content = content - 'objectives' - 'hints' - 'enrichi_rc9', answer_key = (select jsonb_object_agg(k, case when jsonb_typeof(v)='object' then v - 'explication' else v end) from jsonb_each(answer_key) kv(k,v)) where id = 'ECO-CONTRAT-01' and status = 'published';
+update public.cel_missions set content = content - 'objectives' - 'hints' - 'enrichi_rc9', answer_key = (select jsonb_object_agg(k, case when jsonb_typeof(v)='object' then v - 'explication' else v end) from jsonb_each(answer_key) kv(k,v)) where id = 'LOG-INV-01' and status = 'published';
+update public.cel_missions set content = content - 'objectives' - 'hints' - 'enrichi_rc9', answer_key = (select jsonb_object_agg(k, case when jsonb_typeof(v)='object' then v - 'explication' else v end) from jsonb_each(answer_key) kv(k,v)) where id = 'RH-ACCUEIL-01' and status = 'published';
+-- Note : les aides (help) ajoutées restent ; elles sont neutres pour la notation.

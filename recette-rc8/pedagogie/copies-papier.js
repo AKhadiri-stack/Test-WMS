@@ -113,6 +113,7 @@
         const q = Q.get(id) || {}, max = Number(k.points ?? 1), box = el('div', null, 'cp-pap-q');
         box.append(el('b', (q.label || id).slice(0, 160)), el('small', (q.etape ? q.etape + ' · ' : '') + fr(max) + ' pt' + (max > 1 ? 's' : '') + (k.competence ? ' · ' + k.competence : '') + (k.manual ? ' · à apprécier' : '')));
         const att = attendu(k, q); if (att) box.append(el('div', 'Attendu : ' + att, 'cp-pap-att'));
+        if (k.explication) box.append(el('div', '💡 ' + k.explication, 'cp-pap-att'));
         if (Array.isArray(k.criteria) && k.criteria.length) { const ul = el('ul'); for (const c of k.criteria) ul.append(el('li', c)); box.append(ul); }
         const lu = el('input'); lu.placeholder = 'Réponse lue sur la copie (facultatif)';
         const points = el('input'); points.type = 'number'; points.min = 0; points.max = max; points.step = .25; points.value = '0';
