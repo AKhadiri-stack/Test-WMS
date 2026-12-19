@@ -4,7 +4,8 @@
    lit le corrigé et le barème question par question, saisit éventuellement la réponse lue pour obtenir une proposition
    de points (mêmes règles de réussite partielle que la correction en ligne), valide ou ajuste, puis enregistre :
    note sur 20 + niveaux CPro par compétence (gatl_t_grade_set, origine « copie papier »).
-   La reconnaissance automatique de l'écriture n'est pas réalisée : le professeur reste seul juge. */
+   Lot 3 : photos multiples et PDF multipages (pdf.js), lecture automatique EXPÉRIMENTALE dans le navigateur (Tesseract.js,
+   aucune image envoyée), statut de lecture et justification par question. Le professeur reste seul juge (voir rc9/ETUDE-CORRECTION-MANUSCRITE.md). */
 (() => {
   const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; };
   const C = () => window.CPRO || {};
@@ -16,12 +17,18 @@
 
   /** Proposition de points à partir de la réponse lue sur la copie (mêmes règles que cel__score_item, RC9). */
   function proposer(k, lu) {
-    const pts = Number(k.points ?? 1), tol = Number(k.tol ?? 0);
+    const pts = Number(k.points ?? 1), tol = Number(k.tol ?? 0), R = (v, pourquoi) => ({ v, pourquoi });
     if (lu == null || String(lu).trim() === '') return null;
-    if (k.type === 'number') { const a = num(lu), v = Number(k.value); if (!Number.isFinite(a)) return 0; if (Math.abs(a - v) <= tol) return pts; if (!k.strict && v && Math.abs(a - v) <= Math.max(tol * 2, Math.abs(v) * .02)) return pts / 2; return 0; }
-    if (k.type === 'choice') return norm(lu) === norm(k.value) ? pts : 0;
-    if (k.type === 'multi') { const L = String(lu).split(/[,;\s]+/).map(norm).filter(Boolean), V = (k.values || []).map(norm); const g = L.filter(x => V.includes(x)).length, b = L.length - g; return b >= V.length ? 0 : Math.max(0, (g - .5 * b) / Math.max(V.length, 1)) * pts; }
-    if (k.type === 'text' && Array.isArray(k.keywords) && k.keywords.length) { const t = norm(lu); return k.keywords.filter(g => [].concat(g).some(w => t.includes(norm(w)))).length / k.keywords.length * pts; }
+    if (k.type === 'number') { const a = num(lu), v = Number(k.value); if (!Number.isFinite(a)) return R(0, 'Lu « ' + lu + ' » : pas un nombre lisible.');
+      if (Math.abs(a - v) <= tol) return R(pts, 'Attendu ' + fr(v) + ', lu ' + fr(a) + ' : exact.');
+      const e = v ? Math.abs(a - v) / Math.abs(v) * 100 : 100;
+      if (!k.strict && v && Math.abs(a - v) <= Math.max(tol * 2, Math.abs(v) * .02)) return R(pts / 2, 'Attendu ' + fr(v) + ', lu ' + fr(a) + ' : écart de ' + fr(e) + ' % (≤ 2 %), moitié des points.');
+      return R(0, 'Attendu ' + fr(v) + ', lu ' + fr(a) + ' : écart de ' + fr(e) + ' %.'); }
+    if (k.type === 'choice') return norm(lu) === norm(k.value) ? R(pts, 'Bonne réponse.') : R(0, 'Réponse différente de l’attendu.');
+    if (k.type === 'multi') { const L = String(lu).split(/[,;\s]+/).map(norm).filter(Boolean), V = (k.values || []).map(norm); const g = L.filter(x => V.includes(x)).length, b = L.length - g;
+      return R(b >= V.length ? 0 : Math.max(0, (g - .5 * b) / Math.max(V.length, 1)) * pts, g + ' bonne(s) sur ' + V.length + (b ? ', ' + b + ' en trop (−0,5 chacune)' : '') + '.'); }
+    if (k.type === 'text' && Array.isArray(k.keywords) && k.keywords.length) { const t = norm(lu), ok = k.keywords.filter(g => [].concat(g).some(w => t.includes(norm(w))));
+      return R(ok.length / k.keywords.length * pts, ok.length + ' idée(s) attendue(s) sur ' + k.keywords.length + ' repérée(s)' + (ok.length < k.keywords.length ? ' ; manque : ' + k.keywords.filter(g => !ok.includes(g)).map(g => [].concat(g)[0]).join(', ') : '') + '.'); }
     return null;
   }
   const libOpt = (q, v) => (q?.options || []).find(o => String(o.v ?? o.value) === String(v))?.label || v;
@@ -44,13 +51,44 @@
     const zone = el('div', null, 'cp-pap'), vue = el('div', null, 'cp-pap-vue'), grille = el('div', null, 'cp-pap-grille'); zone.append(vue, grille);
     s.replaceChildren(el('h2', '📝 Copies papier · correction assistée'), barre, aide, zone);
     let M = null, url = null;
-    vue.append(el('p', 'Choisissez un fichier (photo ou PDF de la copie).', 'subtle'));
-    fichier.onchange = () => {
-      const f = fichier.files[0]; if (!f) return; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(f); vue.replaceChildren();
-      if (f.type === 'application/pdf') { const o = el('iframe'); o.src = url; o.title = 'Copie'; vue.append(o); }
-      else { const img = el('img'); img.src = url; img.alt = 'Copie de l’élève'; let r = 0, z = 1; const outils = el('div', null, 'cp-pap-outils');
-        for (const [t, f2] of [['⟲', () => r -= 90], ['⟳', () => r += 90], ['−', () => z = Math.max(.4, z - .2)], ['+', () => z = Math.min(3, z + .2)]]) { const b = el('button', t); b.type = 'button'; b.onclick = () => { f2(); img.style.transform = `rotate(${r}deg) scale(${z})`; }; outils.append(b); }
-        vue.append(outils, img); }
+    fichier.multiple = true;
+    vue.append(el('p', 'Choisissez la copie : une ou plusieurs photos, ou un PDF de plusieurs pages.', 'subtle'));
+    let pages = [], ip = 0, rot = 0, zoom = 1, ocrTexte = null;
+    const charger = (u, id) => new Promise((ok, ko) => { if (document.getElementById(id)) return ok(); const sc = document.createElement('script'); sc.src = u; sc.id = id; sc.onload = ok; sc.onerror = () => ko(Error('Bibliothèque indisponible')); document.head.append(sc); });
+    async function pagesPdf(f) {
+      await charger('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', 'gatl-pdfjs');
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const doc = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise, L = [];
+      for (let n = 1; n <= Math.min(doc.numPages, 30); n++) { const pg = await doc.getPage(n), vp = pg.getViewport({ scale: 1.6 }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; L.push(c.toDataURL('image/jpeg', .85)); }
+      return L;
+    }
+    function afficher() {
+      vue.replaceChildren(); if (!pages.length) return;
+      const outils = el('div', null, 'cp-pap-outils'), b = (t, f, titre) => { const x = el('button', t); x.type = 'button'; if (titre) x.title = titre; x.onclick = f; outils.append(x); };
+      b('◀', () => { ip = Math.max(0, ip - 1); afficher(); }, 'Page précédente'); outils.append(el('span', ' Page ' + (ip + 1) + ' / ' + pages.length + ' '));
+      b('▶', () => { ip = Math.min(pages.length - 1, ip + 1); afficher(); }, 'Page suivante');
+      b('⟲', () => { rot -= 90; img.style.transform = `rotate(${rot}deg) scale(${zoom})`; }); b('⟳', () => { rot += 90; img.style.transform = `rotate(${rot}deg) scale(${zoom})`; });
+      b('−', () => { zoom = Math.max(.4, zoom - .2); img.style.transform = `rotate(${rot}deg) scale(${zoom})`; }); b('+', () => { zoom = Math.min(3, zoom + .2); img.style.transform = `rotate(${rot}deg) scale(${zoom})`; });
+      b('🔍 Lecture automatique (expérimental)', lireAuto, 'Reconnaissance de l’écriture dans votre navigateur : aucune image n’est envoyée. À vérifier systématiquement.');
+      const img = el('img'); img.src = pages[ip]; img.alt = 'Copie de l’élève, page ' + (ip + 1); img.style.transform = `rotate(${rot}deg) scale(${zoom})`;
+      vue.append(outils, img); if (ocrTexte) vue.append(ocrTexte);
+    }
+    async function lireAuto() {
+      ocrTexte ||= el('div', null, 'cp-pap-ocr'); ocrTexte.replaceChildren(el('p', 'Lecture en cours dans votre navigateur… (le premier essai télécharge environ 15 Mo)', 'subtle')); afficher();
+      try {
+        await charger('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js', 'gatl-tesseract');
+        const r = await Tesseract.recognize(pages[ip], 'fra');
+        const conf = Math.round(r.data.confidence || 0), ta = el('textarea'); ta.rows = 6; ta.value = r.data.text.trim();
+        ocrTexte.replaceChildren(el('b', 'Texte reconnu, page ' + (ip + 1) + ' · confiance ' + conf + ' %' + (conf < 70 ? ' (faible : à relire attentivement)' : '')), ta, el('small', 'Copiez les réponses utiles dans les champs « Réponse lue ». L’écriture cursive est souvent mal reconnue.'));
+      } catch (e) { ocrTexte.replaceChildren(el('p', 'Lecture automatique indisponible : ' + (e?.message || '') + '. Saisissez les réponses lues à la main.', 'subtle')); }
+    }
+    fichier.onchange = async () => {
+      const F = [...fichier.files]; if (!F.length) return; vue.replaceChildren(el('p', 'Préparation des pages…', 'subtle')); pages = []; ip = 0; rot = 0; zoom = 1; ocrTexte = null;
+      for (const f of F) {
+        if (f.type === 'application/pdf') { try { pages.push(...await pagesPdf(f)); } catch { const u = URL.createObjectURL(f), o = el('iframe'); o.src = u; o.title = 'Copie (PDF)'; vue.replaceChildren(o); return; } }
+        else pages.push(await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(f); }));
+      }
+      afficher();
     };
     const chargerEleves = async () => { ele.replaceChildren(); try { const d = await rpc('gatl_t_cpro_preuves', { p_class: cls.value, p_depuis: '2026-09-01T00:00:00+02:00' }); for (const e of d?.eleves || []) ele.append(new Option(e.nom + (e.identifiant ? ' · ' + e.identifiant : ''), e.id)); } catch (e) { ele.append(new Option('Élèves indisponibles', '')); } };
     const chargerMission = async () => {
@@ -79,20 +117,24 @@
         const lu = el('input'); lu.placeholder = 'Réponse lue sur la copie (facultatif)';
         const points = el('input'); points.type = 'number'; points.min = 0; points.max = max; points.step = .25; points.value = '0';
         const prop = el('small', '', 'cp-pap-prop');
-        const ligne = { id, max, c: k.competence, points, vu: false };
-        lu.oninput = () => { ligne.vu = true; const v = proposer(k, lu.value); prop.textContent = v == null ? (lu.value ? 'Pas de proposition automatique pour ce type de question.' : '') : 'Proposition : ' + fr(v) + ' / ' + fr(max); if (v != null) points.value = String(Math.round(v * 4) / 4); maj(); };
+        const lecture = el('select'); for (const [v, t] of [['lisible', 'Lecture : lisible'], ['incertaine', 'Lecture : incertaine'], ['illisible', 'Lecture : illisible']]) lecture.append(new Option(t, v));
+        const justif = el('input'); justif.placeholder = 'Justification des points (modifiable)'; justif.maxLength = 160; justif.className = 'cp-pap-just';
+        lecture.onchange = () => { box.dataset.lecture = lecture.value; if (lecture.value === 'illisible' && !justif.value) justif.value = 'Réponse illisible.'; };
+        const ligne = { id, max, c: k.competence, points, vu: false, lecture, justif, label: (q.label || id).slice(0, 60) };
+        lu.oninput = () => { ligne.vu = true; const r = proposer(k, lu.value); prop.textContent = r == null ? (lu.value ? 'Pas de proposition automatique pour ce type de question : appréciez la réponse.' : '') : 'Proposition : ' + fr(r.v) + ' / ' + fr(max); if (r != null) { points.value = String(Math.round(r.v * 4) / 4); justif.value = r.pourquoi; } maj(); };
         const rapides = el('span', null, 'cp-pap-rap'); for (const [t, f] of [['0', 0], ['½', .5], ['Tout', 1]]) { const b = el('button', t); b.type = 'button'; b.onclick = () => { ligne.vu = true; points.value = String(Math.round(max * f * 4) / 4); maj(); }; rapides.append(b); }
         points.oninput = () => { ligne.vu = true; if (Number(points.value) > max) points.value = String(max); if (Number(points.value) < 0) points.value = '0'; maj(); };
-        const l = el('div', null, 'cp-pap-l'); l.append(lu, el('label', 'Points '), points, rapides); box.append(l, prop); grille.append(box);
+        const l = el('div', null, 'cp-pap-l'); l.append(lu, el('label', 'Points '), points, rapides); const l2 = el('div', null, 'cp-pap-l'); l2.append(lecture, justif); box.append(l, prop, l2); grille.append(box);
         lignes.push(ligne);
       }
       const com = el('textarea'); com.rows = 3; com.maxLength = 2000; com.placeholder = 'Commentaire pour l’élève';
       const save = el('button', '💾 Enregistrer la note et les compétences'), etat = el('small'); save.type = 'button';
       save.onclick = async () => {
         if (!ele.value) { alert('Choisissez un élève.'); return; }
+        const doutes = lignes.filter(L => L.lecture.value !== 'lisible'); if (doutes.length && !confirm(doutes.length + ' réponse(s) incertaine(s) ou illisible(s). Enregistrer quand même ?')) return;
         const r = maj(), competences = {}; for (const [c, [a, b]] of Object.entries(r.parC)) if (/^C[1-4](\.\d+){1,2}$/.test(c)) competences[c] = niveau(a / b * 100);
         save.disabled = true; etat.textContent = 'Enregistrement…';
-        try { await rpc('gatl_t_grade_set', { p_class: cls.value, p_student: ele.value, p_activity: M.id, p_score: r.sur20, p_max: 20, p_comment: (com.value.trim() ? com.value.trim() + ' · ' : '') + `Copie papier corrigée (${fr(r.p)}/${fr(r.m)})`, p_competences: competences, p_based_on: 'copie papier' }); etat.textContent = `✓ ${fr(r.sur20)}/20 et ${Object.keys(competences).length} compétence(s) enregistrées pour ${ele.selectedOptions[0].text} à ${new Date().toLocaleTimeString('fr-FR')}.`; }
+        try { await rpc('gatl_t_grade_set', { p_class: cls.value, p_student: ele.value, p_activity: M.id, p_score: r.sur20, p_max: 20, p_comment: ((com.value.trim() ? com.value.trim() + '\n' : '') + `Copie papier corrigée (${fr(r.p)}/${fr(r.m)})` + lignes.filter(L => L.vu || L.lecture.value !== 'lisible').map(L => `\n• ${L.label} : ${fr(Number(L.points.value) || 0)}/${fr(L.max)}${L.lecture.value !== 'lisible' ? ' (' + L.lecture.value + ')' : ''}${L.justif.value ? ' — ' + L.justif.value : ''}`).join('')).slice(0, 2000), p_competences: competences, p_based_on: 'copie papier' }); etat.textContent = `✓ ${fr(r.sur20)}/20 et ${Object.keys(competences).length} compétence(s) enregistrées pour ${ele.selectedOptions[0].text} à ${new Date().toLocaleTimeString('fr-FR')}.`; }
         catch (e) { etat.textContent = 'Échec : ' + (e?.message || 'réessayez.'); } finally { save.disabled = false; }
       };
       grille.append(total, el('h4', 'Compétences CPro déduites de cette copie'), el('p', 'Seules les questions que vous avez corrigées comptent pour les compétences.', 'subtle'), comp, com, save, etat); maj();
@@ -102,7 +144,7 @@
     await chargerEleves(); if (mis.options.length) await chargerMission(); else grille.replaceChildren(el('p', 'Aucun exercice publié.'));
   }
   if (!document.getElementById('cp-pap-style')) { const st = document.createElement('style'); st.id = 'cp-pap-style';
-    st.textContent = `.cp-pap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}.cp-pap-vue{position:sticky;top:8px;background:#f4f7fa;border:1px solid #d6e0ea;border-radius:12px;min-height:420px;max-height:84vh;overflow:auto;padding:8px}.cp-pap-vue img{max-width:100%;transform-origin:center;transition:transform .2s}.cp-pap-vue iframe{width:100%;height:80vh;border:0}.cp-pap-outils{display:flex;gap:6px;margin-bottom:6px}.cp-pap-q{border:1px solid #e3eaf1;border-radius:10px;padding:8px 10px;margin:8px 0;background:#fff}.cp-pap-q small{display:block;color:#5d7080}.cp-pap-att{background:#eef6fb;border-radius:6px;padding:4px 8px;margin:4px 0;font-size:.92rem}.cp-pap-l{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}.cp-pap-l input:first-child{flex:1 1 220px}.cp-pap-l input[type=number]{width:72px}.cp-pap-rap button{margin-left:2px}.cp-pap-prop{color:#0d628d}.cp-pap-total{font-weight:800;font-size:1.1rem;color:#102e58}.cp-pap-c{padding:2px 0}@media (max-width:900px){.cp-pap{grid-template-columns:1fr}.cp-pap-vue{position:static}}`;
+    st.textContent = `.cp-pap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}.cp-pap-vue{position:sticky;top:8px;background:#f4f7fa;border:1px solid #d6e0ea;border-radius:12px;min-height:420px;max-height:84vh;overflow:auto;padding:8px}.cp-pap-vue img{max-width:100%;transform-origin:center;transition:transform .2s}.cp-pap-vue iframe{width:100%;height:80vh;border:0}.cp-pap-outils{display:flex;gap:6px;margin-bottom:6px}.cp-pap-q{border:1px solid #e3eaf1;border-radius:10px;padding:8px 10px;margin:8px 0;background:#fff}.cp-pap-q small{display:block;color:#5d7080}.cp-pap-att{background:#eef6fb;border-radius:6px;padding:4px 8px;margin:4px 0;font-size:.92rem}.cp-pap-l{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}.cp-pap-l input:first-child{flex:1 1 220px}.cp-pap-l input[type=number]{width:72px}.cp-pap-rap button{margin-left:2px}.cp-pap-prop{color:#0d628d}.cp-pap-total{font-weight:800;font-size:1.1rem;color:#102e58}.cp-pap-c{padding:2px 0}.cp-pap-just{flex:1 1 260px}.cp-pap-q[data-lecture=incertaine]{border-color:#fb8c00;background:#fff8ee}.cp-pap-q[data-lecture=illisible]{border-color:#e53935;background:#fdecea}.cp-pap-ocr{margin-top:8px}.cp-pap-ocr textarea{width:100%;font:13px ui-monospace,Consolas,monospace}@media (max-width:900px){.cp-pap{grid-template-columns:1fr}.cp-pap-vue{position:static}}`;
     document.head.append(st); }
   window.GATLCopiesPapier = { ouvrir, proposer };
 })();
