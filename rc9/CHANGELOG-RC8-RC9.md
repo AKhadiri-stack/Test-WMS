@@ -33,3 +33,7 @@
 - `5afc580` · Résultats des 20 modules d'entraînement envoyés au serveur (`modules-entrepot/resultats-modules.js`, `gatl_module_submit`, table `gatl_platform.module_runs`) ; historique, preuves CPro (correspondances proposées, modifiables) et portfolios. Migration 09.
 - `32e5f3c` · Copies papier : photos multiples et PDF multipages, lecture automatique expérimentale dans le navigateur, statut de lecture et justification par question. Étude technique, coûts et confidentialité : `ETUDE-CORRECTION-MANUSCRITE.md`.
 - `72b6387` · Enrichissement de RH-ACCUEIL-01, LOG-INV-01 et ECO-CONTRAT-01 : objectifs, indices progressifs, aides et explications de correction. Migration 10, publique, sans corrigés.
+
+### Lot 4 (en cours)
+- Copies papier : pdf.js et tesseract.js hébergés localement (plus de CDN), PDF multipage vérifié, mesures OCR sur copies fictives (non fiable pour noter), option Ollama locale, pré-remplissage prudent.
+- Modules d'entraînement : file d'attente hors connexion, nouvelles tentatives automatiques (chargement, retour réseau, chaque minute), anti-doublon, accusé de réception, rattachement strict à l'élève.

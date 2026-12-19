@@ -126,3 +126,17 @@ Plateforme professeur : planning, progression annuelle, suivi en direct, classem
 | Enrichissement RH-ACCUEIL-01, LOG-INV-01, ECO-CONTRAT-01 : objectifs, indices par étape, aides, explications de correction | S | ✅ en base ; format identique aux missions qui affichent déjà leurs indices ; affichage élève à confirmer |
 | Entrepôt 3D : collisions (lecture du code) | A | ☑ test sur le segment parcouru (aucune traversée), durée d'une image ≤ 0,05 s, personnes (rayon 0,5 m, glissement), chariots et palettes visibles. Jouabilité réelle : H |
 | Non-régression du parcours élève (connexion, catalogue, portfolio, sauvegarde, reprise, isolation) | N+S | ✅ identique au lot 1 |
+
+## Lot 4 · File d'attente des résultats de modules (19/12/2026, navigateur réel, élève fictif TEST-ALPHA, base gatl-dev)
+
+| Cas testé | Résultat |
+|---|---|
+| Résultat obtenu hors connexion (12,5/20) | gardé dans le navigateur, message « Pas de réseau : ton résultat est gardé… » ✅ |
+| Page rouverte une fois le réseau revenu | envoyé automatiquement, accusé « ✓ Résultat reçu par le serveur : 12,5 / 20 » ✅ |
+| Même résultat écrit deux fois de suite (16/20) | une seule ligne en base ✅ |
+| Envoi refusé comme « trop rapproché » par le serveur actuel (sans migration 11) | gardé puis renvoyé 25 s plus tard ✅ |
+| 2e coupure puis retour du réseau (9/20) | renvoyé automatiquement ✅ |
+| Bilan en base | 3 lignes (12,5 · 16 · 9), aucun doublon, file vide au bout de 60 s ✅ |
+
+Rattachement à l'élève : un résultat en attente n'est renvoyé avec un nouveau jeton que si `cel_student_me` confirme le même élève (code relu, non testé avec deux élèves sur le même poste).
+Migration 11 (identifiant unique par envoi) : écrite, **non appliquée** — le client fonctionne avec ou sans elle.
