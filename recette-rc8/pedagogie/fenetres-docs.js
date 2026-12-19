@@ -36,7 +36,7 @@
 
   const DOCS = '#sheet .docs > details, details.workDoc, details.gdf-doc';
   // 16/12 (suite) : documents des autres modules et exercices, repérés par leur classe ou par leur titre.
-  const DOC_CLASSES = '.doc, .document, .documents > *, .source-card, .sheet.docs, [data-document], .gdf-bloc';
+  const DOC_CLASSES = '.doc, .document, .documents > *, .source-card, .sheet.docs, [data-document], .gdf-bloc, .trade-doc'; // RC9 : documents commerciaux des TP (bon de commande, BL, facture)
   const DOC_TITRE = /^\s*(?:📄|📋|🗂|🧾|🗺)?\s*(document|doc\.|annexe|dr\s?\d|ressource|source|fiche|plan\b|bon de|bon d’|bon d'|extrait|relevé|tableau|facture|lettre de voiture|cmr|étiquette|catalogue|grille tarifaire|tarif|horaires?|fiche horaire|planning|carte|consigne|procédure|mail|message de|courriel|note de service|dossier|ligne\s*\d|bordereau|liste de|commande|bl[\s-]|packing|picking|devis|contrat|schéma|graphique)/i;
   const HEAD = 'h2,h3,h4,legend,figcaption,caption,summary';
   const wins = new Map(); let zTop = 2147482000, cascade = 0;
@@ -140,7 +140,7 @@
     if (!all.length) list.hidden = true;
   }
   let timer = 0; const later = () => { clearTimeout(timer); timer = setTimeout(scan, 150); };
-  const start = () => { scan(); new MutationObserver(later).observe(document.body, { childList: true, subtree: true }); };
+  const start = () => { scan(); new MutationObserver(later).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] }); }; // RC9 : rescan aussi quand une section cachée devient visible (après connexion)
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true }); else start();
   // P2 · 16/12 : un document détaché doit rester dans le PDF imprimé. Avant l'impression on le remet
   // à sa place dans la page (les champs de réponse gardent leur valeur : le nœud est déplacé, pas recréé),
