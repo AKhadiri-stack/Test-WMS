@@ -103,6 +103,59 @@
     host.replaceChildren(el('h3', 'Relation clientèle · CAP R · 4 exercices'), grid);
   }
   const RC8Prof = {
+    progression() {
+      const section = document.getElementById('progression');
+      if (!section || !window.GATL_MEMOS) return;
+      let host = document.getElementById('rc8ProgressionEtat');
+      if (!host) {
+        host = el('div'); host.id = 'rc8ProgressionEtat';
+        host.style.cssText = 'margin:14px 0;padding:16px;border:1px solid #cfe2f5;border-radius:14px;background:#fff';
+        section.querySelector('.section-top')?.after(host);
+      }
+      const base = window.GATL_MEMOS, classes = Object.keys(base.plan || {});
+      if (!classes.length) return;
+      const choix = host.querySelector('select')?.value || classes[0];
+      const classe = classes.includes(choix) ? choix : classes[0];
+      let saisies = {};
+      try { saisies = JSON.parse(localStorage.getItem('rc79-test-gatl-v43-progression-demo-v1') || '{}').seances || {}; } catch {}
+      const parSeq = {};
+      for (const [cle, valeur] of Object.entries(saisies)) {
+        const x = cle.split('|'), n = Number(x[0]?.slice(1)), c = x[3], discipline = x[5];
+        if (c !== classe || !Number.isInteger(n) || !discipline) continue;
+        const seq = base.semaines?.[c]?.[discipline]?.[n];
+        if (seq && valeur?.statut && valeur.statut !== 'prevue') (parSeq[seq] ||= []).push(valeur.statut);
+      }
+      const now = new Date(), today = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+      const sequences = (base.sequences || []).filter(s => base.plan[classe]?.[s.id]);
+      const atteintes = sequences.filter(s => base.plan[classe][s.id][0] <= today);
+      const declarees = atteintes.filter(s => (parSeq[s.id] || []).some(v => v === 'realisee' || v === 'partielle'));
+      const select = el('select'); select.setAttribute('aria-label', 'Classe pour l’avancement de la progression');
+      for (const c of classes) select.append(new Option(c, c)); select.value = classe; select.onchange = () => this.progression();
+      const actualiser = el('button', 'Actualiser après mes saisies', 'secondary'); actualiser.type = 'button'; actualiser.onclick = () => this.progression();
+      const renseigner = el('button', 'Renseigner mes séances', 'secondary'); renseigner.type = 'button';
+      renseigner.onclick = () => section.querySelector('#progressionFramePanel')?.scrollIntoView({behavior:'smooth',block:'start'});
+      const publier = el('button', 'Publier l’état aux élèves', 'secondary'); publier.type = 'button';
+      publier.onclick = () => window.showTab?.('memosPane');
+      const top = el('div'); top.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap';
+      top.append(el('h3', 'État d’avancement · professeur'), select, actualiser, renseigner, publier);
+      const resume = el('p', `${atteintes.length} séquence(s) prévues à ce jour · ${declarees.length} avec au moins une séance déclarée réalisée ou partielle · ${Object.values(parSeq).flat().length} séance(s) renseignée(s).`);
+      const detail = el('div'); detail.style.cssText = 'overflow-x:auto';
+      const table = el('table'); table.style.cssText = 'width:100%;border-collapse:collapse';
+      const head = el('tr'); for (const titre of ['Séquence', 'Période prévue', 'Déclarations', 'Lecture']) head.append(el('th', titre)); table.append(head);
+      for (const s of sequences) {
+        const p = base.plan[classe][s.id], l = parSeq[s.id] || [];
+        const fait = l.filter(v => v === 'realisee').length, partiel = l.filter(v => v === 'partielle').length, reporte = l.filter(v => v === 'reportee').length;
+        const prevu = p[0] > today ? 'À venir selon le planning' : p[1] < today ? 'Période passée' : 'Période en cours';
+        const lecture = fait || partiel ? 'Activité déclarée ; fin de séquence à confirmer' : reporte ? 'Report signalé' : 'Réalisation non renseignée';
+        const tr = el('tr');
+        for (const valeur of [s.id + ' · ' + s.titre, p[0] + ' → ' + p[1], `${fait} réalisée(s), ${partiel} partielle(s), ${reporte} reportée(s)`, prevu + ' · ' + lecture]) {
+          const td = el('td', valeur); td.style.cssText = 'padding:7px;border-bottom:1px solid #dce9f7;vertical-align:top'; tr.append(td);
+        }
+        table.append(tr);
+      }
+      detail.append(table);
+      host.replaceChildren(top, resume, el('p', 'Le planning indique ce qui était prévu ; seules vos déclarations dans « Ma semaine » attestent ce qui a été fait. Les saisies actuelles restent dans ce navigateur. Publiez leur état dans « Mémos élèves » pour que les élèves le voient.', 'subtle'), detail);
+    },
     inspection() {
       const host = document.getElementById('rc8Inspection');
       if (!host) return;

@@ -337,10 +337,11 @@ async function catalog({background = false} = {}) {
     $('welcome').textContent = track === 'testall' ? 'Catalogue de test · toutes les missions publiées' : track === '2gatl' ? 'Tes activités · 2de GATL' : track === '1gatl' ? 'Tes activités · 1re GATL' : 'Tes activités';
     const snapshot = JSON.stringify(listing);
     if (background && catalogSnapshot === snapshot) return;
-    const [dashboard, scores3d] = await Promise.all([
+    const [dashboard, scores3d, progressionPub] = await Promise.all([
       rpc('cel_student_dashboard',{p_token:token}).catch(error=>{console.warn('Suivi facultatif indisponible',error);return {attempts:[]};}),
       listing.missions.some(item => isWms(item.id))
-        ? rpc('cel_game_progress',{p_token:token}).catch(()=>null) : null
+        ? rpc('cel_game_progress',{p_token:token}).catch(()=>null) : null,
+      rpc('cel_get_mission',{p_id:'MEMOS-ELEVES',p_token:token}).catch(()=>null)
     ]);
     if (!isCurrent() || (background && openingMission)) return;
     const cards = document.createDocumentFragment();
@@ -449,7 +450,7 @@ async function catalog({background = false} = {}) {
     }
     $('cards').replaceChildren(cards);
     try { window.GATLParcours?.afficher({missions:listing.missions, attempts, gameStatus, boutons:boutonsParId, isWms, avant:$('courseFilter')}); } catch (e) { console.warn('Parcours guidé indisponible', e); }
-    progressBox(listing.missions, attempts, gameStatus, extra?.items || []);
+    progressBox(listing.missions, attempts, gameStatus, extra?.items || [], progressionPub);
     window.GATLPortfolio?.donnees({token, user, rpc, missions:listing.missions, attempts, jeux:gameStatus, assignations:dashboard.assignments || []});
     cproBox(token, listing.missions, attempts, gameStatus, extra?.items || []).catch(() => { $('cproBox').hidden = true; });
     $('courseFilter').hidden = !total;
@@ -557,23 +558,28 @@ async function cproBox(token, missions, attempts, gameStatus, extra) {
     el('p', mine?.visible ? 'Couleur = niveau positionné par ton professeur (comme dans CPro). Gris : compétence travaillée, pas encore positionnée.' : 'Compétences des exercices que tu as commencés ou terminés. Ton professeur positionne ton niveau (NE, 1 à 4).'), list);
   box.hidden = false;
 }
-function progressBox(missions, attempts, gameStatus, extra) {
+function progressBox(missions, attempts, gameStatus, extra, progressionPub) {
   const box = $('progressBox');
   const doneOf = item => isWms(item.id) ? !!gameStatus.get(item.id)?.best : attempts.some(a => a.mission_id === item.id && a.status === 'submitted');
   const startedOf = item => !isWms(item.id) && attempts.some(a => a.mission_id === item.id && a.status !== 'submitted');
+  const pub = progressionPub?.publies ? {regles:progressionPub.regles || {},suivi:progressionPub.suivi || {}} : null;
+  const sequences = window.GATLMemos?.sequences(user?.class) || [];
   const total = missions.length + extra.length;
-  if (!total) { box.hidden = true; return; }
+  if (!total && !sequences.length) { box.hidden = true; return; }
   const done = missions.filter(doneOf).length;
   const resume = missions.find(startedOf);
   const next = resume || missions.find(m => !isWms(m.id) && !doneOf(m) && !verrous.get(m.id));
-  box.replaceChildren(el('h2', 'Ta progression'), el('p', done + ' exercice' + (done > 1 ? 's' : '') + ' terminé' + (done > 1 ? 's' : '') + ' sur ' + missions.length + ' exercices suivis' + (extra.length ? ' · ' + extra.length + ' autre(s) activité(s) ouverte(s)' : '') + '.'));
+  box.replaceChildren(el('h2', 'Ta progression'), el('p', total ? done + ' exercice' + (done > 1 ? 's' : '') + ' terminé' + (done > 1 ? 's' : '') + ' sur ' + missions.length + ' exercices suivis' + (extra.length ? ' · ' + extra.length + ' autre(s) activité(s) ouverte(s)' : '') + '.' : 'Aucun exercice ouvert pour le moment.'));
   const bar = el('div', null, 'progress-bar'), fill = el('span');
   fill.style.width = (missions.length ? Math.round(100 * done / missions.length) : 0) + '%';
   bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', String(missions.length)); bar.setAttribute('aria-valuenow', String(done));
   bar.append(fill); box.append(bar);
   // séquence en cours d'après le planning de la classe : de quoi il s'agit et ce qui est attendu
-  for (const s of (window.GATLMemos?.sequences(user?.class) || []).filter(s => GATLMemos.etat(s.id, user.class) === 'encours')) {
-    const bloc = el('div', null, 'rep-sequence'); bloc.append(el('h3', 'En ce moment · ' + s.titre), el('small', s.d)); const r = GATLReperes.sequence(s.id); if (r) bloc.append(r); box.append(bloc);
+  const avance = sequences.filter(s => pub?.suivi?.[GATLMemos.classePlan(user.class)]?.[s.id] === 'oui');
+  if (sequences.length) box.append(el('p', avance.length ? avance.length + ' séquence(s) avec une séance déclarée par ton professeur.' : 'La réalisation des séances n’a pas encore été publiée par ton professeur. Les séquences ci-dessous suivent seulement le calendrier prévu.', 'muted'));
+  for (const s of sequences.filter(s => GATLMemos.etat(s.id, user.class, pub) === 'encours')) {
+    const declaree = avance.some(x => x.id === s.id);
+    const bloc = el('div', null, 'rep-sequence'); bloc.append(el('h3', (declaree ? 'Commencée selon ton professeur · ' : 'Prévue à cette période · ') + s.titre), el('small', s.d)); const r = GATLReperes.sequence(s.id); if (r) bloc.append(r); box.append(bloc);
   }
   if (next) {
     const step = el('div', null, 'next-step');
