@@ -2,7 +2,7 @@
 
 | # | Gravité | Anomalie | État / proposition |
 |---|---|---|---|
-| 1 | **Haute** | **gatl-pilote (production)** : la même faille de sauvegarde existe. Un élève qui a deux onglets ou deux appareils peut voir son brouillon écrasé par l'onglet resté sur une ancienne version. | Correctif testé sur gatl-dev : `migrations/20261219_02_fusion_brouillons_meme_eleve.sql`. **À appliquer en production avec votre accord.** Les instantanés (`cel_attempt_snapshots`) permettent de restaurer une copie touchée. |
+| 1 | ~~Haute~~ **Corrigée** | gatl-pilote : perte de brouillon avec deux onglets ou appareils du même élève. | **Appliquée en production le 19/12/2026 à 03 h 31 avec l'accord d'Alix** (migration `rc9_fusion_brouillons_meme_eleve`). Vérifiée dans une transaction annulée avec l'élève fictif ESSAI-PROF : réponses existantes et des deux onglets conservées ; base inchangée après annulation. Retour arrière : `migrations/retour-arriere-cel_save_attempt-gatl-pilote-20261219.sql`. |
 | 2 | Moyenne | Session professeur réellement connectée dans le navigateur non testée (mot de passe). | À faire par vous sur la recette : Bilan CPro → « Portfolio d'un élève » → TEST-ALPHA. |
 | 3 | Moyenne | Supabase : protection des mots de passe divulgués désactivée (Auth) ; `search_path` non fixé sur `cel__level`, `cel__norm`, `cel__num`, `cel__require_teacher`. | Réglage Auth à activer dans le tableau de bord Supabase ; correctif SQL simple à préparer. |
 | 4 | Basse | Doublon « Deux colis écrasés à l'arrivée » (CEL-LOG-02 et PORT-CEL-LOG-02). | Rien n'est supprimé sans votre accord : garder l'un des deux ? |

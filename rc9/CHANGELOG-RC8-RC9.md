@@ -15,3 +15,6 @@
   - codes de TEST-ALPHA et TEST-BRAVO remplacés ;
   - copies et notes de recette sur PORT-CEL-LOG-02 et PORTFOLIO (élèves fictifs).
 - Documents : `rc9/` (rapport de tests, anomalies, inventaires, migrations, procédures).
+
+## Production · 19/12/2026, 03 h 31 (accord explicite d'Alix)
+- gatl-pilote : migration `rc9_fusion_brouillons_meme_eleve` (fonction `cel_save_attempt` uniquement, droits inchangés). Ancienne définition conservée dans `rc9/migrations/retour-arriere-cel_save_attempt-gatl-pilote-20261219.sql`. Aucune page de production modifiée.
