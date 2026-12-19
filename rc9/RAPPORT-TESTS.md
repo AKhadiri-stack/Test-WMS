@@ -81,3 +81,27 @@ Environnement : recette RC8 (GitHub Pages, dossier `recette-rc8/`) + base Supaba
 
 ## Non testé dans ce lot (à reprendre)
 Plateforme professeur : planning, progression annuelle, suivi en direct, classement, correction des copies manuscrites, alertes anti-triche, exports CSV, gestion des classes. Fenêtres flottantes des documents. Carte interactive des tournées. Durée, scénarios et jeux de rôle des modules CAP R. Tout le chapitre 3D, hors démarche.
+
+---
+
+# Lot 2 · 19/12/2026 (après `3f39b35`)
+
+| Test | Cat. | Résultat |
+|---|---|---|
+| Notation partielle : 16 cas (ordre parfait, une inversion, ordre inversé, ordre « strict » ; choix multiples avec cases en trop ou tout coché ; calcul exact, à 1,5 %, à 10 %, « strict » ; choix ; tableau) | S | ✅ 16 sur 16 conformes |
+| Notes automatiques déjà enregistrées | S | ✅ inchangées (la règle s'applique aux nouvelles corrections) |
+| Documents flottants (Économie-droit, TP expédition) : ouverture à côté, déplacement, redimensionnement, plein écran | N | ✅ |
+| Documents flottants (TP stock disponible, documents commerciaux) | N | ❌ non détectés → ✅ corrigé (classe `trade-doc` + nouvelle analyse quand une section cachée s'affiche) |
+| Carte des tournées : ordre de passage, distance, temps de conduite, pause réglementaire, retour, chargement, validation et conseils | N | ✅ (module d'entraînement : résultats dans le navigateur, puis export par la page Bilan) |
+| Magasin 3D : collision avec les collègues | A | ✅ bloqués au centre et à 30 cm |
+| Magasin 3D : obstacles plus fins qu'un pas, à la vitesse maximale | A | ✅ aucun ; durée d'une image plafonnée à 0,05 s (pas de traversée, même à faible cadence) |
+| Charge graphique du magasin 3D | A | ✅ 91 appels de dessin, 252 000 triangles, ombres coupées |
+| Charge graphique de l'entrepôt 3D | A | ⚠ 528 à 836 appels de dessin selon la direction du regard → ✅ distance d'affichage de 150 m sur petit matériel : environ 30 % d'appels en moins, brouillard ajusté (y compris par la météo) ; affichage vérifié en mode Chromebook, sans erreur |
+| Référentiel CPro complet (72 codes officiels, intitulés de l'annexe III) | A | ✅ |
+| Dates des trimestres sur le serveur : écriture, relecture, refus anonyme | S | ✅ |
+| Copies papier : note 13,5/20 + C1.4.1 niveau 3 + C1.4.2 niveau 2 enregistrées | S | ✅ note avec l'origine « copie papier » ; compétences présentes dans le Bilan CPro comme « évaluation du professeur » |
+| Copies papier : interface (copie affichée, attendus lisibles, proposition de points, ½ point, total sur 20, compétences) | N | ✅ ; seules les questions corrigées comptent pour les compétences |
+| Évaluations du professeur reconnues comme « validées » dans le Bilan CPro | S | ❌ jamais reconnues (source `teacher` ≠ `prof`) → ✅ corrigé |
+| Planning hebdomadaire (emploi du temps en base) et progression annuelle (36 semaines, statuts, préparation des séances) | S | ☑ présents ; affichage non testé (connexion professeur requise) |
+| Portfolio professeur après ces changements | N | ✅ aucune régression |
+| Tutoriel et guidage de l'entrepôt 3D (prise de poste en 6 étapes, consigne permanente, Aide, Bloqué ?) | N | ☑ présents à l'écran ; jouabilité non évaluée |

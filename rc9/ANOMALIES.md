@@ -7,13 +7,24 @@
 | 3 | Moyenne | Supabase : protection des mots de passe divulgués désactivée (Auth) ; `search_path` non fixé sur `cel__level`, `cel__norm`, `cel__num`, `cel__require_teacher`. | Réglage Auth à activer dans le tableau de bord Supabase ; correctif SQL simple à préparer. |
 | 4 | Basse | Doublon « Deux colis écrasés à l'arrivée » (CEL-LOG-02 et PORT-CEL-LOG-02). | Rien n'est supprimé sans votre accord : garder l'un des deux ? |
 | 5 | Basse | Collage autorisé dans le portfolio élève (non noté). | À décider : bloquer comme dans les exercices ? |
-| 6 | Basse | 22 codes du référentiel 2025 ne sont travaillés par aucun exercice : C1.5.2, C2.1.1, C2.3.2, C3.3.3, C3.4.3, C4.2.3, C4.2.6, C4.3.1 à C4.3.3, C4.4.2, ainsi que les intitulés C1.3, C1.4, C1.5, C1.6, C2.1, C2.3, C2.4, C3.3, C3.4, C4.1 à C4.4. | À couvrir par de futurs exercices (CACES R489 : catégories 1B, 3 et 5). |
+| 6 | Basse | (référentiel complété dans cpro-v4.js : 72 codes) 22 codes du référentiel 2025 ne sont travaillés par aucun exercice : C1.5.2, C2.1.1, C2.3.2, C3.3.3, C3.4.3, C4.2.3, C4.2.6, C4.3.1 à C4.3.3, C4.4.2, ainsi que les intitulés C1.3, C1.4, C1.5, C1.6, C2.1, C2.3, C2.4, C3.3, C3.4, C4.1 à C4.4. | À couvrir par de futurs exercices (CACES R489 : catégories 1B, 3 et 5). |
 | 7 | Basse | Barèmes réduits : CMD150 (9 à 15 pts), ECO-CONTRAT-01, RH-ACCUEIL-01, LOG-INV-01 (8 pts), PORT-ATL (6 à 8 pts). | Ramener sur 20 ? Seule la note affichée changerait, pas les exigences. |
 | 8 | Info | Aucune trace nominative d'octobre ; une partie des anciens TP ne peut pas être attribuée à un élève. | Connu depuis la RC8. |
-| 9 | Info | Les dates des trimestres sont réglées sur chaque ordinateur (stockage local). | À rendre communes à tous vos ordinateurs si besoin. |
+| 9 | ~~Info~~ **Corrigée** | Dates des trimestres réglées sur chaque ordinateur. | Enregistrées sur le serveur (migration 05). |
 
 ## Hors de ce lot (chantiers RC9 restants)
 - **3D** : collisions, tutoriels étape par étape, objectifs affichés en permanence, palettes, chargement et déchargement, mode chargement automatique, performances sur Chromebook, accès professeur à toutes les missions, transmission des résultats 3D vers les notes et le CPro. Ces points exigent des essais de jeu réels.
 - **Plateforme professeur** : recette des fonctions qui n'ont pas été testées (voir le rapport).
 - **Exercices** : fenêtres flottantes, carte des tournées, assouplissement de la notation, valorisation des réussites partielles.
 - **CAP R** : durée, scénarios et jeux de rôle.
+
+## Ajouts du lot 2
+| # | Gravité | Anomalie | État |
+|---|---|---|---|
+| 10 | Moyenne | Évaluations du professeur jamais reconnues comme « validées » dans le Bilan CPro. | **Corrigée** dans gatl-dev (migration 06) ; à reporter en production. |
+| 11 | Moyenne | Compétences des notes saisies sans copie en ligne absentes du Bilan CPro et du portfolio. | **Corrigée** dans gatl-dev (migration 06). |
+| 12 | Basse | Origine « copie papier » enregistrée comme « saisie ». | **Corrigée** (migration 07). |
+| 13 | Info | Reconnaissance automatique de l'écriture manuscrite non réalisée. | Correction assistée : le professeur lit la copie et valide. Une lecture automatique demanderait un service d'IA extérieur, à décider. |
+| 14 | Info | Deux outils de correction papier coexistent : « Devoirs sur table – Correction automatique » (existant) et « Copies papier » (RC9 : copie affichée, tous exercices, CPro). | Les deux sont conservés ; à fusionner après votre essai. |
+| 15 | Moyenne | Audit pédagogique : 63 missions sans brief vidéo, 44 sans indice, 27 avec peu d'interactions, 25 sans visuel. | Liste priorisée dans `AUDIT-PEDAGOGIQUE.md` ; enrichissement à mener mission par mission. |
+| 16 | Info | Modules d'entraînement (carte des tournées, etc.) : résultats seulement par export et import. | Envoi direct au serveur à concevoir (nouvelle fonction élève soumise aux horaires). |

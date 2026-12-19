@@ -15,6 +15,12 @@
 | 1 | `20261219_02_fusion_brouillons_meme_eleve.sql` | Supprime la perte de brouillon avec deux onglets ou deux appareils | Avec un élève fictif : deux sauvegardes à partir de la même révision → les deux réponses sont présentes |
 | 2 | `20261219_01_portfolio_appreciations.sql` | Appréciations du portfolio par trimestre | Un appel anonyme renvoie 401 ; un appel professeur renvoie `[]` |
 | 3 | `20261219_03_reponse_courte_cel_log_57.sql` | CEL-LOG-57 : 100 caractères | La question `pourquoi` a `maxLength = 100` |
+| 4 | `20261219_04_notation_partielle.sql` | Réussites partielles | Rejouer les 16 cas du rapport (requête `select public.cel__score_item(...)`) |
+| 5 | `20261219_05_portfolio_trimestres.sql` | Dates des trimestres sur le serveur | Écriture puis relecture par le professeur |
+| 6 | `20261219_06_cpro_preuves_copies_papier.sql` | Bilan CPro : évaluations du professeur et copies papier | Une note papier avec compétences apparaît en `evaluation:prof` |
+| 7 | `20261219_07_origine_copie_papier.sql` | Origine « copie papier » | `based_on = 'copie papier'` après enregistrement |
+
+État de gatl-pilote : la migration 02 y est appliquée depuis le 19/12/2026 à 03 h 31 ; les autres non.
 
 Les fonctions `gatl_t_cpro_preuves`, `gatl_t_historique_2026` et `gatl_s_portfolio_historique` existent seulement dans gatl-dev. Leur migration vers la production est à préparer à part : elles lisent `gatl_sync.historique_eleves_2026`, qui n'existe pas en production.
 
@@ -25,6 +31,7 @@ Les fonctions `gatl_t_cpro_preuves`, `gatl_t_historique_2026` et `gatl_s_portfol
 
 ## 3. Retour arrière
 - **Pages** : `git revert <commits RC9>`, ou remettre `main` sur `sauvegarde/avant-rc9-AAAAMMJJ` puis pousser. GitHub Pages republie en 1 à 2 minutes.
+- **Chaque migration a son script d'annulation dans `migrations/retour-arriere/`** (`annuler-01` à `annuler-07`).
 - **Migration 02** : réappliquer l'ancienne définition, c'est-à-dire remplacer la condition par `if coalesce(p_base_rev, 0) < t.rev and t.last_saved_by is distinct from s.id then`. Aucune donnée n'est modifiée par cette migration.
 - **Migration 01** : `drop function public.gatl_t_portfolio_appreciation_set(uuid,text,text,jsonb); drop function public.gatl_t_portfolio_appreciations(uuid); drop table public.gatl_portfolio_appreciations;`. **Attention : cela supprime les appréciations saisies.** Les exporter avant.
 - **Migration 03** : retirer `maxLength` de la question `pourquoi` de CEL-LOG-57.

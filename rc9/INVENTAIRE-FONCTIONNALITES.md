@@ -16,8 +16,9 @@
 | Notes : saisie, modification, historique, publication | ✅ (côté serveur) |
 | Ouverture exceptionnelle des horaires, élève par élève | ✅ |
 | Remplacement d'un code élève (ancien code et sessions invalidés) | ✅ |
-| Planning hebdomadaire et progression pédagogique | ⏳ |
-| Correction des copies manuscrites | ⏳ |
+| Planning hebdomadaire (emploi du temps en base) et « Ma progression » (36 semaines, statuts, préparation des séances, semaine prochaine) | ☑ données vérifiées ; affichage ⏳ |
+| Devoirs sur table : correction automatique (existant : barème, réponses saisies, validation) | ⏳ |
+| **Copies papier (RC9)** : copie scannée affichée, corrigé et barème, proposition de points, note sur 20 et CPro | ✅ (interface et serveur) |
 | Alertes : collage, ajout soudain de texte, sorties d'onglet | ⏳ |
 
 ## Plateforme élève (`recette-rc8/plateforme-eleves.html`)
@@ -35,6 +36,7 @@
 | Classement en direct | ⏳ |
 | « Ma progression » | ⏳ |
 | Rendu Chromebook (1366×768, simulé) | ✅ sans débordement |
+| Réponses partielles valorisées (ordre, choix multiples, calculs) | ✅ |
 
 ## Environnement 3D
 | Fonction | État |
@@ -42,11 +44,15 @@
 | Magasin 3D (plateau technique) : visite, préparation de commande, gestes de manutention | ⏳ |
 | Entrepôt 3D (V44) : missions, engins, multijoueur, sons | ⏳ |
 | Démarche des personnages (croisement, torsion, glissement) | ✅ simulation |
-| Collisions, tutoriels, chargement automatique, performances | ⏳ / à développer |
+| Collisions du magasin (collègues, obstacles, faible cadence) | ✅ mesurées |
+| Entrepôt : prise de poste guidée, consigne permanente, Aide, Bloqué ? | ☑ |
+| Entrepôt : allègement sur Chromebook (150 m) | ✅ |
+| Collisions de l'entrepôt, chargement automatique, palettes | ⏳ |
 
 ## Modules autonomes
 | Fonction | État |
 |---|---|
-| 21 modules d'entraînement entrepôt (`modules-entrepot/`) | ⏳ |
+| 21 modules d'entraînement entrepôt (`modules-entrepot/`) | ⏳ ; carte des tournées ✅ |
+| Documents flottants (ouvrir à côté, déplacer, redimensionner, plein écran) | ✅ |
 | 4 modules CAP R conducteur de bus (`modules-capr/`) | ⏳ |
 | Liens internes de toute la recette | ✅ 539 vérifiés |

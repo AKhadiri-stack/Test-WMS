@@ -18,3 +18,11 @@
 
 ## Production · 19/12/2026, 03 h 31 (accord explicite d'Alix)
 - gatl-pilote : migration `rc9_fusion_brouillons_meme_eleve` (fonction `cel_save_attempt` uniquement, droits inchangés). Ancienne définition conservée dans `rc9/migrations/retour-arriere-cel_save_attempt-gatl-pilote-20261219.sql`. Aucune page de production modifiée.
+
+## RC9 · lot 2 · 19/12/2026 (branche `dev/rc9`, base gatl-dev)
+- `17ccaa1` · Notation partielle (`cel__score_item`) : mise en ordre (crédit selon les paires bien placées), choix multiples (−0,5 par case en trop, tout cocher = 0), calculs (50 % si l'écart est de 2 % au plus) ; option `"strict": true` par question. Migration 04.
+- `b86a8b4` · Documents flottants : documents commerciaux des TP reconnus ; nouvelle analyse quand une section cachée s'affiche.
+- `b23507c` · Entrepôt 3D sur Chromebook : distance d'affichage de 150 m et brouillard ajusté (y compris par la météo).
+- `316bf3b` · Référentiel CPro complet (72 codes officiels) ; dates des trimestres sur le serveur (migration 05) ; scripts de retour arrière pour toutes les migrations.
+- `952ff7e` · Onglet professeur « 📝 Copies papier » (correction assistée, note et CPro) ; Bilan CPro : évaluations sans copie en ligne et évaluations du professeur reconnues (migrations 06 et 07).
+- Documents : `AUDIT-PEDAGOGIQUE.md` (64 missions), compléments du rapport de tests, des anomalies et de l'inventaire.
