@@ -54,5 +54,5 @@
 |---|---|
 | 21 modules d'entraînement entrepôt (`modules-entrepot/`) | ⏳ ; carte des tournées ✅ |
 | Documents flottants (ouvrir à côté, déplacer, redimensionner, plein écran) | ✅ |
-| 4 modules CAP R conducteur de bus (`modules-capr/`) | ⏳ |
+| 5 modules CAP R conducteur de bus (`modules-capr/`), dont « Jeux de rôle au volant » (RC9) | ✅ nouveau module testé de bout en bout ; ☑ les 4 autres |
 | Liens internes de toute la recette | ✅ 539 vérifiés |

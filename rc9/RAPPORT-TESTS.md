@@ -105,3 +105,5 @@ Plateforme professeur : planning, progression annuelle, suivi en direct, classem
 | Planning hebdomadaire (emploi du temps en base) et progression annuelle (36 semaines, statuts, préparation des séances) | S | ☑ présents ; affichage non testé (connexion professeur requise) |
 | Portfolio professeur après ces changements | N | ✅ aucune régression |
 | Tutoriel et guidage de l'entrepôt 3D (prise de poste en 6 étapes, consigne permanente, Aide, Bloqué ?) | N | ☑ présents à l'écran ; jouabilité non évaluée |
+| CAP R · nouveau module « Jeux de rôle au volant » : visible pour la classe CAP-DEV, 8 situations, carte voyageur cachée, 2 situations jouées, bilan remis | N+S | ✅ note reçue côté professeur dans Résultats CAP R (18/20, séparée des résultats GATL) |
+| CAP R · contenu des 4 modules existants (durées, situations, enregistrement sur le serveur) | A | ☑ ligne 95 : 12 situations ; les 4 modules enregistrent sur le serveur |

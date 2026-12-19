@@ -26,3 +26,5 @@
 - `316bf3b` · Référentiel CPro complet (72 codes officiels) ; dates des trimestres sur le serveur (migration 05) ; scripts de retour arrière pour toutes les migrations.
 - `952ff7e` · Onglet professeur « 📝 Copies papier » (correction assistée, note et CPro) ; Bilan CPro : évaluations sans copie en ligne et évaluations du professeur reconnues (migrations 06 et 07).
 - Documents : `AUDIT-PEDAGOGIQUE.md` (64 missions), compléments du rapport de tests, des anomalies et de l'inventaire.
+- CAP R : module « 🎭 Jeux de rôle au volant » (`modules-capr/jeux-de-role.html`) : 8 situations professionnelles jouées en trio, cartes de rôle, minuteur de 3 min, grille d'observation sur 20, retour du conducteur, impression des cartes ; inscrit dans l'accueil CAP R, l'espace professeur et la base (migration 08).
+- Base de test : élève fictif TEST-ECHO (CAP-DEV) avec nouveau code et ouverture exceptionnelle n° 30 ; CAPR-ROLES ouvert pour CAP-DEV.

@@ -19,6 +19,7 @@
 | 5 | `20261219_05_portfolio_trimestres.sql` | Dates des trimestres sur le serveur | Écriture puis relecture par le professeur |
 | 6 | `20261219_06_cpro_preuves_copies_papier.sql` | Bilan CPro : évaluations du professeur et copies papier | Une note papier avec compétences apparaît en `evaluation:prof` |
 | 7 | `20261219_07_origine_copie_papier.sql` | Origine « copie papier » | `based_on = 'copie papier'` après enregistrement |
+| 8 | `20261219_08_capr_jeux_de_role.sql` | Module CAP R « Jeux de rôle au volant » | Le module apparaît dans Résultats CAP R |
 
 État de gatl-pilote : la migration 02 y est appliquée depuis le 19/12/2026 à 03 h 31 ; les autres non.
 
@@ -31,7 +32,7 @@ Les fonctions `gatl_t_cpro_preuves`, `gatl_t_historique_2026` et `gatl_s_portfol
 
 ## 3. Retour arrière
 - **Pages** : `git revert <commits RC9>`, ou remettre `main` sur `sauvegarde/avant-rc9-AAAAMMJJ` puis pousser. GitHub Pages republie en 1 à 2 minutes.
-- **Chaque migration a son script d'annulation dans `migrations/retour-arriere/`** (`annuler-01` à `annuler-07`).
+- **Chaque migration a son script d'annulation dans `migrations/retour-arriere/`** (`annuler-01` à `annuler-08`).
 - **Migration 02** : réappliquer l'ancienne définition, c'est-à-dire remplacer la condition par `if coalesce(p_base_rev, 0) < t.rev and t.last_saved_by is distinct from s.id then`. Aucune donnée n'est modifiée par cette migration.
 - **Migration 01** : `drop function public.gatl_t_portfolio_appreciation_set(uuid,text,text,jsonb); drop function public.gatl_t_portfolio_appreciations(uuid); drop table public.gatl_portfolio_appreciations;`. **Attention : cela supprime les appréciations saisies.** Les exporter avant.
 - **Migration 03** : retirer `maxLength` de la question `pourquoi` de CEL-LOG-57.

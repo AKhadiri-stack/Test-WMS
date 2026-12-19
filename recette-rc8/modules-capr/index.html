@@ -59,7 +59,8 @@ const M = [
   ['ligne-95.html', 'capr-ligne95', 'Une journée sur la ligne 95', 'Jeu de situations : 12 arrêts, 12 voyageurs (titre oublié, fauteuil roulant, touriste, malaise, conflit…). Garde satisfaction, sécurité et ponctualité au vert.', 'Prendre en charge le client', '🚌', '#e3f1fa'],
   ['bons-mots.html', 'capr-mots', 'Les bons mots', 'Je dis / je ne dis pas en 8 secondes, reformulations, non-verbal, et 10 phrases d’anglais pour le bus avec la prononciation.', 'Communiquer', '🗣️', '#eaf7ef'],
   ['info-voyageurs.html', 'capr-info', 'Info voyageurs', 'Lis le plan et la fiche horaire pour renseigner 12 voyageurs, construis les annonces de perturbation au micro.', 'Traiter l’information', '📢', '#fff3e6'],
-  ['client-mecontent.html', 'capr-reclam', 'Client mécontent', 'Fais redescendre le thermomètre de la colère de 3 voyageurs, réponds par écrit à une réclamation, sache ce que tu peux promettre.', 'Suivre et fidéliser', '😤', '#fdecea']
+  ['client-mecontent.html', 'capr-reclam', 'Client mécontent', 'Fais redescendre le thermomètre de la colère de 3 voyageurs, réponds par écrit à une réclamation, sache ce que tu peux promettre.', 'Suivre et fidéliser', '😤', '#fdecea'],
+  ['jeux-de-role.html', 'capr-roles', 'Jeux de rôle au volant', 'Par trois (conducteur, voyageur, observateur) : 8 situations jouées à l’oral (sans titre, fauteuil roulant, touriste, conflit, retard, poussette, personne âgée, bagage abandonné), grille d’observation sur 20.', 'Accueillir et gérer une situation', '🎭', '#eef0ff']
 ];
 const res = k => { try { return JSON.parse(localStorage.getItem('gatl-modules:' + k) || 'null'); } catch { return null; } };
 const col = n => n >= 14 ? ['#eaf7ef', '#175b38'] : n >= 10 ? ['#fff5e3', '#8a5a00'] : ['#fdecea', '#922b21'];

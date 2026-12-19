@@ -222,6 +222,7 @@
 |---|---|---|---|
 | modules-capr/bons-mots.html | CAP Conducteur · Les bons mots | CAP (2CAPR) | 15 min |
 | modules-capr/client-mecontent.html | CAP Conducteur · Client mécontent | CAP (2CAPR) | 5 min |
+| modules-capr/jeux-de-role.html | CAP Conducteur · Jeux de rôle au volant (RC9) | CAP (2CAPR) | 50 min |
 | modules-capr/info-voyageurs.html | CAP Conducteur · Info voyageurs | CAP (2CAPR) | 5 min |
 | modules-capr/ligne-95.html | CAP Conducteur · Une journée sur la ligne 95 | CAP (2CAPR) | 5 min |
 | modules-entrepot/adressage.html | GATL · Adressage des emplacements | 2de GATL | — |

@@ -12,7 +12,7 @@
 (() => {
   if (window.GATLCapR) return;
   const API = 'https://bknuhbaitmtmtvkfeyxf.supabase.co', KEY = 'sb_publishable_vu4hGF4zOuoVznb37djYMQ_IVRzmro0';
-  const PAGES = { 'ligne-95.html': 'capr-ligne95', 'bons-mots.html': 'capr-mots', 'info-voyageurs.html': 'capr-info', 'client-mecontent.html': 'capr-reclam' };
+  const PAGES = { 'ligne-95.html': 'capr-ligne95', 'bons-mots.html': 'capr-mots', 'info-voyageurs.html': 'capr-info', 'client-mecontent.html': 'capr-reclam', 'jeux-de-role.html': 'capr-roles' };
   const page = location.pathname.split('/').pop() || 'index.html';
   const MODULE = PAGES[page] || null;
   const token = () => { try { return sessionStorage.getItem('gatl-plateforme-eleve'); } catch { return null; } };

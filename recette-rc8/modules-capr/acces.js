@@ -7,7 +7,8 @@
     'ligne-95.html': 'CAPR-LIGNE95',
     'bons-mots.html': 'CAPR-MOTS',
     'info-voyageurs.html': 'CAPR-INFO',
-    'client-mecontent.html': 'CAPR-RECLAM'
+    'client-mecontent.html': 'CAPR-RECLAM',
+    'jeux-de-role.html': 'CAPR-ROLES'
   };
   const page = location.pathname.split('/').pop().toLowerCase();
   const fail = message => {

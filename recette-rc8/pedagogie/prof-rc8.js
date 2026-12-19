@@ -36,7 +36,8 @@
     ['CAPR-LIGNE95', 'Une journée sur la ligne 95', 'ligne-95.html'],
     ['CAPR-MOTS', 'Les bons mots', 'bons-mots.html'],
     ['CAPR-INFO', 'Info voyageurs', 'info-voyageurs.html'],
-    ['CAPR-RECLAM', 'Client mécontent', 'client-mecontent.html']
+    ['CAPR-RECLAM', 'Client mécontent', 'client-mecontent.html'],
+    ['CAPR-ROLES', 'Jeux de rôle au volant', 'jeux-de-role.html']
   ];
   const isCapr = c => /^CAP[- ]|CAP\s*R|CAP\s+RELATION/i.test([c?.code,c?.label,c?.diploma].join(' '));
   function autoriserApercu() {

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script src="acces.js"></script>
+<title>CAP Conducteur · Jeux de rôle au volant</title>
+<style>:root{--navy:#102b48;--navy2:#173b60;--orange:#f07628;--orange2:#f4ad37;--blue:#0d628d;--green:#1f8a52;--red:#c0392b;--ink:#14263c;--muted:#53677b;--line:#dbe3eb;--bg:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+button,input,select,textarea{font:inherit}main{max-width:1320px;margin:auto;padding:14px}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;border-radius:16px;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;opacity:.85;font-size:14px}header a.back{margin-left:auto;color:#fff;font-size:13px;opacity:.85}
+.badge{display:inline-block;background:#e3f2e8;color:#175b38;padding:3px 10px;border-radius:30px;font-size:12px;font-weight:650}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.card h2{margin:0 0 8px;font-size:17px}.card h3{margin:12px 0 6px;font-size:15px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:650}.btn.sec{background:#e8edf2;color:#1b3347}.btn.ok{background:var(--green)}.btn.or{background:var(--orange)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.note{background:#fff5e3;border-left:4px solid #e8a43d;padding:9px 11px;border-radius:6px;margin:6px 0}.info{background:#eef5fb;border-left:4px solid var(--blue);padding:9px 11px;border-radius:6px;margin:6px 0;font-size:14px}
+.good{background:#eaf7ef;border-left:4px solid var(--green);padding:9px 11px;border-radius:6px;margin:6px 0}.bad{background:#fdecea;border-left:4px solid var(--red);padding:9px 11px;border-radius:6px;margin:6px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}.kpi{background:#f6f9fc;border:1px solid var(--line);border-radius:10px;padding:7px 9px}.kpi small{display:block;color:var(--muted);font-size:11.5px}.kpi b{font-size:18px}
+.kpi.ok{border-color:#9fd3b4;background:#eaf7ef}.kpi.ko{border-color:#e5a29a;background:#fdecea}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:4px 0 10px;flex-wrap:wrap}.tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:7px 10px;cursor:pointer;color:var(--muted);font-weight:650}.tabs button.on{color:var(--navy);border-color:var(--orange)}
+.pane[hidden]{display:none}
+.score{font-size:28px;font-weight:800;color:var(--navy)}
+.q{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.q.done-ok{border-color:#9fd3b4;background:#f3fbf6}.q.done-ko{border-color:#e5a29a;background:#fef6f5}
+.choice{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+label.f{display:block;font-size:13px;color:var(--muted);margin-top:8px}input[type=range]{width:100%}
+input.num{width:90px;padding:6px 8px;border:1px solid #aebdcb;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}th{background:#f1f5f9;font-size:12px}
+svg{display:block;max-width:100%}
+.panel{max-height:calc(100vh - 120px);overflow:auto}
+.who{display:flex;gap:6px}.who input{width:140px;padding:6px 9px;border-radius:8px;border:0}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.panel{max-height:none}}
+@media print{.actions,.tabs,header a.back{display:none!important}.pane[hidden]{display:block!important}.layout{display:block}.panel{max-height:none}body{background:#fff}}
+.serie{display:flex;gap:8px;align-items:center;background:#ffffff1f;border-radius:10px;padding:5px 9px;font-size:13px}.serie button{background:#fff;color:var(--navy);border:0;border-radius:7px;padding:4px 8px;cursor:pointer;font-size:12.5px;font-weight:650}
+header .right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}header .right a.back{margin-left:0}
+.okc{color:var(--green);font-weight:700}.ko{color:var(--red);font-weight:700}
+
+main{max-width:1100px}
+.big{font-size:19px;font-weight:700;text-align:center;padding:22px 16px;border:2px solid var(--line);border-radius:16px;background:#fff;min-height:96px;display:flex;align-items:center;justify-content:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.two button{font-size:18px;font-weight:800;padding:18px;border-radius:14px;border:0;cursor:pointer;color:#fff}
+.say{background:#1f8a52}.nosay{background:#c0392b}
+.timer{height:10px;border-radius:6px;background:#e8edf2;overflow:hidden;margin:8px 0}.timer i{display:block;height:100%;background:var(--orange);transition:width .1s linear}
+.combo{font-weight:800;color:var(--orange)}
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:11px;padding:10px 12px;margin:6px 0;cursor:pointer;font-size:15px}
+.opt.ok{border-color:#1f8a52;background:#eaf7ef}.opt.ko{border-color:#c0392b;background:#fdecea;color:inherit;font-weight:400}
+.match{display:grid;grid-template-columns:1.1fr 1fr;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:#fff}
+.match select{width:100%;padding:7px;border-radius:8px;border:1px solid #aebdcb}.match.mok{background:#eaf7ef}.match.mko{background:#fdecea}
+.mime{font-size:46px;text-align:center}
+
+.sit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}.sit{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;cursor:pointer;text-align:left}.sit:hover,.sit:focus-visible{border-color:var(--orange);outline:none}.sit.faite{background:#eaf7ef;border-color:#9fd3b4}.sit b{display:block}.sit small{color:var(--muted)}
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.role{border-radius:12px;padding:10px 12px;border:1px solid var(--line)}.role h3{margin:0 0 6px}.role.c{background:#e3f1fa}.role.v{background:#fff6ec}.role.o{background:#eef2f6}
+.secret{filter:blur(6px);user-select:none;transition:filter .2s}.secret.vu{filter:none}.chrono{font:800 34px ui-monospace,Consolas,monospace;color:var(--navy)}
+.grille td,.grille th{padding:6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.grille input[type=range]{width:140px}.niv{font-weight:800;color:var(--blue)}
+@media (max-width:900px){.roles{grid-template-columns:1fr}}@media print{.no-print{display:none!important}.secret{filter:none}}
+</style><script src="../pedagogie/fenetres-docs.js" defer></script><script src="resultats.js"></script></head>
+<body><main>
+<header><div><span class="badge">CAP Conducteur · Relation client · Jeu de rôle</span><h1>Jeux de rôle au volant 🎭</h1><p>Par trois : un conducteur, un voyageur, un observateur. Chaque situation dure 3 minutes, puis l’observateur remplit la grille. Situations fictives à visée pédagogique.</p></div><div class="right"><a class="back" href="index.html">← Modules CAP</a></div></header>
+<section class="card" style="margin-top:12px">
+ <div class="tabs no-print"><button class="on" data-tab="choix">1. Choisir une situation</button><button data-tab="jeu">2. Jouer</button><button data-tab="bilan">3. Bilan</button></div>
+ <div class="pane" id="p-choix"><p>Choisissez une situation. Jouez-en <b>au moins deux</b> en changeant de rôle à chaque fois ; la note du conducteur est la moyenne des situations qu’il a jouées. <b>Durée conseillée : 50 min</b> (accueil 5 min, 4 situations de 10 min, bilan 5 min).</p><div class="sit-grid" id="sits"></div></div>
+ <div class="pane" id="p-jeu" hidden><div id="jeu"><p>Choisissez d’abord une situation.</p></div></div>
+ <div class="pane" id="p-bilan" hidden><div id="bilan"></div></div>
+</section>
+</main>
+<script>
+(async () => { 'use strict';
+await (window.GATLCapR?.pret || 0);
+const $ = id => document.getElementById(id), el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; };
+const f = x => String(Math.round(x * 10) / 10).replace('.', ',');
+/* Situations professionnelles du conducteur de car et de bus (référentiel CAP : accueillir, informer, gérer une situation conflictuelle, assurer la sécurité). */
+const S = [
+ { id: 'titre', ico: '🎫', t: 'Le voyageur sans titre', ctx: 'Arrêt Mairie, 7 h 52. Un lycéen monte sans ticket et dit avoir oublié sa carte. Le bus est déjà en retard de 2 minutes.',
+   c: ['Accueillir sans élever la voix', 'Rappeler la règle : un titre valable est obligatoire', 'Proposer une solution (achat à bord, carte à présenter au prochain trajet selon le règlement)', 'Repartir à l’heure'],
+   v: 'Tu es gêné, tu insistes un peu (« Je la prends toujours, vous me connaissez ! »), puis tu acceptes la solution si le conducteur reste poli et clair.',
+   mots: ['Bonjour, je peux voir ton titre de transport ?', 'Je comprends, mais je dois appliquer le règlement.', 'Tu peux acheter un ticket à bord, c’est 2 €.'] },
+ { id: 'pmr', ico: '♿', t: 'Une voyageuse en fauteuil roulant', ctx: 'Arrêt Gare routière. Une voyageuse en fauteuil roulant attend sous la pluie. La rampe d’accès doit être déployée.',
+   c: ['S’arrêter au plus près du quai', 'Proposer son aide sans l’imposer', 'Déployer la rampe et vérifier l’emplacement réservé', 'Annoncer le départ seulement quand elle est installée et freinée'],
+   v: 'Tu es autonome et tu tiens à le rester : tu refuses poliment qu’on pousse ton fauteuil, mais tu demandes qu’on attende que tu sois bien placée.',
+   mots: ['Bonjour madame, je déploie la rampe.', 'Souhaitez-vous de l’aide ?', 'Je démarre dès que vous êtes installée, prévenez-moi.'] },
+ { id: 'touriste', ico: '🗺', t: 'Le touriste anglophone', ctx: 'Un touriste demande en anglais s’il peut aller au musée. Le musée est à 3 arrêts, il faut descendre à « Place du Marché ».',
+   c: ['Saluer et montrer qu’on cherche à aider', 'Utiliser des mots simples, le plan ou les gestes', 'Vérifier qu’il a compris (montrer l’arrêt sur le plan)', 'Prévenir à l’approche de l’arrêt'],
+   v: 'Tu ne parles qu’anglais : « Hello! Museum, please? How many stops? ». Tu remercies chaleureusement si on t’aide.',
+   mots: ['Hello! Three stops.', 'Get off at “Place du Marché”.', 'I will tell you. Have a nice day!'] },
+ { id: 'conflit', ico: '🔊', t: 'La musique trop forte', ctx: 'Deux voyageurs se disputent : l’un écoute de la musique sans écouteurs, l’autre s’énerve et vient se plaindre au conducteur.',
+   c: ['Garder son calme et sa place de conducteur (sécurité d’abord)', 'Écouter le voyageur qui se plaint et reformuler', 'Rappeler la règle au voyageur concerné, sans l’humilier', 'Si le ton monte : arrêt en sécurité et procédure d’alerte'],
+   v: 'Tu es le voyageur qui se plaint : tu parles vite et fort au début, tu te calmes si le conducteur te reformule ce que tu as dit.',
+   mots: ['Je vous entends, la musique vous dérange.', 'Monsieur, merci de baisser le son ou de mettre des écouteurs.', 'Je reste à mon poste pour la sécurité de tous.'] },
+ { id: 'retard', ico: '⏱', t: 'Le retard et la correspondance', ctx: 'Un accident bloque la route : le bus a 15 minutes de retard. Une voyageuse va rater son train et accuse le conducteur.',
+   c: ['Reconnaître la gêne sans s’excuser à la place de l’entreprise de façon excessive', 'Expliquer la cause en une phrase', 'Donner une information utile (train suivant, réclamation, numéro du service client)', 'Rester courtois jusqu’au bout'],
+   v: 'Tu es très pressée et en colère (« C’est toujours pareil avec vous ! »). Tu te calmes si on te donne une vraie information utile.',
+   mots: ['Je comprends votre inquiétude.', 'Un accident bloque la route, nous avons 15 minutes de retard.', 'Le service client peut vous aider : voici le numéro.'] },
+ { id: 'poussette', ico: '👶', t: 'La poussette dans un bus bondé', ctx: 'Heure de pointe. Un parent avec une poussette veut monter, mais la plateforme est occupée par des voyageurs debout.',
+   c: ['Accueillir et rassurer le parent', 'Demander poliment aux voyageurs de libérer la plateforme', 'Vérifier que la poussette est freinée et l’enfant attaché', 'Repartir en douceur'],
+   v: 'Tu es un voyageur debout sur la plateforme : tu râles un peu (« Il n’y a pas de place ! ») puis tu te pousses si on te le demande poliment.',
+   mots: ['Mesdames, messieurs, merci de libérer la plateforme pour la poussette.', 'Pensez à freiner la poussette.', 'Merci à tous !'] },
+ { id: 'perdu', ico: '🧓', t: 'Le voyageur âgé désorienté', ctx: 'Un monsieur âgé semble perdu : il ne sait plus à quel arrêt descendre pour rentrer chez lui et paraît inquiet.',
+   c: ['Parler calmement, à son rythme, en le regardant', 'Poser des questions simples (adresse, quartier)', 'Lui indiquer l’arrêt et prévenir avant', 'Si besoin : prévenir le régulateur selon la procédure'],
+   v: 'Tu es âgé, un peu confus, tu répètes « Je ne sais plus… c’est près de la boulangerie ». Tu donnes le nom de ta rue si on te pose une question simple.',
+   mots: ['Je vais vous aider, monsieur.', 'Vous habitez dans quelle rue ?', 'Je vous préviens quand nous arrivons.'] },
+ { id: 'bagage', ico: '🧳', t: 'Le bagage abandonné', ctx: 'Au terminus, un voyageur signale un sac sans propriétaire au fond du bus.',
+   c: ['Remercier le voyageur et ne pas toucher le sac', 'Faire descendre les voyageurs calmement', 'Appliquer la procédure : alerter le régulateur, ne pas repartir', 'Informer sans créer de panique'],
+   v: 'Tu es le voyageur qui signale le sac : tu es inquiet et tu poses beaucoup de questions (« C’est dangereux ? On fait quoi ? »).',
+   mots: ['Merci de me l’avoir signalé, ne touchez pas le sac.', 'Mesdames, messieurs, merci de descendre calmement.', 'Je préviens le régulateur, c’est la procédure.'] }
+];
+const CRIT = [['accueil', 'Accueil', 'Bonjour, regard, sourire, présentation'], ['ecoute', 'Écoute et reformulation', 'Laisse parler, reformule la demande ou l’émotion'], ['solution', 'Solution conforme', 'Règlement, sécurité, information exacte'], ['ton', 'Ton et non-verbal', 'Voix calme, posture ouverte, pas d’agacement'], ['cloture', 'Clôture', 'Vérifie que c’est compris, formule de politesse']];
+const NIV = ['Absent', 'À travailler', 'En partie', 'Réussi', 'Très réussi'];
+const CLE = 'gatl-modules:capr-roles-brouillon';
+let E = {}; try { E = JSON.parse(localStorage.getItem(CLE) || '{}') || {}; } catch { E = {}; }
+const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(E)); } catch {} };
+const ong = n => { document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === n)); for (const p of ['choix', 'jeu', 'bilan']) $('p-' + p).hidden = p !== n; if (n === 'bilan') bilan(); if (n === 'choix') liste(); };
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => ong(b.dataset.tab));
+function liste() { const g = $('sits'); g.replaceChildren(); for (const s of S) { const b = el('button', null, 'sit' + (E[s.id]?.note != null ? ' faite' : '')); b.type = 'button'; b.append(el('b', s.ico + ' ' + s.t), el('small', E[s.id]?.note != null ? '✓ jouée · ' + f(E[s.id].note) + ' / 20' : s.ctx.slice(0, 90) + '…')); b.onclick = () => { jouer(s); ong('jeu'); }; g.append(b); } }
+let minuterie = 0;
+function jouer(s) {
+  clearInterval(minuterie); const h = $('jeu'); h.replaceChildren();
+  h.append(el('h2', s.ico + ' ' + s.t), el('p', s.ctx));
+  const R = el('div', null, 'roles');
+  const rc = el('div', null, 'role c'); rc.append(el('h3', '🚌 Conducteur')); const ul = el('ul'); for (const x of s.c) ul.append(el('li', x)); rc.append(ul, el('p', 'Phrases utiles :')); const ul2 = el('ul'); for (const x of s.mots) ul2.append(el('li', '« ' + x + ' »')); rc.append(ul2);
+  const rv = el('div', null, 'role v'); rv.append(el('h3', '🧍 Voyageur (carte secrète)')); const sec = el('p', s.v, 'secret'); const bv = el('button', '👁 Montrer au joueur « voyageur » seulement', 'btn sec no-print'); bv.type = 'button'; bv.onclick = () => { sec.classList.toggle('vu'); bv.textContent = sec.classList.contains('vu') ? '🙈 Cacher' : '👁 Montrer au joueur « voyageur » seulement'; }; rv.append(sec, bv);
+  const ro = el('div', null, 'role o'); ro.append(el('h3', '👀 Observateur'), el('p', 'Tu regardes sans intervenir. Note une phrase réussie et un point à améliorer, puis remplis la grille.'));
+  R.append(rc, rv, ro); h.append(R);
+  const ch = el('div', null, 'no-print'); const aff = el('div', '3:00', 'chrono'); const go = el('button', '▶ Lancer les 3 minutes', 'btn'); go.type = 'button'; let reste = 180;
+  go.onclick = () => { clearInterval(minuterie); reste = 180; minuterie = setInterval(() => { reste--; aff.textContent = Math.floor(reste / 60) + ':' + String(reste % 60).padStart(2, '0'); if (reste <= 0) { clearInterval(minuterie); aff.textContent = '⏰ Terminé'; } }, 1000); };
+  ch.append(aff, go); h.append(ch);
+  const g = el('table', null, 'grille'); g.innerHTML = '<thead><tr><th>Critère (observateur)</th><th>Niveau</th></tr></thead>'; const tb = el('tbody'); const vals = { ...(E[s.id]?.grille || {}) };
+  for (const [k, t, a] of CRIT) { const tr = el('tr'), td = el('td'); td.append(el('b', t), el('br'), el('small', a)); const td2 = el('td'), r = el('input'); r.type = 'range'; r.min = 0; r.max = 4; r.step = 1; r.value = vals[k] ?? 2; const n = el('span', ' ' + NIV[r.value], 'niv'); r.oninput = () => { n.textContent = ' ' + NIV[r.value]; vals[k] = Number(r.value); }; vals[k] = Number(r.value); td2.append(r, n); tr.append(td, td2); tb.append(tr); }
+  g.append(tb); h.append(el('h3', 'Grille d’observation (sur 20)'), g);
+  const nom = el('input'); nom.placeholder = 'Prénom de l’observateur'; nom.value = E[s.id]?.observateur || ''; nom.maxLength = 40;
+  const ret = el('textarea'); ret.rows = 2; ret.maxLength = 300; ret.placeholder = 'Conducteur : une chose que tu referais, une chose que tu changerais.'; ret.value = E[s.id]?.retour || '';
+  for (const ev of ['paste', 'drop']) ret.addEventListener(ev, e => { e.preventDefault(); }); ret.addEventListener('contextmenu', e => e.preventDefault());
+  const ok = el('button', '✓ Enregistrer cette situation', 'btn or'); ok.type = 'button';
+  ok.onclick = () => { const note = Object.values(vals).reduce((a, b) => a + b, 0); E[s.id] = { note, grille: vals, observateur: nom.value.trim(), retour: ret.value.trim(), date: Date.now() }; sauver(); ok.textContent = '✓ Enregistré : ' + note + ' / 20'; setTimeout(() => ong('choix'), 700); };
+  h.append(el('label', 'Observateur '), nom, el('h3', 'Retour du conducteur'), ret, el('p', null), ok);
+}
+function bilan() {
+  const h = $('bilan'); h.replaceChildren(); const J = S.filter(s => E[s.id]?.note != null);
+  if (!J.length) { h.append(el('p', 'Aucune situation jouée pour l’instant.')); return; }
+  const t = el('table', null, 'grille'); t.innerHTML = '<thead><tr><th>Situation</th><th>Note</th><th>Observateur</th><th>Retour du conducteur</th></tr></thead>'; const tb = el('tbody');
+  for (const s of J) { const tr = el('tr'); for (const v of [s.ico + ' ' + s.t, E[s.id].note + ' / 20', E[s.id].observateur || '—', E[s.id].retour || '—']) tr.append(el('td', v)); tb.append(tr); }
+  t.append(tb); const moy = J.reduce((a, s) => a + E[s.id].note, 0) / J.length;
+  h.append(el('h2', 'Bilan · ' + J.length + ' situation(s) jouée(s)'), t, el('p', 'Moyenne : ' + f(moy) + ' / 20' + (J.length < 2 ? ' · joue au moins deux situations avant de remettre.' : '')));
+  const fin = el('button', '📤 Remettre mon bilan au professeur', 'btn or'); fin.type = 'button'; fin.disabled = J.length < 2;
+  fin.onclick = () => { try { localStorage.setItem('gatl-modules:capr-roles', JSON.stringify({ note: Math.round(moy * 4) / 4, serie: null, date: Date.now(), situations: J.map(s => s.id) })); } catch {} fin.textContent = '✓ Bilan remis'; fin.disabled = true; };
+  const imp = el('button', '🖨 Imprimer les cartes et le bilan', 'btn sec'); imp.type = 'button'; imp.onclick = () => print();
+  const act = el('div', null, 'actions no-print'); act.append(fin, imp); h.append(act);
+}
+liste();
+})();
+</script></body></html>
