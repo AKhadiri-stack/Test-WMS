@@ -32,6 +32,32 @@
   }
   // 2 et 3. Onglets ---------------------------------------------------------------------------
   const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; };
+  // Séquences professionnelles de la progression 2de GATL 2026-2027 (Ma progression).
+  // Les modules restent des entraînements : leurs notes locales ne valent pas une évaluation CPro validée.
+  const PARCOURS_3D = [
+    { seq: 'SC1', titre: 'Découvrir les zones et travailler en sécurité', codes: 'C1.1 · C1.2.1 · C1.2.2', entrepot: 'Chasse aux risques, conduite à vide', magasin: 'Visite du plateau, chasse aux risques', exercices: [['Chasse aux risques', 'chasse-aux-risques.html']] },
+    { seq: 'SC2', titre: 'Réceptionner et contrôler une livraison', codes: 'C1.3.1 · C1.4.1 · C1.4.2', entrepot: 'Réception express', magasin: 'Réception et contrôle, dossier litige', exercices: [['Réception de marchandises', 'reception.html']] },
+    { seq: 'SC3', titre: 'Ranger et suivre les stocks', codes: 'C1.5.1 · C1.6.1 · C1.6.2', entrepot: 'Rangement à pied, inventaire surprise', magasin: 'Mise en stock, inventaire tournant, réapprovisionnement', exercices: [['Adressage', 'adressage.html'], ['Gestion des stocks', 'gestion-stocks.html'], ['Inventaire et écarts', 'inventaire.html']] },
+    { seq: 'SC5', titre: 'Préparer une commande', codes: 'C2.1.1 · C2.2.1 · C2.2.2', entrepot: 'Commande à sauver', magasin: 'Préparation, colisage et tournée', exercices: [['Préparation de commandes', 'picking.html']] },
+    { seq: 'SC7', titre: 'Conditionner et identifier les colis', codes: 'C2.2.3 · C2.2.4', entrepot: 'Chargement de tournée', magasin: 'Emballage et palettisation', exercices: [['Emballage et étiquetage', 'emballage-etiquetage.html'], ['Palettisation', 'palettisation.html']] }
+  ];
+  function parcours3D(scene) {
+    const bloc = el('section'); bloc.style.cssText = 'margin:18px 0;padding:16px;border:1px solid #d5dfe7;border-radius:14px;background:#f5f8fb';
+    bloc.append(el('h3', 'Exercices selon ma progression · 2de GATL'), el('p', 'Dans chaque étape : mission 3D, exercice guidé, puis retour sur la compétence. Les dates des séquences varient selon la classe : consulte « Ma progression » avant de les proposer.', 'subtle'));
+    const grille = el('div'); grille.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px';
+    for (const p of PARCOURS_3D) {
+      const carte = el('article'); carte.style.cssText = 'padding:13px;border:1px solid #d5dfe7;border-radius:12px;background:#fff';
+      carte.append(el('strong', p.seq), el('h4', p.titre), el('p', p.codes, 'subtle'), el('p', 'Mission 3D : ' + p[scene]));
+      const liens = el('div'); liens.style.cssText = 'display:flex;flex-wrap:wrap;gap:7px';
+      for (const [nom, fichier] of p.exercices) {
+        const a = el('a', nom, 'btn'); a.href = 'modules-entrepot/' + fichier; a.target = '_blank'; a.rel = 'noopener'; a.style.cssText = 'display:inline-block;font-size:13px;padding:7px 10px'; liens.append(a);
+      }
+      carte.append(liens); grille.append(carte);
+    }
+    const quiz = el('a', 'Quiz de fin de parcours', 'btn'); quiz.href = 'modules-entrepot/quiz-revision.html'; quiz.target = '_blank'; quiz.rel = 'noopener'; quiz.style.cssText = 'display:inline-block;margin-top:12px';
+    bloc.append(grille, quiz, el('p', 'Ces modules sont des entraînements notés localement. Pour une preuve nominative du portfolio, utilise une mission 3D enregistrée ou une copie remise depuis le portail élèves.', 'subtle'));
+    return bloc;
+  }
   const CAPR_MODULES = [
     ['CAPR-LIGNE95', 'Une journée sur la ligne 95', 'ligne-95.html'],
     ['CAPR-MOTS', 'Les bons mots', 'bons-mots.html'],
@@ -192,7 +218,7 @@
         try { if (token) localStorage.setItem('gatl-mode-test-prof', JSON.stringify({ token, exp: Date.now() + 2 * 3600e3 })); } catch {}
       };
       for (const [t, h] of liens) { const li = el('li'), a = el('a', t); a.href = h; a.addEventListener('click', autoriser); li.append(a); ul.append(li); }
-      s.append(ul, el('p', 'Les élèves ne voient l’entrepôt 3D que dans son propre module, selon tes ouvertures. Il n’est jamais ajouté automatiquement à un devoir.', 'subtle'));
+      s.append(ul, parcours3D('entrepot'), el('p', 'Les élèves ne voient l’entrepôt 3D que dans son propre module, selon tes ouvertures. Il n’est jamais ajouté automatiquement à un devoir.', 'subtle'));
     },
     magasin() {
       const s = document.getElementById('rc8Magasin'); if (!s || s.dataset.pret) return; s.dataset.pret = '1';
@@ -204,7 +230,7 @@
       const barre = el('div'); barre.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin:10px 0'; barre.append(voir, ouvrir);
       const ul = el('ul'); for (const t of ['Réception, contrôle, dossier litige et retours (C1.4, C3.2.3)', 'Mise en stock, rotation FIFO / FEFO, inventaire tournant, réapprovisionnement, méthode ABC (C1.5, C1.6, C3.1, C3.3)', 'Préparation de commande, colisage, tournée, emballage, palettisation (C2.2)', 'Choix du transport et lettre de voiture (C2.6.1, C2.4.4)', 'Sécurité, manutention, déchets, indicateurs de performance (C1.2, C3.2.4, C3.2.2)']) ul.append(el('li', t));
       s.append(el('h2', 'Magasin 3D'), el('p', 'Le plateau technique en 3D : l’élève se déplace dans le magasin et réalise 20 missions notées sur 20, chacune reliée aux compétences du référentiel.', 'subtle'), barre, ul,
-        el('p', 'Chaque mission terminée devient une preuve CPro. L’élève exporte son bilan (bouton « Mes compétences CPro », puis « Exporter pour le professeur ») et tu l’importes dans l’onglet 🎯 Bilan CPro, vue « Par scénario » ou « Par élève ».', 'subtle'), zone);
+        parcours3D('magasin'), el('p', 'Chaque mission terminée devient une preuve CPro. L’élève exporte son bilan (bouton « Mes compétences CPro », puis « Exporter pour le professeur ») et tu l’importes dans l’onglet 🎯 Bilan CPro, vue « Par scénario » ou « Par élève ».', 'subtle'), zone);
     },
     async bareme() {
       const s = document.getElementById('rc8Bareme'); if (!s) return;
