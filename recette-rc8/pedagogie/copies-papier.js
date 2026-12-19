@@ -7,6 +7,7 @@
    Lot 3 : photos multiples et PDF multipages (pdf.js), lecture automatique EXPÉRIMENTALE dans le navigateur (Tesseract.js,
    aucune image envoyée), statut de lecture et justification par question. Le professeur reste seul juge (voir rc9/ETUDE-CORRECTION-MANUSCRITE.md). */
 (() => {
+  const BASE = new URL('.', document.currentScript?.src || location.href).href; // RC9 lot 4 : bibliothèques hébergées dans la plateforme (pedagogie/vendor), aucun CDN
   const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; };
   const C = () => window.CPRO || {};
   const norm = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -56,8 +57,8 @@
     let pages = [], ip = 0, rot = 0, zoom = 1, ocrTexte = null;
     const charger = (u, id) => new Promise((ok, ko) => { if (document.getElementById(id)) return ok(); const sc = document.createElement('script'); sc.src = u; sc.id = id; sc.onload = ok; sc.onerror = () => ko(Error('Bibliothèque indisponible')); document.head.append(sc); });
     async function pagesPdf(f) {
-      await charger('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', 'gatl-pdfjs');
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      await charger(BASE + 'vendor/pdfjs/pdf.min.js', 'gatl-pdfjs');
+      pdfjsLib.GlobalWorkerOptions.workerSrc = BASE + 'vendor/pdfjs/pdf.worker.min.js';
       const doc = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise, L = [];
       for (let n = 1; n <= Math.min(doc.numPages, 30); n++) { const pg = await doc.getPage(n), vp = pg.getViewport({ scale: 1.6 }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; L.push(c.toDataURL('image/jpeg', .85)); }
       return L;
@@ -70,17 +71,48 @@
       b('⟲', () => { rot -= 90; img.style.transform = `rotate(${rot}deg) scale(${zoom})`; }); b('⟳', () => { rot += 90; img.style.transform = `rotate(${rot}deg) scale(${zoom})`; });
       b('−', () => { zoom = Math.max(.4, zoom - .2); img.style.transform = `rotate(${rot}deg) scale(${zoom})`; }); b('+', () => { zoom = Math.min(3, zoom + .2); img.style.transform = `rotate(${rot}deg) scale(${zoom})`; });
       b('🔍 Lecture automatique (expérimental)', lireAuto, 'Reconnaissance de l’écriture dans votre navigateur : aucune image n’est envoyée. À vérifier systématiquement.');
+      b('🧠 Lecture IA locale (Ollama)', lireOllama, 'Modèle de vision installé sur cet ordinateur (Ollama) : aucune image ne quitte l’ordinateur. Expérimental.');
       const img = el('img'); img.src = pages[ip]; img.alt = 'Copie de l’élève, page ' + (ip + 1); img.style.transform = `rotate(${rot}deg) scale(${zoom})`;
       vue.append(outils, img); if (ocrTexte) vue.append(ocrTexte);
     }
     async function lireAuto() {
-      ocrTexte ||= el('div', null, 'cp-pap-ocr'); ocrTexte.replaceChildren(el('p', 'Lecture en cours dans votre navigateur… (le premier essai télécharge environ 15 Mo)', 'subtle')); afficher();
+      ocrTexte ||= el('div', null, 'cp-pap-ocr'); ocrTexte.replaceChildren(el('p', 'Lecture en cours dans votre navigateur… (premier essai : chargement d’environ 10 Mo depuis la plateforme)', 'subtle')); afficher();
       try {
-        await charger('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js', 'gatl-tesseract');
-        const r = await Tesseract.recognize(pages[ip], 'fra');
+        await charger(BASE + 'vendor/tesseract/tesseract.min.js', 'gatl-tesseract');
+        const w = await Tesseract.createWorker('fra', 1, { workerPath: BASE + 'vendor/tesseract/worker.min.js', corePath: BASE + 'vendor/tesseract/core', langPath: BASE + 'vendor/tesseract/lang', cacheMethod: 'none' });
+        const r = await w.recognize(pages[ip]); await w.terminate();
         const conf = Math.round(r.data.confidence || 0), ta = el('textarea'); ta.rows = 6; ta.value = r.data.text.trim();
-        ocrTexte.replaceChildren(el('b', 'Texte reconnu, page ' + (ip + 1) + ' · confiance ' + conf + ' %' + (conf < 70 ? ' (faible : à relire attentivement)' : '')), ta, el('small', 'Copiez les réponses utiles dans les champs « Réponse lue ». L’écriture cursive est souvent mal reconnue.'));
+        const pre = el('button', '↧ Pré-remplir les réponses lues (à vérifier)', 'secondary'); pre.type = 'button'; pre.onclick = () => preremplir(ta.value, conf);
+        ocrTexte.replaceChildren(el('b', 'Texte reconnu, page ' + (ip + 1) + ' · confiance ' + conf + ' %' + (conf < 70 ? ' (faible : à relire attentivement)' : '')), ta, pre, el('small', 'Le pré-remplissage repère les lignes « Q1 : … », « Q2 : … ». Chaque réponse pré-remplie est marquée « incertaine » si un caractère douteux a été corrigé ou si la confiance est faible. Vérifiez toujours sur la copie.'));
       } catch (e) { ocrTexte.replaceChildren(el('p', 'Lecture automatique indisponible : ' + (e?.message || '') + '. Saisissez les réponses lues à la main.', 'subtle')); }
+    }
+    // Confusions fréquentes de la lecture automatique dans les nombres : S→5, O→0, I/l/!→1, B→8, Z→2, ?→ (douteux)
+    const corrigerNombre = t => { const m = String(t).match(/[-+]?[\dSOoIl!BZ?.,]+/); if (!m) return { v: t, doute: true }; const brut = m[0]; const v = brut.replace(/[Ss]/g, '5').replace(/[Oo]/g, '0').replace(/[Il!]/g, '1').replace(/B/g, '8').replace(/Z/g, '2'); return { v: v.replace('?', ''), doute: v !== brut || brut.includes('?') }; };
+    function preremplir(texte, conf) {
+      if (!window.__cpLignes?.length) { alert('Choisissez d’abord l’exercice.'); return; }
+      const L = String(texte).split(/\n+/).map(x => x.trim()).filter(Boolean); let n = 0;
+      window.__cpLignes.forEach((ligne, i) => {
+        const re = new RegExp('^Q\\s*[Il!1]?' + (i + 1) + '\\s*[:.)-]\\s*(.+)$', 'i'); const lu = L.map(x => x.replace(/^Q[Il!]\s*:/i, 'Q1 :')).map(x => x.match(re)).find(Boolean); if (!lu) return;
+        let v = lu[1], doute = conf < 85; if (ligne.type === 'number') { const c = corrigerNombre(v); v = c.v; doute = doute || c.doute; }
+        ligne.champ.value = v; ligne.champ.dispatchEvent(new Event('input')); ligne.lecture.value = doute ? 'incertaine' : 'lisible'; ligne.lecture.dispatchEvent(new Event('change'));
+        ligne.champ.title = 'Pré-rempli par la lecture automatique : à vérifier sur la copie'; ligne.champ.classList.add('cp-pap-auto'); n++;
+      });
+      alert(n ? n + ' réponse(s) pré-remplie(s). Vérifiez chacune sur la copie avant d’enregistrer.' : 'Aucune ligne « Q1 : … » reconnue : saisissez les réponses à la main.');
+    }
+    // Option : modèle de vision exécuté sur l'ordinateur du professeur (Ollama, http://localhost:11434). Rien ne quitte l'ordinateur.
+    // Nécessite Ollama installé, un modèle de vision téléchargé et OLLAMA_ORIGINS autorisant cette page (voir rc9/ETUDE-CORRECTION-MANUSCRITE.md).
+    async function lireOllama() {
+      const modele = (localStorage.getItem('gatl-ollama-modele') || prompt('Modèle de vision installé dans Ollama (ex. qwen2.5vl:7b) :', 'qwen2.5vl:7b') || '').trim(); if (!modele) return;
+      try { localStorage.setItem('gatl-ollama-modele', modele); } catch {}
+      ocrTexte ||= el('div', null, 'cp-pap-ocr'); ocrTexte.replaceChildren(el('p', 'Lecture par le modèle local « ' + modele + ' »… (aucune donnée n’est envoyée hors de cet ordinateur)', 'subtle')); afficher();
+      try {
+        const r = await fetch('http://localhost:11434/api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: modele, stream: false, options: { temperature: 0 },
+          prompt: 'Recopie exactement le texte manuscrit de cette copie d’élève, ligne par ligne, sans corriger les fautes ni compléter. Écris [illisible] pour un mot que tu ne peux pas lire. Garde les numéros de question (Q1 :, Q2 : …).', images: [pages[ip].split(',')[1]] }) });
+        if (!r.ok) throw Error('Ollama a répondu ' + r.status);
+        const d = await r.json(), ta = el('textarea'); ta.rows = 8; ta.value = String(d.response || '').trim();
+        const pre = el('button', '↧ Pré-remplir les réponses lues (à vérifier)', 'secondary'); pre.type = 'button'; pre.onclick = () => preremplir(ta.value, /\[illisible\]/i.test(ta.value) ? 60 : 80);
+        ocrTexte.replaceChildren(el('b', 'Texte transcrit par « ' + modele + ' » (modèle local, fiabilité non démontrée)'), ta, pre);
+      } catch (e) { ocrTexte.replaceChildren(el('p', 'Modèle local indisponible : ' + (e?.message || '') + '. Vérifiez qu’Ollama est lancé et que OLLAMA_ORIGINS autorise cette page.', 'subtle')); }
     }
     fichier.onchange = async () => {
       const F = [...fichier.files]; if (!F.length) return; vue.replaceChildren(el('p', 'Préparation des pages…', 'subtle')); pages = []; ip = 0; rot = 0; zoom = 1; ocrTexte = null;
@@ -126,7 +158,7 @@
         const rapides = el('span', null, 'cp-pap-rap'); for (const [t, f] of [['0', 0], ['½', .5], ['Tout', 1]]) { const b = el('button', t); b.type = 'button'; b.onclick = () => { ligne.vu = true; points.value = String(Math.round(max * f * 4) / 4); maj(); }; rapides.append(b); }
         points.oninput = () => { ligne.vu = true; if (Number(points.value) > max) points.value = String(max); if (Number(points.value) < 0) points.value = '0'; maj(); };
         const l = el('div', null, 'cp-pap-l'); l.append(lu, el('label', 'Points '), points, rapides); const l2 = el('div', null, 'cp-pap-l'); l2.append(lecture, justif); box.append(l, prop, l2); grille.append(box);
-        lignes.push(ligne);
+        ligne.champ = lu; ligne.type = k.type; lignes.push(ligne);
       }
       const com = el('textarea'); com.rows = 3; com.maxLength = 2000; com.placeholder = 'Commentaire pour l’élève';
       const save = el('button', '💾 Enregistrer la note et les compétences'), etat = el('small'); save.type = 'button';
@@ -138,6 +170,7 @@
         try { await rpc('gatl_t_grade_set', { p_class: cls.value, p_student: ele.value, p_activity: M.id, p_score: r.sur20, p_max: 20, p_comment: ((com.value.trim() ? com.value.trim() + '\n' : '') + `Copie papier corrigée (${fr(r.p)}/${fr(r.m)})` + lignes.filter(L => L.vu || L.lecture.value !== 'lisible').map(L => `\n• ${L.label} : ${fr(Number(L.points.value) || 0)}/${fr(L.max)}${L.lecture.value !== 'lisible' ? ' (' + L.lecture.value + ')' : ''}${L.justif.value ? ' — ' + L.justif.value : ''}`).join('')).slice(0, 2000), p_competences: competences, p_based_on: 'copie papier' }); etat.textContent = `✓ ${fr(r.sur20)}/20 et ${Object.keys(competences).length} compétence(s) enregistrées pour ${ele.selectedOptions[0].text} à ${new Date().toLocaleTimeString('fr-FR')}.`; }
         catch (e) { etat.textContent = 'Échec : ' + (e?.message || 'réessayez.'); } finally { save.disabled = false; }
       };
+      window.__cpLignes = lignes;
       grille.append(total, el('h4', 'Compétences CPro déduites de cette copie'), el('p', 'Seules les questions que vous avez corrigées comptent pour les compétences.', 'subtle'), comp, com, save, etat); maj();
     }
     cls.onchange = chargerEleves; mis.onchange = chargerMission;
@@ -145,7 +178,7 @@
     await chargerEleves(); if (mis.options.length) await chargerMission(); else grille.replaceChildren(el('p', 'Aucun exercice publié.'));
   }
   if (!document.getElementById('cp-pap-style')) { const st = document.createElement('style'); st.id = 'cp-pap-style';
-    st.textContent = `.cp-pap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}.cp-pap-vue{position:sticky;top:8px;background:#f4f7fa;border:1px solid #d6e0ea;border-radius:12px;min-height:420px;max-height:84vh;overflow:auto;padding:8px}.cp-pap-vue img{max-width:100%;transform-origin:center;transition:transform .2s}.cp-pap-vue iframe{width:100%;height:80vh;border:0}.cp-pap-outils{display:flex;gap:6px;margin-bottom:6px}.cp-pap-q{border:1px solid #e3eaf1;border-radius:10px;padding:8px 10px;margin:8px 0;background:#fff}.cp-pap-q small{display:block;color:#5d7080}.cp-pap-att{background:#eef6fb;border-radius:6px;padding:4px 8px;margin:4px 0;font-size:.92rem}.cp-pap-l{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}.cp-pap-l input:first-child{flex:1 1 220px}.cp-pap-l input[type=number]{width:72px}.cp-pap-rap button{margin-left:2px}.cp-pap-prop{color:#0d628d}.cp-pap-total{font-weight:800;font-size:1.1rem;color:#102e58}.cp-pap-c{padding:2px 0}.cp-pap-just{flex:1 1 260px}.cp-pap-q[data-lecture=incertaine]{border-color:#fb8c00;background:#fff8ee}.cp-pap-q[data-lecture=illisible]{border-color:#e53935;background:#fdecea}.cp-pap-ocr{margin-top:8px}.cp-pap-ocr textarea{width:100%;font:13px ui-monospace,Consolas,monospace}@media (max-width:900px){.cp-pap{grid-template-columns:1fr}.cp-pap-vue{position:static}}`;
+    st.textContent = `.cp-pap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}.cp-pap-vue{position:sticky;top:8px;background:#f4f7fa;border:1px solid #d6e0ea;border-radius:12px;min-height:420px;max-height:84vh;overflow:auto;padding:8px}.cp-pap-vue img{max-width:100%;transform-origin:center;transition:transform .2s}.cp-pap-vue iframe{width:100%;height:80vh;border:0}.cp-pap-outils{display:flex;gap:6px;margin-bottom:6px}.cp-pap-q{border:1px solid #e3eaf1;border-radius:10px;padding:8px 10px;margin:8px 0;background:#fff}.cp-pap-q small{display:block;color:#5d7080}.cp-pap-att{background:#eef6fb;border-radius:6px;padding:4px 8px;margin:4px 0;font-size:.92rem}.cp-pap-l{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}.cp-pap-l input:first-child{flex:1 1 220px}.cp-pap-l input[type=number]{width:72px}.cp-pap-rap button{margin-left:2px}.cp-pap-prop{color:#0d628d}.cp-pap-total{font-weight:800;font-size:1.1rem;color:#102e58}.cp-pap-c{padding:2px 0}.cp-pap-just{flex:1 1 260px}.cp-pap-q[data-lecture=incertaine]{border-color:#fb8c00;background:#fff8ee}.cp-pap-q[data-lecture=illisible]{border-color:#e53935;background:#fdecea}.cp-pap-ocr{margin-top:8px}.cp-pap-auto{background:#fff8e6}.cp-pap-ocr textarea{width:100%;font:13px ui-monospace,Consolas,monospace}@media (max-width:900px){.cp-pap{grid-template-columns:1fr}.cp-pap-vue{position:static}}`;
     document.head.append(st); }
   window.GATLCopiesPapier = { ouvrir, proposer };
 })();

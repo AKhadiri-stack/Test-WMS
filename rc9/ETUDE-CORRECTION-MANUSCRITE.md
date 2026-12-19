@@ -11,7 +11,7 @@
 | Modifier et valider chaque proposition | ✅ le professeur ajuste les points ; rien n'est enregistré sans son clic |
 | Transmettre aux notes, au CPro et au portfolio | ✅ note sur 20, origine « copie papier », compétences visibles dans le Bilan CPro et le portfolio |
 
-**Aucune copie ne quitte l'ordinateur du professeur.** Les images restent dans le navigateur. Seuls la bibliothèque et son modèle (environ 15 Mo, mis ensuite en cache) sont téléchargés depuis cdn.jsdelivr.net, et seulement au premier clic sur « Lecture automatique ».
+**Aucune copie ne quitte l'ordinateur du professeur.** Depuis le lot 4, pdf.js, Tesseract et le modèle français sont **hébergés dans la plateforme** (`pedagogie/vendor/`, 16 Mo) : aucun CDN extérieur n'est appelé.
 
 ## Pourquoi la reconnaissance reste partielle
 Les moteurs gratuits qui tournent sur l'ordinateur (Tesseract, TrOCR) sont entraînés surtout sur du texte imprimé, ou sur de l'écriture anglaise. Sur des copies de lycéens (cursive, ratures, accents), ils se trompent souvent sur les mots. Ils sont un peu plus fiables sur les nombres et les cases cochées bien lisibles.
@@ -27,3 +27,29 @@ Les moteurs gratuits qui tournent sur l'ordinateur (Tesseract, TrOCR) sont entra
 1. Utiliser dès maintenant l'outil tel qu'il est : copie affichée, lecture locale expérimentale, propositions justifiées et validation par le professeur.
 2. Développer ensuite l'option B pour les devoirs sur table : un sujet imprimé avec zones et cases rend la lecture fiable sans service extérieur.
 3. N'envisager l'option C qu'après accord écrit de l'établissement et avis du DPO. Elle exigerait aussi une fonction serveur dédiée et un budget. **Rien n'a été envoyé à un service extérieur.**
+
+
+## Lot 4 · Mesures sur des copies FICTIVES (19/12/2026)
+Copies générées avec des polices manuscrites de synthèse (Kalam, Caveat, Indie Flower), sur papier à carreaux, au propre ou en « photo » (légère rotation et flou). **Ces polices sont plus régulières qu'une vraie écriture d'élève : les chiffres ci-dessous surestiment la fiabilité réelle.**
+
+| Copie | Erreurs de caractères | Confiance annoncée | « 57 » bien lu |
+|---|---|---|---|
+| Imprimée, propre | 1 % | 92 % | oui |
+| Imprimée, photo | 0 % | 93 % | oui |
+| Kalam, propre | 2 % | 90 % | **non** (« S7 ») |
+| Kalam, photo | 2 % | 91 % | **non** (« S7 ») |
+| Indie Flower, propre | 6 % | 79 % | **non** (« 54 ») |
+| Caveat, propre | 2 % | 85 % | oui |
+| Caveat, photo | 3 % | 83 % | **non** (« 5? ») |
+| Copie courte « Q3 : 57 / Q6 : b » (Kalam) | numéros des questions mal lus (« Qa. », « Q :h ») | 58 % | — |
+
+**Conclusion : la lecture locale n'est pas fiable pour noter.** Elle se trompe justement sur les chiffres, là où une erreur change la note. Elle peut aider à relire, jamais remplacer la lecture du professeur. Le pré-remplissage reste volontairement prudent : il n'écrit une réponse que s'il reconnaît « Qn : ». Il corrige les confusions typiques (S → 5, O → 0, I → 1) et marque la réponse « incertaine ». Sur la copie courte, il n'a rien rempli, et c'est le comportement attendu.
+
+## Piste locale sur Windows avec une carte RTX 4070 (12 Go)
+| Solution | Mise en place | Intérêt | Limites |
+|---|---|---|---|
+| **Ollama + modèle de vision** (par exemple `qwen2.5vl:7b`, environ 6 Go en mémoire vidéo, ou `llama3.2-vision:11b`, environ 8 Go) | Installer Ollama pour Windows, `ollama pull qwen2.5vl:7b`, définir la variable `OLLAMA_ORIGINS=https://akhadiri-stack.github.io`, relancer Ollama | Bien meilleure lecture de l'écriture manuscrite que Tesseract ; tout reste sur le PC. **Bouton « 🧠 Lecture IA locale (Ollama) » déjà ajouté à l'outil** | Non testé ici (pas de carte graphique dans l'environnement de test) ; quelques secondes par page ; à valider sur des copies anonymisées. Il peut « deviner » un mot : il faut lui demander d'écrire [illisible] |
+| TrOCR (Microsoft) ou PaddleOCR en Python avec CUDA | Python, PyTorch et CUDA ; petit serveur local | Rapide sur une RTX 4070 | Modèles entraînés surtout sur l'anglais ; installation plus technique |
+| Tesseract local (actuel) | Aucune | Fonctionne sur tous les postes, y compris les Chromebook | Peu fiable sur les chiffres manuscrits |
+
+Un dossier `.ollama` existe dans votre dossier personnel : Ollama est peut-être déjà installé sur votre PC. Pour l'essayer : installez un modèle de vision, autorisez la plateforme avec `OLLAMA_ORIGINS`, puis testez sur 3 à 5 copies **anonymisées**. Je pourrai ensuite mesurer la fiabilité réelle de la même façon que ci-dessus.
