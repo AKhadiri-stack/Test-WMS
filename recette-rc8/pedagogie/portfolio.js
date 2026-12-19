@@ -82,6 +82,11 @@ const GATLPortfolio=(()=>{
     const tete=el('div',null,'pf-tete');tete.append(el('h1','Mon portfolio de compétences'),bouton('Imprimer / PDF',()=>{if(!GATLFeuille.ouvrir(html(d,{nom:ctx.user.student.display_name,classe:ctx.user.class?.label||ctx.user.class?.code||'',positions:ctx.positions})))dire('Autorise l’ouverture de fenêtres pour imprimer.');},''));
     etat=el('p',meta.actif?'Ton portfolio s’enregistre tout seul.':'Ton professeur n’a pas encore activé le portfolio. Tu peux le préparer et l’enregistrer en PDF.','status');etat.setAttribute('role','status');
     hote.append(tete,el('p','Garde une trace de tes compétences et de tes missions. Il te servira pour tes stages, tes oraux et tes entretiens.'),etat);
+    const exemples=el('p',null,'pf-preuve');
+    const lien=el('a','Voir trois exemples fictifs de portfolio');
+    lien.href='pedagogie/conduite-seance.html#portfolios';lien.target='_blank';lien.rel='noopener';
+    exemples.append(lien,el('span',' · Ces exemples montrent comment choisir une trace et expliquer un progrès. Ils ne seront pas ajoutés à ton dossier.'));
+    hote.append(exemples);
     const sec=(t,aide,ouvert)=>{const s=el('details',null,'pf-sec');s.open=ouvert;s.append(el('summary',t));if(aide)s.append(el('p',aide));hote.append(s);return s;};
     const s1=sec('1. Mon profil','',true);for(const [k,t,a] of PROFIL)s1.append(zone(d.profil,k,t,a));
     // compétences

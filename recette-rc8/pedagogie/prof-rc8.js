@@ -76,6 +76,17 @@
     host.replaceChildren(el('h3', 'Relation clientèle · CAP R · 4 exercices'), grid);
   }
   const RC8Prof = {
+    inspection() {
+      const host = document.getElementById('rc8Inspection');
+      if (!host) return;
+      if (host.querySelector('iframe')) return;
+      const link = el('a', 'Ouvrir la fiche en plein écran ou l’imprimer');
+      link.href = 'pedagogie/conduite-seance.html'; link.target = '_blank'; link.rel = 'noopener';
+      const frame = el('iframe');
+      frame.src = link.href; frame.title = 'Conduite de séance et exemples fictifs de portfolio';
+      frame.style.cssText = 'width:100%;height:min(78vh,900px);min-height:540px;border:1px solid #cfe3f3;border-radius:14px;background:white';
+      host.replaceChildren(el('h2', 'Conduite de séance · inspection'), el('p', 'Déroulé, paroles de briefing, points d’observation et trois portfolios fictifs. La fiche est imprimable.'), link, frame);
+    },
     caprCatalog(cls) {
       if (!isCapr(cls)) return false;
       const section = document.getElementById('catalogueComplet');
