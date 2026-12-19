@@ -25,7 +25,7 @@
       const e = v ? Math.abs(a - v) / Math.abs(v) * 100 : 100;
       if (!k.strict && v && Math.abs(a - v) <= Math.max(tol * 2, Math.abs(v) * .02)) return R(pts / 2, 'Attendu ' + fr(v) + ', lu ' + fr(a) + ' : écart de ' + fr(e) + ' % (≤ 2 %), moitié des points.');
       return R(0, 'Attendu ' + fr(v) + ', lu ' + fr(a) + ' : écart de ' + fr(e) + ' %.'); }
-    if (k.type === 'choice') return norm(lu) === norm(k.value) ? R(pts, 'Bonne réponse.') : R(0, 'Réponse différente de l’attendu.');
+    if (k.type === 'choice') { const ok = Array.isArray(k.values) && k.values.length ? k.values : [k.value]; return ok.some(v => norm(lu) === norm(v)) ? R(pts, ok.length > 1 ? 'Réponse acceptée (plusieurs réponses défendables).' : 'Bonne réponse.') : R(0, 'Réponse différente de l’attendu.'); } // RC9 lot 4 : choix à plusieurs réponses acceptées
     if (k.type === 'multi') { const L = String(lu).split(/[,;\s]+/).map(norm).filter(Boolean), V = (k.values || []).map(norm); const g = L.filter(x => V.includes(x)).length, b = L.length - g;
       return R(b >= V.length ? 0 : Math.max(0, (g - .5 * b) / Math.max(V.length, 1)) * pts, g + ' bonne(s) sur ' + V.length + (b ? ', ' + b + ' en trop (−0,5 chacune)' : '') + '.'); }
     if (k.type === 'text' && Array.isArray(k.keywords) && k.keywords.length) { const t = norm(lu), ok = k.keywords.filter(g => [].concat(g).some(w => t.includes(norm(w))));
@@ -34,7 +34,7 @@
   }
   const libOpt = (q, v) => (q?.options || []).find(o => String(o.v ?? o.value) === String(v))?.label || v;
   const attendu = (k, q) => k.type === 'number' ? fr(Number(k.value)) + (k.tol ? ' (± ' + fr(Number(k.tol)) + ')' : '')
-    : k.type === 'choice' ? libOpt(q, k.value) : k.type === 'multi' ? (k.values || []).map(v => libOpt(q, v)).join(' · ')
+    : k.type === 'choice' ? (Array.isArray(k.values) && k.values.length ? k.values.map(v => libOpt(q, v)).join(' ou ') : libOpt(q, k.value)) : k.type === 'multi' ? (k.values || []).map(v => libOpt(q, v)).join(' · ')
     : k.type === 'order' ? (k.values || []).map(v => libOpt(q, v)).join(' → ') : k.type === 'table' ? Object.entries(k.cells || {}).map(([c, v]) => c + ' = ' + v.value).join(' · ')
     : k.keywords ? 'Mots attendus : ' + k.keywords.map(g => [].concat(g).join(' / ')).join(' ; ') : '';
 

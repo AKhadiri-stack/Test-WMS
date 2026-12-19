@@ -157,3 +157,23 @@ Migration 11 (identifiant unique par envoi) : écrite, **non appliquée** — le
 | Entrepôt (racks, palettes, murs) | 311 | 48 | 12 | **0** | 12 au contact, **0** traversée |
 
 Limites : navigateur sans carte graphique (images lentes) ; à refaire sur un Chromebook de la classe. Personnages et engins en mouvement non inclus.
+
+## Lot 4 · Audit de publication du 19/12/2026 (avant la mise en ligne de `dbea6f8`)
+
+- Secrets (clé de service, clés secrètes, jetons, chaînes de connexion) : **aucun** dans les fichiers publiés ni dans l'historique Git (seule occurrence : le nom du rôle `service_role` dans une liste de droits).
+- Corrigés : aucun fichier de corrigé publié ni dans l'historique ; le module 3D de démonstration cherche `private/answer-keys.json`, absent du dépôt, de l'historique et du paquet intégré. Les fichiers SQL publiés ne contiennent que du code.
+- Données personnelles : 89 élèves de gatl-dev comparés à tout le contenu publié, **aucun nom complet** (une fausse alerte : « Place 12 » rencontré dans un énoncé). Aucun code de connexion réel.
+- Archives publiées : seulement le modèle de langue public de Tesseract.
+
+## Lot 4 · CEL-LOG-66 et notation à plusieurs réponses (migration 13, gatl-dev)
+
+- 124 questions à choix existantes : aucune n'utilise de liste de réponses → notation inchangée pour toutes.
+- Cas unitaires : liste a/b → a = 2, b = 2, c = 0, vide = 0 ; réponse unique inchangée (b = 4, a = 0).
+- Copies complètes simulées : sens long 20/20, sens travers 20/20, « deuxième camion » 12/20. Énoncé et corrigé : 20 points chacun.
+- Outil copies papier : accepte aussi les questions à plusieurs réponses (relu, non testé dans le navigateur).
+
+## Lot 4 · Migration 11
+
+- Contrôles faits : sauvegarde de la fonction et des 6 résultats existants (élève fictif), aucun doublon, index unique sans conflit possible (colonne nouvelle), aucune suppression de ligne.
+- Renforcement : envois simultanés du même résultat traités sans erreur (insertion qui ignore le conflit puis relit).
+- **Non appliquée** : Supabase a demandé une confirmation restée sans réponse. Aucun changement en base (vérifié). Retour arrière écrit, à tester après application.

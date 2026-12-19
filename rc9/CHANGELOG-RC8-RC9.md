@@ -40,3 +40,6 @@
 - Indices progressifs pour 10 missions prioritaires et objectifs pour 4 (migration 12, gatl-dev). Les devoirs sur table n'ont pas d'indices.
 - Correction : la fiche de présentation ne plante plus quand les compétences sont décrites par des objets (`schemas.js`).
 - Entrepôt 3D : la liste des obstacles est exposée sur l'accès de débogage (`?debug=1`) pour les tests de collision automatiques.
+- CEL-LOG-66 : réponses défendables acceptées et justification notée (décision d'Alix, `JOURNAL-PEDAGOGIQUE.md`).
+- Notation : une question à choix peut accepter plusieurs réponses (migration 13, gatl-dev) ; outil copies papier adapté.
+- Migration 11 renforcée (envois simultanés), prête mais pas encore appliquée.
