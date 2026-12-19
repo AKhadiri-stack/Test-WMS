@@ -68,6 +68,7 @@ const GATLPortfolio=(()=>{
   // compétences validées par le professeur. Une note automatique ou un quiz d'entraînement n'est jamais présenté comme une évaluation.
   function preuve(m){
     if(!m?.source||!ctx)return m?.resultat||null;
+    if(/^H:/.test(m.source))return {nature:'Trace enregistrée sur la plateforme',detail:m.trace||''};
     if(/^PORT-WMS-/.test(m.source)){const g=ctx.jeux?.get(m.source);return g?.best?{nature:'Entraînement 3D (non noté)',detail:'Meilleur résultat d’entraînement : '+g.best.score+'/'+g.best.max}:null;}
     const a=(ctx.attempts||[]).filter(x=>x.mission_id===m.source).sort((x,y)=>String(y.updated_at||'').localeCompare(String(x.updated_at||'')))[0];
     if(!a)return m.resultat||null;
@@ -126,6 +127,14 @@ const GATLPortfolio=(()=>{
       f.append(bouton('Retirer cette mission',()=>{if(!confirm('Retirer cette mission de ton portfolio ?'))return;d.missions.splice(i,1);changer();dessiner();}));s3.append(f);});
     const reste=faites().filter(m=>!d.missions.some(x=>x.source===m.id));
     if(reste.length){const b=el('div',null,'pf-choix');b.append(el('p','Exercices que tu as faits :'));for(const m of reste)b.append(bouton('+ '+m.title,()=>{const a=ctx.attempts.find(x=>x.mission_id===m.id),q=a?.submitted_at||a?.updated_at;d.missions.push({id:uid(),source:m.id,titre:m.title,date:q?new Date(q).toLocaleDateString('fr-FR'):'',codes:codesDe(m.id)});changer();dessiner();}));s3.append(b);}
+    // 19/12 · Traces des anciennes versions et plateformes (depuis octobre) : titre, date et statut, sans note.
+    {const STAT={draft:'brouillon',submitted:'remis',abandoned:'abandonné',repondu:'répondu',in_progress:'en cours'},NAT={exercice:'Exercice','jeu-3d':'Entrepôt 3D',quiz:'Quiz','simulation-commande':'Simulation achat-vente','simulation-profil':'Simulation achat-vente',evaluation:'Évaluation'};
+     const vus=new Map();for(const h of ctx.historique||[]){if(h.source==='visite')continue;if(h.source==='exercice'&&ctx.attempts.some(a=>a.mission_id===h.titre))continue;const k=h.source+':'+h.titre;if(!vus.has(k))vus.set(k,h);}
+     const libre=[...vus.values()].filter(h=>!d.missions.some(x=>x.source==='H:'+h.source+':'+h.titre));
+     if(libre.length){const b=el('div',null,'pf-choix');b.append(el('p','Tes traces enregistrées depuis octobre (anciennes versions des modules) :'));
+       for(const h of libre){const t=(window.CPRO?.IDS?.[h.titre]?.t)||h.titre,dt=h.date?new Date(h.date).toLocaleDateString('fr-FR'):'',st=STAT[h.statut]||h.statut||'';
+         b.append(bouton('+ '+(NAT[h.source]||h.source)+' · '+t+(dt?' · '+dt:''),()=>{d.missions.push({id:uid(),source:'H:'+h.source+':'+h.titre,titre:(NAT[h.source]||h.source)+' · '+t,date:dt,trace:(NAT[h.source]||h.source)+(st?' · '+st:'')+(dt?' · '+dt:''),codes:codesDe(h.titre)});changer();dessiner();}));}
+       s3.append(b);}}
     s3.append(bouton('+ Ajouter une mission personnelle',()=>{d.missions.push({id:uid(),titre:'',date:'',codes:[]});changer();dessiner();}));
     // stages
     const s4=sec('4. Mes périodes en entreprise','',d.stages.length>0);
@@ -137,11 +146,12 @@ const GATLPortfolio=(()=>{
     vue('portfolio');hote=document.getElementById('portfolio');
     if(d){dessiner();return;}
     hote.replaceChildren(el('p','Chargement de ton portfolio…'));const c=ctx;
-    const [t,mine]=await Promise.all([c.rpc('cel_load_attempt',{p_token:c.token,p_mission:ID,p_team:null}).catch(e=>e),c.rpc('gatl_cpro_mine',{p_token:c.token}).catch(()=>null)]);
+    const [t,mine,hist]=await Promise.all([c.rpc('cel_load_attempt',{p_token:c.token,p_mission:ID,p_team:null}).catch(e=>e),c.rpc('gatl_cpro_mine',{p_token:c.token}).catch(()=>null),c.rpc('gatl_s_portfolio_historique',{p_token:c.token}).catch(()=>[])]);
     if(ctx?.token!==c.token)return;
     if(t instanceof Error){hote.replaceChildren(el('p','Ton portfolio ne peut pas être chargé pour le moment. Rien n’est perdu : réessaie dans un instant.'),bouton('Réessayer',ouvrir));return;}
     const a=c.assignations.find(x=>x.mission_id===ID);
     meta={actif:Boolean(a?.unlocked),version:t?.mission_version||a?.version||1,rev:t?.rev||0};
+    ctx.historique=Array.isArray(hist)?hist:[];
     ctx.positions=new Map((mine?.visible?mine.positions:[]).map(p=>[p.competence,p.niveau]));
     d=normal(t?.answers);
     try{const b=JSON.parse(sessionStorage.getItem(cle())||'null');if(b){d=normal(b);modifie=true;}}catch{}
@@ -150,7 +160,7 @@ const GATLPortfolio=(()=>{
   function donnees(x){                                              // appelé à chaque actualisation du catalogue
     const neuf=!ctx||ctx.token!==x.token;
     if(neuf){d=null;meta=null;modifie=false;}
-    ctx={...x,positions:neuf?new Map():ctx.positions};
+    ctx={...x,positions:neuf?new Map():ctx.positions,historique:neuf?[]:ctx.historique};
     if(meta){const a=x.assignations.find(y=>y.mission_id===ID),avant=meta.actif;meta.actif=Boolean(a?.unlocked);if(!avant&&meta.actif){if(!meta.rev)meta.version=a.version||1;if(modifie)sauver();else dire('Ton portfolio s’enregistre tout seul.');}}
     const n=document.getElementById('eleveOnglets');n.hidden=false;
     if(!n.childElementCount)for(const [v,t] of [['exercices','Mes exercices'],['memos','Mes mémos'],['documents','Mes documents'],['portfolio','Mon portfolio']]){const b=bouton(t,()=>{if(v==='portfolio')return ouvrir();sauver();vue(v);if(v==='documents')GATLDocuments.eleve(document.getElementById('documentsEleve'),ctx).catch(()=>{document.getElementById('documentsEleve').textContent='Les documents ne sont pas disponibles pour le moment.';});if(v==='memos')GATLMemos.eleve(document.getElementById('memosEleve'),ctx).catch(()=>{document.getElementById('memosEleve').textContent='Les mémos ne sont pas disponibles pour le moment.';});});b.dataset.vue=v;b.setAttribute('aria-pressed',String(v==='exercices'));n.append(b);}
