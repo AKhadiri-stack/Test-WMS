@@ -93,6 +93,7 @@
       try { H = await rpc('gatl_t_historique_2026', { p_class: sel.value, p_depuis: depuis.value + 'T00:00:00+01:00' }) || []; afficherHistorique(); }
       catch (e) { H = []; historique.replaceChildren(el('p', 'Historique indisponible : ' + (e?.message || 'réessaie.'))); }
       try { AP = await rpc('gatl_t_portfolio_appreciations', { p_class: sel.value }) || []; APerr = ''; } catch (e) { AP = null; APerr = e?.message || 'indisponible'; }
+      try { const T = await rpc('gatl_t_trimestres'); if (Array.isArray(T) && T.length === 3) localStorage.setItem('gatl-trimestres-2026-2027', JSON.stringify(T)); } catch {} // RC9 : dates communes à tous les ordinateurs du professeur
       try { PF = new Map((await rpc('cel_t_attempts', { p_filter: { class_id: sel.value, mission_id: 'PORTFOLIO' } }) || []).sort((a, b) => String(a.updated_at).localeCompare(String(b.updated_at))).map(a => [a.owner_label, a])); } catch { PF = new Map(); }
       if (vue.value === 'portfolio') dessiner();
     };
@@ -321,8 +322,8 @@
         // dates des trimestres
         const dates = el('details', null, 'gpf-dates'); dates.append(el('summary', `Dates des trimestres (période affichée : ${dfr(debut)} → ${dfr(fin)})`));
         const T = trims();
-        T.forEach((t, i) => { const l = el('label', t[0] + ' du '), a = el('input'), b = el('input'); a.type = b.type = 'date'; a.value = t[1]; b.value = t[2]; a.onchange = b.onchange = () => { T[i] = [t[0], a.value, b.value]; try { localStorage.setItem(CLE, JSON.stringify(T)); } catch {} portfolio(id); }; l.append(a, ' au ', b); dates.append(l); });
-        const raz = el('button', 'Dates par défaut'); raz.type = 'button'; raz.onclick = () => { try { localStorage.removeItem(CLE); } catch {} portfolio(id); }; dates.append(raz, el('small', 'Réglage enregistré sur cet ordinateur. Les dates par défaut suivent les vacances de la zone C.'));
+        T.forEach((t, i) => { const l = el('label', t[0] + ' du '), a = el('input'), b = el('input'); a.type = b.type = 'date'; a.value = t[1]; b.value = t[2]; a.onchange = b.onchange = () => { if (!a.value || !b.value || a.value > b.value) { alert('Dates invalides : la fin doit suivre le début.'); return; } T[i] = [t[0], a.value, b.value]; try { localStorage.setItem(CLE, JSON.stringify(T)); } catch {} rpc('gatl_t_trimestres_set', { p_dates: T }).catch(e => alert('Dates enregistrées sur cet ordinateur seulement : ' + (e?.message || 'serveur indisponible'))); portfolio(id); }; l.append(a, ' au ', b); dates.append(l); });
+        const raz = el('button', 'Dates par défaut'); raz.type = 'button'; raz.onclick = () => { try { localStorage.removeItem(CLE); } catch {} rpc('gatl_t_trimestres_set', { p_dates: null }).catch(() => {}); portfolio(id); }; dates.append(raz, el('small', 'Réglage enregistré sur le serveur, commun à tous vos ordinateurs. Les dates par défaut suivent les vacances de la zone C.'));
         // chiffres clés
         const notees = L.filter(a => a.score), moy = notees.length ? Math.round(notees.reduce((s, a) => s + a.score.p / a.score.m * 100, 0) / notees.length) : null;
         const kpi = el('div', null, 'gpf-kpi');
