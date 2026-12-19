@@ -237,6 +237,7 @@ function question(q, position) {
   const input = (name, value, update, type = 'text') => {
     const control = mark(el(type === 'long' ? 'textarea' : 'input'),name);
     if (type === 'number') control.inputMode = 'decimal';
+    if (type === 'text' && q.type === 'short') { const lim = Number(q.maxLength) || 40; control.maxLength = lim; control.placeholder ||= lim + ' caractères maximum'; control.title = 'Réponse courte : ' + lim + ' caractères maximum'; } // RC9 · réponses courtes limitées à 40 caractères
     control.value = value ?? '';
     responseGuard.protectResponse(control, {
       threshold: type === 'long' ? 60 : 20,

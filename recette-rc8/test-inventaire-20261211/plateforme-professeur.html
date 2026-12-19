@@ -667,7 +667,7 @@ async function lesson(item){
     selectedAssignments.clear();selectedAssignments.add(item.id);catalog();showTab('catalog');
   };buttons.append(assignment);
   if(!portalId(item.id)){
-    const link=node('a','Voir dans l’Atelier historique');link.href='professeur.html?exercice='+encodeURIComponent(item.id);buttons.append(link);
+    const link=node('a','Voir dans l’Atelier historique');link.href='../professeur.html?exercice='+encodeURIComponent(item.id);buttons.append(link);
   }
   box.hidden=false;box.scrollIntoView({block:'start'});
 }
@@ -819,7 +819,7 @@ async function review(summary){
   if(summary.status!=='submitted')return;
   if(!portalId(summary.mission_id)){
     const link=node('a','Ouvrir la correction détaillée dans l’Atelier historique');
-    link.href='professeur.html?exercice='+encodeURIComponent(summary.mission_id);article.append(link);
+    link.href='../professeur.html?exercice='+encodeURIComponent(summary.mission_id);article.append(link);
   }
   const form=node('form'), grade=node('input'), comment=node('textarea'), release=node('input');
   grade.type='number';grade.min='0';grade.max='20';grade.step='0.1';

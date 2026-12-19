@@ -1,0 +1,19 @@
+# RC9 · Anomalies restantes et décisions à prendre (19/12/2026)
+
+| # | Gravité | Anomalie | État / proposition |
+|---|---|---|---|
+| 1 | **Haute** | **gatl-pilote (production)** : la même faille de sauvegarde existe. Un élève qui a deux onglets ou deux appareils peut voir son brouillon écrasé par l'onglet resté sur une ancienne version. | Correctif testé sur gatl-dev : `migrations/20261219_02_fusion_brouillons_meme_eleve.sql`. **À appliquer en production avec votre accord.** Les instantanés (`cel_attempt_snapshots`) permettent de restaurer une copie touchée. |
+| 2 | Moyenne | Session professeur réellement connectée dans le navigateur non testée (mot de passe). | À faire par vous sur la recette : Bilan CPro → « Portfolio d'un élève » → TEST-ALPHA. |
+| 3 | Moyenne | Supabase : protection des mots de passe divulgués désactivée (Auth) ; `search_path` non fixé sur `cel__level`, `cel__norm`, `cel__num`, `cel__require_teacher`. | Réglage Auth à activer dans le tableau de bord Supabase ; correctif SQL simple à préparer. |
+| 4 | Basse | Doublon « Deux colis écrasés à l'arrivée » (CEL-LOG-02 et PORT-CEL-LOG-02). | Rien n'est supprimé sans votre accord : garder l'un des deux ? |
+| 5 | Basse | Collage autorisé dans le portfolio élève (non noté). | À décider : bloquer comme dans les exercices ? |
+| 6 | Basse | 22 codes du référentiel 2025 ne sont travaillés par aucun exercice : C1.5.2, C2.1.1, C2.3.2, C3.3.3, C3.4.3, C4.2.3, C4.2.6, C4.3.1 à C4.3.3, C4.4.2, ainsi que les intitulés C1.3, C1.4, C1.5, C1.6, C2.1, C2.3, C2.4, C3.3, C3.4, C4.1 à C4.4. | À couvrir par de futurs exercices (CACES R489 : catégories 1B, 3 et 5). |
+| 7 | Basse | Barèmes réduits : CMD150 (9 à 15 pts), ECO-CONTRAT-01, RH-ACCUEIL-01, LOG-INV-01 (8 pts), PORT-ATL (6 à 8 pts). | Ramener sur 20 ? Seule la note affichée changerait, pas les exigences. |
+| 8 | Info | Aucune trace nominative d'octobre ; une partie des anciens TP ne peut pas être attribuée à un élève. | Connu depuis la RC8. |
+| 9 | Info | Les dates des trimestres sont réglées sur chaque ordinateur (stockage local). | À rendre communes à tous vos ordinateurs si besoin. |
+
+## Hors de ce lot (chantiers RC9 restants)
+- **3D** : collisions, tutoriels étape par étape, objectifs affichés en permanence, palettes, chargement et déchargement, mode chargement automatique, performances sur Chromebook, accès professeur à toutes les missions, transmission des résultats 3D vers les notes et le CPro. Ces points exigent des essais de jeu réels.
+- **Plateforme professeur** : recette des fonctions qui n'ont pas été testées (voir le rapport).
+- **Exercices** : fenêtres flottantes, carte des tournées, assouplissement de la notation, valorisation des réussites partielles.
+- **CAP R** : durée, scénarios et jeux de rôle.
