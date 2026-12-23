@@ -101,6 +101,34 @@ Pas de critère de langue, comme vous l'avez décidé. En contrepartie, un seul 
 
 Formulé ainsi, le défaut d'orthographe ne coûte rien tant qu'on comprend, et l'élève peut l'entendre : dans un message professionnel, ce qui est en jeu n'est pas la faute, c'est le destinataire qui doit comprendre du premier coup.
 
+### Essai sur une copie fictive, avant toute application
+
+Les quatre grilles ont été appliquées à une copie fictive d'élève, à la main, avec le crédit partiel. Script : `rc9/tests/essai-grilles-port-atl.py`.
+
+Profil de la copie : correcte sur le fond, incomplète par endroits, avec une information fausse. Une réserve imprécise mais les deux présentes ; un incident résolu passé sous silence dans le compte rendu ; une date manquante dans le message ; une quantité fausse dans la confirmation.
+
+| Rédaction | Note obtenue |
+|---|---|
+| PORT-ATL-01 `reserve` | 6 / 7 |
+| PORT-ATL-01 `v4_cloture` | 5 / 7 |
+| PORT-ATL-02 `message` | 5 / 6 |
+| PORT-ATL-02 `v4_avis` | **3 / 6** |
+
+Avec une partie automatique supposée entièrement juste : PORT-ATL-01 à 17/20, PORT-ATL-02 à 16/20.
+
+Contrôles mécaniques passés : chaque grille totalise exactement son barème annoncé, le minimum est 0 et le maximum le barème plein, et toutes les notes intermédiaires tombent sur des entiers.
+
+### Ce que l'essai a fait apparaître, et qui demande votre arbitrage
+
+Sur `v4_avis`, l'élève a écrit une quantité fausse. Le critère « éléments exacts » tombe donc à 0 sur 3 — et pourtant la note reste à **3 sur 6**, la moitié, grâce à la forme correcte et aux conditions reprises.
+
+Est-ce ce que vous voulez ? Une confirmation de commande qui annonce une quantité fausse est, dans la vraie vie, un document inutilisable : il sera confirmé au client puis démenti. On peut défendre les deux positions.
+
+- **Garder la grille telle quelle.** L'élève est crédité de ce qu'il a su faire, et la moitié des points reste une note basse qui signale clairement l'échec. C'est cohérent avec le principe du crédit partiel que vous venez de demander.
+- **Plafonner la note quand les éléments sont faux.** Par exemple : si « éléments exacts » tombe à 0, la note de cette rédaction ne peut pas dépasser 2 sur 6, quelles que soient les autres lignes. Plus proche de la réalité professionnelle, mais cela introduit une règle à part que les élèves doivent comprendre.
+
+Je ne tranche pas : c'est un choix pédagogique, pas technique. Le même raisonnement vaudrait pour « faits exacts » sur `reserve`, à 3 points sur 7.
+
 ### Ce que ces grilles ne font pas
 
 Elles ne couvrent pas la présentation : mise en page, en-têtes, formules d'appel ne sont pas évaluées ici. Si vous voulez les prendre en compte, il faudra décider si cela se prélève sur ces points ou s'ajoute au total.
