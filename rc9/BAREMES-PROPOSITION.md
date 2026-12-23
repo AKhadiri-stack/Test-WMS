@@ -102,3 +102,61 @@ Aucun recalcul automatique n'est proposé, ni sur l'une ni sur l'autre base.
 | RH-ACCUEIL-01 | 3 | 2 | 0 |
 
 Lecture seule : aucune écriture n'a été faite sur la base de production.
+
+
+---
+
+# Complément du 23/12 au soir
+
+## Les sept questions que la migration 22 ne couvre pas
+
+Le contrôle confirme 18 questions marquées pour correction manuelle à zéro point, sur 12 missions. La migration 22 en traite 11 : celles dont l'énoncé annonce déjà des points. Les sept autres se répartissent en deux cas, et **aucun barème n'est inventé ici**.
+
+### Trois entrées d'imprévu, absentes de l'énoncé
+
+| Mission | Entrée | Type | Situation |
+|---|---|---|---|
+| CMD150-06 | e1 | nombre | imprévu « écart de stock » |
+| CMD150-06 | e2 | texte | imprévu « écart de stock » |
+| CMD150-09 | e1 | texte | imprévu « client mécontent du retard » |
+
+Elles portent `points: 0` **explicitement**, et non une absence de points : elles n'ajoutent donc rien au barème et ne promettent rien à l'élève. Techniquement, c'est cohérent. Pédagogiquement, l'élève joue l'imprévu sans savoir s'il compte. Deux voies : les déclarer non notées dans l'énoncé, ou leur donner un poids — et alors l'annoncer.
+
+À noter : les autres imprévus de la série, eux, **comptent sans être annoncés** — CMD150-03 e1 vaut 2 points, CMD150-07 e1 et e2 valent 3 et 1 point. L'élève gagne là des points dont il n'a jamais vu la trace.
+
+### Quatre productions écrites des missions PORT-ATL
+
+| Mission | Question | Intitulé abrégé |
+|---|---|---|
+| PORT-ATL-01 | reserve | rédiger deux réserves factuelles |
+| PORT-ATL-01 | v4_cloture | rédiger le compte rendu |
+| PORT-ATL-02 | message | message au responsable |
+| PORT-ATL-02 | v4_avis | confirmation de la deuxième commande |
+
+Ces missions n'affichent aucun point : rien n'est promis à l'élève, donc rien à rétablir mécaniquement. Mais leur barème s'arrête à 6 et 8 points alors que la rédaction en est le cœur. Leur donner un poids suppose de décider ce que vaut chaque production : c'est votre décision, et la migration 22 ne la prend pas.
+
+## Ce que voient l'élève et le professeur, avant et après correction
+
+Vérifié de bout en bout sur gatl-dev avec un élève fictif, de la remise à l'affichage.
+
+| Moment | Vue élève | Vue professeur |
+|---|---|---|
+| Après remise, avant notation | carte « Voir ma copie », aucune note | détail par question avec le score automatique, l'indicateur `manual`, aucune note |
+| Dans « Ma correction » | « Total automatique : 0 / 20. Les réponses rédigées sont notées par ton professeur : sa note finale peut différer. » puis, par question, « 0 / 6 », « 0 / 2 », « 0 / 4 », « 0 / 4 » et **« à corriger par le professeur »** pour la rédaction | — |
+| Note saisie, non publiée | rien de nouveau | note visible, historique alimenté |
+| Note publiée | « Note publiée · 3/20 · <commentaire> » sur la carte | idem |
+
+**Une réponse en attente n'est jamais présentée comme fausse** : elle porte la mention « à corriger par le professeur » sur fond neutre, distincte des réponses à zéro. **La note provisoire est distinguée de la note finale** par la phrase d'en-tête. Ces deux points sont corrects en l'état.
+
+Une réserve d'ergonomie : le total automatique vit dans la copie, la note publiée vit sur la carte du catalogue. L'élève doit regarder à deux endroits, et peut lire « 0 / 20 » dans sa correction alors que sa note est 3/20.
+
+## Courbe d'adoucissement et conversion
+
+`gatl__adoucir` remplace le score par `barème × (réussite)^0,7`, arrondi au demi-point et plafonné au barème ; le score brut est conservé dans `brut`. Deux conséquences vérifiées :
+
+- La courbe s'applique **après** le calcul des compétences : `cel__cpro_auto` reçoit le score brut. Un élève peut donc voir une note adoucie et un niveau de compétence fondé sur le résultat non adouci.
+- Il n'existe **aucune conversion automatique sur 20**. Le barème est celui du corrigé, et la note finale du professeur porte le `max` qu'il saisit — 20 par défaut dans `gatl_t_grade_set`. Une mission notée sur 14 reste sur 14 tant que le professeur ne saisit pas autre chose.
+
+## Remontée des compétences lors d'une correction manuelle
+
+Vérifié : attribuer une note avec `cel_t_grade` **ne crée aucune position de compétence**. Les propositions automatiques restent rattachées à la copie, inchangées. Seules deux voies alimentent le portfolio : `gatl_t_grade_set` avec ses `p_competences`, ou `gatl_t_cpro_set` directement. Corriger une rédaction à la main ne fait donc rien remonter, sauf démarche explicite du professeur.
