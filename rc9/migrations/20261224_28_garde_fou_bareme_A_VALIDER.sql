@@ -79,15 +79,25 @@ begin
 
   select t.auto_max into auto from public.cel_attempts t where t.id = new.attempt_id;
 
-  -- Barème automatique absent ou nul : aucun choix silencieux. On accepte, parce qu'il
-  -- existe des activités sans barème automatique, mais on le dit dans le journal.
-  if auto is null then
-    raise notice 'BAREME_NON_VERIFIABLE : copie %, aucun barème automatique en base ; première note posée sur % sans contrôle possible', new.attempt_id, new.max;
-    return new;
-  end if;
-  if auto = 0 then
-    raise notice 'BAREME_NON_VERIFIABLE : copie %, barème automatique nul ; première note posée sur % sans contrôle possible', new.attempt_id, new.max;
-    return new;
+  -- Barème automatique absent ou nul : une simple « notice » ne protège rien, puisque
+  -- personne ne la lit dans un parcours professeur. L'enregistrement est donc REFUSÉ,
+  -- sauf déclaration explicite nommant la copie. Le professeur garde la main, mais le
+  -- choix devient visible.
+  -- Mesuré le 24/12 sur gatl-dev : aucune copie remise n'a de barème absent ou nul,
+  -- ce refus n'y bloque donc rien. gatl-pilote n'a pas été inspecté, conformément à la
+  -- consigne : à vérifier avant toute installation là-bas.
+  if auto is null or auto = 0 then
+    if coalesce(current_setting('cel.bareme_change', true), '') = new.attempt_id::text then
+      raise notice 'BAREME_NON_VERIFIABLE assumé : copie %, barème automatique % ; note posée sur %',
+        new.attempt_id, coalesce(auto::text,'absent'), new.max;
+      perform set_config('cel.bareme_change', '', true);
+      return new;
+    end if;
+    raise exception
+      'BAREME_NON_VERIFIABLE : cette copie n''a pas de barème automatique (%), le barème de la note ne peut pas être vérifié. Vérifiez le corrigé de la mission, ou déclarez le barème explicitement.',
+      coalesce(auto::text, 'absent')
+      using errcode = 'P0001',
+            hint = 'select set_config(''cel.bareme_change'', <id de la copie>, true); dans la même transaction.';
   end if;
 
   if new.max = auto then return new; end if;
