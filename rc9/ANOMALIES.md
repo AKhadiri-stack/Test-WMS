@@ -58,3 +58,36 @@ Défaut **préexistant**, présent dans la configuration par défaut, indépenda
 **Vérifié** en 1366×768 : bandeau à [410, 8, 766, 69], fiche à [10, 72, 390, 552], `elementFromPoint` au centre du bouton renvoie `BUTTON#gb-fold`, le clic replie bien la fiche (le libellé devient « Déplier »). En 1920×1080, bandeau et fiche inchangés. Les cinq tests logiques passent.
 
 **Reste à vérifier sur un vrai Chromebook** : le rendu réel à cette résolution, que je ne peux que simuler ici.
+
+## #33 — Bouton « Rendre mon travail » masqué par la pile de documents en 1366×768 (corrigé)
+
+**Constat.** Dans une mission ouverte par un élève, la pile de boutons flottants des documents (`.gdf-dock` : « Documents », « Détacher une zone », « Plein écran », `z-index` maximal) est fixée en bas à droite, au même endroit que la barre collante « Rendre mon travail » (`.saveStrip`, `z-index` 3).
+
+Mesure par `document.elementFromPoint` sur le bouton `#submit` :
+
+| Écran | Centre du bouton | Bord gauche | Bord droit |
+|---|---|---|---|
+| 1366×768 | `DIV.gdf-dock` ❌ | `BUTTON#submit` ✔ | `BUTTON.gdf-btn` ❌ |
+| 1280×800 | `DIV.gdf-dock` ❌ | `BUTTON#submit` ✔ | `BUTTON.gdf-btn` ❌ |
+| 1920×1080 | `BUTTON#submit` ✔ | ✔ | ✔ |
+
+Un élève qui clique au milieu du bouton de remise, sur un Chromebook, atteint donc la pile de documents et non le bouton. Seule une bande de quelques pixels à gauche fonctionnait. Défaut **préexistant**, invisible sur grand écran.
+
+**Correction.** Dans `plateforme-eleves.html` : `@media (min-width:761px){body .gdf-dock{bottom:112px}}` — la pile remonte au-dessus de la barre de remise. La règle est écartée en dessous de 761 px, où `mobile.js` gère sa propre disposition.
+
+**Vérifié** sur les trois résolutions : le bouton `#submit` est atteint en son centre, à gauche et à droite. Les trois boutons de la pile restent cliquables.
+
+## #34 — Série CMD150 : ni indices ni barème affiché, contrairement à la série CEL-LOG (à arbitrer)
+
+**Constat.** Sur quatre parcours joués avec un élève fictif :
+
+| Mission | Étapes | Indices | Champs | Mention de barème |
+|---|---|---|---|---|
+| CEL-LOG-02 · réception | 4 (AC1→AC4) | 8 | 21 | oui |
+| CEL-LOG-01 · stock | 4 (AC1→AC4) | 8 | 26 | oui |
+| CEL-LOG-75 · expédition | 4 (AC1→AC4) | 8 | 23 | oui |
+| CMD150-06 · préparation | 3, titres libres | **0** | 6 | **non** |
+
+La série CMD150 (le scénario fil rouge Numéria) suit une autre logique : étapes plus courtes, pas d'indices, pas de barème annoncé. Ce n'est pas un défaut technique, mais l'élève passe d'un cadre à l'autre sans prévenir.
+
+**Décision qui revient au professeur** : aligner la série CMD150 sur le format AC1→AC4 avec indices et barème, ou assumer deux formats et l'annoncer dans le catalogue.
