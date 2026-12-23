@@ -267,6 +267,18 @@ La note affichée, elle, restait correcte : elle vient du tableau de bord, où c
 
 # À traiter pour la suite — environnement 3D
 
+**Ordre de priorité proposé, à valider avant tout développement.** Rien n'est commencé.
+
+| Rang | Point | Pourquoi ce rang |
+|---|---|---|
+| 1 | #45 · personnage bloqué devant les fourches | c'est un blocage : l'élève ne peut plus avancer. Un défaut qui arrête l'exercice passe avant tout le reste |
+| 2 | #48 · chargement et déchargement du camion | c'est le cœur de l'activité logistique, et la partie la plus jouée par les élèves |
+| 3 | #46 · cheminements et passages piétons | améliore la lisibilité et sert la sécurité, mais n'empêche rien aujourd'hui |
+| 4 | #47 · comportement aux croisements | dépend de #45 et #46 : à traiter une fois la géométrie et le blocage réglés |
+| 5 | #49 · fluidité et conduite sur un vrai Chromebook | mesure finale, qui doit porter sur la version corrigée, sinon elle est à refaire |
+
+Deux remarques sur cet ordre. **#45 et #46 se tiennent** : corriger le blocage sur une géométrie que les cheminements vont modifier obligerait à le reprendre. Si vous préférez les traiter ensemble, cela se défend. Et **#49 ne peut pas être fait par moi** : il demande la machine des élèves.
+
 Inscrites à la demande d'Alix le 23/12. **Développement non commencé.**
 
 ## #45 — Le personnage reste bloqué au passage d'un chariot
@@ -288,3 +300,14 @@ Ajouter au sol des cheminements piétons et des passages marqués, aux croisemen
 Une fois les cheminements posés, vérifier ce que font réellement les piétons et les engins quand ils s'y rencontrent : qui ralentit, qui cède, que se passe-t-il quand les deux arrivent en même temps. À tester croisement par croisement, et non en moyenne sur une scène : c'est précisément aux points de conflit que le comportement compte.
 
 Lien avec #45 : la correction du blocage et la pose des cheminements se tiennent. Les traiter ensemble évitera de régler le blocage sur une géométrie que les cheminements vont changer.
+
+
+## #48 — Chargement et déchargement du camion
+
+À reprendre dans le cadre des points 3D. Le quai a été joué jusqu'au bilan noté pendant la recette, chargement et déchargement, avec 17/20 à chaque fois et un barème détaillé. Ce qui reste à examiner tient donc moins au fonctionnement qu'à la fluidité et au réalisme du geste, à vérifier avec vous avant toute modification.
+
+## #49 — Fluidité et conduite sur un vrai Chromebook
+
+**Non testable ici, et je ne peux pas le simuler.** Le rendu logiciel de cet environnement tourne à 1 ou 2 images par seconde, et le pas de temps du monde 3D est borné : la conduite longue d'un engin y est impossible, l'avance réelle étant d'environ 13 centimètres par seconde. Toutes mes mesures d'affichage ont porté sur des fenêtres de 1366×768 et 1280×800 dans un navigateur de bureau, ce qui est une simulation de résolution et non un essai sur la machine des élèves.
+
+À faire sur un Chromebook réel, après les corrections : fluidité de la conduite, réponse du pavé tactile, échelle d'affichage, et lisibilité des bandeaux de consigne.
