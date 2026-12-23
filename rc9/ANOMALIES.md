@@ -43,3 +43,18 @@
 | 29 | ~~Moyenne~~ **Corrigée** | Notation : un choix multiple comptait plusieurs fois une case cochée en double, et une mise en ordre incomplète recevait le crédit partiel maximal. | Migration 17 (Nova), vérifiée par cas unitaires ; aucune copie existante ne change de note |
 | 30 | ~~Moyenne~~ **Corrigée** | Un document qu'aucune étape ne cite s'affichait avant l'exercice : les « situations complémentaires » ouvraient la mission. | Ces documents passent après les étapes ; vérifié sur 3 missions |
 | 31 | À vérifier | Entrepôt 3D : collisions avec processeur ralenti non rejouées après la fusion (rendu logiciel trop lent ce jour-là). | À refaire, et sur un Chromebook de la classe |
+
+## #32 — Bouton « Replier » de la fiche de mission inaccessible en 1366×768 (corrigé)
+
+**Constat.** Sur un écran de Chromebook (1366×768), le bandeau de consigne `#ui-barre` est centré dans toute la largeur de la fenêtre et commence à x = 342 px, alors que la fiche de mission occupe 10 → 400 px. Le bouton « Replier » de la fiche se trouve à x = 331–394, y = 77–103, donc **sous** le bandeau, qui est au-dessus (z-index 30 contre 12). Mesure : `document.elementFromPoint` au centre du bouton renvoyait `DIV#ui-barre` — le clic n'atteignait jamais le bouton. L'élève ne pouvait donc pas replier la fiche, qui occupe 20,5 % de l'écran.
+
+Défaut **préexistant**, présent dans la configuration par défaut, indépendant des travaux du lot 5. Non visible en 1920×1080, où le bandeau centré commence à x = 600.
+
+**Cause.** `#ui-barre{left:50%;transform:translateX(-50%);max-width:min(720px,calc(100vw - 420px))}`. La marge de 420 px prévoyait la place de la fiche, mais comme le bandeau est centré dans la fenêtre entière, le dégagement ne se trouve pas du bon côté dès que la fenêtre est étroite.
+
+**Correction.** Entre 761 et 1400 px de large, le bandeau est aligné à droite de la fiche au lieu d'être centré :
+`@media (min-width:761px) and (max-width:1400px){#ui-barre{left:410px;transform:none;max-width:calc(100vw - 600px)}}`
+
+**Vérifié** en 1366×768 : bandeau à [410, 8, 766, 69], fiche à [10, 72, 390, 552], `elementFromPoint` au centre du bouton renvoie `BUTTON#gb-fold`, le clic replie bien la fiche (le libellé devient « Déplier »). En 1920×1080, bandeau et fiche inchangés. Les cinq tests logiques passent.
+
+**Reste à vérifier sur un vrai Chromebook** : le rendu réel à cette résolution, que je ne peux que simuler ici.
