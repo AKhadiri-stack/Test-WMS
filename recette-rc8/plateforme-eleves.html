@@ -138,8 +138,9 @@ body.claude-layout{margin:0;min-height:100vh;background:linear-gradient(180deg,#
 <script>window.CPRO_NO_AUTO=true;</script><script src="cpro-v4.js"></script><!-- V42-rc2 : système CPRO V4 commun -->
 <link rel="stylesheet" href="pedagogie/exercice-visuel.css"><script src="pedagogie/fenetres.js" defer></script>
 <script src="pedagogie/parcours-eleve.js" defer></script>
+<script src="pedagogie/illustrations.js"></script>
 <script src="pedagogie/exercice-visuel.js"></script>
-<link rel="stylesheet" href="pedagogie/charte-gatl.css"><script src="pedagogie/fenetres-docs.js" defer></script></head>
+<link rel="stylesheet" href="pedagogie/charte-gatl.css"><script src="pedagogie/fenetres-docs.js" defer></script><style>.docIllustration{margin:.4rem 0 .8rem;max-width:560px}.docIllustration svg{width:100%;height:auto;display:block}</style></head>
 <body class="portal claude-layout">
 <header><div class="claude-top"><a class="claude-brand" href="plateforme-eleves.html"><svg viewBox="0 0 120 120" class="logo" aria-label="Logo Château d'Épluches Logistique">
 <defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#42a5f5"/><stop offset="1" stop-color="#0d47a1"/></linearGradient></defs>
@@ -1378,6 +1379,10 @@ function render(mission) {
       map.classList.add('plan');
       if (mission.bank) paper.append(sectorPlan(doc.map));
       else paper.append(map);
+    }
+    // RC9 lot 4 : schéma documentaire dessiné par la plateforme ; la base ne donne qu'un nom connu du code (jamais de SVG).
+    if (doc.illustration && window.GATLIllustrations?.documents?.includes(doc.illustration)) {
+      const fig = el('figure',null,'docIllustration'); fig.innerHTML = window.GATLIllustrations.doc(doc.illustration); paper.append(fig);
     }
     if (doc.kind === 'table') {
       const grid = table(doc.columns,doc.rows,v => document.createTextNode(String(v ?? '')));

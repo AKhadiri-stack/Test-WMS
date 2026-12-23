@@ -38,3 +38,4 @@
 | 24 | ~~Haute~~ **Corrigée** | Corrigés : les modes « ouvert » et « à une date » de `cel_corrige_get` envoyaient le corrigé à un élève qui n'avait pas remis sa copie. Mécanisme sans réglage en base, donc sans conséquence à ce jour. | Migration 15 : remise définitive exigée dans tous les modes |
 | 25 | Moyenne | CEL-LOG-02 et PORT-CEL-LOG-02 portent le même titre dans le catalogue élève (« Deux colis écrasés à l'arrivée ») : confusion possible pour l'élève. | Décision d'Alix attendue (doublon déjà signalé) |
 | 26 | À valider | Onglet professeur « ✅ Corrections » testé sur serveur simulé seulement. | Essai avec la vraie session professeur |
+| 27 | Info · base de test | 4 affectations de test (CEL-LOG-67, 68, 75, 77 → classe fictive 2GATL-DEV) à retirer ; la suppression demande une confirmation Supabase. | En attente de l'accord d'Alix |

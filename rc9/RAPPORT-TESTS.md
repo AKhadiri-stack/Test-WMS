@@ -221,3 +221,17 @@ Corrigés : aucun dans `corrections.js` ni dans les fichiers publics ; ils ne so
 - Avant : polo bleu dans la cour et aux quais (aucun équipement), équipement complet seulement dans l'entrepôt.
 - Après : dans la cour (circulation des camions), gilet haute visibilité et chaussures de sécurité, sans casque ; dans l'entrepôt, casque, gilet et chaussures (inchangé) ; dans les bureaux, aucun équipement. Cohérent avec la règle enseignée dans le parcours (« casque, gilet haute visibilité et chaussures de sécurité » dans l'entrepôt).
 - Vérifié dans le navigateur : cour ✅, entrepôt ✅ (`rc9/captures-3d/comparaison-perso.jpg`). Bureaux : **logique relue, non photographiée**. Aperçu « avec / sans EPI » de la fiche avatar : inchangé (il force toujours l'un ou l'autre).
+
+## Lot 4 · Enrichissement de CEL-LOG-67, 68, 75 et 77 (23/12/2026, gatl-dev, élève fictif TEST-ALPHA)
+
+| Mission | Ajouts | Vérifié côté élève |
+|---|---|---|
+| CEL-LOG-67 Pictogrammes | planche des 5 pictogrammes ISO 780 sur les cartons (dessin de la plateforme), 5e colis « crochet barré » | schéma affiché, nouvelle question, 8 indices ✅ |
+| CEL-LOG-68 Rupture de stock | schéma « dents de scie » (notion de point de commande, sans valeur), cas « délai porté à 8 jours », indices créés (il n'y en avait aucun) | schéma, nouvelle question, 8 indices ✅ |
+| CEL-LOG-75 Lettre de voiture | DR4 « Écrire des réserves à la livraison » (Code de commerce art. L133-3, vérifié le 23/12/2026), cas des réserves à Caen | document et question ✅ |
+| CEL-LOG-77 Qualité de service | cas « objectif sur 210 commandes la semaine suivante » | question ✅ |
+
+- Points rééquilibrés : 20 points par mission dans l'énoncé et dans le corrigé (aucune copie existante). Une explication pour chaque question (29 au total), stockée dans le corrigé uniquement.
+- Les quatre missions ont été affectées à la classe fictive 2GATL-DEV (base de test) pour le test ; aucune copie créée. **Le retrait de ces 4 affectations est en attente** : Supabase a demandé une confirmation qui n'a pas pu être affichée et l'a annulée, rien n'a été supprimé. À faire avec l'accord d'Alix (identifiants des affectations dans le dossier privé).
+- Aucune erreur JavaScript, aucun débordement à 1366 px. Captures des schémas : `rc9/captures/schema-CEL-LOG-67.png`, `schema-CEL-LOG-68.png` (elles ne montrent que des documents, aucun corrigé).
+- **Non fait** : vidéo descriptive (NotebookLM non disponible ici), vérification Chromebook réelle, impression PDF des nouveaux schémas.

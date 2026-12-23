@@ -1,0 +1,2 @@
+-- Retour arrière de la migration 16 : il rétablit énoncés ET corrigés des 4 missions depuis la sauvegarde du 23/12/2026.
+-- Ce script contient des corrigés : il est conservé dans le dossier privé (prive/annuler-16-complet.sql), hors dépôt public.
