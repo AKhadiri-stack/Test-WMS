@@ -68,14 +68,37 @@ create or replace function public.cel__bareme_premiere_note()
 returns trigger language plpgsql as $function$
 declare auto numeric;
 begin
+  -- IMPORTANT · cel_t_grade enregistre par « insert ... on conflict do update ». Postgres
+  -- déclenche alors CE déclencheur d'insertion puis celui de modification. Si une note
+  -- existe déjà pour cette copie, l'insertion deviendra une modification : ce contrôle
+  -- n'a rien à faire ici, et surtout il ne doit pas consommer le témoin avant que le
+  -- déclencheur de modification en ait besoin. On sort donc immédiatement.
+  if exists (select 1 from public.cel_grades g where g.attempt_id = new.attempt_id) then
+    return new;
+  end if;
+
   select t.auto_max into auto from public.cel_attempts t where t.id = new.attempt_id;
-  if auto is null or auto = 0 or new.max = auto then return new; end if;
+
+  -- Barème automatique absent ou nul : aucun choix silencieux. On accepte, parce qu'il
+  -- existe des activités sans barème automatique, mais on le dit dans le journal.
+  if auto is null then
+    raise notice 'BAREME_NON_VERIFIABLE : copie %, aucun barème automatique en base ; première note posée sur % sans contrôle possible', new.attempt_id, new.max;
+    return new;
+  end if;
+  if auto = 0 then
+    raise notice 'BAREME_NON_VERIFIABLE : copie %, barème automatique nul ; première note posée sur % sans contrôle possible', new.attempt_id, new.max;
+    return new;
+  end if;
+
+  if new.max = auto then return new; end if;
+
   if coalesce(current_setting('cel.bareme_change', true), '') = new.attempt_id::text then
     raise notice 'BAREME_PREMIERE_NOTE assumé : copie %, barème automatique %, note posée sur %',
       new.attempt_id, auto, new.max;
     perform set_config('cel.bareme_change', '', true);
     return new;
   end if;
+
   raise exception
     'BAREME_PREMIERE_NOTE : cette copie a un barème automatique de %, la note propose %. Si l''écart est voulu, déclarez-le explicitement.',
     auto, new.max
