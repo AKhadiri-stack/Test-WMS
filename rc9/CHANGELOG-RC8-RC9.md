@@ -54,3 +54,11 @@
 - Correction : l'indicateur de lieu de l'entrepôt 3D fonctionne de nouveau (régression du 23/12).
 - Les documents qu'aucune étape ne cite s'affichent désormais après les étapes, sous « Autres documents de la mission ».
 - Entrepôt 3D : lumière d'ambiance intérieure (dessous des palettes, lisses et étiquettes lisibles), sans appel de dessin supplémentaire.
+
+## 23/12/2026 — fin de recette lot 4g
+
+- Documents non cités par une étape : affichés après la dernière étape (`plateforme-eleves.html`). Les situations complémentaires n'ouvrent plus la mission.
+- Migration 19 : schéma « stock en dents de scie » ajouté au document DR2 de CEL-LOG-87. Barème inchangé.
+- Lumière d'ambiance intérieure de l'entrepôt (`entrepot-v34-portail.html`).
+- Recette du quai jouée jusqu'au bilan noté dans les deux sens, chargement et déchargement : 17/20 avec le détail du barème.
+- Remontée des notes et des compétences CPro vérifiée en base avec des données fictives.

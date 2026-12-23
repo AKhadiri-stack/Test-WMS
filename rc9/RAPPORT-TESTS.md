@@ -303,3 +303,71 @@ Une lumière d'ambiance ne coûte aucun appel de dessin supplémentaire. Capture
 En inspectant le code avant d'intervenir : les chariots ont déjà un gyrophare qui clignote (le joueur comme les chariots automatiques), des événements de bip de recul et de klaxon, et la scène a déjà des panneaux d'allée à hauteur d'yeux, des étiquettes d'adresse sur les lisses, des marquages au sol, un passage piéton, des bandes de danger et un panneau « ENTRÉE PIÉTONS · BADGE OBLIGATOIRE ». Je n'ai donc rien ajouté de ce côté plutôt que de dupliquer l'existant.
 
 **Limite de cet environnement** : le rendu se fait sans carte graphique (jusqu'à 44 s par image ce jour-là). Les mesures ci-dessus sont fiables, mais l'appréciation de fluidité et de confort visuel demande un vrai Chromebook de la classe. **Aucun test n'a été fait sur un Chromebook réel.**
+
+---
+
+## Recette du 23/12/2026 (après-midi) — 3D du quai, missions 86/87, remontée des notes
+
+Base : **gatl-dev** uniquement. Comptes **fictifs** (TEST-ALPHA, DEMO-0001). Aucune écriture sur gatl-pilote, aucune donnée d'élève réelle.
+
+### A. Missions CEL-LOG-86 et CEL-LOG-87 — testé en navigateur réel (Chromium 1366 px)
+
+| Point vérifié | CEL-LOG-86 | CEL-LOG-87 |
+|---|---|---|
+| Ouverture avec un élève fictif | OK | OK |
+| Indices | 5 | 5 |
+| Documents DR1/DR2/DR3 | présents | présents |
+| Étapes AC1 → AC4, ordre | conforme | conforme |
+| Champs de réponse | 12 | 13 |
+| Situations complémentaires **après** les étapes | OK (« Autres documents de la mission ») | OK |
+| Mention « non noté » | présente | présente |
+| Erreurs JavaScript | aucune | aucune |
+| Débordement de mise en page | aucun | aucun |
+
+Correction apportée pendant la recette : les documents non cités par une étape s'affichaient **avant** les étapes, si bien que les cinq situations complémentaires de Nova ouvraient la mission. Elles passent désormais après la dernière étape. Vérifié aussi sur CEL-LOG-78, 79 et 81 (ordre DR1 → DR5 conservé).
+
+Enrichissement : migration 19 ajoute à CEL-LOG-87 le schéma « stock en dents de scie » (point de commande, délai, stock de sécurité), déjà utilisé par CEL-LOG-68. Barème inchangé : 20/20 énoncé et corrigé. Affichage vérifié en navigateur (schéma présent sur 87, absent sur 86).
+
+### B. Entrepôt 3D — testé en navigateur réel, rendu logiciel
+
+**Changements de vue** : les cinq vues commutent correctement (1 globale, 2 piéton, 3 conducteur, 4 proche, 5 fourches), bouton du bandeau surligné en conséquence, cadrages distincts et cohérents, aucune erreur JavaScript. Planche : `captures-3d/planche-vues.jpg`.
+
+**Démarche du personnage** : demi-tour brusque joué au clavier (Z maintenu, relâché, S maintenu). Sur les six images de la planche `captures-3d/planche-demarche-jambes.jpg`, **aucune jambe croisée, aucune posture anormale**.
+*Limite à connaître* : ce sont des images fixes espacées d'environ 0,6 s. Elles ne permettent pas de certifier l'absence de glissement continu des pieds. La capture vidéo est impossible dans cet environnement (rendu logiciel, jusqu'à 44 s par image).
+
+**Chargement et déchargement du camion — joué jusqu'au bilan noté** :
+
+| Étape | Charger un camion | Décharger un camion |
+|---|---|---|
+| Scan de l'étiquette (E) | OK → étape « pick » | OK |
+| Prise assistée (Entrée) | OK → étape « transport », palette portée | OK |
+| Dépose assistée (Entrée) | OK → étape « retrait » | OK |
+| Dégagement des fourches | « ✔ Fourches dégagées. Tu peux terminer. » | idem |
+| Bouton « Terminer la mission » | présent et actif | présent et actif |
+| Bilan | **17/20** | **17/20** |
+
+Détail du bilan, identique dans les deux sens : identification 4/4, prise sans choc 4/4 (0 choc), transport en sécurité 4/4 (0 choc, 0 excès, 0 fourches hautes), bonne adresse 4/4 (REMORQUE attendu REMORQUE / QUAI attendu QUAI), précision de la dépose 4/4 (décalage 0,00 m, angle 0°), manœuvres assistées −3 pour 2 utilisations. Le barème et la pénalité progressive de l'assistance fonctionnent donc de bout en bout. Captures : `captures-3d/quai2-load-*.jpg`, `captures-3d/quai2-unload-*.jpg`.
+
+*Précision importante sur la méthode* : le trajet entre la prise et la zone de dépose n'a **pas** pu être parcouru au clavier dans cet environnement. Le moteur borne le pas de temps à 0,05 s par image (`monde3d.js`, `Math.min(clock.getDelta(), 0.05)`, garde-fou utile contre la traversée des obstacles). Avec le rendu logiciel, à une ou deux images par seconde, l'engin n'avance donc que d'environ 0,13 m par seconde réelle : il aurait fallu plus d'une minute de touche maintenue pour 9 m. L'engin a été rapproché de la zone par l'outil de test, puis la dépose et la fin de mission ont été jouées normalement. **Sur une machine qui affiche 30 images par seconde ou plus, ce ralentissement n'existe pas** — mais la conduite longue reste à confirmer sur un vrai Chromebook.
+
+**Luminosité de la scène** (question ouverte de la matinée) : vérifiée dans le code, **ce n'est pas un problème**. Hors mode stage, l'horloge interne est figée (`startDayless` : 9 h, repli 10 h) ; la course du soleil ne suit pas l'heure réelle. Une séance de fin d'après-midi aura donc exactement la même lumière qu'une séance du matin. L'obscurité constatée sur les planches vient du rendu logiciel des captures. La lumière d'ambiance intérieure ajoutée le matin reste acquise (allée : moyenne 116,2 → 121,5 ; zone très sombre 11,5 % → 10,1 %).
+
+### C. Remontée des notes et des compétences CPro — testé en base, données fictives
+
+| Fonction | Résultat |
+|---|---|
+| `gatl_t_trimestres_set` / `gatl_t_trimestres` | écriture et relecture OK (dates **provisoires** T1/T2/T3, à confirmer par le professeur) |
+| `gatl_t_portfolio_appreciation_set` / `..._appreciations` | appréciation + niveaux CPro écrits et relus (période au format `T2-2026`) |
+| `gatl_t_grade_set` | note 17/20 enregistrée ; `based_on` normalisé à une liste blanche ; aiguillage correct vers `cel_grades` (activité avec copie, avec historique) ou `gatl_grades` (sans copie) |
+| Niveaux CPro associés | `cel_evaluations` : C1.5.1 = 4 et C4.2.2 = 3, source `teacher`, non périmés ; les niveaux antérieurs sont marqués `superseded` lors d'une nouvelle notation |
+| `gatl_t_cpro_preuves` | renvoie les élèves, les preuves (code, date, mission, source exercice / module / 3d / évaluation auto, score) et la table de correspondance référence → codes pour missions, jeux, quiz et modules |
+| Étanchéité | `gatl_grades` **non lisible** par le rôle `authenticated` : l'accès passe uniquement par les fonctions `security definer`. Contrôle de cohérence correct (codes `C1–C4`, niveaux 1 à 4, note comprise dans le barème) |
+
+Données fictives laissées en base de test : une note `RECETTE-RC9-FICTIF` et une appréciation `T2-2026` sur TEST-ALPHA, visibles dans l'interface professeur pour contrôle visuel. À supprimer avec les autres jeux d'essai après la recette.
+
+### D. Ce qui reste à faire par le professeur, ou sur un vrai Chromebook
+
+- **Onglet « Corrections »** : n'a jamais été essayé contre le vrai serveur, la connexion Google étant bloquée depuis cet environnement. À vérifier en séance : les quatre modes (fermé, ouvert, à une date, après remise), le fait qu'un élève qui n'a pas remis ne voit rien, et l'affichage côté élève du bloc « Ma correction ».
+- **Conduite longue de l'engin au clavier** sur un vrai Chromebook (voir la limite expliquée en B).
+- **Fluidité générale** de l'entrepôt 3D sur Chromebook (images par seconde, chaleur, autonomie).
+- **Dates de trimestres** à confirmer ou corriger dans l'interface.
