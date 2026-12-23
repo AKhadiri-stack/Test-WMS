@@ -21,3 +21,11 @@ assert.match(aisle,/game\.active && \(game\.view === 'global' \|\| veh\)/);
 assert.match(src,/if \(zoomMission\) aisleCam\.on = false; else applyAisleCamera/);
 assert.match(src,/if \(walkCameraYaw === null\) walkCameraYaw/);
 console.log('OK : virages, déplacement aligné, priorité des vues et repère clavier stable.');
+
+const perso = JSON.parse(html.slice(start, html.indexOf('</script>', start))).modules['@cel/js/perso3d.js'];
+assert.match(src, /player\.profilMarcheMagasin = true/);
+assert.match(perso, /gm\.profilMagasin = !!h\.profilMarcheMagasin/);
+assert.match(perso, /g\.profilMagasin \? parcouru : v \* dt/);
+assert.match(perso, /g\.profilMagasin \? \.68 : 1\.1/);
+assert.match(perso, /if \(fk\) \{ posture\(h, O\)/);
+console.log('OK : profil élève activé, progression liée à la distance et postures assises conservées.');
