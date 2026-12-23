@@ -13,18 +13,26 @@ Ces deux missions n'affichent aucun point : rien n'est promis à l'élève, il n
 | PORT-ATL-02 | `message` | message au responsable | 8 points |
 | PORT-ATL-02 | `v4_avis` | confirmation de commande | |
 
-**Ma recommandation : porter chaque mission à 20 points, dont la moitié pour la partie rédigée.**
+**Ma recommandation : porter chaque mission à 20 points, en laissant la partie automatique telle quelle.**
 
-| Mission | Automatique | Rédactions | Total |
-|---|---|---|---|
-| PORT-ATL-01 | 6 | `reserve` 7 · `v4_cloture` 7 | 20 |
-| PORT-ATL-02 | 8 | `message` 6 · `v4_avis` 6 | 20 |
+| Mission | Automatique (inchangé) | Rédactions proposées | Total | Part rédigée |
+|---|---|---|---|---|
+| PORT-ATL-01 | 6 | `reserve` 7 · `v4_cloture` 7 | 20 | **14/20, soit 70 %** |
+| PORT-ATL-02 | 8 | `message` 6 · `v4_avis` 6 | 20 | **12/20, soit 60 %** |
 
-Pourquoi 20 : c'est le barème que les élèves connaissent, et il évite une conversion mentale au moment de reporter la note. Pourquoi la moitié : dans une mission de portfolio, ce que l'élève rédige est l'objet même de l'exercice, pas un complément.
+**Correction d'une formulation trompeuse de ma part.** J'avais écrit « dont la moitié pour la partie rédigée ». C'est faux : ce sont 70 % et 60 %. Et surtout, cela laissait croire que j'avais choisi ce poids pour les rédactions. Ce n'est pas le cas.
 
-Pourquoi à parts égales entre les deux rédactions : c'est **mon** choix par défaut, faute de savoir laquelle vous jugez la plus exigeante. Si l'une des deux demande plus de travail, dites-le et j'ajuste — par exemple 9 et 5 plutôt que 7 et 7.
+**D'où viennent réellement ces chiffres.** Je n'ai fixé qu'une seule chose : le total à 20. La partie automatique existe déjà et je n'y touche pas — elle vaut 6 sur PORT-ATL-01 et 8 sur PORT-ATL-02. Les 14 et les 12 sont donc simplement **ce qui reste**. Le poids de la rédaction n'est pas un jugement pédagogique, c'est un reste de soustraction, et il diffère d'une mission à l'autre pour une raison qui n'a rien à voir avec la rédaction elle-même : PORT-ATL-02 a deux points de questions automatiques en plus.
 
-**Trois réserves honnêtes.** D'abord, afficher un barème là où il n'y en avait pas change ce que l'élève voit : il saura désormais ce que vaut sa rédaction, ce qui est un progrès mais aussi un changement de contrat. Ensuite, ces points seront entièrement à votre main : la machine ne peut rien corriger là-dedans, donc votre charge de correction augmente mécaniquement. Enfin, aucune copie n'existe aujourd'hui sur ces deux missions, donc le changement ne perturbe rien — c'est le bon moment.
+Vous avez donc deux façons de valider, et elles ne disent pas la même chose :
+
+**A · Garder le total à 20 et accepter 70 % et 60 %.** Rien à toucher dans les questions automatiques. L'écart entre les deux missions n'est pas voulu mais reste modeste, et le total de 20 est celui que les élèves lisent sans conversion. C'est ce que je recommande, parce que c'est le changement le plus petit qui corrige le défaut.
+
+**B · Fixer d'abord la part rédigée, puis ajuster le reste.** Si vous estimez que la rédaction doit peser une moitié, il faut soit baisser les points des questions automatiques, soit changer le total. Cela revient à retoucher des questions qui, elles, ne posent aucun problème aujourd'hui. Plus juste sur le principe, plus invasif en pratique.
+
+**Pourquoi 7 et 7, puis 6 et 6.** Là, c'est bien un choix, et il est arbitraire : à l'intérieur de la part rédigée, j'ai partagé à égalité entre les deux productions, faute de savoir laquelle vous jugez la plus exigeante. Sur PORT-ATL-01, une réserve factuelle sur un document de transport et un compte rendu de clôture ne demandent pas forcément le même travail. Si l'une pèse davantage à vos yeux, donnez-moi la répartition et je l'écris : 9 et 5, ou 8 et 6, le total ne change pas.
+
+**Trois réserves honnêtes.** D'abord, afficher un barème là où il n'y en avait pas change ce que l'élève voit : il saura ce que vaut sa rédaction, ce qui est un progrès mais aussi un changement de contrat. Ensuite, ces points seront entièrement à votre main, la machine ne corrigeant rien là-dedans : votre charge de correction augmente mécaniquement de 14 et 12 points par copie. Enfin, aucune copie n'existe aujourd'hui sur ces deux missions, donc le changement ne perturbe rien — c'est le bon moment.
 
 ## 2. Les trois imprévus qui ne rapportent rien
 

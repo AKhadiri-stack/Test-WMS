@@ -97,8 +97,14 @@ begin
       continue;
     end if;
 
-    insert into public.cel_missions (id, version, title, status, content, answer_key)
-    select id, v_new, title, 'draft', content, answer_key
+    -- Toutes les colonnes de contenu sont reprises de la source, et pas seulement le titre,
+    -- l'énoncé et le corrigé. « service » pilote l'affichage au catalogue et le libellé du
+    -- service dans la carte de l'élève ; « note » retrace la provenance de la mission et fait
+    -- 102 à 161 caractères sur les missions visées. Les omettre les remettrait à la chaîne
+    -- vide, et « created_by » à nul. Seuls version, status et les horodatages sont nouveaux,
+    -- ce qui est normal pour une version qui vient de naître.
+    insert into public.cel_missions (id, version, title, service, status, content, answer_key, note, created_by)
+    select id, v_new, title, service, 'draft', content, answer_key, note, created_by
       from public.cel_missions where id = m and version = v_source;
 
     for q in select question, points from t27_cibles where mission = m loop
@@ -139,11 +145,21 @@ begin
         n.mission, n.version_creee;
     end if;
 
-    -- Le contenu de l'énoncé doit être identique, au caractère près
-    if (select content from public.cel_missions where id = n.mission and version = n.version_creee)
-       is distinct from
-       (select content from public.cel_missions where id = n.mission and version = n.version_source) then
-      raise exception 'MISSION % version % : l''énoncé a été modifié, ce que ce script ne doit jamais faire',
+    -- Toutes les colonnes de contenu doivent être identiques, au caractère près.
+    -- On les compare une à une plutôt que de se fier à l'insert : c'est précisément une
+    -- colonne oubliée dans l'insert qui aurait fait perdre « service » et « note ».
+    if exists (
+      select 1
+        from public.cel_missions src, public.cel_missions dst
+       where src.id = n.mission and src.version = n.version_source
+         and dst.id = n.mission and dst.version = n.version_creee
+         and (src.title      is distinct from dst.title
+           or src.service    is distinct from dst.service
+           or src.content    is distinct from dst.content
+           or src.note       is distinct from dst.note
+           or src.created_by is distinct from dst.created_by)
+    ) then
+      raise exception 'MISSION % version % : une colonne de contenu diffère de la source (titre, service, énoncé, note ou auteur)',
         n.mission, n.version_creee;
     end if;
 

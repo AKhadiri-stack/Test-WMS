@@ -271,9 +271,13 @@ Inscrites à la demande d'Alix le 23/12. **Développement non commencé.**
 
 ## #45 — Le personnage reste bloqué au passage d'un chariot
 
-Signalé par Alix, avec une capture à l'appui. **Je n'ai pas cette capture sous les yeux dans la session où j'écris cette ligne** : elle est annoncée mais ne m'est pas parvenue en pièce jointe. À récupérer avant de commencer, car l'image dira si le blocage se produit à l'approche, au croisement ou au dépassement, et ce n'est pas le même défaut.
+**Ce que montre la capture, décrit par Alix** : le personnage à pied se trouve juste devant les fourches d'un chariot, dans l'entrepôt, et il était bloqué pendant le passage de l'engin.
 
-Piste à vérifier, sans l'avoir instrumentée : le personnage et l'engin partagent vraisemblablement le même volume d'évitement, et le personnage n'a pas de trajectoire de contournement quand l'engin occupe son couloir.
+**Ce que la capture ne dit pas**, et Alix le souligne : à quelle phase du mouvement le blocage survient. Une image fixe ne distingue pas l'approche de l'engin, le moment du croisement et le dégagement après passage. Or ce sont trois défauts différents, avec trois causes possibles : une zone d'évitement qui se referme trop tôt, une collision qui ne se résout pas pendant le croisement, ou un état de blocage qui ne se libère pas une fois l'engin parti.
+
+**Donc : reproduire plusieurs approches avant de corriger quoi que ce soit.** Au minimum le personnage immobile que l'engin dépasse, le personnage qui avance vers l'engin de face, le personnage qui traverse perpendiculairement devant les fourches, et l'engin qui s'arrête au contact. Filmer chaque cas plutôt que le constater une fois : c'est la seule façon de savoir laquelle des trois causes est en jeu, et de vérifier ensuite que la correction les traite toutes.
+
+Piste à vérifier, sans l'avoir instrumentée : le personnage et l'engin partagent vraisemblablement le même volume d'évitement, et le personnage n'a pas de trajectoire de contournement quand l'engin occupe son couloir. La position « juste devant les fourches » est cohérente avec un volume d'évitement attaché à la caisse de l'engin plutôt qu'à ses fourches, qui dépassent devant.
 
 ## #46 — Cheminements et passages piétons lisibles aux croisements utiles
 
