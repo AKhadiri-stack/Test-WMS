@@ -124,6 +124,22 @@ create trigger cel_grades_bareme_premiere_note
   for each row execute function public.cel__bareme_premiere_note();
 
 
+-- ESSAIS RÉALISÉS SUR gatl-dev, EN TRANSACTIONS ANNULÉES, LES 23 ET 24/12
+-- Dix-neuf essais, tous concluants. Les plus notables :
+--   · barème absent et barème à zéro : refus explicite (P0001 BAREME_NON_VERIFIABLE),
+--     et acceptation après déclaration nominative ;
+--   · changement non déclaré : refusé, note et barème inchangés en base ;
+--   · changement déclaré : accepté malgré le double déclenchement de « on conflict do update » ;
+--   · deuxième changement après usage du témoin : refusé, l'autorisation est à usage unique ;
+--   · témoin d'une copie utilisé sur une autre : refusé, l'autorisation est nominative ;
+--   · première note au mauvais barème : refusée ; au barème de la copie : acceptée ;
+--   · les deux parcours de notation sont couverts, cel_t_grade et gatl_t_grade_set ;
+--   · un utilisateur non authentifié est arrêté par les DROITS (42501), pas par le déclencheur ;
+--   · un autre professeur authentifié est arrêté par ACCES_PROFESSEUR_REQUIS (42501) et ne
+--     voit aucune note : la protection ne repose donc pas sur le garde-fou seul ;
+--   · parcours complet d'un changement volontaire : 13,5/17 -> 16/20 -> 13,5/17.
+-- Après chaque annulation : aucun déclencheur, aucune fonction, notes et copies intactes.
+
 -- CE QUE CE GARDE-FOU NE FAIT PAS, et qui reste à traiter.
 -- Il vérifie qu'un changement de barème est déclaré, et pour quelle copie. Il ne vérifie pas
 -- QUI le déclare : cette garantie vient d'ailleurs, et elle doit être vérifiée séparément.
@@ -131,3 +147,12 @@ create trigger cel_grades_bareme_premiere_note
 --     l'appeler, quel que soit le témoin de session qu'il aurait posé.
 --   - PostgREST n'expose pas set_config : un client ne peut pas poser le témoin de lui-même.
 -- Ces deux points sont à vérifier par un essai dédié avant toute installation définitive.
+
+
+-- LIMITE À CONNAÎTRE AVANT INSTALLATION
+-- Le changement volontaire se déclare en SQL, par set_config. AUCUN écran professeur ne sait
+-- le faire aujourd'hui : une fois ce garde-fou installé, un changement de barème sur une copie
+-- déjà notée deviendra impossible depuis le portail. C'est voulu — la bonne manœuvre reste de
+-- publier une nouvelle version de la mission — mais il faut le savoir avant d'installer.
+-- Si vous voulez un changement volontaire depuis l'interface, il faudra un parcours dédié,
+-- qui reste à concevoir et qui n'est pas dans cette migration.
