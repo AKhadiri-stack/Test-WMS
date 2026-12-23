@@ -1,0 +1,31 @@
+const fs = require('fs'), vm = require('vm'), assert = require('assert/strict');
+const path = require('node:path');
+const html = fs.readFileSync(path.join(__dirname, '../../recette-rc8/demo-chateau-3d/entrepot-v34-portail.html'), 'utf8');
+const marker = '<script type="application/json" id="cel-package">';
+const start = html.indexOf(marker) + marker.length;
+const src = JSON.parse(html.slice(start, html.indexOf('</script>', start))).modules['@cel/js/monde3d.js'];
+const walkSrc = src.slice(src.indexOf('function walk(mv, distance, manual, dt) {'), src.indexOf('// caméra : un bâtiment'));
+class V { constructor(x=0,y=0,z=0){Object.assign(this,{x,y,z});} clone(){return new V(this.x,this.y,this.z)} set(x,y,z){Object.assign(this,{x,y,z});return this} distanceTo(q){return Math.hypot(this.x-q.x,this.y-q.y,this.z-q.z)} }
+const p = new V(), player={g:{position:p,rotation:{y:0}},speed:0};
+const c={player,aiTraffic:false,forklifts:[],humans:[],colliders:[],globalThis:{},hpos:new V(),THREE:{MathUtils:{clamp:(v,a,b)=>Math.max(a,Math.min(b,v))}},clearSegment:()=>true,walkStuck:0,walkHintShown:false,blockedFor:0,goal:null,showWalkMessage(){},Math};
+vm.runInNewContext(walkSrc+';globalThis.testWalk=walk;',c);
+c.globalThis.testWalk(new V(1,0,0),1,true,.05);
+assert.ok(Math.abs(p.x*Math.cos(player.g.rotation.y)-p.z*Math.sin(player.g.rotation.y))<1e-8, 'ne pas glisser latéralement en rotation à 90°');
+for(let i=0;i<80;i++)c.globalThis.testWalk(new V(1,0,0),.05,true,.05);
+assert.ok(p.x>1 && p.z<.5,'avancer après rotation');
+const zBefore=p.z,xBefore=p.x; c.globalThis.testWalk(new V(-1,0,0),.05,true,.05);
+const dx=p.x-xBefore,dz=p.z-zBefore;
+assert.ok(Math.abs(dx*Math.cos(player.g.rotation.y)-dz*Math.sin(player.g.rotation.y))<1e-8,'mouvement aligné sur le corps');
+const aisle=src.slice(src.indexOf('function applyAisleCamera(dt)'),src.indexOf('// étiquette agrandie'));
+assert.match(aisle,/game\.active && \(game\.view === 'global' \|\| veh\)/);
+assert.match(src,/if \(zoomMission\) aisleCam\.on = false; else applyAisleCamera/);
+assert.match(src,/if \(walkCameraYaw === null\) walkCameraYaw/);
+console.log('OK : virages, déplacement aligné, priorité des vues et repère clavier stable.');
+
+const perso = JSON.parse(html.slice(start, html.indexOf('</script>', start))).modules['@cel/js/perso3d.js'];
+assert.match(src, /player\.profilMarcheMagasin = true/);
+assert.match(perso, /gm\.profilMagasin = !!h\.profilMarcheMagasin/);
+assert.match(perso, /g\.profilMagasin \? parcouru : v \* dt/);
+assert.match(perso, /g\.profilMagasin \? \.68 : 1\.1/);
+assert.match(perso, /if \(fk\) \{ posture\(h, O\)/);
+console.log('OK : profil élève activé, progression liée à la distance et postures assises conservées.');
