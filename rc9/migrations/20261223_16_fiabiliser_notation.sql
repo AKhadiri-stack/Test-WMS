@@ -1,4 +1,3 @@
--- Sécurisation notation : dédoublonner les choix, pénaliser les éléments manquants et plafonner les scores.
 CREATE OR REPLACE FUNCTION public.cel__score_item(k jsonb, a jsonb)
  RETURNS numeric
  LANGUAGE plpgsql
@@ -75,5 +74,4 @@ begin
     ratio := good::numeric / n;
   end if;
   return round(greatest(0, least(pts, pts * ratio)), 2);
-end $function$
-
+end $function$;
