@@ -1,6 +1,7 @@
 -- RC9 · essai des garde-fous de barème, sur gatl-dev, en transaction annulée.
--- Chaque essai est isolé par un point de reprise : il part de l'état initial et y revient,
--- donc aucun essai ne dépend du précédent.
+-- Aucun point de reprise n'est utilisé : « rollback to savepoint » annulerait aussi les
+-- verdicts insérés dans t_res, et le rapport final arriverait vide. Chaque essai rétablit
+-- donc lui-même l'état qu'il a modifié, et aucun ne dépend du précédent.
 -- Verdict « OK » seulement si le code d'erreur attendu ET l'état réellement enregistré
 -- correspondent tous les deux.
 
