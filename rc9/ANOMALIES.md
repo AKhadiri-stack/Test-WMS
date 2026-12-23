@@ -175,13 +175,23 @@ Ce n'est pas qu'un défaut d'affichage : la fenêtre **déplace** le bloc au lie
 
 **Vérifié** : 0 bouton parasite sur un catalogue rechargé, CMD150-08 s'ouvre normalement, le compteur affiche « Étape 8 sur 9 », et les fenêtres de documents à l'intérieur d'une mission fonctionnent toujours (ouverture, déplacement, réduction, plein écran, fermeture).
 
-## #40 — Dix-neuf missions ne remontent aucune compétence au portfolio
+## #40 — ~~Dix-neuf missions ne remontent aucune compétence au portfolio~~ · CONSTAT ERRONÉ, CORRIGÉ
 
-**Constat.** Sur 69 missions publiées, 5 n'ont aucun corrigé et **19 ont un corrigé dont aucune question ne porte de code de compétence**. Ces dix-neuf missions ne peuvent rien enregistrer dans le suivi CPro, quel que soit le travail de l'élève : CEL-LOG-01, CEL-LOG-58 à 65, CEL-LOG-69 à 73, CMD150-02, CMD150-08, ECO-CONTRAT-01, PORT-ATL-01 et PORT-ATL-02.
+**Ce constat était faux et est retiré.** Il reposait sur une lecture incomplète : j'avais cherché la compétence uniquement dans le corrigé (`answer_key.*.competence`). La fonction `cel__cpro_auto` la cherche à **trois niveaux successifs** :
 
-Conséquence concrète : un élève peut réussir CEL-LOG-60 (tri et valorisation des déchets) sans que la compétence correspondante apparaisse dans son portfolio. Les bilans de compétences sous-estiment donc le travail réellement fourni, d'autant que ces missions comptent parmi les plus récentes du catalogue.
+1. la compétence portée par l'entrée du corrigé ;
+2. à défaut, celle portée par la **question de l'énoncé** (`steps[].questions[].competence`) ;
+3. à défaut, l'unique compétence de la mission, si `content.competences` n'en contient qu'une.
 
-**Rien n'a été modifié.** Rattacher une compétence à une question revient à décider ce que cette question atteste : c'est un choix pédagogique. Le détail est dans `rc9/AUDIT-CATALOGUE.md`, avec la requête qui reconstitue la liste.
+La contre-vérification de Nova est confirmée en tous points, par simulation de la fonction sur les 69 missions publiées puis par un essai complet en base :
+
+- **13 missions CEL-LOG** sur les 19 incriminées produisent bien des propositions avec des codes du référentiel. CEL-LOG-60 propose bien C3.2.4.
+- **3 produisent des propositions avec des codes internes** : CMD150-02, CMD150-08 (AGO-P2) et ECO-CONTRAT-01 (ECODROIT).
+- **3 seulement ne produisent aucune compétence** : CEL-LOG-01, PORT-ATL-01 et PORT-ATL-02.
+
+Les trois autres missions de ma liste (PORT-WMS-*) et PORTFOLIO n'ont pas de corrigé du tout : les activités 3D sont notées par un autre chemin et PORTFOLIO n'est pas un exercice. Elles n'avaient rien à faire dans ce constat.
+
+Le constat qui subsiste, beaucoup plus étroit, est renuméroté **#42** ci-dessous.
 
 ## #41 — Dix-huit productions écrites pèsent zéro dans le barème
 
@@ -190,3 +200,25 @@ Conséquence concrète : un élève peut réussir CEL-LOG-60 (tri et valorisatio
 Le bloc « Ma correction » se comporte correctement : une question notée à la main affiche « à corriger par le professeur », jamais un zéro ni une réponse fausse. Le défaut est ailleurs : la question ne pèse rien dans le total.
 
 Proposition chiffrée, migration lisible et effet sur les copies existantes : `rc9/BAREMES-PROPOSITION.md`. **Non appliquée.**
+
+## #42 — Trois missions ne peuvent proposer aucune compétence, six en proposent hors référentiel
+
+Vérifié en simulant `cel__cpro_auto` sur les 69 missions publiées avec une copie parfaite, puis confirmé par un essai réel de bout en bout sur CEL-LOG-69 avec un élève fictif.
+
+**Aucune proposition possible — 3 missions** : CEL-LOG-01, PORT-ATL-01, PORT-ATL-02. Leur corrigé compte pourtant 8, 8 et 10 entrées : le travail est noté, mais rien ne peut alimenter le suivi de compétences.
+
+**Propositions hors référentiel — 6 missions** : les codes enregistrés dans `cel_evaluations` ne sont soumis à aucune contrainte de format.
+
+| Mission | Codes proposés |
+|---|---|
+| CAP-BUS-27 | « Accueillir », « Gérer un aléa », « Informer » (libellés libres) |
+| CMD150-02, CMD150-08 | AGO-P2 |
+| CMD150-09 | AGO-P2 **et** C3.4.1 |
+| ECO-CONTRAT-01 | ECODROIT |
+| RH-ACCUEIL-01 | AGO-P3 **et** C3.4.1 |
+
+Ces codes entrent bien dans la table des évaluations ; ils ne sont écartés qu'au moment de l'affichage, par le filtre `gatl__cpro_codes`, qui ne retient que la forme `C1.4.1`. Le travail de l'élève est donc enregistré sous une étiquette que le portfolio ne saura jamais montrer.
+
+**Toutes les propositions sous le seuil — 3 missions** : CEL-LOG-56, DST-02 et DST-03. Chaque compétence y est portée par trop peu de questions ou de points pour franchir le seuil de preuves (2 questions et 3 points). Pour un devoir sur table, c'est défendable ; encore faut-il le savoir.
+
+**Rien n'a été modifié** : rattacher une compétence à une question est un choix pédagogique.

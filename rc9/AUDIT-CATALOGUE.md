@@ -20,21 +20,33 @@ Le troisième groupe est celui traité dans `rc9/BAREMES-PROPOSITION.md`. Deux m
 
 Au total sur le catalogue : **18 productions écrites pèsent zéro**, réparties sur 12 missions.
 
-## 3. Alimentation du portfolio de compétences
+## 3. Alimentation du portfolio de compétences — **section corrigée le 23/12 au soir**
 
-C'est le résultat le plus lourd de cet audit.
+> La première version de cette section affirmait que dix-neuf missions ne remontaient aucune compétence. **C'était faux.** Je n'avais cherché la compétence que dans le corrigé ; la fonction la cherche aussi dans la question de l'énoncé, puis dans l'unique compétence de la mission. La contre-vérification de Nova est confirmée. Le détail de l'erreur est consigné en anomalie #40.
 
-| Constat | Nombre |
-|---|---|
-| Missions publiées | 69 |
-| Sans corrigé du tout | 5 |
-| **Corrigé présent, mais aucune compétence rattachée à aucune question** | **19** |
+### La chaîne réelle, vérifiée de bout en bout
 
-Ces dix-neuf missions ne remonteront **jamais** la moindre compétence au portfolio, quel que soit le travail de l'élève. On y trouve notamment CEL-LOG-01, CEL-LOG-58 à 65, CEL-LOG-69 à 73, CMD150-02, CMD150-08, ECO-CONTRAT-01 et les deux PORT-ATL.
+Essai complet sur gatl-dev avec un élève fictif, mission CEL-LOG-69 — dont le corrigé ne porte **aucune** compétence :
 
-C'est une incohérence d'un autre ordre que celle de la série CMD150 : il ne s'agit pas de deux vocabulaires concurrents, mais de l'absence pure et simple de rattachement. Un élève peut réussir CEL-LOG-60 (tri et valorisation des déchets) sans que C3.2.4 n'apparaisse nulle part dans son suivi.
+| Étape | Mécanisme | Résultat observé |
+|---|---|---|
+| 1. Compétence annoncée | `content.competences`, affichée à l'élève | deux codes annoncés |
+| 2. Compétence pouvant donner une proposition | `cel__cpro_auto` : corrigé → question de l'énoncé → compétence unique | C1.6.1 et C3.3.1 identifiées **par les questions de l'énoncé** |
+| 3. Seuils de preuves | ≥ 2 questions objectivables **et** ≥ 3 points ; les réponses notées à la main sont exclues des preuves | C1.6.1 : 3 questions, 14 points → retenue. C3.3.1 : 1 question, 2 points, 1 rédaction → écartée, avec le motif « Preuves insuffisantes… À évaluer par le professeur » |
+| 4. Proposition enregistrée | ligne dans `cel_evaluations`, `source = auto`, rattachée à **la copie** | une seule ligne : C1.6.1, niveau 1, commentaire « à valider par le professeur » |
+| 5. Position validée | `gatl_t_cpro_set` écrit une ligne rattachée à **l'élève et à la classe** | grille professeur : C1.6.1 niveau 2, suggestion automatique 1 conservée à côté |
+| 6. Visible par l'élève | `gatl_cpro_mine`, conditionné par `visible_eleves` de la classe | **aucune ligne pour la classe 2GATL-DEV** : le réglage n'existe pas, donc l'élève ne voit rien |
 
-**Rien n'a été modifié.** Rattacher une compétence à une question est un choix pédagogique : c'est décider ce que la question atteste. La liste complète des dix-neuf missions est reproductible par la requête donnée en annexe de ce fichier.
+Deux conséquences à retenir :
+
+- **Une proposition automatique n'est pas une compétence acquise.** Elle est rattachée à une copie, porte la mention « à valider par le professeur », et n'entre dans aucun portfolio tant que le professeur n'a pas enregistré une position.
+- **Le niveau proposé est calculé sur le score brut**, avant la courbe d'adoucissement : `cel__cpro_auto` est appelée avant `gatl__adoucir`. Un élève peut donc voir une note adoucie et une proposition de niveau fondée sur le résultat brut.
+
+### Ce qui reste à traiter
+
+Après correction, trois cas seulement posent problème, détaillés en anomalie #42 : trois missions sans aucune proposition possible, six produisant des codes hors référentiel qui entrent en base mais ne s'afficheront jamais, et trois dont toutes les propositions restent sous le seuil de preuves.
+
+Sur 69 missions publiées : 57 produisent au moins un code du référentiel, 8 n'en produisent aucun — dont 5 pour une raison légitime — et 84 propositions sont enregistrables au total.
 
 ## 4. Divergence des sources de compétences sur CMD150
 
