@@ -9,7 +9,11 @@
     if (className) node.className = className;
     return node;
   };
-  const items = (value) => Array.isArray(value) ? value.filter(v => typeof v === 'string' && v.trim()) : [];
+  // Les missions de scénario décrivent leurs compétences sous la forme {ref, evaluated} ;
+  // sans cette conversion, elles étaient écartées et aucune compétence n'était affichée.
+  const items = (value) => Array.isArray(value)
+    ? value.map(v => typeof v === 'string' ? v : String(v?.ref || v?.code || v?.label || '')).filter(v => v.trim())
+    : [];
   function list(title, entries, ordered) {
     const section = element('div', '', 'gatl-guide-section');
     const body = element(ordered ? 'ol' : 'ul', '', ordered ? 'gatl-guide-flow' : 'gatl-guide-objectives');

@@ -394,6 +394,7 @@ async function catalog({background = false} = {}) {
         const card = el('article',null,'card');
         const game = gameStatus.get(item.id);
         const wms = isWms(item.id);
+        card.dataset.missionId = item.id;
         card.dataset.title = [item.title,item.service,item.summary,module].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
         if (item.bank || wms) {
           const {work:[icon]} = stationFor(item.service,item.title);
@@ -832,6 +833,9 @@ const operations = {
   'preparation':['box','Des références au bon de préparation',['Lire les références','Vérifier les quantités','Décider des actions','Remettre le relevé']],
   'palettisation':['pallet','Des colis au contrôle de la palette',['Identifier les lots','Contrôler les données','Justifier la décision','Consigner le résultat']],
   'expedition':['truck','Du dossier au départ du lot',['Vérifier les dossiers','Rapprocher les informations','Décider du départ','Compléter le document']],
+  'clientele':['message','De la demande du client à la confirmation écrite',['Écouter la demande','Repérer les contraintes','Décider de la réponse','Confirmer par écrit']],
+  'administratif':['list','Du besoin net au bon de commande',['Calculer le besoin','Vérifier les conditions','Établir le document','Relancer le fournisseur']],
+  'comptabilite':['list','Du bon de livraison à la facture',['Lire le document signé','Rapprocher les quantités','Calculer le montant','Émettre le document']],
   'commercial':['list','De la demande au document commercial',['Identifier la demande','Calculer','Appliquer les conditions','Transmettre au client']],
   'relation client':['message','De la réclamation à la réponse',['Classer les motifs','Vérifier les faits','Proposer une solution','Répondre au client']],
   'gestion des stocks':['graph','Des mouvements aux indicateurs',['Lire les mouvements','Valoriser le stock','Calculer les indicateurs','Conseiller']],
@@ -1284,14 +1288,25 @@ function render(mission) {
   if(window.GATLPresentation){try{window.GATLPresentation.fromMission(pageTitle,mission);}catch(err){console.warn('Présentation facultative indisponible',err);sheet.append(el('p',mission.summary||''));}}
   else sheet.append(el('p',mission.summary));
   sheet.append(el('p','Saisis tes propres réponses. Le copier-coller est bloqué et les insertions inhabituelles peuvent être signalées au professeur.','muted screen-only'));
-  if (mission.bank || mission.module === 'Atelier logistique V4') {
+  if (mission.bank || mission.module === 'Atelier logistique V4' || mission.scenario) {
     const isWorkshop = mission.module === 'Atelier logistique V4';
     const cls = user.class?.code || user.student?.class_code || (Array.isArray(mission.levels) ? mission.levels.join(' / ') : '');
     const titleBar=el('div',null,'missionBrandBar');
-    titleBar.append(brand(stationFor(mission.service,mission.title).work[0]),el('span',[mission.service,cls,mission.duration+' min'].filter(Boolean).join(' · '),'identity'));
+    const service = mission.service ? mission.service.charAt(0).toUpperCase() + mission.service.slice(1) : '';
+    titleBar.append(brand(stationFor(mission.service,mission.title).work[0]),el('span',[service,cls,mission.duration+' min'].filter(Boolean).join(' · '),'identity'));
     sheet.prepend(titleBar);
+    if (mission.scenario && Number.isInteger(mission.chain)) {
+      // Dans une suite de missions liées, l'élève doit savoir où il en est. Le total est compté
+      // sur les cartes du catalogue qui portent le même préfixe d'identifiant.
+      const freres = [...document.querySelectorAll('#catalog [data-mission-id]')]
+        .map(n => n.dataset.missionId)
+        .filter(id => id.startsWith(mission.scenario + '-')).length;
+      const texte = freres > 1 ? `Étape ${mission.chain} sur ${freres} du scénario`
+                               : `Étape ${mission.chain} du scénario`;
+      sheet.insertBefore(el('p', texte, 'identity'), titleBar.nextSibling);
+    }
     if (user.student) sheet.append(el('p', [user.student.display_name || user.student.identifier, new Date().toLocaleDateString('fr-FR')].filter(Boolean).join(' · '),'identity'));
-    if(!window.GATLPresentation)sheet.append(el('p','Compétences · ' + (Array.isArray(mission.competences) ? mission.competences.map(v=>typeof v==='string'?v:(v?.label||v?.code||'')).filter(Boolean).join(' / ') : ''),'info'));
+    if(!window.GATLPresentation)sheet.append(el('p','Compétences · ' + (Array.isArray(mission.competences) ? mission.competences.map(v=>typeof v==='string'?v:(v?.label||v?.code||v?.ref||'')).filter(Boolean).join(' / ') : ''),'info'));
     if (!window.GATLPresentation && mission.objectives) {
       const list = el('ul');
       mission.objectives.forEach(goal => list.append(el('li',goal)));
