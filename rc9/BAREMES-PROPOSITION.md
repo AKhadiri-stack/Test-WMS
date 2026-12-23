@@ -160,3 +160,70 @@ Une réserve d'ergonomie : le total automatique vit dans la copie, la note publi
 ## Remontée des compétences lors d'une correction manuelle
 
 Vérifié : attribuer une note avec `cel_t_grade` **ne crée aucune position de compétence**. Les propositions automatiques restent rattachées à la copie, inchangées. Seules deux voies alimentent le portfolio : `gatl_t_grade_set` avec ses `p_competences`, ou `gatl_t_cpro_set` directement. Corriger une rédaction à la main ne fait donc rien remonter, sauf démarche explicite du professeur.
+
+
+---
+
+# Complément du 23/12, 20 h — ce que la migration traite, et ce qui reste à décider
+
+## Ce que la migration 22 traite : 11 questions sur 18
+
+Elle recopie dans le corrigé les points que l'énoncé annonce déjà. Aucun poids n'est inventé.
+
+| Mission | Question | Points rendus |
+|---|---|---|
+| CMD150-01 | q5 · courriel de confirmation | 6 |
+| CMD150-02 | q7 · message d'accompagnement du devis | 5 |
+| CMD150-03 | q8 · courriel de commande | 5 |
+| CMD150-04 | q5 · réserves sur la lettre de voiture | 5 |
+| CMD150-06 | q6 · message au service client | 5 |
+| CMD150-07 | q2 · justification du choix de véhicule | 3 |
+| CMD150-09 | q5 · courriel de réponse au client | 8 |
+| ECO-CONTRAT-01 | q4 · obligations employeur et salarié | 3 |
+| ECO-CONTRAT-01 | q6 · raisonnement juridique | 5 |
+| LOG-INV-01 | q4 · causes d'écart et action corrective | 4 |
+| RH-ACCUEIL-01 | q5 · courriel de bienvenue | 5 |
+
+**Essai réel sur gatl-dev.** Une version 2 de CMD150-09 portant ce correctif a été créée, publiée et affectée à la classe d'essai, puis un élève fictif a fait tout le parcours.
+
+| Contrôle | Version 1 | Version 2 d'essai |
+|---|---|---|
+| Barème appliqué | 9 | **17**, égal aux points annoncés |
+| La rédaction q5 dans le détail | absente du barème | `8 points, notée à la main` |
+| Note du professeur, publiée | — | 12 / 17 |
+| Affichage élève | — | « Résultat automatique provisoire : 0 / 9 sur les réponses corrigées par la machine. S'y ajoutent 8 points pour les réponses rédigées… Barème total : 17 » puis « ✅ Note finale de ton professeur : 12 / 17 » |
+| Compétence de la rédaction | — | reste « à évaluer par le professeur » : une rédaction n'est pas une preuve objectivable |
+
+## Ce qui reste à décider : 7 questions
+
+### Trois entrées d'imprévu, aujourd'hui à zéro point
+
+| Mission | Entrée | Imprévu | Type |
+|---|---|---|---|
+| CMD150-06 | e1 | « écart de stock » | nombre |
+| CMD150-06 | e2 | « écart de stock » | rédaction |
+| CMD150-09 | e1 | « client mécontent du retard » | rédaction |
+
+Elles portent `points: 0` explicitement : elles n'ajoutent rien au barème et ne promettent rien. **Proposition** : les déclarer non notées, et l'écrire dans l'énoncé — un libellé du type « Imprévu · non noté, pour s'entraîner à réagir » suffit. L'élève saurait alors à quoi s'en tenir, et le barème resterait inchangé.
+
+**À l'inverse, trois autres imprévus comptent sans être annoncés** : CMD150-03 e1 vaut 2 points, CMD150-07 e1 et e2 valent 3 et 1 point. Là, deux voies : les annoncer dans l'énoncé, ou ramener leurs points à zéro et les déclarer non notés comme les précédents. La première me paraît meilleure : savoir réagir à un imprévu mérite des points.
+
+### Quatre rédactions des missions PORT-ATL
+
+| Mission | Question | Ce que l'élève produit | Barème actuel de la mission |
+|---|---|---|---|
+| PORT-ATL-01 | reserve | deux réserves factuelles | 6 points au total |
+| PORT-ATL-01 | v4_cloture | compte rendu de clôture | |
+| PORT-ATL-02 | message | message au responsable | 8 points au total |
+| PORT-ATL-02 | v4_avis | confirmation de commande | |
+
+Ces missions n'affichent aucun point : rien n'est promis, donc rien à rétablir mécaniquement. Mais la rédaction y est le cœur du travail, et elle ne pèse rien.
+
+**Proposition, à valider** : porter chaque mission à 20 points, dont une moitié pour la partie rédigée, qui est l'objet même de ces exercices de portfolio.
+
+| Mission | Automatique actuel | Rédactions proposées | Total |
+|---|---|---|---|
+| PORT-ATL-01 | 6 | reserve 7 · v4_cloture 7 | 20 |
+| PORT-ATL-02 | 8 | message 6 · v4_avis 6 | 20 |
+
+Ce découpage est le mien, pas le vôtre : il répartit à parts égales entre deux productions de même nature. Si l'une des deux vous paraît plus exigeante, dites-le et j'ajuste. Rien n'est appliqué.
