@@ -232,6 +232,6 @@ Corrigés : aucun dans `corrections.js` ni dans les fichiers publics ; ils ne so
 | CEL-LOG-77 Qualité de service | cas « objectif sur 210 commandes la semaine suivante » | question ✅ |
 
 - Points rééquilibrés : 20 points par mission dans l'énoncé et dans le corrigé (aucune copie existante). Une explication pour chaque question (29 au total), stockée dans le corrigé uniquement.
-- Les quatre missions ont été affectées à la classe fictive 2GATL-DEV (base de test) pour le test ; aucune copie créée. **Le retrait de ces 4 affectations est en attente** : Supabase a demandé une confirmation qui n'a pas pu être affichée et l'a annulée, rien n'a été supprimé. À faire avec l'accord d'Alix (identifiants des affectations dans le dossier privé).
+- Les quatre missions ont été affectées à la classe fictive 2GATL-DEV (base de test) pour le test ; aucune copie créée. **Le retrait de ces 4 affectations est en attente** : Supabase a demandé une confirmation qui n'a pas pu être affichée et l'a annulée, rien n'a été supprimé. Décision d'Alix (23/12) : les conserver jusqu'à la fin de la recette complète, puis nettoyer.
 - Aucune erreur JavaScript, aucun débordement à 1366 px. Captures des schémas : `rc9/captures/schema-CEL-LOG-67.png`, `schema-CEL-LOG-68.png` (elles ne montrent que des documents, aucun corrigé).
 - **Non fait** : vidéo descriptive (NotebookLM non disponible ici), vérification Chromebook réelle, impression PDF des nouveaux schémas.
