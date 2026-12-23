@@ -1,3 +1,12 @@
+-- RC9 lot 4 · Migration 18 · Enrichissement de CEL-LOG-78, 79, 81, 86 et 87 (travail de Nova, branche audit/rc9-missions-suite-20261223).
+-- Appliquée sur gatl-dev le 23/12/2026. NON appliquée sur gatl-pilote. Aucun corrigé dans ce fichier.
+-- Apports : indices par étape (il n'y en avait aucun), un document « situation complémentaire / aléa » par mission
+-- (questions à traiter à l'oral ou au brouillon, sans point), et plusieurs précisions d'énoncé
+-- (délai de rétractation distinct de l'envoi du colis, déchargement qui ne vaut pas pause, limite journalière de conduite).
+-- Barèmes inchangés : 20 points par mission. Le script refuse de s'exécuter si l'énoncé a changé ou si une copie existe.
+-- Retour arrière : retour-arriere/annuler-18-enrichissement-78-79-81-86-87.sql
+-- Renumérotée à la fusion pour suivre la numérotation du lot 4.
+
 -- RC9 · Enrichissement pédagogique, sans corrigé ; précondition : énoncé inchangé et aucune copie.
 DO $audit$
 DECLARE n integer;

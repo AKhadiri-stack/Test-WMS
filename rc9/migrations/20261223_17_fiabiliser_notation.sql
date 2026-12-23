@@ -1,3 +1,15 @@
+-- RC9 lot 4 · Migration 17 · Fiabiliser la notation automatique (travail de Nova, branche audit/rc9-fiabilisation-20261223).
+-- Appliquée sur gatl-dev le 23/12/2026 (migration Supabase « rc9_fiabiliser_notation »). NON appliquée sur gatl-pilote.
+-- Trois défauts corrigés dans cel__score_item :
+--   1. « multi » : une même case cochée plusieurs fois était comptée plusieurs fois (doublons désormais ignorés) ;
+--   2. « order » : une réponse incomplète ou avec doublons recevait un crédit partiel trop généreux
+--      (le dénominateur est maintenant le nombre de paires attendues, et une liste incomplète ou répétée vaut 0) ;
+--   3. le score final est borné entre 0 et le barème de la question.
+-- Vérifié : la liste de réponses acceptées « values » d'une question à choix (migration 13, CEL-LOG-66) continue de fonctionner,
+-- et aucune des copies déjà enregistrées ne change de note.
+-- Retour arrière : retour-arriere/cel__score_item-avant-migration-17.sql (rétablit la définition précédente).
+-- Renumérotée 16 -> 17 à la fusion : la 16 était déjà prise par l'enrichissement du lot 4b.
+
 CREATE OR REPLACE FUNCTION public.cel__score_item(k jsonb, a jsonb)
  RETURNS numeric
  LANGUAGE plpgsql
