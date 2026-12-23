@@ -117,7 +117,7 @@
       const choix = host.querySelector('select')?.value || classes[0];
       const classe = classes.includes(choix) ? choix : classes[0];
       let saisies = {};
-      try { saisies = JSON.parse(localStorage.getItem('rc79-test-gatl-v43-progression-demo-v1') || '{}').seances || {}; } catch {}
+      try { saisies = JSON.parse(localStorage.getItem('rc79-live-gatl-v43-progression-demo-v1') || '{}').seances || {}; } catch {}
       const parSeq = {};
       for (const [cle, valeur] of Object.entries(saisies)) {
         const x = cle.split('|'), n = Number(x[0]?.slice(1)), c = x[3], discipline = x[5];
