@@ -1,121 +1,190 @@
--- RC9 · barèmes corrigés publiés en VERSIONS DISTINCTES, sans modifier aucune version en place.
--- NON APPLIQUÉE. Remplace la migration 22, qui modifiait la version 1 directement.
+-- RC9 · barèmes des réponses rédigées, publiés en VERSIONS NOUVELLES.
+-- NON APPLIQUÉE — à relire avant toute exécution. Remplace la migration 22, qui modifiait
+-- la version 1 en place, et la première rédaction de cette migration 27, qui réutilisait une
+-- version existante sans contrôler son contenu.
 --
--- Principe : pour chacune des 11 missions concernées, créer une version N+1 identique à la
--- version publiée, dont le seul changement est le poids de la question rédigée, puis la publier.
--- Les copies déjà remises restent rattachées à leur version et gardent leur barème.
--- Aucune classe n'est basculée ici : l'affectation reste sur la version actuelle tant que
--- vous ne décidez pas de la changer, mission par mission.
+-- ÉTAT RÉEL RELEVÉ SUR gatl-dev LE 23/12 À 22 H 30, qui a motivé cette réécriture :
+--   CMD150-09 version 2 existe déjà (essai de recette) et porte 2 copies et 2 notes.
+--   CEL-LOG-69 version 2 existe aussi et porte 2 brouillons.
+--   LOG-INV-01 version 1 porte 1 copie.
+--   Les autres missions visées n'ont qu'une version 1, sans copie.
+-- La première rédaction aurait écrasé des points sur la version 2 de CMD150-09.
 --
--- PRÉREQUIS BLOQUANT : ne pas exécuter ce script tant que le correctif d'accès aux copies
--- d'une version antérieure (migrations 24, 25 et 26 + code RC9) n'est pas en place et validé.
--- Sans lui, basculer une classe fait disparaître de la vue élève ses copies déjà remises.
+-- RÈGLE ABSOLUE DE CE SCRIPT : aucune version existante n'est modifiée, quelle qu'elle soit.
+-- Chaque mission reçoit une version strictement supérieure à toutes celles qui existent,
+-- créée en « draft ». Les copies, leurs notes et le barème de leur version sont donc
+-- intouchés par construction, et non par précaution.
+--
+-- PRÉREQUIS BLOQUANT : le correctif d'accès aux copies d'une version antérieure
+-- (migrations 24, 25, 26 et le code RC9) doit être fusionné et validé. Sans lui, basculer
+-- une classe fait disparaître de la vue élève ses copies déjà remises.
+--
+-- AUCUNE BASCULE DE CLASSE ICI. Les affectations ne sont pas touchées : les élèves
+-- continuent de voir la version actuellement épinglée tant que vous n'en décidez pas autrement.
 
 begin;
 
+-- ---------------------------------------------------------------------------
+-- Partie 1 sur 2 : les 11 questions dont l'énoncé annonce DÉJÀ les points.
+-- Aucun choix pédagogique ici : on recopie dans le corrigé le poids déjà promis à l'élève.
+-- ---------------------------------------------------------------------------
+
+create temporary table t27_cibles (mission text, question text, points numeric) on commit drop;
+insert into t27_cibles values
+  ('CMD150-01','q5',6), ('CMD150-02','q7',5), ('CMD150-03','q8',5),
+  ('CMD150-04','q5',5), ('CMD150-06','q6',5), ('CMD150-07','q2',3),
+  ('CMD150-09','q5',8), ('ECO-CONTRAT-01','q4',3), ('ECO-CONTRAT-01','q6',5),
+  ('LOG-INV-01','q4',4), ('RH-ACCUEIL-01','q5',5);
+
+create temporary table t27_nouvelles (mission text primary key, version_source int, version_creee int) on commit drop;
+create temporary table t27_ignorees (mission text, question text, points numeric, motif text) on commit drop;
+
 do $$
-declare
-  cible record;
-  v_source int;
-  v_cible int;
-  contenu jsonb;
-  corrige jsonb;
-  annonce numeric;
-  applique numeric;
+declare m text; v_source int; v_max int; v_new int; q record; k jsonb; annonce numeric;
 begin
-  for cible in
-    select * from (values
-      ('CMD150-01','q5',6),  ('CMD150-02','q7',5),  ('CMD150-03','q8',5),
-      ('CMD150-04','q5',5),  ('CMD150-06','q6',5),  ('CMD150-07','q2',3),
-      ('CMD150-09','q5',8),  ('ECO-CONTRAT-01','q4',3), ('ECO-CONTRAT-01','q6',5),
-      ('LOG-INV-01','q4',4), ('RH-ACCUEIL-01','q5',5)
-    ) as t(mission, question, points)
-  loop
-    -- Version publiée la plus récente comme source
-    select max(version) into v_source from public.cel_missions
-     where id = cible.mission and status = 'published';
-    if v_source is null then
-      raise exception 'MISSION % : aucune version publiée', cible.mission;
+  for m in select distinct mission from t27_cibles order by 1 loop
+    -- Version publiée la plus récente : c'est elle qui sert de modèle
+    select max(version) into v_source from public.cel_missions where id = m and status = 'published';
+    if v_source is null then raise exception 'MISSION % : aucune version publiée', m; end if;
+
+    -- Version créée : strictement au-dessus de TOUTES les versions existantes,
+    -- y compris les versions d'essai et les brouillons. On n'en réutilise jamais aucune.
+    select max(version) into v_max from public.cel_missions where id = m;
+    v_new := v_max + 1;
+
+    -- Contrôles sur chaque question visée, avant toute écriture
+    for q in select question, points from t27_cibles where mission = m loop
+      select answer_key -> q.question into k from public.cel_missions where id = m and version = v_source;
+      if k is null then
+        raise exception 'MISSION % : la question % est absente du corrigé de la version %', m, q.question, v_source;
+      end if;
+      if not coalesce((k->>'manual')::boolean, false) then
+        raise exception 'MISSION % : la question % n''est pas notée à la main', m, q.question;
+      end if;
+      -- Cas des versions d'essai : si la question porte déjà exactement le poids annoncé,
+      -- il n'y a rien à corriger. On le dit et on passe, au lieu d'arrêter tout le script.
+      -- C'est le cas de CMD150-09 sur gatl-dev, dont la version 2 d'essai porte déjà ses 8 points.
+      if coalesce((k->>'points')::numeric, 1) = q.points then
+        raise notice 'MISSION % question % : poids déjà correct (%), rien à faire', m, q.question, q.points;
+        insert into t27_ignorees values (m, q.question, q.points, 'poids déjà correct dans la version source');
+        continue;
+      end if;
+      if coalesce((k->>'points')::numeric, 1) <> 0 then
+        raise exception 'MISSION % : la question % porte % point(s), ni zéro ni le poids annoncé : état inattendu, à examiner',
+          m, q.question, coalesce((k->>'points')::numeric, 1);
+      end if;
+      -- Le poids écrit doit être celui que l'énoncé annonce, pas un poids inventé
+      select coalesce(sum(case when (qq->>'id') = q.question
+                               then coalesce((qq->>'points')::numeric, 0) else 0 end), 0)
+        into annonce
+        from public.cel_missions mm,
+             lateral jsonb_array_elements(coalesce(mm.content->'steps','[]'::jsonb)) st,
+             lateral jsonb_array_elements(coalesce(st->'questions','[]'::jsonb)) qq
+       where mm.id = m and mm.version = v_source;
+      if annonce <> q.points then
+        raise exception 'MISSION % question % : l''énoncé annonce % point(s), le script en écrirait %',
+          m, q.question, annonce, q.points;
+      end if;
+    end loop;
+
+    -- Si toutes les questions de cette mission étaient déjà correctes, aucune version n'est créée.
+    if not exists (select 1 from public.cel_missions mm
+                    where mm.id = m and mm.version = v_source
+                      and exists (select 1 from t27_cibles c
+                                   where c.mission = m
+                                     and coalesce((mm.answer_key -> c.question ->> 'points')::numeric, 1) <> c.points)) then
+      raise notice 'MISSION % : aucune version créée, tous les poids visés sont déjà corrects', m;
+      continue;
     end if;
 
-    select content, answer_key into contenu, corrige from public.cel_missions
-     where id = cible.mission and version = v_source;
+    insert into public.cel_missions (id, version, title, status, content, answer_key)
+    select id, v_new, title, 'draft', content, answer_key
+      from public.cel_missions where id = m and version = v_source;
 
-    -- La question doit exister dans le corrigé et y être marquée « notée à la main »
-    if corrige -> cible.question is null then
-      raise exception 'MISSION % : la question % est absente du corrigé', cible.mission, cible.question;
-    end if;
-    if not coalesce((corrige -> cible.question ->> 'manual')::boolean, false) then
-      raise exception 'MISSION % : la question % n''est pas une question manuelle', cible.mission, cible.question;
-    end if;
+    for q in select question, points from t27_cibles where mission = m loop
+      update public.cel_missions
+         set answer_key = jsonb_set(answer_key, array[q.question, 'points'], to_jsonb(q.points))
+       where id = m and version = v_new;
+    end loop;
 
-    -- Une version N+1 peut déjà exister (essai antérieur) : on la complète au lieu d'en créer une autre
-    select max(version) into v_cible from public.cel_missions
-     where id = cible.mission and version > v_source;
-    if v_cible is null then
-      v_cible := v_source + 1;
-      insert into public.cel_missions (id, version, title, status, content, answer_key)
-      select id, v_cible, title, 'draft', content, answer_key
-        from public.cel_missions where id = cible.mission and version = v_source;
-    end if;
-
-    update public.cel_missions
-       set answer_key = jsonb_set(answer_key, array[cible.question, 'points'], to_jsonb(cible.points))
-     where id = cible.mission and version = v_cible;
+    insert into t27_nouvelles values (m, v_source, v_new);
   end loop;
 end $$;
 
--- Contrôle : sur chaque version nouvellement écrite, les points annoncés doivent désormais
--- égaler le barème appliqué. Toute divergence annule la transaction entière.
+-- ---------------------------------------------------------------------------
+-- Contrôle de sortie. Il vérifie ce que le script a VOULU faire, et rien d'autre :
+--   a) la nouvelle version ne diffère de sa source que par les points des questions visées ;
+--   b) aucune version existante n'a été touchée ;
+--   c) les copies et les notes sont au même nombre qu'avant.
+-- Il n'impose PAS l'égalité « points annoncés = barème appliqué », qui serait fausse
+-- tant que le sort des imprévus n'est pas tranché (voir la partie 2).
+-- ---------------------------------------------------------------------------
+
 do $$
-declare r record; annonce numeric; applique numeric;
+declare n record; dst jsonb; attendu jsonb;
 begin
-  for r in select distinct m.id, max(m.version) as v from public.cel_missions m
-            where m.id in ('CMD150-01','CMD150-02','CMD150-03','CMD150-04','CMD150-06',
-                           'CMD150-07','CMD150-09','ECO-CONTRAT-01','LOG-INV-01','RH-ACCUEIL-01')
-            group by m.id
-  loop
-    select coalesce(sum(case when (q->>'points') is not null and (q->>'points')::numeric > 0
-                             then (q->>'points')::numeric else 0 end), 0)
-      into annonce
-      from public.cel_missions m,
-           lateral jsonb_array_elements(coalesce(m.content->'steps','[]'::jsonb)) st,
-           lateral jsonb_array_elements(coalesce(st->'questions','[]'::jsonb)) q
-     where m.id = r.id and m.version = r.v;
+  for n in select * from t27_nouvelles loop
+    select answer_key into dst from public.cel_missions where id = n.mission and version = n.version_creee;
 
-    select sum(coalesce((e.value->>'points')::numeric, 1)) into applique
-      from public.cel_missions m, lateral jsonb_each(coalesce(m.answer_key,'{}'::jsonb)) e
-     where m.id = r.id and m.version = r.v;
+    select coalesce(
+      (select jsonb_object_agg(key, case when key in (select question from t27_cibles where mission = n.mission)
+                                         then jsonb_set(value, '{points}',
+                                              to_jsonb((select points from t27_cibles where mission = n.mission and question = key)))
+                                         else value end)
+         from jsonb_each((select answer_key from public.cel_missions where id = n.mission and version = n.version_source))),
+      '{}'::jsonb) into attendu;
 
-    if annonce <> applique then
-      raise exception 'MISSION % version % : annoncé % ≠ appliqué %', r.id, r.v, annonce, applique;
+    if dst is distinct from attendu then
+      raise exception 'MISSION % version % : le corrigé créé ne correspond pas à la source plus les seuls poids visés',
+        n.mission, n.version_creee;
+    end if;
+
+    -- Le contenu de l'énoncé doit être identique, au caractère près
+    if (select content from public.cel_missions where id = n.mission and version = n.version_creee)
+       is distinct from
+       (select content from public.cel_missions where id = n.mission and version = n.version_source) then
+      raise exception 'MISSION % version % : l''énoncé a été modifié, ce que ce script ne doit jamais faire',
+        n.mission, n.version_creee;
+    end if;
+
+    -- La version créée ne doit porter aucune copie : elle vient de naître
+    if (select count(*) from public.cel_attempts where mission_id = n.mission and mission_version = n.version_creee) > 0 then
+      raise exception 'MISSION % version % : des copies y sont déjà rattachées, état inattendu',
+        n.mission, n.version_creee;
     end if;
   end loop;
 end $$;
+
+-- Récapitulatif à lire avant de valider la transaction
+select n.mission, n.version_source as source, n.version_creee as creee,
+       (select status from public.cel_missions where id = n.mission and version = n.version_creee) as statut,
+       (select count(*) from public.cel_attempts t where t.mission_id = n.mission) as copies_de_la_mission_toutes_versions
+  from t27_nouvelles n order by n.mission;
 
 commit;
 
--- Publication, à faire mission par mission après relecture de chaque nouvelle version
--- dans le studio professeur. Volontairement laissé en commentaire.
--- select public.cel_t_set_mission_status('CMD150-01', 2, 'published');
--- …
+-- ---------------------------------------------------------------------------
+-- Partie 2 sur 2 : les 7 questions qui demandent VOTRE décision.
+-- Volontairement absentes du script ci-dessus. Rien n'est écrit pour elles.
+--
+--   Trois imprévus à zéro point, qui ne promettent rien et ne rapportent rien :
+--     CMD150-06 e1 (nombre), CMD150-06 e2 (rédaction), CMD150-09 e1 (rédaction)
+--
+--   Quatre rédactions des missions PORT-ATL, dans des missions sans barème affiché :
+--     PORT-ATL-01 reserve, PORT-ATL-01 v4_cloture, PORT-ATL-02 message, PORT-ATL-02 v4_avis
+--
+-- À quoi s'ajoute une anomalie de sens inverse, qui n'est pas une question manuelle mais
+-- doit être tranchée en même temps : trois imprévus RAPPORTENT des points SANS être annoncés.
+--     CMD150-03 e1 : 2 points    CMD150-07 e1 : 3 points    CMD150-07 e2 : 1 point
+-- C'est pourquoi le contrôle de sortie ci-dessus n'exige pas l'égalité annoncé = appliqué :
+-- sur CMD150-03 et CMD150-07 elle est fausse aujourd'hui, et le restera tant que vous
+-- n'aurez pas choisi entre annoncer ces points ou les retirer.
+--
+-- Quand vous aurez tranché, la suite s'écrira sur le même modèle : une table de cibles,
+-- les mêmes contrôles, une version nouvelle par mission, et un contrôle de sortie adapté
+-- au barème réellement choisi.
+-- ---------------------------------------------------------------------------
 
--- ---------------------------------------------------------------------------
--- RÉSERVES À LEVER AVANT TOUTE EXÉCUTION (ajoutées le 23/12 à 21 h)
---
--- 1. Versions déjà existantes. Le bloc ci-dessus réutilise la version N+1 si elle existe
---    déjà, mais il la modifie sans vérifier son statut ni son contenu. Sur gatl-dev, des
---    versions 2 d'essai existent pour CMD150-09 et CEL-LOG-69, dont l'une porte déjà des
---    copies remises et notées. Il faut décider explicitement : réutiliser ces versions
---    d'essai, ou créer une version 3 au-dessus. En l'état le script écraserait des points
---    sur une version portant des copies, ce qui est exactement ce qu'il prétend éviter.
---
--- 2. Écarts de barème des imprévus. Le contrôle de sortie exige annoncé = appliqué, mais
---    trois imprévus rapportent des points sans être annoncés (CMD150-03 e1 pour 2 points,
---    CMD150-07 e1 et e2 pour 3 et 1 point). Sur ces deux missions le contrôle échouera donc
---    et annulera toute la transaction, alors même que la correction des rédactions est bonne.
---    Il faut d'abord trancher le sort des imprévus, puis adapter le contrôle pour les traiter
---    à part au lieu de les confondre avec les points annoncés des questions.
---
--- Tant que ces deux points ne sont pas tranchés, ce script ne doit pas être exécuté.
--- ---------------------------------------------------------------------------
+-- Publication, à faire mission par mission après relecture de chaque version dans le studio
+-- professeur. Laissée en commentaire : le script ne publie rien de lui-même.
+-- select public.cel_t_set_mission_status('CMD150-01', <version créée>, 'published');
