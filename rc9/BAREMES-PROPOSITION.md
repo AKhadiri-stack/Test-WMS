@@ -78,8 +78,16 @@ Pour les écarts de 4 à 8 points (CMD150-05, 06, 08, ECO-CONTRAT-01, LOG-INV-01
 Vérifié dans le code et dans les deux bases :
 
 - **Le score enregistré n'est pas recalculé.** Seule `cel_submit_attempt` appelle le calcul automatique, au moment de la remise. Toutes les autres fonctions lisent la valeur stockée. Changer un barème ne touche donc aucune note déjà enregistrée.
-- **L'affichage de « Ma correction » est recalculé à la lecture.** `gatl_s_correction` relit le corrigé — mais celui de **la version de la mission sur laquelle la copie a été remise** (`x.version = t.mission_version`).
-- **Les douze missions n'existent qu'en version 1.** Le mécanisme de versions est en place mais n'a jamais servi.
+- **L'affichage de « Ma correction » est recalculé à la lecture, et cette affirmation était incomplète.** Elle disait que `gatl_s_correction` relit le corrigé de la version sur laquelle la copie a été remise (`x.version = t.mission_version`). C'est vrai de la **mission** relue, mais pas de la **copie** choisie, et la nuance change tout.
+
+  *Comportement initial, mesuré le 23/12 au soir :* la fonction sélectionnait la copie remise **la plus récente** de l'élève sur cette mission, sans tenir compte de la version demandée (`order by submitted_at desc limit 1`). Elle relisait ensuite, fidèlement, le corrigé de la version de *cette* copie-là. Tant qu'un élève n'avait qu'une seule copie remise par mission, le résultat était juste et l'affirmation passait pour exacte. Dès qu'un même élève avait remis la version 1 puis la version 2, l'ouverture de la copie de version 1 affichait le corrigé, les réponses et la date de remise de la version 2.
+
+  *Après correctif, testé sur gatl-dev :* la fonction accepte un paramètre de version facultatif et sélectionne la copie de cette version-là. Vérifié sur un élève fictif ayant remis les deux versions de CMD150-09 : la copie de version 1 affiche ses propres réponses, sa note de 7/9 et un barème sur 9 ; celle de version 2 affiche les siennes, 14/17 et un barème sur 17. Sans paramètre, le comportement d'origine est conservé.
+
+  *Ce qui n'a jamais été faux :* la note affichée. Elle vient du tableau de bord, où chaque copie porte la sienne, et elle est restée correcte y compris avant le correctif.
+
+  Le correctif n'est pas fusionné sur `main` : il vit sur la branche de travail avec ses migrations. Tant qu'il ne l'est pas, ne basculez aucune classe ayant des copies remises.
+- **Les missions concernées n'existaient qu'en version 1 au moment de cet audit.** Elles sont dix, et non douze — voir la section 2 de `AUDIT-CATALOGUE.md` pour le décompte corrigé. Le mécanisme de versions était alors en place sans avoir jamais servi ; il a depuis été exercé sur gatl-dev lors de la recette.
 
 **Conséquence pratique.** Cette phrase annonçait qu'« une seule copie fictive existe sur gatl-dev, la modification peut s'y appliquer en place sans précaution ». Elle est retirée : elle était fausse sur le fond et dangereuse comme consigne.
 
