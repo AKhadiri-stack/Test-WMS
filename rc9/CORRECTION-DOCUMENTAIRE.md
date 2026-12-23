@@ -18,9 +18,14 @@ L'audit publié parle de « 12 missions dont les points affichés divergent du c
 |---|---|---|---|
 | **A · Points affichés différents du barème appliqué** | l'énoncé annonce des points, le corrigé en applique d'autres | 10 : CMD150-01, 02, 03, 04, 06, 07, 09, ECO-CONTRAT-01, LOG-INV-01, RH-ACCUEIL-01 | il compte des points qui n'existent pas, ou en gagne sans le savoir |
 | **B · Questions manuelles à zéro point** | le corrigé marque la question « notée à la main » sans lui donner de poids | 18 questions sur 12 missions — les 10 ci-dessus plus PORT-ATL-01 et PORT-ATL-02 | sa rédaction ne pèse rien dans le total automatique |
-| **C · Missions sans barème affiché** | aucune question ne porte de points dans l'énoncé | 16, dont CEL-LOG-01, 02, 49 à 57, les trois PORT-INV, PORT-CEL-LOG-02, CAP-BUS-27, et les deux PORT-ATL | rien ne lui est promis ; le barème n'apparaît qu'après correction |
+| **C · Missions sans barème affiché** | la mission a des questions, mais aucune ne porte de points dans l'énoncé | **18** : CAP-BUS-27, CEL-LOG-01, CEL-LOG-02, CEL-LOG-49 à 57, PORT-ATL-01, PORT-ATL-02, PORT-CEL-LOG-02, PORT-INV-RECEPTION-01, PORT-INV-STOCK-02, PORT-INV-EXPEDITION-03 | rien ne lui est promis ; le barème n'apparaît qu'après correction |
+| **D · Missions sans aucune question** | la mission ne contient aucune question dans son énoncé : l'évaluation se joue ailleurs (3D, portfolio) | 5 : PORTFOLIO, PORT-WMS-BONUS-OEIL, PORT-WMS-CONDUITE-1, PORT-WMS-DEFI-RISQUES, PORT-WMS-ENGIN-1 | normal pour ces activités ; à ne pas confondre avec la catégorie C |
 
 Les catégories se recoupent : PORT-ATL-01 et PORT-ATL-02 relèvent de **B et C**, jamais de A. CMD150-05 et CMD150-08 ne relèvent d'aucune : leurs points affichés correspondent au calcul.
+
+**Rectification du 23/12 au soir.** Une première version de ce document annonçait 16 missions en catégorie C alors que sa propre liste en comptait 18. Recompté en base sur les versions 1 : **18**, et non 16. La liste était juste, le total faux. Le recomptage a aussi fait apparaître une cinquième catégorie, les 5 missions sans aucune question, qu'il ne faut pas ajouter aux 18.
+
+Décompte de contrôle sur les 69 missions publiées en version 1 : 46 affichent des points (dont 10 en catégorie A), 18 ont des questions sans points, 5 n'ont aucune question. Total 69.
 
 ## 3. La recommandation de publier une version 2 doit être nuancée
 
