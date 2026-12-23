@@ -215,3 +215,9 @@ Constat préalable : un mécanisme existait déjà en base (`cel_corrige_access`
 Navigateur réel (portail élèves, TEST-BRAVO) : « Ma correction » affichée sous la copie remise quand la correction est ouverte, message « pas encore ouverte » sinon ; intitulés des tableaux repris de l'énoncé. ✅ (La capture correspondante montre un corrigé : elle est conservée hors dépôt.)
 Onglet professeur « ✅ Corrections » : **testé sur serveur simulé seulement** (la connexion Google du professeur est bloquée dans cet environnement) : affichage, mise en garde devoir sur table, confirmation, appel envoyé, largeurs 1366 et 1280 px sans débordement. À valider avec ta vraie session professeur.
 Corrigés : aucun dans `corrections.js` ni dans les fichiers publics ; ils ne sortent de la base que par le serveur, après remise et ouverture.
+
+## Lot 4 · 3D, étape 2 (23/12/2026) · Équipements de protection du stagiaire
+
+- Avant : polo bleu dans la cour et aux quais (aucun équipement), équipement complet seulement dans l'entrepôt.
+- Après : dans la cour (circulation des camions), gilet haute visibilité et chaussures de sécurité, sans casque ; dans l'entrepôt, casque, gilet et chaussures (inchangé) ; dans les bureaux, aucun équipement. Cohérent avec la règle enseignée dans le parcours (« casque, gilet haute visibilité et chaussures de sécurité » dans l'entrepôt).
+- Vérifié dans le navigateur : cour ✅, entrepôt ✅ (`rc9/captures-3d/comparaison-perso.jpg`). Bureaux : **logique relue, non photographiée**. Aperçu « avec / sans EPI » de la fiche avatar : inchangé (il force toujours l'un ou l'autre).

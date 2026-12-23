@@ -47,3 +47,4 @@
 - Entrepôt 3D : marchandises variées (3 familles de cartons par référence, palettes CHEP, film étirable transparent).
 - Entrepôt 3D : le panneau « Mon parcours » se replie pendant les missions.
 - Diffusion des corrections après remise (migrations 14 et 15, gatl-dev) : un seul mécanisme (`cel_corrige_access`), corrigé envoyé uniquement aux copies remises dans tous les modes, correction détaillée pour l'élève (`gatl_s_correction`), onglet professeur « ✅ Corrections » (`pedagogie/corrections.js`).
+- Entrepôt 3D : tenue « cour » du stagiaire (gilet haute visibilité sans casque à l'extérieur).
