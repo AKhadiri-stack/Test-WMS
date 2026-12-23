@@ -199,21 +199,59 @@ Barèmes de rédaction inchangés : 7, 7, 6, 6. Part du fond : **85 %, 85 %, 83 
 
 Sur la copie E, les signalements passent de 0 à 0 et la note monte quand même : la hausse vient des poids, pas des étiquettes. Sur la copie D, les signalements passent de 10 à 13 — parce qu'il y a plus de données à juger — et la note baisse de 2 et 1 point, là encore par les poids seuls.
 
-### Les cinq essais, à réponses identiques
+### Une troisième erreur de ma part, trouvée en répondant à votre question
 
-Script : `rc9/tests/comparaison-grilles-port-atl.py`, qui applique les deux grilles aux **mêmes** réponses, données nommées par données nommées. Les données que seule la grille proposée contient reçoivent le verdict cohérent avec le profil de la copie, ce qui est indiqué dans le script.
+Vous m'avez demandé d'expliquer le passage de 18 à 17 sur la copie A. **Ce 17 n'existe pas.** Les colonnes « proposée » des copies A, B et C de mon tableau précédent n'avaient pas été calculées : je les avais écrites de tête, et elles étaient fausses. Seules les copies D et E passaient réellement par le script.
+
+En calculant, deux choses sont apparues.
+
+**La première version de la grille proposée réintroduisait le défaut que les fusions avaient corrigé.** En ramenant les critères de forme à 1 point, leur palier intermédiaire redevenait le point entier — un critère à 1 point vaut 1 qu'il soit atteint ou partiellement atteint. La copie A remontait donc à **20/20 et 20/20**, exactement le problème de départ.
+
+**Correction apportée** : dans la grille proposée, un critère à 1 point est **tout ou rien**. « Partiellement atteint » y vaut 0. C'est la contrepartie logique d'un critère à ce poids, et cela rétablit le coût d'un défaut de forme.
+
+### Les cinq essais, à réponses identiques — chiffres calculés
+
+Script : `rc9/tests/comparaison-grilles-port-atl.py`, qui applique les deux grilles aux **mêmes** réponses, donnée nommée par donnée nommée. Les trois données que seule la grille proposée contient reçoivent le verdict cohérent avec le profil de la copie, ce qui est inscrit dans le script.
 
 | Copie | Actuelle · 01 | Proposée · 01 | Actuelle · 02 | Proposée · 02 |
 |---|---|---|---|---|
-| A · erreur mineure de forme | 18/20 | 17/20 | 19/20 | 19/20 |
-| B · une donnée essentielle fausse par rédaction | 17/20 | 16/20 | 18/20 | 17/20 |
+| A · erreur mineure de forme | 18/20 | **18/20** | 19/20 | **18/20** |
+| B · une donnée essentielle fausse par rédaction | 17/20 | 16/20 | 18/20 | 18/20 |
 | C · réponse partiellement complète | 14/20 | 13/20 | 16/20 | 15/20 |
 | **D · données essentielles fausses, reste juste** | 15/20 | **13/20** | 15/20 | **14/20** |
 | **E · fond juste, forme négligée** | 15/20 | **17/20** | 16/20 | **17/20** |
 
-**L'incohérence est levée.** La copie E, juste sur le fond, passe au-dessus de la copie D, fausse sur l'essentiel : 17 contre 13 et 14, là où les deux étaient à égalité. C'était l'objectif.
+**L'objectif est atteint** : la copie E, juste sur le fond, passe de 15 et 16 à **17 et 17**, et dépasse nettement la copie D, fausse sur l'essentiel, à **13 et 14**. Les deux étaient à égalité dans la grille actuelle.
 
-Le détail critère par critère des copies D et E, avant et après, figure dans la sortie du script, avec la mention « poids modifié » sur chaque ligne concernée.
+### Le détail de la copie A sur PORT-ATL-01, critère par critère
+
+La note **ne bouge pas** : 18/20 avant, 18/20 après. Voici pourquoi, et c'est instructif.
+
+**Rédaction `reserve` : 6/7 avant, 6/7 après**
+
+| Critère | Avant | Après | Ce qui s'est passé |
+|---|---|---|---|
+| Faits exacts | 3 / 3 | **4 / 4** | le critère gagne un point et une donnée ; la copie étant juste sur le fond, elle le gagne aussi |
+| Deux réserves distinctes | 2 / 2 | 2 / 2 | inchangé |
+| Formulation professionnelle | **1 / 2** | **0 / 1** | la formulation était « partiellement atteinte ». Elle valait 1 point sur 2 ; elle vaut maintenant 0 sur 1 |
+
+Le point gagné sur le fond compense exactement le point perdu sur la forme. **Total identique, mais pas pour les mêmes raisons** : la copie est maintenant créditée davantage de sa justesse et sanctionnée davantage de sa formulation.
+
+**Rédaction `v4_cloture` : 6/7 avant, 6/7 après** — même mécanique : « anomalies signalées » passe de 2/2 à 3/3, « lisible et utile » de 1/2 à 0/1.
+
+**Sur PORT-ATL-02, la note baisse de 19 à 18.** La cause est isolée : la rédaction `v4_avis` est la seule dont les poids de fond ne changent pas, son critère de forme valant déjà 1 point. Le passage au tout ou rien lui fait donc perdre 1 point sans rien gagner en compensation. C'est cohérent, mais c'est la rédaction où le changement est le plus sec.
+
+### Un élève peut-il comprendre cette notation ?
+
+Je pense que oui, à une condition. Voici ce qu'il faut pouvoir lui dire, et ce que la grille permet effectivement de dire.
+
+**Ce qui est simple à expliquer.** Les critères de fond se comptent par donnée : « tu as trois données à établir, tu en as deux justes, tu as 2 points sur 3 ». C'est vérifiable, reproductible, et l'élève peut recompter lui-même. C'est le cœur de la note — 85 % du barème des rédactions — et c'est la partie la plus claire.
+
+**Ce qui demande une phrase d'avertissement.** Les critères de forme sont désormais tout ou rien : « ta formulation est à moitié professionnelle » ne donne pas un demi-point, elle donne zéro. Il faut le dire **avant** le devoir, pas après. Formulation possible dans l'énoncé : « La formulation est notée 1 point, et ce point n'est pas sécable : soit la réserve est écrite de façon utilisable telle quelle, soit elle ne l'est pas. »
+
+**Ce que je ne sais pas trancher.** Ce tout ou rien est sévère pour un élève qui progresse : il peut améliorer sa formulation sans que cela se voie dans sa note tant qu'il n'a pas franchi le seuil. En seconde professionnelle, c'est peut-être décourageant. L'alternative serait de conserver 2 points à la forme sur une rédaction au moins, en acceptant que le fond y pèse un peu moins.
+
+Mon avis, et il reste discutable : garder le tout ou rien pour l'essai, parce qu'il rend la grille lisible et le fond prioritaire comme vous le vouliez, puis observer sur les copies réelles si des élèves stagnent sur ce point précis. Si c'est le cas, remonter la forme à 2 points sur `reserve` et `message` est une modification d'une ligne.
 
 ### Le cas où les réponses automatiques sont fausses
 

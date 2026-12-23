@@ -2,7 +2,12 @@
 """Comparaison grille actuelle / grille proposee, a REPONSES IDENTIQUES.
 Donnees fictives. Rien n'est applique : ce script sert a decider."""
 
-PALIERS = {3:(3,2,0), 2:(2,1,0), 1:(1,1,0)}
+# Paliers : atteint / partiellement atteint / non atteint.
+# Un critere a 1 point est tout ou rien : a ce poids, « partiellement atteint » ne peut pas
+# valoir le point entier, sans quoi un defaut leger ne couterait rien (defaut mesure sur la copie A).
+PALIERS_ACTUELS  = {3:(3,2,0), 2:(2,1,0), 1:(1,1,0)}
+PALIERS_PROPOSES = {3:(3,2,0), 2:(2,1,0), 1:(1,0,0)}
+PALIERS = PALIERS_ACTUELS
 
 ACTUELLE = {
  'reserve':    {'bareme':7, 'criteres':[
@@ -48,6 +53,39 @@ ESSENTIELS = {'Faits exacts','Anomalies signalees','Information complete','Eleme
 # Les donnees que seule la grille proposee contient heritent du profil de la copie,
 # ce qui est indique explicitement dans le compte rendu.
 COPIES = {
+ 'A — erreur mineure de forme': {
+   'reserve':    {'Faits exacts':{'faits R1':'A','faits R2':'A','aucun element omis':'A','livraison correctement designee':'A'},
+                  'Deux reserves distinctes':'A','Formulation professionnelle':'P'},
+   'v4_cloture': {'Operations restituees':'A',
+                  'Anomalies signalees':{'anomalie 1':'A','anomalie 2':'A','anomalie 3':'A'},
+                  'Lisible et utile':'P'},
+   'message':    {'Information complete':{'faits necessaires':'A','date ou delai':'A','consequence pour le responsable':'A'},
+                  'Demande explicite':'A','Ton et concision':'P'},
+   'v4_avis':    {'Elements exacts':{'reference':'A','quantite':'A','date':'A'},
+                  'Conditions reprises':{'delai ou date':'A','lieu ou conditions':'A'},
+                  'Forme de confirmation':'P'}},
+ 'B — une donnee essentielle fausse par redaction': {
+   'reserve':    {'Faits exacts':{'faits R1':'N','faits R2':'A','aucun element omis':'A','livraison correctement designee':'A'},
+                  'Deux reserves distinctes':'A','Formulation professionnelle':'A'},
+   'v4_cloture': {'Operations restituees':'A',
+                  'Anomalies signalees':{'anomalie 1':'N','anomalie 2':'N','anomalie 3':'N'},
+                  'Lisible et utile':'A'},
+   'message':    {'Information complete':{'faits necessaires':'N','date ou delai':'A','consequence pour le responsable':'A'},
+                  'Demande explicite':'A','Ton et concision':'A'},
+   'v4_avis':    {'Elements exacts':{'reference':'A','quantite':'N','date':'A'},
+                  'Conditions reprises':{'delai ou date':'A','lieu ou conditions':'A'},
+                  'Forme de confirmation':'A'}},
+ 'C — reponse partiellement complete': {
+   'reserve':    {'Faits exacts':{'faits R1':'A','faits R2':'N','aucun element omis':'N','livraison correctement designee':'A'},
+                  'Deux reserves distinctes':'P','Formulation professionnelle':'P'},
+   'v4_cloture': {'Operations restituees':'P',
+                  'Anomalies signalees':{'anomalie 1':'A','anomalie 2':'N','anomalie 3':'N'},
+                  'Lisible et utile':'A'},
+   'message':    {'Information complete':{'faits necessaires':'A','date ou delai':'N','consequence pour le responsable':'N'},
+                  'Demande explicite':'P','Ton et concision':'A'},
+   'v4_avis':    {'Elements exacts':{'reference':'A','quantite':'A','date':'N'},
+                  'Conditions reprises':{'delai ou date':'A','lieu ou conditions':'N'},
+                  'Forme de confirmation':'A'}},
  'D — donnees essentielles fausses, reste juste': {
    'reserve':    {'Faits exacts':{'faits R1':'N','faits R2':'N','aucun element omis':'N','livraison correctement designee':'N'},
                   'Deux reserves distinctes':'A','Formulation professionnelle':'A'},
@@ -86,7 +124,8 @@ def noter(grille, red, reponses):
             if nom in ESSENTIELS:
                 signalements += [f"{red} · {e}" for e in manquants]
         else:
-            obtenu = {'A':PALIERS[pts][0], 'P':PALIERS[pts][1], 'N':0}[rep]
+            table = PALIERS_PROPOSES if grille is PROPOSEE else PALIERS_ACTUELS
+            obtenu = {'A':table[pts][0], 'P':table[pts][1], 'N':0}[rep]
             lignes.append((nom, nature, obtenu, pts, {'A':'atteint','P':'partiel','N':'non atteint'}[rep]))
         total += obtenu
     return total, lignes, signalements
