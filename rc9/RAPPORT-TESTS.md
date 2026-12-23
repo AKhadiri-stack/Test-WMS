@@ -505,3 +505,50 @@ La liste des dix compétences sans activité a été recoupée avec les compéte
 ### F. Données fictives
 
 Conservées, comme convenu : neuf affectations d'essai en 2GATL-DEV, treize copies fictives, la note `RECETTE-RC9-FICTIF` et l'appréciation `T2-2026` sur TEST-ALPHA.
+
+---
+
+# Lot 9 — essais du 23/12 au soir
+
+Base **gatl-dev** uniquement. Aucune publication sur `main`, aucune intervention sur gatl-pilote.
+
+## Réellement exécuté dans un navigateur, avec un élève fictif
+
+| Essai | Résultat observé |
+|---|---|
+| Copie d'une version antérieure, après bascule de l'affectation | bloc « Ma copie précédente · Version 1 · copie remise le 23/12 19:32 · Note publiée 3/20 », bouton « Voir cette copie » ; à l'ouverture : « Copie remise. », réponses restituées, correction au barème **de la version 1** |
+| Brouillon d'une version antérieure | « Version 1 · brouillon enregistré le 23/12 19:57 », bouton « Reprendre cette copie » → « Brouillon récupéré. » avec le texte exact |
+| Cohabitation de deux versions | brouillon de la version 2 (« Reprendre ») **et** copie de la version 1 listée en dessous, simultanément |
+| Note publiée, vue élève | « ✅ Note finale de ton professeur : 12 / 17 · &lt;commentaire&gt; · C'est cette note qui compte » |
+| Note non encore publiée | « ⏳ Ton professeur n'a pas encore publié de note finale pour cette copie. » |
+| Barème corrigé, parcours complet sur une version 2 | ouverture, brouillon en ligne, remise (« Copie reçue par M. Khadiri à 20:26 »), correction par le professeur, publication, relecture élève |
+| Distinction du provisoire | « Résultat automatique provisoire : 0 / 9 sur les réponses corrigées par la machine. S'y ajoutent 8 points pour les réponses rédigées… Barème total : 17 points. » |
+
+## Vérifié par appel direct au serveur, sans passer par l'interface
+
+| Contrôle | Résultat |
+|---|---|
+| Élève **sans** copie en version 1 demandant cette version | **refusé**, 401 MISSION_NON_AFFECTEE |
+| Élève **avec** une copie en version 1 | les deux versions acceptées |
+| Barème appliqué, CMD150-09 | version 1 : 9 · version 2 d'essai : **17**, égal aux points annoncés |
+| Compétence portée par une rédaction notée | reste « à évaluer par le professeur » : une rédaction ne produit jamais de preuve |
+
+## Effet de la courbe d'adoucissement, sur un barème de 17 points
+
+| Score brut | Après courbe | Écart |
+|---|---|---|
+| 0 | 0 | — |
+| 3 | 5 | +2 |
+| 6 | 8 | +2 |
+| 8,5 | 10,5 | +2 |
+| 12 | 13,5 | +1,5 |
+| 15 | 15,5 | +0,5 |
+| 17 | 17 | — |
+
+La courbe relève surtout le milieu de tableau, s'efface en haut et ne crée rien à partir de zéro. Le score brut reste conservé à côté de la note adoucie.
+
+## Ce qui n'a pas été testé, et doit l'être par vous
+
+- L'onglet « Corrections » du portail professeur avec **votre** session, et non une impersonation SQL.
+- Les corrections d'affichage des lots 5 et 9 sur un **vrai Chromebook**. Ici, seules des fenêtres de 1366×768 et 1280×800 ont été mesurées dans un navigateur de bureau : c'est une simulation de résolution, pas un essai sur la machine des élèves.
+- L'ouverture de la visibilité du portfolio pour une classe réelle : elle reste fermée sur la classe d'essai, donc l'affichage élève du portefeuille de compétences n'a jamais été vu.
