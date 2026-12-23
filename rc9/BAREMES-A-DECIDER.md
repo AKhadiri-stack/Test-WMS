@@ -49,7 +49,9 @@ Chaque grille tient en quatre critères au plus, pour rester corrigeable en clas
 | Formulation utilisable telle quelle | 1 | précise et datée, sans appréciation personnelle ni « RAS » |
 | Vocabulaire professionnel | 1 | les termes du transport sont employés à bon escient |
 
-Pourquoi 3 points sur l'exactitude : une réserve fausse n'engage rien et peut se retourner contre l'entreprise. C'est le seul critère où l'erreur est éliminatoire dans la vie réelle.
+Pourquoi 3 points sur l'exactitude : c'est le critère dont dépend l'utilité de la réserve. Une réserve qui décrit mal ce qui a été constaté perd sa raison d'être, puisqu'elle sert précisément à établir un fait au moment de la livraison.
+
+Ma formulation précédente — « juridiquement inutilisable », « peut se retourner contre l'entreprise » — était trop catégorique et sortait de ma compétence : la valeur probante d'une réserve dépend de règles et de délais que je ne maîtrise pas, et je ne suis pas juriste. Si vous voulez appuyer ce critère sur le droit du transport devant les élèves, la source à citer est le code de commerce et les conditions générales du contrat type, à vérifier auprès de votre référent ou dans vos ressources disciplinaires, pas auprès de moi.
 
 #### PORT-ATL-01 · `v4_cloture` — compte rendu de clôture · **7 points**
 
@@ -79,9 +81,29 @@ Pourquoi deux critères à 2 points plutôt qu'un à 4 : « être complet » et 
 | Les conditions sont reprises | 2 | délai, lieu de livraison, et ce qui a été convenu |
 | Forme de la confirmation | 1 | identifiable comme telle, référencée |
 
+### Crédit partiel
+
+À votre demande, chaque critère se note en trois paliers plutôt qu'en tout ou rien. Le palier intermédiaire vaut la moitié des points, arrondie au point supérieur, pour rester calculable de tête.
+
+| Points du critère | Atteint | Partiellement atteint | Non atteint |
+|---|---|---|---|
+| 3 | 3 | 2 | 0 |
+| 2 | 2 | 1 | 0 |
+| 1 | 1 | 1 | 0 |
+
+Un critère à 1 point n'a pas de palier intermédiaire : à ce poids, le demi-point complique la correction sans rien apporter.
+
+« Partiellement atteint » veut dire : l'élève a fait le travail attendu mais il y manque un élément, ou l'un des deux points demandés est traité et pas l'autre. Cela ne veut pas dire « approximatif » : une information fausse n'est pas un crédit partiel, c'est un critère non atteint.
+
+### Orthographe : aucun point séparé, mais une condition de recevabilité
+
+Pas de critère de langue, comme vous l'avez décidé. En contrepartie, un seul garde-fou, valable sur les quatre rédactions : **la réponse doit rester compréhensible**. Si une phrase ne permet pas de savoir ce que l'élève a voulu dire, le critère concerné ne peut pas être évalué et compte comme non atteint — non parce que la langue est notée, mais parce que l'information n'est pas transmise.
+
+Formulé ainsi, le défaut d'orthographe ne coûte rien tant qu'on comprend, et l'élève peut l'entendre : dans un message professionnel, ce qui est en jeu n'est pas la faute, c'est le destinataire qui doit comprendre du premier coup.
+
 ### Ce que ces grilles ne font pas
 
-Elles ne couvrent ni l'orthographe ni la présentation : à vous de décider si vous voulez un critère de langue, et si oui, faut-il le prendre sur ces points ou l'ajouter au total. Je ne l'ai pas inclus parce qu'un point de langue sur 6 ou 7 pèse lourd, et que le mélanger au contenu rend la note difficile à expliquer à l'élève.
+Elles ne couvrent pas la présentation : mise en page, en-têtes, formules d'appel ne sont pas évaluées ici. Si vous voulez les prendre en compte, il faudra décider si cela se prélève sur ces points ou s'ajoute au total.
 
 Elles ne sont pas non plus adossées au référentiel : rattacher ces rédactions à une compétence terminale est une décision distincte, et une rédaction ne produit de toute façon jamais de preuve automatique pour le portfolio.
 
