@@ -7,48 +7,90 @@
 begin;
 
 -- ===== A · Pose des deux garde-fous =====
-create or replace function public.cel__bareme_inchange() returns trigger language plpgsql as $function$
+-- Les deux fonctions ci-dessous sont RECOPIEES MOT POUR MOT depuis
+-- rc9/migrations/20261224_28_garde_fou_bareme_A_VALIDER.sql par ce script :
+--   python3 rc9/tests/construire-essai-garde-fou.py
+-- Ne jamais les editer a la main ici : une divergence ferait tester autre chose
+-- que ce qui sera installe. C est exactement l erreur commise le 24/12.
+
+create or replace function public.cel__bareme_inchange()
+returns trigger language plpgsql as $function$
 begin
   if new.max is distinct from old.max then
+    -- Le témoin ne vaut QUE pour la copie qu'il nomme : un « on » global aurait autorisé
+    -- toutes les copies de la transaction, ce qui est trop large.
     if coalesce(current_setting('cel.bareme_change', true), '') = old.attempt_id::text then
-      raise notice 'BAREME_CHANGE assume : copie %, bareme % -> %', old.attempt_id, old.max, new.max;
+      raise notice 'BAREME_CHANGE assumé : copie %, barème % -> %', old.attempt_id, old.max, new.max;
+      -- Le témoin est consommé : une autorisation ne vaut que pour UN changement.
+      -- Sans cela, une seule déclaration aurait autorisé toutes les modifications
+      -- suivantes de la même copie dans la transaction.
       perform set_config('cel.bareme_change', '', true);
     else
-      raise exception 'BAREME_DIFFERENT : copie notee sur %, l''enregistrement propose %.',
-        old.max, new.max using errcode = 'P0001';
+      raise exception
+        'BAREME_DIFFERENT : cette copie est notée sur %, l''enregistrement propose %. Le score resterait %, mais le barème changerait seul. Si le changement est voulu, déclarez-le explicitement.',
+        old.max, new.max, new.score
+        using errcode = 'P0001',
+              hint = 'Pour un changement volontaire : select set_config(''cel.bareme_change'', <id de la copie>, true); dans la même transaction.';
     end if;
   end if;
   return new;
 end $function$;
 
-create or replace function public.cel__bareme_premiere_note() returns trigger language plpgsql as $function$
+create or replace function public.cel__bareme_premiere_note()
+returns trigger language plpgsql as $function$
 declare auto numeric;
 begin
-  -- cel_t_grade enregistre par « insert ... on conflict do update » : les deux declencheurs
-  -- se declenchent. Si une note existe deja, ce controle n'a rien a faire ici, et surtout
-  -- il ne doit pas consommer le temoin avant le declencheur de modification.
-  if exists (select 1 from public.cel_grades g where g.attempt_id = new.attempt_id) then return new; end if;
+  -- IMPORTANT · cel_t_grade enregistre par « insert ... on conflict do update ». Postgres
+  -- déclenche alors CE déclencheur d'insertion puis celui de modification. Si une note
+  -- existe déjà pour cette copie, l'insertion deviendra une modification : ce contrôle
+  -- n'a rien à faire ici, et surtout il ne doit pas consommer le témoin avant que le
+  -- déclencheur de modification en ait besoin. On sort donc immédiatement.
+  if exists (select 1 from public.cel_grades g where g.attempt_id = new.attempt_id) then
+    return new;
+  end if;
+
   select t.auto_max into auto from public.cel_attempts t where t.id = new.attempt_id;
-  if auto is null then
-    raise notice 'BAREME_NON_VERIFIABLE : copie %, aucun bareme automatique ; note posee sur % sans controle', new.attempt_id, new.max;
-    return new;
+
+  -- Barème automatique absent ou nul : une simple « notice » ne protège rien, puisque
+  -- personne ne la lit dans un parcours professeur. L'enregistrement est donc REFUSÉ,
+  -- sauf déclaration explicite nommant la copie. Le professeur garde la main, mais le
+  -- choix devient visible.
+  -- Mesuré le 24/12 sur gatl-dev : aucune copie remise n'a de barème absent ou nul,
+  -- ce refus n'y bloque donc rien. gatl-pilote n'a pas été inspecté, conformément à la
+  -- consigne : à vérifier avant toute installation là-bas.
+  if auto is null or auto = 0 then
+    if coalesce(current_setting('cel.bareme_change', true), '') = new.attempt_id::text then
+      raise notice 'BAREME_NON_VERIFIABLE assumé : copie %, barème automatique % ; note posée sur %',
+        new.attempt_id, coalesce(auto::text,'absent'), new.max;
+      perform set_config('cel.bareme_change', '', true);
+      return new;
+    end if;
+    raise exception
+      'BAREME_NON_VERIFIABLE : cette copie n''a pas de barème automatique (%), le barème de la note ne peut pas être vérifié. Vérifiez le corrigé de la mission, ou déclarez le barème explicitement.',
+      coalesce(auto::text, 'absent')
+      using errcode = 'P0001',
+            hint = 'select set_config(''cel.bareme_change'', <id de la copie>, true); dans la même transaction.';
   end if;
-  if auto = 0 then
-    raise notice 'BAREME_NON_VERIFIABLE : copie %, bareme automatique nul ; note posee sur % sans controle', new.attempt_id, new.max;
-    return new;
-  end if;
+
   if new.max = auto then return new; end if;
+
   if coalesce(current_setting('cel.bareme_change', true), '') = new.attempt_id::text then
-    raise notice 'BAREME_PREMIERE_NOTE assume : auto %, note sur %', auto, new.max;
+    raise notice 'BAREME_PREMIERE_NOTE assumé : copie %, barème automatique %, note posée sur %',
+      new.attempt_id, auto, new.max;
     perform set_config('cel.bareme_change', '', true);
     return new;
   end if;
-  raise exception 'BAREME_PREMIERE_NOTE : bareme automatique %, la note propose %.', auto, new.max
-    using errcode = 'P0001';
+
+  raise exception
+    'BAREME_PREMIERE_NOTE : cette copie a un barème automatique de %, la note propose %. Si l''écart est voulu, déclarez-le explicitement.',
+    auto, new.max
+    using errcode = 'P0001',
+          hint = 'select set_config(''cel.bareme_change'', <id de la copie>, true); dans la même transaction.';
 end $function$;
 
 revoke all on function public.cel__bareme_inchange() from public, anon, authenticated, service_role;
 revoke all on function public.cel__bareme_premiere_note() from public, anon, authenticated, service_role;
+
 drop trigger if exists cel_grades_bareme_inchange on public.cel_grades;
 drop trigger if exists cel_grades_bareme_premiere_note on public.cel_grades;
 create trigger cel_grades_bareme_inchange before update of max on public.cel_grades
