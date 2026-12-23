@@ -69,7 +69,7 @@ La liste des dix compétences sans activité a été recoupée avec une source q
 3. Étiqueter les trois unités reconditionnées : la procédure impose une étiquette par unité, avec la référence, la quantité réelle et la date.
 4. Mettre à jour la fiche de stock et signaler au chef d'équipe ce qui a changé par rapport au conditionnement d'origine.
 
-**Ce que l'élève manipule vraiment** : une division avec reste, la distinction entre colis et pièce, et l'idée qu'une unité ouverte doit être réidentifiée sinon elle devient ingérable. Les trois quantités (5, 8, 14) donnent un total de 27, donc deux colis ouverts et un solde — le calcul ne tombe pas juste, ce qui est le cœur de la compétence.
+**Ce que l'élève manipule vraiment** : une division avec reste, la distinction entre colis et pièce, et l'idée qu'une unité ouverte doit être réidentifiée sinon elle devient ingérable. Les trois quantités sont choisies pour que le besoin ne corresponde pas à un nombre entier de colis : il reste un solde, et c'est ce solde qui est le cœur de la compétence. (Les quantités exactes et leur traitement restent à fixer avec vous ; elles ne sont pas écrites ici, ce document étant publié dans le dépôt.)
 
 **Compétence visée** : C1.5.2 « Dégrouper et/ou reconditionner les produits ». Compétences associées possibles : C1.6.1 (suivi des flux d'information) et C2.2.1 (procédure de préparation).
 

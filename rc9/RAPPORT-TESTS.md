@@ -453,3 +453,55 @@ Aucun élément décoratif n'a été ajouté. L'inspection du code montre que l'
 - Les deux corrections de recouvrement (#32 et #33) à cette résolution réelle.
 - La fluidité de l'entrepôt 3D et la conduite longue de l'engin.
 - Le message de champ vide dans la langue réelle de la machine.
+
+---
+
+## Lot 6 — 23/12/2026 (soir) · CMD150, consigne AC3, couverture du référentiel
+
+Base **gatl-dev** et site de test uniquement. Compte fictif TEST-ALPHA. gatl-pilote et la production intacts. Migrations 20 et 21 appliquées sur gatl-dev, retours arrière écrits. Une sauvegarde du contenu CMD150 d'avant migration a été conservée hors du dépôt.
+
+### A. CMD150 : la série est cohérente et scénarisée
+
+Vérifié avant toute modification. La méthode : suivre la quantité d'un bout à l'autre de la chaîne, mission après mission — commande client, stock disponible au départ, besoin net, conditionnement du fournisseur, écart constaté à la réception, quantité réellement mise en stock, quantité expédiée, reliquat, base de facturation, montant de l'avoir.
+
+**Résultat : la chaîne est juste de bout en bout.** Chaque étape reprend exactement ce que la précédente a produit, le conditionnement du fournisseur tombe sur un nombre entier de cartons, l'écart constaté au quai se répercute correctement sur le stock, et l'expédition plus le reliquat redonnent la commande initiale. La facturation s'appuie sur le document signé et non sur la commande, et l'avoir porte sur le bon écart. Les missions se transmettent même leurs valeurs par des variables de simulation, avec une valeur de repli si la mission précédente n'a pas été jouée.
+
+Neuf services différents, neuf durées de 55 à 80 min. **La scénarisation n'appelait aucune correction.** Le détail chiffré du contrôle n'est pas reproduit ici : ce sont les réponses attendues des missions, et ce rapport est publié dans le dépôt.
+
+### B. CMD150 : repères harmonisés, format conservé
+
+Ce que l'élève voyait, comparé à une mission CEL-LOG :
+
+| Repère | CEL-LOG | CMD150 avant | CMD150 après |
+|---|---|---|---|
+| Marque en tête | oui | **non** | oui |
+| Service · classe · durée | oui | **non** | oui |
+| Compétences visées | oui | **non** | oui |
+| Position dans la suite | sans objet | **non** | « Étape 8 sur 9 du scénario » |
+| Aides | 8 indices dépliables | 6 aides sur 56 questions | **50 aides sur 56** |
+
+Trois causes trouvées et corrigées, toutes côté affichage :
+- l'en-tête n'était posé que si la mission portait `bank` ou le module « Atelier logistique V4 » : la condition inclut désormais les missions de scénario ;
+- trois services du scénario (`clientele`, `administratif`, `comptabilite`) manquaient à la table des repères, si bien que cinq missions sur neuf retombaient sur le repère générique « logistique » ;
+- les compétences d'un scénario sont notées `{ref, evaluated}` et non comme du texte : elles étaient écartées à l'affichage.
+
+**Le format n'a pas été uniformisé** : les étapes de CMD150 gardent leurs titres libres, ses trois temps, ses documents et son mécanisme d'aide en ligne. Aucun AC1→AC4 n'a été imposé, aucun indice dépliable ajouté.
+
+Les 44 aides ajoutées (migration 20) rappellent une méthode, jamais un résultat. Les six questions laissées sans aide sont celles où la moindre indication donnerait la réponse. Barèmes, énoncés, documents et corrigés inchangés — vérifié après migration.
+
+### C. CEL-LOG-02 : consigne AC3 raccourcie
+
+De 202 à 163 caractères. Les deux conditions sont conservées, les exemples d'action aussi ; les subordonnées imbriquées disparaissent. Relu en navigateur. Quatre étapes et six documents inchangés.
+
+### D. Couverture du référentiel : liste vérifiée
+
+La liste des dix compétences sans activité a été recoupée avec les compétences portées par les **corrigés** (28 codes, sur des missions non examinées la veille : DST-01 à 04, PORT-INV-*, PORT-CEL-LOG-02). Aucun des dix codes n'y figure : la liste tient après recoupement de trois sources. La proposition « Un carton de 24, des commandes de 5 » est détaillée dans `rc9/COUVERTURE-COMPETENCES.md`. **Rien n'a été créé.**
+
+### E. Deux défauts trouvés en chemin
+
+- **#39, corrigé** : des boutons « Ouvrir à côté » se glissaient dans le catalogue. Comme la fenêtre déplace le bloc au lieu de le copier, un clic retirait une carte du catalogue. C'est arrivé pendant la recette : CMD150-08 a disparu et le compteur affichait « Étape 9 sur 8 ».
+- **#37 et #38, non corrigés, décision pédagogique** : le barème réellement appliqué diffère de celui annoncé sur neuf missions, et la série CMD150 affiche des codes de compétences d'un référentiel interne alors que ses corrigés portent les codes officiels qui alimentent le portfolio.
+
+### F. Données fictives
+
+Conservées, comme convenu : neuf affectations d'essai en 2GATL-DEV, treize copies fictives, la note `RECETTE-RC9-FICTIF` et l'appréciation `T2-2026` sur TEST-ALPHA.
