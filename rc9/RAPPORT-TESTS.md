@@ -371,3 +371,85 @@ Données fictives laissées en base de test : une note `RECETTE-RC9-FICTIF` et u
 - **Conduite longue de l'engin au clavier** sur un vrai Chromebook (voir la limite expliquée en B).
 - **Fluidité générale** de l'entrepôt 3D sur Chromebook (images par seconde, chaleur, autonomie).
 - **Dates de trimestres** à confirmer ou corriger dans l'interface.
+
+---
+
+## Lot 5 — 23/12/2026 (soirée) · intégration PR 12, parcours élèves, Chromebook, bilan annuel
+
+Base **gatl-dev** et site de test uniquement. Comptes **fictifs** (TEST-ALPHA, DEMO-0001). gatl-pilote et la production n'ont pas été touchés. Sauvegarde du point de départ : branche `sauvegarde/rc9-depart-lot5-acd8765`.
+
+### A. PR 12 — camion du quai, vue fourches, consignes (intégrée)
+
+La branche était fondée directement sur `acd8765` : aucun conflit, aucun travail antérieur écrasé.
+
+| Vérification | Résultat |
+|---|---|
+| Cinq tests logiques du dossier `rc9/tests` | passent avant et après la fusion |
+| Vue fourches | **lisible**, plus grise : palette, fourches, flèches au sol et quai visibles |
+| Consignes distinctes | chargement « Avance vers la remorque… », déchargement « Recule… » |
+| Aide à l'alignement | repères verts sur les fourches, mention « Aide à l'alignement : OUI » |
+| Avertissement charge trop haute | prévu par le code et couvert par le test de géométrie |
+| Camions de décor | le câblage est contrôlé dans le paquet : `dockExercise: !!game.banc?.quai?.()` masque `deliveries[].trl/trc` et suspend `deliveryTick`. Non observable en situation, puisque la circulation est justement suspendue : vérifié par test logique et lecture du code, pas à l'œil |
+| Géométrie du camion | cabine à −8,6 orientée à π, six roues, deux portes arrière dégagées des parois, trois parois de remorque, adresse cible QUAI ou REMORQUE selon le sens — **vérifié par test unitaire**, pas par une vue extérieure : les vues élèves ne cadrent pas le camion de l'extérieur |
+
+Missions du quai rejouées après fusion, dans les deux sens, jusqu'au bilan noté : **17/20** chacune, barème détaillé identique au lot 4g. Aucune régression.
+
+### B. Parcours élèves — quatre thèmes joués avec un élève fictif (1366×768)
+
+| Thème | Mission | Étapes | Indices | Champs | Erreurs JS | Débordement |
+|---|---|---|---|---|---|---|
+| Réception | CEL-LOG-02 | 4 (AC1→AC4) | 8 | 21 | aucune | aucun |
+| Stock | CEL-LOG-01 | 4 (AC1→AC4) | 8 | 26 | aucune | aucun |
+| Préparation | CMD150-06 | 3 | 0 | 6 | aucune | aucun |
+| Expédition | CEL-LOG-75 | 4 (AC1→AC4) | 8 | 23 | aucune | aucun |
+
+**Tableaux** : les 25 tableaux rencontrés ont tous un cadre de défilement ; aucun ne déborde. Lisibilité correcte.
+
+**Accès aux documents pendant la réponse** : une pile flottante « Documents (n) · Détacher une zone · Plein écran » reste visible en permanence, et chaque document porte un bouton « Ouvrir à côté ». Les quatre manipulations demandées ont été exercées :
+
+| Manipulation | Résultat mesuré |
+|---|---|
+| Ouverture | fenêtre à [782, 70, 560, 553] — moitié droite, la saisie reste à gauche |
+| Déplacement | glissée de [782, 70] à [622, 160] |
+| Réduction / rétablissement | hauteur 553 → 44 → 553 |
+| Plein écran | `document.fullscreenElement` passe à vrai |
+| Fermeture | fenêtre retirée, document remis à sa place dans la page |
+
+**Enregistrement, reprise et remise**, joués jusqu'au bout sur LOG-INV-01 :
+saisie → « Brouillon enregistré en ligne. » → la carte passe à « Reprendre » → après rechargement complet de la page, la réponse est restituée → remise avec confirmation unique (« Tu ne peux la remettre qu'une seule fois ») → « Copie reçue par M. Khadiri à 18:37. » → la carte passe à « Voir ma copie ». Une 13ᵉ copie fictive a donc été créée en base de test.
+
+**Longueur des consignes** (caractères, par mission) : CEL-LOG-75 moyenne 26 / maximum 37 · CEL-LOG-01 moyenne 92 / maximum 165 · CEL-LOG-02 moyenne 128 / **maximum 202**. La consigne AC3 de CEL-LOG-02 enchaîne deux conditions imbriquées ; c'est la seule qui paraît longue pour une seconde. À raccourcir si vous le souhaitez — c'est un choix de rédaction, pas un défaut technique.
+
+### C. Rendu global et Chromebook
+
+Deux défauts **préexistants** trouvés et corrigés, tous deux invisibles en 1920×1080 et bloquants en 1366×768 (voir ANOMALIES #32 et #33) :
+- le bandeau de consigne de la 3D rendait le bouton « Replier » de la fiche de mission **incliquable** ;
+- la pile de documents rendait le bouton **« Rendre mon travail » incliquable en son centre**.
+
+Également corrigés : trois numéros de version contradictoires affichés aux utilisateurs (RC7.9, RC8, V44 alors que la livraison est la RC9) et le message anglais du navigateur sur un champ de code vide (ANOMALIES #35 et #36).
+
+Place occupée par la fiche de mission 3D en 1366×768 : 390×552 px, soit 20,5 % de l'écran. Elle se replie en un clic — ce qui, désormais, fonctionne réellement. J'avais essayé de la faire démarrer en mode compact sur petit écran ; le résultat passait à trois pixels du bandeau et le titre se brisait mot à mot : **changement retiré**, seule la correction du bandeau a été conservée.
+
+### D. « Mon bilan annuel » (travail de Nova, commit acd8765)
+
+Testé en navigateur avec un programme **fictif** (deux classes, deux disciplines, une séquence sans aucune déclaration) :
+
+| Point demandé | Résultat |
+|---|---|
+| Distinguer le prévu du déclaré | oui : les séances au statut « prévue » ne sont pas comptées ; une séquence sans déclaration affiche « Réalisation non renseignée » ; le compteur sépare « avec au moins une séance réalisée ou partielle » et « sans réalisation déclarée » |
+| Filtres classe et discipline | construits à partir des données, testés : 2CAPR → 1 séquence, GRC → 1 séquence |
+| Séquences, compétences, modules | affichés, avec mention explicite « non renseigné dans le programme chargé » quand l'information manque |
+| Limites indiquées | oui, y compris « Les compétences associées sont prévues, non attestées comme acquises » |
+| Saisies locales au navigateur | la phrase existait mais restait implicite : **complétée** — « elles ne sont pas encore synchronisées entre vos appareils, et un collègue ou un autre ordinateur ne verra pas ces déclarations » |
+
+Dates passées au format français (01/09/2026 au lieu de 2026-09-01) ; les valeurs stockées restent en AAAA-MM-JJ pour le tri. Test unitaire de Nova toujours vert.
+
+### E. Choix assumé sur les graphismes 3D
+
+Aucun élément décoratif n'a été ajouté. L'inspection du code montre que l'entrepôt dispose déjà d'un gyrophare pulsant sur les chariots, de bips de recul, de panneaux d'allée, d'étiquettes de rack, de marquages au sol, d'un passage piéton et de bandes de danger. Ajouter davantage aurait chargé le simulateur sans aider à comprendre la situation.
+
+### F. Reste à vérifier sur un vrai Chromebook
+
+- Les deux corrections de recouvrement (#32 et #33) à cette résolution réelle.
+- La fluidité de l'entrepôt 3D et la conduite longue de l'engin.
+- Le message de champ vide dans la langue réelle de la machine.

@@ -62,3 +62,13 @@
 - Lumière d'ambiance intérieure de l'entrepôt (`entrepot-v34-portail.html`).
 - Recette du quai jouée jusqu'au bilan noté dans les deux sens, chargement et déchargement : 17/20 avec le détail du barème.
 - Remontée des notes et des compétences CPro vérifiée en base avec des données fictives.
+
+## 23/12/2026 — lot 5
+
+- Intégration de la PR 12 (branche `audit/rc9-quai-vue-fourches`) : camion d'exercice lisible, vue fourches utilisable, consignes distinctes entre chargement et déchargement, camions de décor masqués pendant l'exercice.
+- Correction du bandeau de consigne 3D qui rendait le bouton « Replier » incliquable en 1366×768.
+- Correction de la pile de documents qui masquait le bouton « Rendre mon travail » en 1366×768 et 1280×800.
+- Titres des portails harmonisés, numéros de version internes retirés de l'affichage.
+- Message en français lorsque le champ de code est laissé vide.
+- Bilan annuel : non-synchronisation entre appareils dite explicitement, dates au format français.
+- Analyse de couverture du référentiel et trois exercices proposés (`rc9/COUVERTURE-COMPETENCES.md`).
