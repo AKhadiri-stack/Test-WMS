@@ -5,7 +5,8 @@
 --
 -- Les deux définitions ci-dessous sont celles relevées sur gatl-dev le 23/12/2026 à 21 h,
 -- avant suppression, par pg_get_functiondef. Elles sont reproduites mot pour mot.
--- Droits d'origine : EXECUTE pour anon et authenticated, propriétaire postgres,
+-- Droits d'origine : EXECUTE pour anon, authenticated et service_role, propriétaire postgres,
+-- sans aucun droit PUBLIC,
 -- security definer ; search_path = public pour cel_load_attempt, '' pour gatl_s_correction.
 
 CREATE OR REPLACE FUNCTION public.cel_load_attempt(p_token text, p_mission text, p_team uuid DEFAULT NULL::uuid)
@@ -28,7 +29,11 @@ end $function$;
 
 
 
-grant execute on function public.cel_load_attempt(text, text, uuid) to anon, authenticated;
+-- Après la migration 26, ces fonctions n'existent plus : le CREATE ci-dessus est donc une
+-- création, qui accorde EXECUTE à PUBLIC par défaut. Il faut le retirer explicitement pour
+-- retrouver les ACL d'origine, qui ne comportaient aucune entrée PUBLIC.
+revoke execute on function public.cel_load_attempt(text, text, uuid) from public;
+grant execute on function public.cel_load_attempt(text, text, uuid) to anon, authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION public.gatl_s_correction(p_token text, p_mission text)
  RETURNS jsonb
@@ -72,4 +77,10 @@ begin
     'remise_le', t.submitted_at, 'aides', coalesce(m.content->'hints', '[]'::jsonb), 'questions', items);
 end $function$;
 
-grant execute on function public.gatl_s_correction(text, text) to anon, authenticated;
+revoke execute on function public.gatl_s_correction(text, text) from public;
+grant execute on function public.gatl_s_correction(text, text) to anon, authenticated, service_role;
+
+-- ACL attendues après exécution, identiques à celles relevées avant la migration 26 :
+--   cel_load_attempt(text,text,uuid)  : postgres, service_role, anon, authenticated
+--   gatl_s_correction(text,text)      : postgres, anon, authenticated, service_role
+-- et aucune entrée « =X/... » (PUBLIC) sur l'une ou l'autre.
