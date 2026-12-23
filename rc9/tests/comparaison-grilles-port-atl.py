@@ -6,7 +6,9 @@ Donnees fictives. Rien n'est applique : ce script sert a decider."""
 # Un critere a 1 point est tout ou rien : a ce poids, « partiellement atteint » ne peut pas
 # valoir le point entier, sans quoi un defaut leger ne couterait rien (defaut mesure sur la copie A).
 PALIERS_ACTUELS  = {3:(3,2,0), 2:(2,1,0), 1:(1,1,0)}
-PALIERS_PROPOSES = {3:(3,2,0), 2:(2,1,0), 1:(1,0,0)}
+# Critere de forme a 1 point : trois niveaux, avec un demi-point intermediaire.
+#   utilisable = 1  ·  comprehensible mais a ameliorer = 0,5  ·  inutilisable = 0
+PALIERS_PROPOSES = {3:(3,2,0), 2:(2,1,0), 1:(1,0.5,0)}
 PALIERS = PALIERS_ACTUELS
 
 ACTUELLE = {
@@ -113,6 +115,9 @@ COPIES = {
 APPART = {'reserve':'PORT-ATL-01','v4_cloture':'PORT-ATL-01','message':'PORT-ATL-02','v4_avis':'PORT-ATL-02'}
 REDIGE_MAX = {'PORT-ATL-01':14, 'PORT-ATL-02':12}
 
+def fmt(x):
+    return str(int(x)) if float(x).is_integer() else f"{x:.1f}".replace('.', ',')
+
 def noter(grille, red, reponses):
     g = grille[red]; total = 0; lignes = []; signalements = []
     for nom, nature, pts, mode, elements in g['criteres']:
@@ -135,17 +140,17 @@ for nom_copie, copie in COPIES.items():
     for red in ('reserve','v4_cloture','message','v4_avis'):
         ta, la, sa = noter(ACTUELLE, red, copie[red])
         tp, lp, sp = noter(PROPOSEE, red, copie[red])
-        print(f"\n  {APPART[red]} · {red}   actuelle {ta}/{ACTUELLE[red]['bareme']}   proposee {tp}/{PROPOSEE[red]['bareme']}")
+        print(f"\n  {APPART[red]} · {red}   actuelle {fmt(ta)}/{ACTUELLE[red]['bareme']}   proposee {fmt(tp)}/{PROPOSEE[red]['bareme']}")
         print(f"    {'Critere':30s} {'nature':6s} {'actuelle':>9s} {'proposee':>9s}   observation")
         for (n,na,oa,pa,obs), (_,_,op,pp,_) in zip(la, lp):
             marque = '  <-- poids modifie' if pa != pp else ''
-            print(f"    {n:30s} {na:6s} {oa:>5}/{pa:<3} {op:>5}/{pp:<3}   {obs}{marque}")
+            print(f"    {n:30s} {na:6s} {fmt(oa):>5}/{pa:<3} {fmt(op):>5}/{pp:<3}   {obs}{marque}")
     print("\n  --- Totaux ---")
     for m in ('PORT-ATL-01','PORT-ATL-02'):
         ra = sum(noter(ACTUELLE, r, copie[r])[0] for r in APPART if APPART[r]==m)
         rp = sum(noter(PROPOSEE, r, copie[r])[0] for r in APPART if APPART[r]==m)
         auto = 6 if m=='PORT-ATL-01' else 8
-        print(f"    {m} : redige actuelle {ra}/{REDIGE_MAX[m]} -> {ra+auto}/20   |   proposee {rp}/{REDIGE_MAX[m]} -> {rp+auto}/20")
+        print(f"    {m} : redige actuelle {fmt(ra)}/{REDIGE_MAX[m]} -> {fmt(ra+auto)}/20   |   proposee {fmt(rp)}/{REDIGE_MAX[m]} -> {fmt(rp+auto)}/20")
     sig_a = sum(len(noter(ACTUELLE, r, copie[r])[2]) for r in APPART)
     sig_p = sum(len(noter(PROPOSEE, r, copie[r])[2]) for r in APPART)
     print(f"    Signalements : actuelle {sig_a}  ·  proposee {sig_p}   (le signalement ne modifie aucune note)")
