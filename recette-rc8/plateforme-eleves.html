@@ -1413,7 +1413,10 @@ function render(mission) {
   const premiereEtape = new Map();                     // document -> première étape qui l'affiche
   plansEtapes.forEach((l, i) => { for (const d of l) if (!premiereEtape.has(d)) premiereEtape.set(d, i); });
   for (const [doc, noeud] of noeudsDoc) if (!premiereEtape.has(doc)) docs.append(noeud);
-  if (docs.childElementCount) sheet.append(el('h2', premiereEtape.size ? 'Autres documents de la mission' : 'Documents de travail'), docs);
+  // RC9 lot 4 : quand des documents sont déjà rattachés aux étapes, les documents restants sont secondaires
+  // (situation complémentaire, aléa d'entraînement) : ils passent après les étapes pour ne pas ouvrir la mission.
+  const docsApres = docs.childElementCount && premiereEtape.size ? el('h2', 'Autres documents de la mission') : null;
+  if (docs.childElementCount && !docsApres) sheet.append(el('h2', 'Documents de travail'), docs);
   if (mission.bank) {
     const forms=el('div',null,'paperGroup');
     const key=stationFor(mission.service,mission.title).key;
@@ -1461,6 +1464,7 @@ function render(mission) {
       }
     }
   });
+  if (docsApres) sheet.append(docsApres, docs);
   if (mission.bank) {
     const consolidation = el('section',null,'paginated');
     consolidation.id = 'bilan';

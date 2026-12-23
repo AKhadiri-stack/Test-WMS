@@ -235,3 +235,53 @@ Corrigés : aucun dans `corrections.js` ni dans les fichiers publics ; ils ne so
 - Les quatre missions ont été affectées à la classe fictive 2GATL-DEV (base de test) pour le test ; aucune copie créée. **Le retrait de ces 4 affectations est en attente** : Supabase a demandé une confirmation qui n'a pas pu être affichée et l'a annulée, rien n'a été supprimé. Décision d'Alix (23/12) : les conserver jusqu'à la fin de la recette complète, puis nettoyer.
 - Aucune erreur JavaScript, aucun débordement à 1366 px. Captures des schémas : `rc9/captures/schema-CEL-LOG-67.png`, `schema-CEL-LOG-68.png` (elles ne montrent que des documents, aucun corrigé).
 - **Non fait** : vidéo descriptive (NotebookLM non disponible ici), vérification Chromebook réelle, impression PDF des nouveaux schémas.
+
+## Lot 4 · Intégration des travaux de Nova et recette (23/12/2026)
+
+Trois branches fusionnées dans `dev/rc9` sans conflit, après sauvegarde de l'état précédent dans `sauvegarde/rc9-avant-fusion-nova-6c9e6dc` :
+`audit/rc9-missions-suite-20261223` (PR 10), `audit/rc9-vues-personnage-3d` (PR 9), `audit/rc9-fiabilisation-20261223` (PR 8).
+Les migrations de Nova ont été renumérotées 17 (notation) et 18 (missions) : la 16 était déjà prise. Contenu inchangé.
+
+### Déjà appliqué sur gatl-dev par Nova, vérifié en lecture seule
+
+| Vérification | Résultat |
+|---|---|
+| Migration 11 (identifiant unique d'envoi) | appliquée : `p_client_id` dans la signature, colonne et index d'unicité présents, les 6 résultats existants conservés ✅ |
+| Migration 17 (notation) | appliquée (`rc9_fiabiliser_notation`) ✅ |
+| Migration 18 (5 missions) | appliquée : indices = nombre d'étapes, 20 points par mission, corrigé et énoncé au même nombre de questions ✅ |
+| Les 4 affectations de test de CEL-LOG-67, 68, 75, 77 | toujours en place, conformément à ta décision ✅ |
+
+### Notation : trois défauts corrigés par Nova, vérifiés par des cas unitaires
+
+| Cas | Avant | Après |
+|---|---|---|
+| Choix multiple, même case cochée 3 fois (`["a","a","a"]`, attendu `a` et `b`) | comptée 3 fois | 2/4 ✅ |
+| Mise en ordre incomplète (2 éléments sur 4) | crédit partiel **maximal** | 0/4 ✅ |
+| Mise en ordre avec doublons | crédit partiel | 0/4 ✅ |
+| Mise en ordre juste / inversée | — | 4/4 et 0/4 ✅ |
+| Note finale hors barème | possible | bornée entre 0 et le barème ✅ |
+
+- Non-régression : la liste de réponses acceptées de CEL-LOG-66 (migration 13) fonctionne toujours — copie « sens long » 20/20, copie « sens travers » 20/20, « deuxième camion » 12/20. ✅
+- **Aucune des 12 copies enregistrées ne change de note** (toutes fictives). ✅
+
+### Côté élève (navigateur réel, élève fictif TEST-ALPHA)
+
+- CEL-LOG-78, 79 et 81 affectées à la classe fictive 2GATL-DEV et ouvertes : indices par étape (4, 5 et 5), documents complets, champs de saisie, aucune erreur JavaScript, aucun débordement à 1366 px. ✅
+- CEL-LOG-86 et 87 : **vérifiées en base seulement**, pas ouvertes dans le navigateur.
+- Intérêt pédagogique des ajouts de Nova : les précisions d'énoncé corrigent de vraies ambiguïtés (délai de rétractation distinct de l'envoi du colis dans CEL-LOG-78 ; déchargement qui ne vaut pas pause et limite de conduite présentée comme une hypothèse dans CEL-LOG-81). Les « situations complémentaires » sont des entraînements sans point, clairement annoncés.
+
+### Défauts trouvés pendant cette recette
+
+1. **Régression que j'avais introduite le 23/12 (commit `d1c7984`)** : un commentaire placé en fin de ligne avait neutralisé `$('#where').textContent = where`. L'indicateur de lieu de l'entrepôt 3D restait bloqué sur « Extérieur ». Corrigé par la branche 3D de Nova, vérifié : « Entrepôt logistique » s'affiche de nouveau à l'intérieur. ✅ (Deuxième fois que ce type d'erreur passe : voir aussi l'anomalie du 19/12 sur `fenetres-docs.js`.)
+2. **Documents secondaires affichés avant l'exercice** : un document qu'aucune étape ne cite était placé en tête de mission. Les cinq « situations complémentaires » de Nova ouvraient donc la mission avant les documents de travail. Corrigé : quand des documents sont déjà rattachés aux étapes, les autres passent après les étapes sous le titre « Autres documents de la mission ». Vérifié sur les trois missions ouvertes : l'ordre est maintenant DR1 → DR5. ✅
+
+### 3D après fusion (Chrome réel, rendu logiciel)
+
+| Vérification | Résultat |
+|---|---|
+| Tests de logique de Nova (`rc9/tests/*.cjs`) | 3 assertions passent : virages, priorité des vues, repère clavier stable, profil de marche ✅ |
+| Collisions de l'entrepôt au clavier, processeur normal | 48 essais, 13 au contact, **0 traversée** sur 311 obstacles ✅ |
+| Collisions avec processeur ralenti ×6 | **non testé cette fois** : le rendu logiciel était trop lent pour charger la scène (une image a demandé 44 s). Passait le 19/12 avant ces changements. |
+| Mission « Charger un camion » | démarre, panneau « Mon parcours » replié, aucune erreur ✅ |
+| Indicateur de lieu | corrigé, voir ci-dessus ✅ |
+| Tenue dans les bureaux | **non vérifiée** : le point de test choisi est à l'extérieur du bâtiment. |

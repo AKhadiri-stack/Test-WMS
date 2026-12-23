@@ -50,3 +50,6 @@
 - Entrepôt 3D : tenue « cour » du stagiaire (gilet haute visibilité sans casque à l'extérieur).
 - Rapport `DUREES-MISSIONS.md` : charge estimée de 69 missions comparée à la durée annoncée (estimation, pas une mesure en classe).
 - Enrichissement de CEL-LOG-67, 68, 75 et 77 (migration 16 : énoncés ; corrigés et explications à part) ; schémas documentaires dessinés par la plateforme (`illustrations.js`, documents `{illustration: …}`).
+- Intégration des trois branches de Nova (missions 78/79/81/86/87, vues et marche 3D, fiabilisation) ; migrations renumérotées 17 et 18.
+- Correction : l'indicateur de lieu de l'entrepôt 3D fonctionne de nouveau (régression du 23/12).
+- Les documents qu'aucune étape ne cite s'affichent désormais après les étapes, sous « Autres documents de la mission ».

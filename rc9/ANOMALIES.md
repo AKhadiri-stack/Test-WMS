@@ -39,3 +39,7 @@
 | 25 | Moyenne | CEL-LOG-02 et PORT-CEL-LOG-02 portent le même titre dans le catalogue élève (« Deux colis écrasés à l'arrivée ») : confusion possible pour l'élève. | Décision d'Alix attendue (doublon déjà signalé) |
 | 26 | À valider | Onglet professeur « ✅ Corrections » testé sur serveur simulé seulement. | Essai avec la vraie session professeur |
 | 27 | Info · base de test | 4 affectations de test (CEL-LOG-67, 68, 75, 77 → classe fictive 2GATL-DEV) à retirer ; la suppression demande une confirmation Supabase. | **Conservées sur décision d'Alix (23/12)** : nettoyage après la recette complète |
+| 28 | ~~Haute~~ **Corrigée** | Entrepôt 3D : un commentaire en fin de ligne (commit `d1c7984`, de moi) neutralisait `$('#where').textContent = where` ; l'indicateur de lieu restait sur « Extérieur ». | Corrigé par la branche 3D de Nova, vérifié dans le navigateur |
+| 29 | ~~Moyenne~~ **Corrigée** | Notation : un choix multiple comptait plusieurs fois une case cochée en double, et une mise en ordre incomplète recevait le crédit partiel maximal. | Migration 17 (Nova), vérifiée par cas unitaires ; aucune copie existante ne change de note |
+| 30 | ~~Moyenne~~ **Corrigée** | Un document qu'aucune étape ne cite s'affichait avant l'exercice : les « situations complémentaires » ouvraient la mission. | Ces documents passent après les étapes ; vérifié sur 3 missions |
+| 31 | À vérifier | Entrepôt 3D : collisions avec processeur ralenti non rejouées après la fusion (rendu logiciel trop lent ce jour-là). | À refaire, et sur un Chromebook de la classe |
