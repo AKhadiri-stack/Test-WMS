@@ -57,8 +57,14 @@ Chaque mission est notée **sur 20 points**.
 
 **L'orthographe n'est pas notée séparément**, mais ta réponse doit rester compréhensible. Si une phrase ne permet pas de savoir ce que tu as voulu dire, l'élément concerné ne peut pas être évalué.
 
+## Les demi-points
+
+Certains points se partagent et peuvent tomber sur un demi-point : c'est le cas quand la situation ne comporte que deux anomalies à signaler, chacune valant alors 1,5 point, et c'est le cas du niveau intermédiaire des critères de forme.
+
+Une note de mission ne comporte jamais plus d'un demi-point au total, donc elle tombe toujours sur un chiffre rond ou sur une moitié : 15 ou 15,5, jamais 15,25.
+
 ## Si ton document ne peut pas être utilisé tel quel
 
 Certaines données sont essentielles : les faits de tes réserves, les anomalies à signaler, les faits nécessaires au responsable, la référence, la quantité et la date d'une confirmation. Si l'une d'elles est fausse ou absente, **tu perds seulement sa part dans la grille**, et ton professeur te dira dans son commentaire laquelle, et pourquoi cela rend le document inutilisable en l'état.
 
-Il peut aussi ajuster la note **de cette production écrite**, en l'expliquant dans son commentaire. Cet ajustement reste **entre 0 et les points de cette production** — 7 pour chacune des deux de PORT-ATL-01, 6 pour chacune de PORT-ATL-02. Il ne touche ni aux points des questions corrigées par la machine, ni au total de 20 points de la mission. Les points que tu lis dans ce document restent donc vrais dans tous les cas.
+**La grille ci-dessus reste la référence pour toute la classe.** Si elle aboutit à une note que ton professeur juge injuste dans ton cas, il peut ajuster la note **de cette production écrite**, en l'expliquant dans son commentaire — et il examinera si la même règle doit changer pour tout le monde, plutôt que pour toi seul. Cet ajustement reste **entre 0 et les points de cette production** — 7 pour chacune des deux de PORT-ATL-01, 6 pour chacune de PORT-ATL-02. Il ne touche ni aux points des questions corrigées par la machine, ni au total de 20 points de la mission. Les points que tu lis dans ce document restent donc vrais dans tous les cas.

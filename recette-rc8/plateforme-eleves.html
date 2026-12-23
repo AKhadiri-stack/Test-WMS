@@ -208,6 +208,8 @@ const key='sb_publishable_vu4hGF4zOuoVznb37djYMQ_IVRzmro0';
 const $ = id => document.getElementById(id);
 const sessionKey = 'gatl-plateforme-eleve';
 // Note publiée par le professeur, par copie : rappelée dans « Ma correction ».
+// Les notes peuvent comporter un demi-point : on les affiche à la française (13,5 et non 13.5).
+const nombreFr = v => new Intl.NumberFormat('fr-FR').format(Number(v));
 const notesParCopie = new Map();
 // 17/12 · hors simulateur 3D, un repère {{sim.xxx|valeur}} affiche sa valeur par défaut au lieu des accolades.
 const valeursSimulateur = t => String(t ?? '').replace(/\{\{\s*sim\.[A-Za-z0-9_]+\s*(?:\|\s*([^}]*?))?\s*\}\}/g, (_, v) => (v ?? '').trim() || '—');
@@ -417,7 +419,7 @@ async function catalog({background = false} = {}) {
           if (wms) {
             button.textContent = game?.unlocked===false ? 'Prérequis à valider' : 'Ouvrir en 3D';
             button.disabled = game?.unlocked===false;
-            grade.textContent = game?.best ? 'Meilleur résultat · '+game.best.score+'/'+game.best.max : '';
+            grade.textContent = game?.best ? 'Meilleur résultat · '+nombreFr(game.best.score)+'/'+nombreFr(game.best.max) : '';
             return;
           }
           const work = attempts.find(a => a.mission_id === item.id && a.mission_version === item.version && (a.team_id || '') === team.value);
@@ -425,7 +427,7 @@ async function catalog({background = false} = {}) {
           // Un exercice affecté et visible reste ouvrable, indépendamment des autres copies.
           button.disabled = false;
           button.textContent = work?.status === 'submitted' ? 'Voir ma copie' : work ? 'Reprendre' : 'Ouvrir l’exercice';
-          grade.textContent = work?.grade ? 'Note publiée · '+work.grade.score+'/'+work.grade.max+(work.grade.comment ? ' · '+work.grade.comment : '') : '';
+          grade.textContent = work?.grade ? 'Note publiée · '+nombreFr(work.grade.score)+'/'+nombreFr(work.grade.max)+(work.grade.comment ? ' · '+work.grade.comment : '') : '';
           // RC9 : une copie faite sur une version antérieure reste accessible, avec sa note et sa correction.
           anciennes.replaceChildren();
           const autres = attempts
@@ -441,7 +443,7 @@ async function catalog({background = false} = {}) {
                 .toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
               const ligne = el('p', 'Version ' + a.mission_version + ' · '
                 + (remise ? 'copie remise le ' + quand : 'brouillon enregistré le ' + quand)
-                + (a.grade ? ' · Note publiée ' + a.grade.score + '/' + a.grade.max : ''));
+                + (a.grade ? ' · Note publiée ' + nombreFr(a.grade.score) + '/' + nombreFr(a.grade.max) : ''));
               const ouvrir = el('button', remise ? 'Voir cette copie' : 'Reprendre cette copie', 'ghost small');
               ouvrir.onclick = () => openMission({ ...item, version: a.mission_version }, team.value || null, ouvrir);
               ligne.append(' ', ouvrir);

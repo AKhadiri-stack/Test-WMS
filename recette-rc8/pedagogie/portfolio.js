@@ -72,7 +72,7 @@ const GATLPortfolio=(()=>{
     if(/^PORT-WMS-/.test(m.source)){const g=ctx.jeux?.get(m.source);return g?.best?{nature:'Entraînement 3D (non noté)',detail:'Meilleur résultat d’entraînement : '+g.best.score+'/'+g.best.max}:null;}
     const a=(ctx.attempts||[]).filter(x=>x.mission_id===m.source).sort((x,y)=>String(y.updated_at||'').localeCompare(String(x.updated_at||'')))[0];
     if(!a)return m.resultat||null;
-    if(a.grade)return {nature:'Évaluation notée par le professeur',detail:'Note : '+a.grade.score+'/'+a.grade.max+(a.grade.comment?' · « '+a.grade.comment+' »':''),
+    if(a.grade)return {nature:'Évaluation notée par le professeur',detail:'Note : '+new Intl.NumberFormat('fr-FR').format(Number(a.grade.score))+'/'+new Intl.NumberFormat('fr-FR').format(Number(a.grade.max))+(a.grade.comment?' · « '+a.grade.comment+' »':''),
       competences:(a.competences||[]).map(c=>c.competence+' : niveau '+c.level+'/4').join(' · ')};
     return {nature:a.status==='submitted'?'Copie remise · en attente de correction':'Brouillon non remis',detail:''};
   }
