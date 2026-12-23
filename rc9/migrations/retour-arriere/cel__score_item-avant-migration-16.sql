@@ -72,5 +72,4 @@ begin
     ratio := good::numeric / n;
   end if;
   return round(pts * ratio, 2);
-end $function$
-
+end $function$;
