@@ -6,19 +6,30 @@ La cohérence de la série CMD150 ne permettait pas de conclure pour le reste. L
 
 Une seule famille déclare un scénario et un numéro d'étape : **CMD150**, neuf missions numérotées 1 à 9, sans trou ni doublon. Aucune autre famille ne porte ces champs. Les suites qui en ont l'apparence — PORT-INV-RECEPTION-01, PORT-INV-STOCK-02, PORT-INV-EXPEDITION-03 — ne sont pas déclarées comme une chaîne : rien dans les données ne relie la troisième à la première. Ce n'est pas forcément un défaut, mais c'est à savoir si vous comptez les faire jouer dans l'ordre.
 
-## 2. Barème annoncé contre barème appliqué
+## 2. Barème annoncé contre barème appliqué — **section corrigée le 23/12 au soir**
 
-Trois conventions coexistent dans le catalogue :
+Cette section annonçait 16 missions sans points affichés et 12 missions aux points divergents. Les deux chiffres étaient faux, et ils mélangeaient des situations différentes. Recompté en base sur les versions 1 des 69 missions publiées.
 
-| Convention | Missions | Ce que voit l'élève |
-|---|---|---|
-| Aucun point sur les questions, corrigé sur 20 | 16 (CEL-LOG-01, 02, 49 à 57, PORT-CEL-LOG-02, les trois PORT-INV, CAP-BUS-27) | aucun point affiché ; la note tombe sur 20 |
-| Points affichés et identiques au corrigé | la majorité des CEL-LOG récents | cohérent |
-| **Points affichés différents du corrigé** | **12** | l'élève compte des points qui n'existent pas |
+| Catégorie | Définition | Nombre | Ce que voit l'élève |
+|---|---|---|---|
+| **A · Points affichés différents du corrigé** | l'énoncé annonce des points, le corrigé en applique d'autres | **10** | il compte des points qui n'existent pas, ou en gagne sans le savoir |
+| **B · Questions manuelles à zéro point** | le corrigé marque la question « notée à la main » sans lui donner de poids | **18 questions sur 12 missions** | sa rédaction ne pèse rien dans le total automatique |
+| **C · Missions sans barème affiché** | la mission a des questions, mais aucune ne porte de points dans l'énoncé | **18** | rien ne lui est promis ; le barème n'apparaît qu'après correction |
+| **D · Missions sans aucune question** | aucune question dans l'énoncé : l'évaluation se joue ailleurs (3D, portfolio) | **5** | normal pour ces activités |
 
-Le troisième groupe est celui traité dans `rc9/BAREMES-PROPOSITION.md`. Deux missions s'ajoutent à la liste établie plus tôt : **PORT-ATL-01** et **PORT-ATL-02**, qui portent chacune deux productions écrites à poids nul. Elles n'affichent aucun point, donc rien n'est promis à l'élève ; mais leur barème s'arrête à 6 et 8 points.
+Catégorie A, les 10 missions : CMD150-01, CMD150-02, CMD150-03, CMD150-04, CMD150-06, CMD150-07, CMD150-09, ECO-CONTRAT-01, LOG-INV-01, RH-ACCUEIL-01.
 
-Au total sur le catalogue : **18 productions écrites pèsent zéro**, réparties sur 12 missions.
+Catégorie C, les 18 missions : CAP-BUS-27, CEL-LOG-01, CEL-LOG-02, CEL-LOG-49 à CEL-LOG-57, PORT-ATL-01, PORT-ATL-02, PORT-CEL-LOG-02, PORT-INV-RECEPTION-01, PORT-INV-STOCK-02, PORT-INV-EXPEDITION-03.
+
+Catégorie D, les 5 missions : PORTFOLIO, PORT-WMS-BONUS-OEIL, PORT-WMS-CONDUITE-1, PORT-WMS-DEFI-RISQUES, PORT-WMS-ENGIN-1.
+
+**Le cas des deux PORT-ATL, que la version précédente de cette section rangeait à tort avec les autres.** PORT-ATL-01 et PORT-ATL-02 relèvent des catégories **B et C**, et **jamais de A** : elles n'affichent aucun point, donc aucun point affiché ne peut diverger du corrigé. Leur défaut est d'un autre ordre — chacune porte deux productions écrites à poids nul, pour un barème automatique s'arrêtant à 6 et 8 points. C'est pourquoi elles appellent un choix pédagogique et non une simple remise en cohérence : il n'y a rien à rétablir, il y a un barème à décider. La proposition chiffrée et les choix à trancher sont préparés sur la branche de travail `audit/rc9-cpro-baremes-20261223` ; ils ne font pas partie de cette correction documentaire.
+
+CMD150-05 et CMD150-08 ne relèvent d'aucune catégorie : leurs points affichés correspondent au calcul.
+
+Décompte de contrôle : 46 missions affichent des points (dont les 10 de la catégorie A), 18 ont des questions sans points, 5 n'ont aucune question. Total 69.
+
+Le détail chiffré figure dans `rc9/BAREMES-PROPOSITION.md`. Les sept questions qui demandent un choix pédagogique sont préparées sur la branche de travail.
 
 ## 3. Alimentation du portfolio de compétences — **section corrigée le 23/12 au soir**
 

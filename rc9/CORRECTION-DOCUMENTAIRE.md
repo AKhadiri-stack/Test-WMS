@@ -60,7 +60,7 @@ Décompte de contrôle sur les 69 missions publiées en version 1 : 46 affichent
 
 **C'est faux.** La fonction retenait la copie remise **la plus récente**, sans tenir compte de la version demandée. Quand un même élève avait remis la version 1 puis la version 2, l'ouverture de la copie de version 1 affichait le corrigé, les réponses et la date de remise de la version 2. Seule la note restait juste, parce qu'elle vient d'ailleurs.
 
-Corrigé depuis, par un paramètre de version. L'énoncé exact figure à l'anomalie #44.
+Corrigé depuis, par l'ajout d'un paramètre de version à la fonction. Le correctif lui-même et son relevé d'anomalie détaillé vivent sur la branche de travail `audit/rc9-cpro-baremes-20261223`, avec les migrations : ils ne font pas partie de cette correction documentaire, qui se limite à retirer de `main` une affirmation fausse. Le numéro d'anomalie correspondant sera introduit sur `main` en même temps que le correctif.
 
 ## 4. Ce qui ne change pas
 
