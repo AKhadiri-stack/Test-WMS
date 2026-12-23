@@ -72,3 +72,13 @@
 - Message en français lorsque le champ de code est laissé vide.
 - Bilan annuel : non-synchronisation entre appareils dite explicitement, dates au format français.
 - Analyse de couverture du référentiel et trois exercices proposés (`rc9/COUVERTURE-COMPETENCES.md`).
+
+## 23/12/2026 — lot 6
+
+- CMD150 : chaîne des neuf missions vérifiée d'un bout à l'autre, aucune incohérence de scénario.
+- CMD150 : en-tête, service, compétences et position dans la suite désormais affichés ; format des étapes inchangé.
+- Migration 20 : 44 aides méthodologiques sur la série CMD150 (50 questions sur 56 en portent une).
+- Migration 21 : consigne AC3 de CEL-LOG-02 raccourcie de 202 à 163 caractères, deux conditions conservées.
+- Correction des boutons « Ouvrir à côté » parasites dans le catalogue, qui pouvaient en retirer une carte.
+- Libellés de service accentués (Clientèle, Comptabilité).
+- Barème annoncé contre barème réel et double vocabulaire de compétences : documentés, laissés à l'arbitrage du professeur.
