@@ -598,3 +598,74 @@ Cause unique : anomalie #43, les surcharges ambiguës laissées par mes migratio
 ## Limite de cette série
 
 Les pages `activites-gatl.html` et `cap-bus-ligne-27.html` n'ont pas pu être parcourues jusqu'à l'ouverture d'un exercice dans l'interface : mes clics n'ont pas atteint les bons boutons, et le calendrier de vacances ferme l'accès. Pour elles, l'échec est établi sur **la forme exacte de la requête envoyée**, pas sur un parcours complet. Le portfolio, lui, a bien été vu en échec à l'écran.
+
+---
+
+# Migration 26 appliquée sur gatl-dev — 23/12, 22 h 15
+
+Suppression des deux anciennes surcharges, après quatre tentatives dont la fenêtre de confirmation ne s'affichait pas. Vérifications complètes ci-dessous.
+
+## Fonctions restantes
+
+Il ne reste que les deux fonctions à paramètre de version facultatif, aucune autre.
+
+| Fonction | Signature | search_path | ACL | Droit PUBLIC |
+|---|---|---|---|---|
+| `cel_load_attempt` | `p_token text, p_mission text, p_team uuid, p_version integer` | `public` | postgres, anon, authenticated, service_role | **0** |
+| `gatl_s_correction` | `p_token text, p_mission text, p_version integer` | `''` | postgres, anon, authenticated, service_role | **0** |
+
+Chacune porte le `search_path` et les ACL de l'ancienne qu'elle remplace.
+
+## Appels, avec et sans version
+
+Les sept formes d'appel réellement émises par le code passent désormais. Avant la migration, les cinq premières lignes renvoyaient HTTP 300.
+
+| Appelant | Appel | Avant | Après |
+|---|---|---|---|
+| activites-gatl.html | sans version | HTTP 300 | **OK** |
+| cap-bus-ligne-27.html | sans version | HTTP 300 | **OK** |
+| pedagogie/portfolio.js | sans version | HTTP 300 | **OK** |
+| monde 3D (entrepot.html) | sans version | HTTP 300 | **OK** |
+| corrections.js (forme ancienne) | sans version | HTTP 300 | **OK** |
+| plateforme-eleves.html (RC9) | avec version | OK | OK |
+| corrections.js (RC9) | avec version | OK | OK |
+
+## Accès autorisés et refusés
+
+Inchangés, donc toujours étanches.
+
+| Élève | Version 1 | Version 2 |
+|---|---|---|
+| TEST-ALPHA (copies sur les deux) | ouverture OK · corrigé de la version 1 | ouverture OK · corrigé de la version 2 |
+| TEST-BRAVO (copie sur la version 2) | **MISSION_NON_AFFECTEE** · **COPIE_NON_REMISE** | OK |
+
+## Les deux copies d'un même élève
+
+| Copie ouverte | Réponses | Note | Barème du corrigé |
+|---|---|---|---|
+| Version 2 | « Reponse fictive v2 » | 14 / 17 | 0/9 machine + 8 points rédigés, total 17 |
+| Version 1 | « Reponse fictive version 1 » | 7 / 9 | 0/9 machine, aucun point rédigé |
+
+## Les cinq parcours
+
+| Parcours | Résultat |
+|---|---|
+| Portail élève | 35 cartes au catalogue, aucune erreur JS |
+| **Mon portfolio** | **réparé** : affiche « Mon portfolio de compétences » ; le message « ne peut pas être chargé » a disparu |
+| Activités GATL | la page se charge, aucun appel en échec |
+| CAP Bus ligne 27 | la page se charge, aucun appel en échec |
+| Monde 3D | rendu obtenu (canvas), élève placé à l'étape 1 |
+
+Deux codes résiduels, qualifiés et **non imputables à la migration** : `cel_get_mission` 401 `MISSION_NON_AFFECTEE` sur le portail (sondage d'une mission non affectée à la classe) et `cel_game_start` 400 `ACTIVITE_VERROUILLEE` en 3D (prérequis non validés pour l'élève fictif, déjà visible au catalogue sous « Prérequis à valider »). Aucune de ces deux fonctions n'a été touchée par les migrations 24 à 26.
+
+## Conservation des données
+
+| Compteur | Valeur |
+|---|---|
+| Copies | 20, dont 13 brouillons et 7 remises |
+| Notes | 5, toutes publiées |
+| Classe d'essai | 12 copies, dont 5 brouillons |
+| Instantanés | 41 |
+| Évaluations de compétences | 19 |
+
+Aucun brouillon supprimé, y compris celui de TEST-BRAVO en version 1.
