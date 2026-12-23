@@ -98,29 +98,91 @@ Pas de critère de langue, comme vous l'avez décidé. En contrepartie, un seul 
 
 Formulé ainsi, le défaut d'orthographe ne coûte rien tant qu'on comprend, et l'élève peut l'entendre : dans un message professionnel, ce qui est en jeu n'est pas la faute, c'est le destinataire qui doit comprendre du premier coup.
 
-### Essai sur trois copies fictives, après fusion des critères
+### Pourquoi trois critères ont été fusionnés
 
-Script : `rc9/tests/essai-grilles-port-atl.py`. Données entièrement fictives, partie automatique supposée entièrement juste pour isoler l'effet des grilles. Aucun plafond automatique.
+Un critère à 1 point ne peut pas accueillir de crédit partiel : son palier intermédiaire vaut le point entier, donc un défaut léger ne coûte rien. Trois paires ont été fusionnées, là où le regroupement a un sens pédagogique et non seulement arithmétique.
 
-**Contrôles de cohérence**, passés sur les quatre grilles : la somme des critères égale le barème annoncé, et le maximum réellement atteignable l'égale aussi.
-
-| Copie | PORT-ATL-01 | PORT-ATL-02 | Avant fusion |
+| Rédaction | Critères fusionnés | Nouveau critère | Pourquoi ce regroupement tient |
 |---|---|---|---|
-| **A · erreur mineure** — formulation lourde, texte bavard, forme imparfaite | **18 / 20** | **19 / 20** | 20/20 et 20/20 |
-| **B · donnée essentielle fausse** — faits d'une réserve erronés, incident tu, quantité fausse | 17 / 20 | 18 / 20 | 17/20 et 18/20 |
-| **C · réponse partiellement complète** — une seule réserve exploitable, date manquante, lieu absent | **14 / 20** | 16 / 20 | 15/20 et 16/20 |
+| `reserve` | formulation utilisable + vocabulaire professionnel | **Formulation professionnelle utilisable (2)** | les deux jugeaient la même chose : la réserve est-elle écrite comme un professionnel l'écrirait |
+| `v4_cloture` | destinataire et finalité + lisibilité | **Lisible et utile à son destinataire (2)** | un compte rendu illisible ne sert pas son destinataire ; les juger séparément était artificiel |
+| `message` | ton professionnel + concision | **Ton professionnel et concision (2)** | dans un message court au responsable, la longueur fait partie du registre |
 
-**La fusion a corrigé le défaut qu'elle visait.** La copie A perdait zéro point malgré trois défauts de forme ; elle en perd maintenant deux et un. Les critères fusionnés accueillent le crédit partiel, ce que des critères à 1 point ne pouvaient pas faire.
+**Un critère reste à 1 point, volontairement** : « forme de la confirmation » sur `v4_avis`. Les deux autres critères de cette grille portent sur l'exactitude, pas sur la forme : lui inventer un partenaire pour lui offrir un palier serait le bricolage que ces fusions évitent. Conséquence assumée : sur cette seule ligne, une forme imparfaite ne coûte rien. Les barèmes restent 7, 7, 6 et 6.
 
-**Le signalement fonctionne.** Sur les copies B et C, les quatre rédactions déclenchent chacune le repère « élément essentiel manquant ou faux », avec le rappel qu'une phrase est attendue dans le commentaire. La copie A n'en déclenche aucun : ses défauts sont de forme, pas de fond.
+### Les critères d'exactitude : créditer le juste quand autre chose est faux
 
-### Un réglage du signalement, à votre appréciation
+Les critères d'exactitude ne se notent pas au jugé mais **élément par élément**. Le critère se décompose en données vérifiables, chacune jugée séparément — exacte, ou bien fausse ou absente. Un point par donnée, et **une donnée fausse ne fait perdre que sa part**. Une donnée absente est traitée comme une donnée fausse, pour sa part et pas au-delà.
 
-Le repère se déclenche dès qu'un critère essentiel n'est pas pleinement atteint, **y compris lorsqu'il est partiellement atteint**. C'est pourquoi la copie C le déclenche sur « anomalies signalées » alors qu'elle en a signalé une partie.
+| Critère | Données vérifiables | Points |
+|---|---|---|
+| `reserve` · faits exacts (3) | les faits de la 1ʳᵉ réserve · les faits de la 2ᵈᵉ · aucun élément visible aux documents n'est omis | 1 chacune |
+| `v4_cloture` · anomalies signalées (2) | chaque anomalie constatée dans la situation | le critère se répartit sur les anomalies effectivement présentes dans l'énoncé |
+| `message` · information complète (2) | les faits nécessaires au responsable · la date ou le délai | 1 chacune |
+| `v4_avis` · éléments exacts (3) | la référence · la quantité · la date | 1 chacune |
+| `v4_avis` · conditions reprises (2) | le délai ou la date de livraison · le lieu ou les conditions convenues | 1 chacune |
 
-C'est un choix défendable : un incident à moitié rapporté prive quand même le responsable de ce qu'il doit savoir. Mais il peut rendre le signalement fréquent, et donc moins lu. L'autre réglage serait de ne le déclencher que sur un élément franchement faux ou absent, en laissant passer le partiel. Dites-moi lequel vous préférez ; la ligne à changer est unique.
+Les critères qui ne portent pas sur l'exactitude — formulation, lisibilité, ton, concision, forme — gardent les trois paliers.
 
-**L'écart entre B et C reste** : se tromper coûte moins cher que ne pas répondre — 17 et 18 contre 14 et 16. C'est la conséquence logique d'une notation par éléments, où un élément faux et un élément absent se valent, mais où la copie incomplète en rate davantage. Cela se discute en classe, et vaut mieux être assumé que découvert par un élève.
+**Exemple.** Une confirmation annonce la bonne référence, la bonne date, et une quantité fausse : « éléments exacts » vaut **2 sur 3**, et non 0.
+
+### Les données essentielles : un signalement par donnée
+
+Les données ci-dessus marquées comme essentielles sont celles dont la fausseté ou l'absence rend le document inexploitable : les faits de chaque réserve, chaque anomalie à signaler, les faits nécessaires au responsable, la référence, la quantité et la date d'une confirmation.
+
+**Chaque donnée essentielle fausse ou absente déclenche son propre signalement, qui la nomme.** Pas un signalement par critère : un par donnée. Le commentaire de la copie doit identifier laquelle.
+
+### Conséquences prévues, pour que la note s'explique depuis le barème annoncé
+
+Aucun plafond, aucune pénalité hors barème. C'est ce que vous devez pouvoir dire à l'élève.
+
+| Situation | Conséquence sur le critère | Ce que vous pouvez lui expliquer |
+|---|---|---|
+| Une donnée essentielle est **fausse** | le critère perd **sa part, et rien d'autre** | « Tu perds 1 des 3 points d'*éléments exacts*, parce que la quantité n'est pas la bonne. Le reste de ta confirmation est juste et t'est compté. » |
+| Une donnée essentielle est **absente** | même traitement, sa part seulement | « La date manque : tu perds le point correspondant. » |
+| Plusieurs le sont | chacune perd sa part, elles s'additionnent | « Deux des trois éléments sont faux : tu gardes 1 point sur 3. » |
+| Le document en devient **inexploitable** | la grille ne retire rien de plus, mais vous **oblige à nommer la donnée** dans le commentaire | « Ta note vient de la grille. J'ajoute que cette erreur rend la confirmation inutilisable : elle aurait été envoyée au client puis démentie. » |
+| Vous jugez la note non représentative | vous l'ajustez, entre 0 et le barème de la rédaction, raison écrite | « J'ai abaissé la note de la grille, et voici pourquoi. » Le total de la mission reste sur 20 |
+
+Dans tous les cas, l'élève peut refaire le calcul depuis le barème lu dans l'énoncé.
+
+### Essai sur cinq copies fictives
+
+Script : `rc9/tests/essai-grilles-port-atl.py`. Données fictives ; partie automatique supposée entièrement juste, pour isoler l'effet des grilles. Contrôles passés sur les quatre grilles : somme des critères = barème annoncé = maximum atteignable.
+
+| Copie | PORT-ATL-01 | PORT-ATL-02 | Données essentielles signalées |
+|---|---|---|---|
+| A · erreur mineure de forme | 18 / 20 | 19 / 20 | 0 |
+| B · une donnée essentielle fausse par rédaction | 17 / 20 | 18 / 20 | 5, nommées |
+| C · réponse partiellement complète | 14 / 20 | 16 / 20 | 5, nommées |
+| **D · toutes les données essentielles fausses, forme parfaite** | **15 / 20** | **15 / 20** | 10, nommées |
+| E · fond juste, forme négligée | 15 / 20 | 16 / 20 | 0 |
+
+Le signalement nomme bien chaque donnée : sur la copie B, « faits de la réserve 1 », « première anomalie constatée », « faits nécessaires », « quantité ». La copie A n'en déclenche aucun, ses défauts étant de forme. La fusion des critères a par ailleurs corrigé ce qu'elle visait : la copie A valait 20/20 avant, elle vaut 18 et 19.
+
+### Le test a trouvé une incohérence de poids, et elle est sérieuse
+
+**La copie D, dont toutes les données essentielles sont fausses, obtient 15 et 15. La copie E, dont le fond est entièrement juste et seule la forme est négligée, obtient 15 et 16.** Tout rater sur le fond coûte donc autant, voire moins, que soigner le fond et négliger la forme. Ce n'est pas défendable devant un élève.
+
+La cause est mesurable : les données essentielles ne pèsent que 28 % à 50 % de chaque barème.
+
+| Rédaction | Essentiel | Autre fond | Forme |
+|---|---|---|---|
+| `reserve` (7) | 3 — **42 %** | 2 | 2 |
+| `v4_cloture` (7) | 2 — **28 %** | 3 | 2 |
+| `message` (6) | 2 — **33 %** | 2 | 2 |
+| `v4_avis` (6) | 3 — **50 %** | 2 | 1 |
+
+**Remède proposé : élargir « essentiel » à l'ensemble des critères de fond.** « Deux réserves distinctes », « opérations restituées », « demande explicite » et « conditions reprises » portent eux aussi sur ce que l'élève a établi, pas sur la manière de l'écrire. Effet mesuré sur la copie D :
+
+| Copie D | PORT-ATL-01 | PORT-ATL-02 |
+|---|---|---|
+| Définition actuelle | 15 / 20 | 15 / 20 |
+| **Définition élargie** | **10 / 20** | **11 / 20** |
+
+Dix et onze restent cléments pour une production entièrement fausse sur le fond : **c'est la partie automatique qui fait plancher**, 6 et 8 points supposés acquis. Descendre plus bas supposerait de revoir la répartition entre automatique et rédigé, c'est-à-dire l'option B que vous aviez écartée. Je ne la remets pas sur la table sans votre demande.
+
+Je n'applique pas ce remède de moi-même : élargir la notion d'essentiel change ce que l'élève lit. Dites-moi, et je l'applique puis je refais l'essai.
 
 ### Ce que ces grilles ne font pas
 
