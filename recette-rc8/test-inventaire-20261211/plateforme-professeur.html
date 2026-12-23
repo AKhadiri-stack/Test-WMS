@@ -316,7 +316,7 @@ const accents=['#1e88e5','#12786f','#bd6017','#69439d'];
 const selectedAssignments=new Set();
 const norm=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const matches=(search,...values)=>norm(values.join(' ')).includes(norm(search).trim());
-const noteLabel=row=>row.score==null?'—':row.score+' / '+(row.max??20)+(row.released?' · Publiée':' · À publier');
+const noteLabel=row=>row.score==null?'—':Number(row.score).toLocaleString('fr-FR')+' / '+Number(row.max??20).toLocaleString('fr-FR')+(row.released?' · Publiée':' · À publier');
 const table=(container,headers,rows,empty)=>{
   container.replaceChildren();
   if(!rows.length){container.append(node('p',empty||'Aucune donnée.'));return;}
@@ -822,15 +822,26 @@ async function review(summary){
     link.href='../professeur.html?exercice='+encodeURIComponent(summary.mission_id);article.append(link);
   }
   const form=node('form'), grade=node('input'), comment=node('textarea'), release=node('input');
-  grade.type='number';grade.min='0';grade.max='20';grade.step='0.1';
+  /* RC9 · le barème vient de la copie, jamais d'un 20 en dur : une copie sur 17 doit rester
+     sur 17. Ordre de priorité : la note déjà saisie, puis le barème automatique de la copie,
+     et 20 seulement en dernier recours, faute de mieux. */
+  const baremeCopie=Number(copy.grade?.max ?? copy.attempt?.auto_max ?? summary.max ?? 20);
+  /* Repli vérifié le 24/12 sur gatl-dev : cel_t_attempt renvoie grade.max pour une copie
+     déjà notée, et attempt.auto_max pour une copie qui ne l'est pas. Le 20 final n'est
+     atteint que si la copie n'a ni note ni barème automatique. */
+  grade.type='number';grade.min='0';grade.max=String(baremeCopie);grade.step='0.1';
   grade.value=copy.grade?.score??'';
   comment.maxLength=4000;comment.value=copy.grade?.comment||'';
   release.type='checkbox';release.checked=Boolean(copy.grade?.released);
-  for(const [labelText,input] of [['Note sur 20',grade],['Appréciation',comment],['Publier la note à l’élève',release]]){
+  for(const [labelText,input] of [['Note sur '+baremeCopie.toLocaleString('fr-FR'),grade],['Appréciation',comment],['Publier la note à l’élève',release]]){
     const label=node('label',labelText+' ');label.append(input);form.append(label);
   }
   const selects=new Map();
-  for(const code of copy.mission.content.competences||[]){
+  /* RC9 · les compétences sont tantôt des chaînes ("C1.4.1"), tantôt des objets
+     ({ref:"AGO-P1"}). Les afficher telles quelles donnait « [object Object] ». */
+  const codeCompetence=v=>v==null?'':typeof v==='string'?v.trim():typeof v==='object'?String(v.ref||v.code||v.competence||v.id||v.label||'').trim():String(v).trim();
+  const codesCompetences=(copy.mission.content.competences||[]).map(codeCompetence).filter(Boolean);
+  for(const code of codesCompetences){
     const position=node('select');position.append(new Option('Conserver le niveau actuel',''));
     for(let i=1;i<=4;i++)position.append(new Option('Niveau '+i,String(i)));
     const existing=copy.evaluations.find(e=>e.competence===code&&!e.superseded);
@@ -846,7 +857,7 @@ async function review(summary){
       if(portalId(summary.mission_id)){
         await rpc('gatl_platform_teacher_review',{p_attempt:summary.id,p_grade:score,p_comment:comment.value,p_release:release.checked,p_levels:changed});
       }else{
-        if(score!=null)await rpc('cel_t_grade',{p_attempt:summary.id,p_score:score,p_max:20,p_comment:comment.value,p_released:release.checked});
+        if(score!=null)await rpc('cel_t_grade',{p_attempt:summary.id,p_score:score,p_max:baremeCopie,p_comment:comment.value,p_released:release.checked});
         if(changed.length)await rpc('cel_t_evaluate',{p_attempt:summary.id,p_evals:changed});
       }
       await loadClass(false);await review(summary);notice('Correction enregistrée.');
