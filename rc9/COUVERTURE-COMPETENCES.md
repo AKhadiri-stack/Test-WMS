@@ -41,3 +41,36 @@ Six références aux caractéristiques différentes (fragile, lourd, périssable
 **Recommandation** : commencer par le n° 2 (C1.5.2), le plus proche du geste quotidien du magasin et le plus simple à corriger, puis le n° 3 en début d'année.
 
 Les quatre compétences de conduite non couvertes (C4.2.3, C4.2.6, C4.3.1, C4.4.2) relèvent du simulateur 3D, pas d'un exercice sur documents : elles demandent respectivement une pente, un chronométrage, un engin de catégorie 1B et une séquence de maintenance de fin de poste. À inscrire au programme de développement si le CACES fait partie des objectifs de l'année.
+
+---
+
+## Vérification du 23/12 au soir
+
+La liste des dix compétences sans activité a été recoupée avec une source qui n'avait pas été examinée : les codes portés par les **corrigés** eux-mêmes (`answer_key.*.competence`), qui sont ceux qui alimentent réellement le portfolio CPro. Cette source fait apparaître 28 codes, répartis sur des missions supplémentaires (DST-01 à 04, PORT-INV-RECEPTION-01, PORT-INV-STOCK-02, PORT-INV-EXPEDITION-03, PORT-CEL-LOG-02).
+
+**Aucun des dix codes non couverts n'y figure.** La liste tient donc après recoupement de trois sources : compétences déclarées sur les exercices, correspondances des jeux et modules, et compétences des corrigés.
+
+## Proposition n° 1 détaillée — « Un carton de 24, des commandes de 5 » (C1.5.2)
+
+*Rien n'est créé : ce plan est soumis à votre avis.*
+
+**Situation.** La référence GOB-25 (gobelets carton, 25 cl) arrive du fournisseur en colis fermés de **24 pièces**. Trois commandes du jour la demandent : Atelier Nord **5**, Proliance **8**, Numéria **14**. Le magasin ne livre jamais un colis entier quand le client en demande moins : il faut dégrouper, reconditionner et tracer.
+
+**Documents de travail.**
+- DR1 · Fiche produit GOB-25 (conditionnement, code-barres du colis et de la pièce, masse).
+- DR2 · Les trois bons de préparation du jour.
+- DR3 · Procédure interne de dégroupage (quand ouvrir un colis, quoi réétiqueter, où ranger le reste).
+- DR4 · Modèle d'étiquette d'unité reconditionnée, à remplir.
+- DR5 · Fiche de stock GOB-25 vierge pour la journée.
+
+**Déroulé en quatre temps.**
+1. Lire les trois bons et calculer le besoin total, puis le nombre de colis à ouvrir.
+2. Décider ce que devient le solde : combien de pièces restent après les trois préparations, et sous quelle forme elles retournent en stock.
+3. Étiqueter les trois unités reconditionnées : la procédure impose une étiquette par unité, avec la référence, la quantité réelle et la date.
+4. Mettre à jour la fiche de stock et signaler au chef d'équipe ce qui a changé par rapport au conditionnement d'origine.
+
+**Ce que l'élève manipule vraiment** : une division avec reste, la distinction entre colis et pièce, et l'idée qu'une unité ouverte doit être réidentifiée sinon elle devient ingérable. Les trois quantités (5, 8, 14) donnent un total de 27, donc deux colis ouverts et un solde — le calcul ne tombe pas juste, ce qui est le cœur de la compétence.
+
+**Compétence visée** : C1.5.2 « Dégrouper et/ou reconditionner les produits ». Compétences associées possibles : C1.6.1 (suivi des flux d'information) et C2.2.1 (procédure de préparation).
+
+**Durée estimée** : 45 min. **Barème** : 20 points, à répartir par vos soins — c'est le point qui demande votre décision, de même que le sort réservé au solde, qui admet plusieurs réponses défendables selon la procédure que vous voudrez écrire dans DR3.

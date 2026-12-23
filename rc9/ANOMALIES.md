@@ -121,3 +121,44 @@ Le nom de l'établissement variait aussi (« Château d'Épluches » au lieu de 
 | Champ vide | Saisis ton code personnel à 12 caractères, reçu sur Pronote. |
 
 Connexion et ouverture d'une mission revérifiées après la modification : aucune régression.
+
+## #37 — Le barème annoncé à l'élève n'est pas celui qui le note (à arbitrer)
+
+**Constat.** Le barème réel d'une mission vit dans son corrigé (`answer_key`), pas dans l'énoncé. La fonction de notation de la plateforme calcule le total ainsi : `maxp := maxp + coalesce((k->>'points')::numeric, 1)`. Une question du corrigé sans points pèse donc 1, et une question notée à la main dont le corrigé porte `points: 0` ne pèse rien.
+
+Vérifié en appelant directement `cel__autoscore` sur chaque mission publiée, avec une copie vide :
+
+| Mission | Points annoncés dans l'énoncé | Barème réellement appliqué |
+|---|---|---|
+| CEL-LOG-01, 02 | aucun point affiché | 20 |
+| CEL-LOG-75, 86, 87 | 20 | 20 |
+| CMD150-01 | 20 | **14** |
+| CMD150-02 | 18 | **13** |
+| CMD150-03 | 16 | **13** |
+| CMD150-04 | 19 | **14** |
+| CMD150-05 | 15 | 15 |
+| CMD150-06 | 15 | **10** |
+| CMD150-07 | 14 | **15** |
+| CMD150-08 | 14 | 14 |
+| CMD150-09 | 17 | **9** |
+| ECO-CONTRAT-01 | 16 | **8** |
+| LOG-INV-01 | 12 | **8** |
+| RH-ACCUEIL-01 | 13 | **8** |
+
+Dans la série CEL-LOG, les questions notées à la main portent leurs points dans le corrigé, et le total atteint bien 20. Dans la série CMD150 et dans trois autres missions, ces mêmes questions ne portent aucun point : les points annoncés à l'élève disparaissent du barème. Un élève qui rédige le courriel de CMD150-09 voit « 8 pt » sur sa feuille, mais la note est calculée sur 9 points dont ces 8 ne font pas partie.
+
+**Conséquences.** La note affichée et celle remontée au suivi CPro portent sur un dénominateur que l'élève ne connaît pas ; les travaux de rédaction, qui sont souvent les plus formateurs, ne pèsent rien tant qu'ils ne sont pas notés à la main.
+
+**Rien n'a été modifié** : le poids de chaque question est un choix pédagogique. Deux options :
+1. donner aux questions manuelles leurs points dans le corrigé, comme dans la série CEL-LOG — les missions retrouvent le barème annoncé, et le professeur note la rédaction dans l'onglet Corrections ;
+2. retirer les points affichés sur ces questions dans l'énoncé, pour que l'élève ne compte pas des points qui n'existent pas.
+
+La première option rétablit le barème sur 20 pour CMD150-01 ; les autres missions resteraient sur 15 à 19 et demanderaient un ajustement au cas par cas.
+
+## #38 — Deux vocabulaires de compétences sur la même mission (à arbitrer)
+
+**Constat.** Sur la série CMD150, l'élève voit les codes `AGO-P2`, `FDM-REG`, `LOG-ANC-B1`, `OTM-C1` — un référentiel interne — alors que le corrigé de la même mission porte les codes officiels du référentiel (`C1.6.1`, `C3.4.1`, `C3.4.2`…), et que ce sont ces derniers qui alimentent le portfolio CPro. Même mission, deux vocabulaires : celui qui est affiché n'est pas celui qui est enregistré.
+
+La série CEL-LOG n'a pas ce problème : elle affiche directement les codes du référentiel.
+
+**Rien n'a été modifié.** Remplacer les codes affichés par ceux du corrigé rendrait l'affichage cohérent avec le suivi, mais c'est votre métadonnée. Les codes officiels sont déjà présents dans les corrigés : la correspondance ne demande aucun travail d'analyse, seulement votre accord.
