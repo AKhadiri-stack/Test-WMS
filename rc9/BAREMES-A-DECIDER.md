@@ -160,29 +160,77 @@ Script : `rc9/tests/essai-grilles-port-atl.py`. Données fictives ; partie autom
 
 Le signalement nomme bien chaque donnée : sur la copie B, « faits de la réserve 1 », « première anomalie constatée », « faits nécessaires », « quantité ». La copie A n'en déclenche aucun, ses défauts étant de forme. La fusion des critères a par ailleurs corrigé ce qu'elle visait : la copie A valait 20/20 avant, elle vaut 18 et 19.
 
-### Le test a trouvé une incohérence de poids, et elle est sérieuse
+### Deux erreurs de ma part, que vos remarques ont mises au jour
 
-**La copie D, dont toutes les données essentielles sont fausses, obtient 15 et 15. La copie E, dont le fond est entièrement juste et seule la forme est négligée, obtient 15 et 16.** Tout rater sur le fond coûte donc autant, voire moins, que soigner le fond et négliger la forme. Ce n'est pas défendable devant un élève.
+**Première erreur : une étiquette ne change pas une note, et j'avais écrit le contraire.** J'avais présenté « élargir la notion d'essentiel » comme faisant tomber la copie D de 15 à 10. C'est faux. Marquer un critère comme essentiel ne fait que déclencher un signalement ; cela ne retire aucun point. Les 10 et 11 que j'annonçais correspondaient en réalité à une **autre copie**, dont les critères de fond non marqués essentiels auraient aussi été faux. J'ai comparé deux copies en croyant comparer deux grilles.
 
-La cause est mesurable : les données essentielles ne pèsent que 28 % à 50 % de chaque barème.
+**Deuxième erreur : la copie D n'avait pas « tout faux sur le fond ».** Vérifié ligne à ligne : quatre critères de fond y étaient justes — deux réserves distinctes, opérations restituées, demande explicite, conditions reprises. Elle gagnait donc légitimement ces points. Mon libellé de l'essai était trompeur.
 
-| Rédaction | Essentiel | Autre fond | Forme |
-|---|---|---|---|
-| `reserve` (7) | 3 — **42 %** | 2 | 2 |
-| `v4_cloture` (7) | 2 — **28 %** | 3 | 2 |
-| `message` (6) | 2 — **33 %** | 2 | 2 |
-| `v4_avis` (6) | 3 — **50 %** | 2 | 1 |
+**Ce qui reste vrai**, et qui justifie quand même une révision : le fond pesait 66 % à 83 % selon les rédactions, et la copie D terminait au même niveau que la copie E. Mais le levier n'est pas l'étiquette, c'est le **poids en points**.
 
-**Remède proposé : élargir « essentiel » à l'ensemble des critères de fond.** « Deux réserves distinctes », « opérations restituées », « demande explicite » et « conditions reprises » portent eux aussi sur ce que l'élève a établi, pas sur la manière de l'écrire. Effet mesuré sur la copie D :
+### Grille proposée : le fond renforcé, la forme ramenée à 1 point
 
-| Copie D | PORT-ATL-01 | PORT-ATL-02 |
+| Rédaction | Critère | Nature | Actuel | Proposé |
+|---|---|---|---|---|
+| `reserve` | Faits exacts | fond | 3 | **4** (une 4ᵉ donnée : la livraison visée est correctement désignée) |
+| | Deux réserves distinctes | fond | 2 | 2 |
+| | Formulation professionnelle | forme | 2 | **1** |
+| `v4_cloture` | Opérations restituées | fond | 3 | 3 |
+| | Anomalies signalées | fond | 2 | **3** |
+| | Lisible et utile | forme | 2 | **1** |
+| `message` | Information complète | fond | 2 | **3** (une 3ᵉ donnée : la conséquence pour le responsable) |
+| | Demande explicite | fond | 2 | 2 |
+| | Ton et concision | forme | 2 | **1** |
+| `v4_avis` | inchangée | | 3 + 2 + 1 | 3 + 2 + 1 |
+
+Barèmes de rédaction inchangés : 7, 7, 6, 6. Part du fond : **85 %, 85 %, 83 %, 83 %** au lieu de 71 %, 71 %, 66 %, 83 %.
+
+**Le crédit partiel est conservé, et même affiné** sur le fond : « faits exacts » passe de 3 à 4 données et « information complète » de 2 à 3, donc la notation y devient plus fine, pas plus brutale.
+
+**Ce que cela coûte, honnêtement** : les critères de forme tombent à 1 point et perdent leur palier intermédiaire. Une forme négligée coûte désormais tout ou rien — 1 point. C'est le prix du rééquilibrage, et c'est le seul moyen de rendre des points au fond sans toucher à la répartition entre automatique et rédigé, que vous avez écartée.
+
+### Les trois choses à ne pas confondre
+
+| Ce qui change | Effet sur la note | Exemple |
 |---|---|---|
-| Définition actuelle | 15 / 20 | 15 / 20 |
-| **Définition élargie** | **10 / 20** | **11 / 20** |
+| **Le poids d'un critère** | **oui** | « faits exacts » de 3 à 4 points : une copie juste y gagne 1 point |
+| **L'évaluation d'une donnée** | **oui** | une quantité jugée fausse au lieu de juste : 1 point de moins |
+| **L'étiquette « essentiel »** | **non, jamais** | elle déclenche un signalement et impose de nommer la donnée dans le commentaire. La note est identique |
 
-Dix et onze restent cléments pour une production entièrement fausse sur le fond : **c'est la partie automatique qui fait plancher**, 6 et 8 points supposés acquis. Descendre plus bas supposerait de revoir la répartition entre automatique et rédigé, c'est-à-dire l'option B que vous aviez écartée. Je ne la remets pas sur la table sans votre demande.
+Sur la copie E, les signalements passent de 0 à 0 et la note monte quand même : la hausse vient des poids, pas des étiquettes. Sur la copie D, les signalements passent de 10 à 13 — parce qu'il y a plus de données à juger — et la note baisse de 2 et 1 point, là encore par les poids seuls.
 
-Je n'applique pas ce remède de moi-même : élargir la notion d'essentiel change ce que l'élève lit. Dites-moi, et je l'applique puis je refais l'essai.
+### Les cinq essais, à réponses identiques
+
+Script : `rc9/tests/comparaison-grilles-port-atl.py`, qui applique les deux grilles aux **mêmes** réponses, données nommées par données nommées. Les données que seule la grille proposée contient reçoivent le verdict cohérent avec le profil de la copie, ce qui est indiqué dans le script.
+
+| Copie | Actuelle · 01 | Proposée · 01 | Actuelle · 02 | Proposée · 02 |
+|---|---|---|---|---|
+| A · erreur mineure de forme | 18/20 | 17/20 | 19/20 | 19/20 |
+| B · une donnée essentielle fausse par rédaction | 17/20 | 16/20 | 18/20 | 17/20 |
+| C · réponse partiellement complète | 14/20 | 13/20 | 16/20 | 15/20 |
+| **D · données essentielles fausses, reste juste** | 15/20 | **13/20** | 15/20 | **14/20** |
+| **E · fond juste, forme négligée** | 15/20 | **17/20** | 16/20 | **17/20** |
+
+**L'incohérence est levée.** La copie E, juste sur le fond, passe au-dessus de la copie D, fausse sur l'essentiel : 17 contre 13 et 14, là où les deux étaient à égalité. C'était l'objectif.
+
+Le détail critère par critère des copies D et E, avant et après, figure dans la sortie du script, avec la mention « poids modifié » sur chaque ligne concernée.
+
+### Le cas où les réponses automatiques sont fausses
+
+Les 6 et 8 points automatiques sont conservés provisoirement, comme demandé. Voici ce que donne la grille proposée quand ils ne sont pas acquis.
+
+| Copie | Mission | Automatique juste | Automatique fausse |
+|---|---|---|---|
+| D | PORT-ATL-01 | 13 / 20 | **7 / 20** |
+| D | PORT-ATL-02 | 14 / 20 | **6 / 20** |
+| E | PORT-ATL-01 | 17 / 20 | **11 / 20** |
+| E | PORT-ATL-02 | 17 / 20 | **9 / 20** |
+
+Les notes deviennent alors discriminantes dans le bas du barème, et l'écart entre D et E se maintient. Cela confirme que le plancher constaté plus tôt venait entièrement de l'hypothèse « automatique tout juste », et non de la grille.
+
+### Rien n'est appliqué
+
+La grille proposée n'est écrite nulle part dans les missions : elle n'existe que dans ce document et dans le script de comparaison. Dites-moi si je l'applique, si je garde l'actuelle, ou si vous voulez un réglage intermédiaire — par exemple garder la forme à 2 points sur `message`, seule rédaction où elle pesait un tiers.
 
 ### Ce que ces grilles ne font pas
 
