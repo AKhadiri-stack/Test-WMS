@@ -7,9 +7,9 @@
 -- Correctif : paramètre de version facultatif. Sans lui, le comportement actuel est conservé.
 
 create or replace function public.gatl_s_correction(p_token text, p_mission text, p_version integer default null)
-returns jsonb language plpgsql security definer set search_path = public as $function$
+returns jsonb language plpgsql security definer set search_path = '' as $function$
 declare s record; t record; rule record; m record; st jsonb; q jsonb; k jsonb; a jsonb;
-        items jsonb := '[]'::jsonb; i int := 1;
+        items jsonb := '[]'::jsonb; i int := 0;
 begin
   s := public.cel__student(p_token);
   select * into t from public.cel_attempts x
@@ -45,4 +45,5 @@ begin
     'remise_le', t.submitted_at, 'aides', coalesce(m.content->'hints', '[]'::jsonb), 'questions', items);
 end $function$;
 
-grant execute on function public.gatl_s_correction(text, text, integer) to anon, authenticated;
+revoke execute on function public.gatl_s_correction(text, text, integer) from public;
+grant execute on function public.gatl_s_correction(text, text, integer) to anon, authenticated, service_role;

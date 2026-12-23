@@ -24,7 +24,7 @@ begin
   return jsonb_build_object('id', t.id, 'mission_id', t.mission_id, 'mission_version', t.mission_version,
     'answers', t.answers, 'current_step', t.current_step, 'steps_done', t.steps_done, 'status', t.status,
     'rev', t.rev, 'updated_at', t.updated_at, 'submitted_at', t.submitted_at);
-end $function$
+end $function$;
 
 
 
@@ -70,6 +70,6 @@ begin
   end loop;
   return jsonb_build_object('ok', true, 'visible', true, 'mission', m.id, 'titre', m.title, 'mode', rule.mode,
     'remise_le', t.submitted_at, 'aides', coalesce(m.content->'hints', '[]'::jsonb), 'questions', items);
-end $function$
+end $function$;
 
 grant execute on function public.gatl_s_correction(text, text) to anon, authenticated;
