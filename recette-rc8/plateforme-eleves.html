@@ -207,6 +207,8 @@ const endpoint = 'https://bknuhbaitmtmtvkfeyxf.supabase.co/rest/v1/rpc/';
 const key='sb_publishable_vu4hGF4zOuoVznb37djYMQ_IVRzmro0';
 const $ = id => document.getElementById(id);
 const sessionKey = 'gatl-plateforme-eleve';
+// Note publiée par le professeur, par copie : rappelée dans « Ma correction ».
+const notesParCopie = new Map();
 // 17/12 · hors simulateur 3D, un repère {{sim.xxx|valeur}} affiche sa valeur par défaut au lieu des accolades.
 const valeursSimulateur = t => String(t ?? '').replace(/\{\{\s*sim\.[A-Za-z0-9_]+\s*(?:\|\s*([^}]*?))?\s*\}\}/g, (_, v) => (v ?? '').trim() || '—');
 let user, current, timer, queue = Promise.resolve();
@@ -252,7 +254,7 @@ async function showCorrige(mission) {
   if (!user || user.demo || !current?.closed || document.getElementById('corrige')) return;
   // RC9 lot 4 : correction détaillée (ta réponse, l'attendu, les points, l'explication), visible seulement si le professeur l'a ouverte.
   if (window.GATLCorrections && !document.getElementById('gc-eleve')) {
-    const sheet = $('sheet'); await window.GATLCorrections.eleve(sheet, rpc, user.token, current.item.id, mission);
+    const sheet = $('sheet'); await window.GATLCorrections.eleve(sheet, rpc, user.token, current.item.id, mission, notesParCopie.get(current.id) || null);
     const box = document.getElementById('gc-eleve'), footer = sheet.querySelector('.sheetFooter');
     if (box) { if (footer) footer.before(box); return; }
   }
@@ -367,6 +369,8 @@ async function catalog({background = false} = {}) {
     if (!isCurrent() || (background && openingMission)) return;
     const cards = document.createDocumentFragment();
     const attempts = dashboard.attempts || [];
+    notesParCopie.clear();
+    for (const a of attempts) if (a?.id) notesParCopie.set(a.id, a.grade || null);
     workTeams = listing.teams || [];
     const modules = new Map();
     for (const item of listing.missions) {

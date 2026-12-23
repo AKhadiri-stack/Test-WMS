@@ -26,6 +26,9 @@
   .gc-row{display:grid;grid-template-columns:160px 1fr;gap:.2em .8em;font-size:14px} .gc-row b{color:#486581;font-weight:600}
   .gc-pts{float:right;font-weight:800} .gc-ok{color:#15803d} .gc-ko{color:#b42318} .gc-mi{color:#b45309}
   .gc-expl{background:#f0f7ff;border-radius:6px;padding:.45em .6em;margin-top:.4em;font-size:14px}
+  .gc-finale{background:#e7f4ea;border-left:4px solid #1e8a4c;padding:8px 10px;border-radius:6px}
+  .gc-attente{background:#fff5e2;border-left:4px solid #b86e00;padding:8px 10px;border-radius:6px}
+  .gc-petit{font-size:.9em;color:#4a5b6b}
   @media (max-width:820px){.gc-row{grid-template-columns:1fr}.gc-table{font-size:13px}}`;
   const style = () => { if (!document.getElementById('gc-style')) { const s = document.createElement('style'); s.id = 'gc-style'; s.textContent = css; document.head.append(s); } };
 
@@ -85,7 +88,7 @@
       return '<ul style="margin:0;padding-left:1.1em">' + li.join('') + '</ul>'; }
     return esc(lib(v));
   };
-  async function eleve(parent, rpc, token, mission, enonce) {
+  async function eleve(parent, rpc, token, mission, enonce, noteFinale) {
     style(); if (!parent || document.getElementById('gc-eleve')) return;
     let d; try { d = await rpc('gatl_s_correction', { p_token: token, p_mission: mission }); } catch { return; }
     const box = document.createElement('section'); box.id = 'gc-eleve'; box.className = 'gc-wrap paginated';
@@ -94,7 +97,14 @@
     const parId = {}; (enonce?.steps || []).forEach(st => (st.questions || []).forEach(x => { parId[x.id] = x; }));
     d.questions.forEach(q => { const e = parId[q.id]; if (e) { q.rows = e.rows || q.rows; q.columns = e.columns; q.options = e.options || q.options; } });
     const tot = d.questions.reduce((s, q) => s + Number(q.points || 0), 0), max = d.questions.reduce((s, q) => s + Number(q.max || 0), 0);
-    box.innerHTML = `<h2>Ma correction</h2><p class="gc-note">Total automatique : <b>${tot.toLocaleString('fr-FR')} / ${max.toLocaleString('fr-FR')}</b>. Les réponses rédigées sont notées par ton professeur : sa note finale peut différer.</p>
+    // Le total provisoire ne doit pas se mesurer sur des points que la machine ne peut pas attribuer.
+    const maxAuto = d.questions.reduce((s, q) => s + (q.manuelle ? 0 : Number(q.max || 0)), 0);
+    const maxManuel = max - maxAuto;
+    // Deux résultats bien distincts : le calcul automatique, provisoire, et la note du professeur, définitive.
+    const bloc_note = noteFinale && noteFinale.score != null
+      ? `<p class="gc-note gc-finale">✅ Note finale de ton professeur : <b>${Number(noteFinale.score).toLocaleString('fr-FR')} / ${Number(noteFinale.max).toLocaleString('fr-FR')}</b>${noteFinale.comment ? ' · ' + esc(noteFinale.comment) : ''}<br><span class="gc-petit">C’est cette note qui compte. Elle tient compte de tes réponses rédigées.</span></p>`
+      : `<p class="gc-note gc-attente">⏳ Ton professeur n’a pas encore publié de note finale pour cette copie.</p>`;
+    box.innerHTML = `<h2>Ma correction</h2><p class="gc-note">Résultat automatique provisoire : <b>${tot.toLocaleString('fr-FR')} / ${maxAuto.toLocaleString('fr-FR')}</b> sur les réponses corrigées par la machine.${maxManuel > 0 ? `<br><span class="gc-petit">S’y ajoutent <b>${maxManuel.toLocaleString('fr-FR')} point(s)</b> pour les réponses rédigées, que ton professeur note lui-même. Barème total de l’exercice : ${max.toLocaleString('fr-FR')} points.</span>` : ''}</p>${bloc_note}
       ${d.questions.map(q => { const c = q.manuelle ? 'gc-mi' : Number(q.points) >= Number(q.max) ? 'gc-ok' : Number(q.points) > 0 ? 'gc-mi' : 'gc-ko';
         return `<div class="gc-q"><span class="gc-pts ${c}">${q.manuelle ? 'à corriger par le professeur' : `${Number(q.points).toLocaleString('fr-FR')} / ${Number(q.max).toLocaleString('fr-FR')}`}</span>
         <h4>${esc(q.titre_etape || '')} · ${esc(q.question || q.id)}</h4><div class="gc-row"><b>Ta réponse</b><span>${texte(q.ta_reponse, q)}</span>
