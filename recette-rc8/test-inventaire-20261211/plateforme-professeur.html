@@ -825,15 +825,19 @@ async function review(summary){
   /* RC9 · le barème vient de la copie, jamais d'un 20 en dur : une copie sur 17 doit rester
      sur 17. Ordre de priorité : la note déjà saisie, puis le barème automatique de la copie,
      et 20 seulement en dernier recours, faute de mieux. */
-  const baremeCopie=Number(copy.grade?.max ?? copy.attempt?.auto_max ?? summary.max ?? 20);
-  /* Repli vérifié le 24/12 sur gatl-dev : cel_t_attempt renvoie grade.max pour une copie
-     déjà notée, et attempt.auto_max pour une copie qui ne l'est pas. Le 20 final n'est
-     atteint que si la copie n'a ni note ni barème automatique. */
-  grade.type='number';grade.min='0';grade.max=String(baremeCopie);grade.step='0.1';
+  /* RC9 · le barème vient de la copie. Vérifié le 24/12 sur gatl-dev : cel_t_attempt renvoie
+     grade.max pour une copie déjà notée, et attempt.auto_max pour une copie qui ne l'est pas.
+     S'il reste inconnu, on ne retombe PAS sur 20 : l'enregistrement est bloqué, parce qu'un
+     barème deviné écraserait silencieusement celui de la copie. */
+  const baremeBrut=copy.grade?.max ?? copy.attempt?.auto_max ?? summary.max ?? null;
+  const baremeConnu=baremeBrut!=null&&Number.isFinite(Number(baremeBrut))&&Number(baremeBrut)>0;
+  const baremeCopie=baremeConnu?Number(baremeBrut):null;
+  grade.type='number';grade.min='0';grade.step='0.1';
+  if(baremeConnu)grade.max=String(baremeCopie);else grade.disabled=true;
   grade.value=copy.grade?.score??'';
   comment.maxLength=4000;comment.value=copy.grade?.comment||'';
   release.type='checkbox';release.checked=Boolean(copy.grade?.released);
-  for(const [labelText,input] of [['Note sur '+baremeCopie.toLocaleString('fr-FR'),grade],['Appréciation',comment],['Publier la note à l’élève',release]]){
+  for(const [labelText,input] of [[baremeConnu?'Note sur '+baremeCopie.toLocaleString('fr-FR'):'Barème à vérifier',grade],['Appréciation',comment],['Publier la note à l’élève',release]]){
     const label=node('label',labelText+' ');label.append(input);form.append(label);
   }
   const selects=new Map();
@@ -848,7 +852,16 @@ async function review(summary){
     const label=node('label',code+(existing?' · niveau actuel '+existing.level+' ('+(existing.source==='teacher'?'professeur':'proposition')+')':''));
     label.append(position);form.append(label);selects.set(code,position);
   }
-  const save=node('button','Enregistrer la correction');form.append(save);article.append(form);
+  const save=node('button','Enregistrer la correction');form.append(save);
+  if(!baremeConnu){
+    /* Barème introuvable : on bloque plutôt que de deviner. Un 20 par défaut écraserait
+       le barème réel de la copie au premier enregistrement. */
+    save.disabled=true;
+    const alerte=node('p','⚠ Barème à vérifier : cette copie n’indique ni note enregistrée ni barème automatique. L’enregistrement est bloqué tant que le barème réel n’est pas connu, pour ne pas l’écraser par un 20 par défaut. Vérifiez le corrigé de la mission, puis rouvrez la copie.');
+    alerte.style.cssText='background:#fff5e2;border-left:4px solid #b86e00;padding:.6rem .8rem;margin:.6rem 0;border-radius:.3rem';
+    form.append(alerte);
+  }
+  article.append(form);
   form.onsubmit=async event=>{
     event.preventDefault();save.disabled=true;
     try{
@@ -857,7 +870,7 @@ async function review(summary){
       if(portalId(summary.mission_id)){
         await rpc('gatl_platform_teacher_review',{p_attempt:summary.id,p_grade:score,p_comment:comment.value,p_release:release.checked,p_levels:changed});
       }else{
-        if(score!=null)await rpc('cel_t_grade',{p_attempt:summary.id,p_score:score,p_max:baremeCopie,p_comment:comment.value,p_released:release.checked});
+        if(score!=null){if(!baremeConnu)throw new Error('BAREME_INCONNU : barème de la copie introuvable, enregistrement interrompu.');await rpc('cel_t_grade',{p_attempt:summary.id,p_score:score,p_max:baremeCopie,p_comment:comment.value,p_released:release.checked});}
         if(changed.length)await rpc('cel_t_evaluate',{p_attempt:summary.id,p_evals:changed});
       }
       await loadClass(false);await review(summary);notice('Correction enregistrée.');

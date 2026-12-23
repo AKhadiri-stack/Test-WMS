@@ -1,45 +1,100 @@
--- RC9 · refus explicite si un appel tente de changer le barème d'une note existante.
--- EN ATTENTE DE VOTRE ACCORD : modifie cel_t_grade et gatl_t_grade_set.
+-- RC9 · refus explicite si un enregistrement tente de changer le barème d'une note existante.
+-- EN ATTENTE DE VOTRE ACCORD.
 --
 -- POURQUOI. Constaté le 23/12 en session professeur réelle : l'écran « Copies et corrections »
 -- envoyait p_max = 20 en dur. Une copie notée 13,5/17 devenait 13,5/20 : le score restait,
 -- le barème changeait seul, et l'élève perdait douze points de pourcentage sans que personne
 -- n'ait touché à sa copie. Démontré en transaction annulée sur gatl-dev.
 --
--- Le correctif client est fait. Ce garde-fou est la seconde barrière, pour qu'aucun autre
--- appelant — module de copies papier, script, futur écran — ne puisse refaire la même chose.
+-- POURQUOI UN DÉCLENCHEUR, ET NON UN PARAMÈTRE AJOUTÉ AUX DEUX FONCTIONS.
+-- Ajouter p_bareme_change à cel_t_grade et gatl_t_grade_set aurait créé deux surcharges
+-- PostgREST, exactement le défaut des migrations 24 et 25 : tout appel omettant le nouveau
+-- paramètre aurait reçu HTTP 300. Un déclencheur sur la table évite cela, ne change aucune
+-- signature, et couvre TOUS les appelants, présents, futurs et directs en SQL.
 --
--- PRINCIPE : changer le barème reste possible, mais devient un acte volontaire.
---   - Si aucune note n'existe encore : le barème passé est accepté tel quel.
---   - Si une note existe avec le même barème : rien à signaler.
---   - Si une note existe avec un barème différent : l'appel est REFUSÉ, sauf si l'appelant
---     passe explicitement p_bareme_change = true.
--- Aucune note existante n'est modifiée par la migration elle-même.
+-- AUCUNE FONCTION PRIVILÉGIÉE N'EST EXPOSÉE. La fonction du déclencheur n'est pas
+-- « security definer » et n'est exécutable par personne directement : seul le déclencheur
+-- l'invoque. Elle ne peut donc pas être appelée pour contourner quoi que ce soit.
+--
+-- PRINCIPE
+--   - Première note sur une copie : acceptée telle quelle, il n'y a rien à protéger.
+--   - Réenregistrement avec le même barème : accepté, rien à signaler.
+--   - Barème différent : REFUSÉ, avec un message nommant les deux barèmes.
+--   - Changement volontaire : autorisé si la session a posé le témoin ci-dessous,
+--     ce qui est un acte délibéré, impossible par inadvertance depuis un formulaire.
+--
+--       select set_config('cel.bareme_change', '<id de la copie>', true);
+--     Le témoin nomme la copie concernée et ne vaut que pour elle, le temps de la transaction.
+--
+-- Aucune note existante n'est modifiée par cette migration.
 
-create or replace function public.cel__verifier_bareme(
-  p_attempt uuid, p_max numeric, p_bareme_change boolean default false)
-returns void language plpgsql security definer set search_path = '' as $function$
-declare ancien numeric;
+create or replace function public.cel__bareme_inchange()
+returns trigger language plpgsql as $function$
 begin
-  select g.max into ancien from public.cel_grades g where g.attempt_id = p_attempt;
-  if ancien is null then return; end if;                 -- première note : rien à protéger
-  if ancien = p_max then return; end if;                 -- barème inchangé
-  if p_bareme_change then                                -- changement assumé
-    raise notice 'BAREME_CHANGE : copie %, barème % -> %', p_attempt, ancien, p_max;
-    return;
+  if new.max is distinct from old.max then
+    -- Le témoin ne vaut QUE pour la copie qu'il nomme : un « on » global aurait autorisé
+    -- toutes les copies de la transaction, ce qui est trop large.
+    if coalesce(current_setting('cel.bareme_change', true), '') = old.attempt_id::text then
+      raise notice 'BAREME_CHANGE assumé : copie %, barème % -> %', old.attempt_id, old.max, new.max;
+      -- Le témoin est consommé : une autorisation ne vaut que pour UN changement.
+      -- Sans cela, une seule déclaration aurait autorisé toutes les modifications
+      -- suivantes de la même copie dans la transaction.
+      perform set_config('cel.bareme_change', '', true);
+    else
+      raise exception
+        'BAREME_DIFFERENT : cette copie est notée sur %, l''enregistrement propose %. Le score resterait %, mais le barème changerait seul. Si le changement est voulu, déclarez-le explicitement.',
+        old.max, new.max, new.score
+        using errcode = 'P0001',
+              hint = 'Pour un changement volontaire : select set_config(''cel.bareme_change'', <id de la copie>, true); dans la même transaction.';
+    end if;
   end if;
-  raise exception
-    'BAREME_DIFFERENT : cette copie est notée sur %, l''appel propose %. Si le changement est voulu, rappelez la fonction en le déclarant explicitement.',
-    ancien, p_max
-    using errcode = 'P0001';
+  return new;
 end $function$;
 
-revoke execute on function public.cel__verifier_bareme(uuid, numeric, boolean) from public;
-grant execute on function public.cel__verifier_bareme(uuid, numeric, boolean) to anon, authenticated, service_role;
+-- La fonction du déclencheur n'est appelable par personne : seul le déclencheur l'exécute.
+revoke all on function public.cel__bareme_inchange() from public, anon, authenticated, service_role;
 
--- Reste à faire, une fois la forme validée : insérer l'appel à cel__verifier_bareme au début
--- de cel_t_grade et de gatl_t_grade_set, et y ajouter le paramètre p_bareme_change.
--- Je ne le fais pas d'office : cela ajoute un paramètre à deux fonctions appelées par
--- plusieurs écrans, et la leçon des migrations 24 et 25 est qu'un paramètre ajouté à une
--- fonction PostgREST n'est jamais une addition neutre — il faut remplacer la fonction,
--- pas créer une surcharge à côté.
+drop trigger if exists cel_grades_bareme_inchange on public.cel_grades;
+create trigger cel_grades_bareme_inchange
+  before update of max on public.cel_grades
+  for each row execute function public.cel__bareme_inchange();
+
+-- Le déclencheur ci-dessus ne couvre que les modifications. Une PREMIÈRE note n'a pas de
+-- barème antérieur à protéger, donc rien ne l'empêche d'en poser un faux : c'est au
+-- formulaire de fournir le barème de la copie, ce que le correctif client fait désormais.
+-- Le contrôle ci-dessous ajoute une seconde barrière à l'insertion : si la copie porte un
+-- barème automatique, la première note doit s'y conformer, sauf déclaration explicite.
+create or replace function public.cel__bareme_premiere_note()
+returns trigger language plpgsql as $function$
+declare auto numeric;
+begin
+  select t.auto_max into auto from public.cel_attempts t where t.id = new.attempt_id;
+  if auto is null or auto = 0 or new.max = auto then return new; end if;
+  if coalesce(current_setting('cel.bareme_change', true), '') = new.attempt_id::text then
+    raise notice 'BAREME_PREMIERE_NOTE assumé : copie %, barème automatique %, note posée sur %',
+      new.attempt_id, auto, new.max;
+    perform set_config('cel.bareme_change', '', true);
+    return new;
+  end if;
+  raise exception
+    'BAREME_PREMIERE_NOTE : cette copie a un barème automatique de %, la note propose %. Si l''écart est voulu, déclarez-le explicitement.',
+    auto, new.max
+    using errcode = 'P0001',
+          hint = 'select set_config(''cel.bareme_change'', <id de la copie>, true); dans la même transaction.';
+end $function$;
+
+revoke all on function public.cel__bareme_premiere_note() from public, anon, authenticated, service_role;
+
+drop trigger if exists cel_grades_bareme_premiere_note on public.cel_grades;
+create trigger cel_grades_bareme_premiere_note
+  before insert on public.cel_grades
+  for each row execute function public.cel__bareme_premiere_note();
+
+
+-- CE QUE CE GARDE-FOU NE FAIT PAS, et qui reste à traiter.
+-- Il vérifie qu'un changement de barème est déclaré, et pour quelle copie. Il ne vérifie pas
+-- QUI le déclare : cette garantie vient d'ailleurs, et elle doit être vérifiée séparément.
+--   - cel_t_grade appelle cel__require_teacher() : un élève ou un visiteur ne peut pas
+--     l'appeler, quel que soit le témoin de session qu'il aurait posé.
+--   - PostgREST n'expose pas set_config : un client ne peut pas poser le témoin de lui-même.
+-- Ces deux points sont à vérifier par un essai dédié avant toute installation définitive.
