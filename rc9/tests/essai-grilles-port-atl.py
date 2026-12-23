@@ -1,43 +1,111 @@
-# Essai des grilles PORT-ATL sur une copie fictive : on applique la grille a la main
-# et on verifie que le total tombe juste et que les paliers sont utilisables.
+# -*- coding: utf-8 -*-
+"""Essai des grilles PORT-ATL sur plusieurs copies fictives.
+
+Deux modes de notation coexistent, comme dans la grille proposee :
+  - « elements »  : les criteres d'exactitude, notes element par element, 1 point par element ;
+  - « paliers »   : les autres criteres, notes atteint / partiellement atteint / non atteint.
+Aucun plafond automatique n'est applique : l'ajustement reste a la main du professeur.
+Donnees entierement fictives.
+"""
+
 PALIERS = {3: (3, 2, 0), 2: (2, 1, 0), 1: (1, 1, 0)}
-def note(criteres, verdicts):
-    total = 0; detail = []
-    for (nom, pts), v in zip(criteres, verdicts):
-        atteint, partiel, _ = PALIERS[pts]
-        obtenu = {'A': atteint, 'P': partiel, 'N': 0}[v]
-        total += obtenu; detail.append(f"{nom} : {obtenu}/{pts}")
-    return total, detail
+
+def points_palier(pts, verdict):
+    atteint, partiel, nul = PALIERS[pts]
+    return {'A': atteint, 'P': partiel, 'N': nul}[verdict]
+
+def points_elements(elements, verdicts):
+    """1 point par element exact ; un element faux ou absent ne coute que sa part."""
+    return sum(1 for v in verdicts if v == 'A')
 
 GRILLES = {
- 'PORT-ATL-01 reserve':     ([('faits exacts',3),('deux reserves distinctes',2),('formulation utilisable',1),('vocabulaire pro',1)], 7),
- 'PORT-ATL-01 v4_cloture':  ([('operations restituees',3),('anomalies signalees',2),('destinataire et finalite',1),('lisibilite',1)], 7),
- 'PORT-ATL-02 message':     ([('information complete',2),('demande explicite',2),('ton professionnel',1),('concision',1)], 6),
- 'PORT-ATL-02 v4_avis':     ([('elements exacts',3),('conditions reprises',2),('forme de confirmation',1)], 6),
+    'PORT-ATL-01 reserve': {
+        'bareme': 7,
+        'criteres': [
+            ('faits exacts', 3, 'elements', ['faits de la reserve 1', 'faits de la reserve 2', 'aucun element visible omis']),
+            ('deux reserves distinctes', 2, 'paliers', None),
+            ('formulation utilisable', 1, 'paliers', None),
+            ('vocabulaire professionnel', 1, 'paliers', None),
+        ]},
+    'PORT-ATL-01 v4_cloture': {
+        'bareme': 7,
+        'criteres': [
+            ('operations restituees', 3, 'paliers', None),
+            ('anomalies signalees', 2, 'paliers', None),
+            ('destinataire et finalite', 1, 'paliers', None),
+            ('lisibilite', 1, 'paliers', None),
+        ]},
+    'PORT-ATL-02 message': {
+        'bareme': 6,
+        'criteres': [
+            ('information complete', 2, 'elements', ['faits necessaires', 'date ou delai']),
+            ('demande explicite', 2, 'paliers', None),
+            ('ton professionnel', 1, 'paliers', None),
+            ('concision', 1, 'paliers', None),
+        ]},
+    'PORT-ATL-02 v4_avis': {
+        'bareme': 6,
+        'criteres': [
+            ('elements exacts', 3, 'elements', ['reference', 'quantite', 'date']),
+            ('conditions reprises', 2, 'elements', ['delai ou date de livraison', 'lieu ou conditions convenues']),
+            ('forme de confirmation', 1, 'paliers', None),
+        ]},
 }
-# Copie fictive : eleve correct sur le fond, incomplet par endroits, une info fausse
-COPIE = {
- 'PORT-ATL-01 reserve':    ['P','A','A','P'],   # une reserve imprecise, les deux presentes
- 'PORT-ATL-01 v4_cloture': ['A','N','A','A'],   # incident resolu passe sous silence
- 'PORT-ATL-02 message':    ['P','A','A','A'],   # il manque la date
- 'PORT-ATL-02 v4_avis':    ['N','A','A'],       # une quantite fausse
+
+COPIES = {
+    'Copie A — erreur mineure': {
+        'PORT-ATL-01 reserve':    [['A','A','A'], 'A', 'P', 'A'],
+        'PORT-ATL-01 v4_cloture': ['A', 'A', 'A', 'P'],
+        'PORT-ATL-02 message':    [['A','A'], 'A', 'A', 'P'],
+        'PORT-ATL-02 v4_avis':    [['A','A','A'], ['A','A'], 'P'],
+    },
+    'Copie B — donnee essentielle fausse': {
+        'PORT-ATL-01 reserve':    [['N','A','A'], 'A', 'A', 'A'],
+        'PORT-ATL-01 v4_cloture': ['A', 'N', 'A', 'A'],
+        'PORT-ATL-02 message':    [['N','A'], 'A', 'A', 'A'],
+        'PORT-ATL-02 v4_avis':    [['A','N','A'], ['A','A'], 'A'],
+    },
+    'Copie C — reponse partiellement complete': {
+        'PORT-ATL-01 reserve':    [['A','N','N'], 'P', 'A', 'P'],
+        'PORT-ATL-01 v4_cloture': ['P', 'P', 'A', 'A'],
+        'PORT-ATL-02 message':    [['A','N'], 'P', 'A', 'A'],
+        'PORT-ATL-02 v4_avis':    [['A','A','N'], ['A','N'], 'A'],
+    },
 }
-print("=== Essai sur une copie fictive ===")
-auto = {'PORT-ATL-01': 6, 'PORT-ATL-02': 8}
-cumul = {'PORT-ATL-01': 0, 'PORT-ATL-02': 0}
-for cle, (criteres, bareme) in GRILLES.items():
-    total, detail = note(criteres, COPIE[cle])
-    somme_bareme = sum(p for _, p in criteres)
-    assert somme_bareme == bareme, f"{cle} : la grille totalise {somme_bareme}, annonce {bareme}"
-    print(f"\n{cle}  →  {total}/{bareme}")
-    for d in detail: print("   ", d)
-    cumul[cle.split()[0]] += total
-print("\n=== Totaux de mission ===")
-for m in ('PORT-ATL-01','PORT-ATL-02'):
-    redige = cumul[m]; redige_max = 14 if m=='PORT-ATL-01' else 12
-    print(f"{m} : automatique {auto[m]}/{auto[m]} (hypothese tout juste) + redige {redige}/{redige_max} = {auto[m]+redige}/20")
-print("\n=== Controles ===")
-for cle,(criteres,bareme) in GRILLES.items():
-    maxi,_ = note(criteres, ['A']*len(criteres)); mini,_ = note(criteres, ['N']*len(criteres))
-    print(f"{cle:26s} min {mini}  max {maxi}  (barème {bareme})  entiers: {all(float(x).is_integer() for x in (maxi,mini))}")
-print(f"\nSomme des parts rédigées : PORT-ATL-01 7+7=14 sur 20 avec 6 auto ; PORT-ATL-02 6+6=12 sur 20 avec 8 auto")
+
+AUTO = {'PORT-ATL-01': 6, 'PORT-ATL-02': 8}
+REDIGE_MAX = {'PORT-ATL-01': 14, 'PORT-ATL-02': 12}
+
+def noter(cle, reponses):
+    grille = GRILLES[cle]; total = 0; detail = []
+    for (nom, pts, mode, elements), rep in zip(grille['criteres'], reponses):
+        if mode == 'elements':
+            obtenu = points_elements(elements, rep)
+            vus = ', '.join(f"{e}:{'ok' if v=='A' else 'faux/absent'}" for e, v in zip(elements, rep))
+            detail.append(f"{nom} : {obtenu}/{pts}  ({vus})")
+        else:
+            obtenu = points_palier(pts, rep)
+            detail.append(f"{nom} : {obtenu}/{pts}  ({ {'A':'atteint','P':'partiel','N':'non atteint'}[rep] })")
+        total += obtenu
+    return total, detail
+
+print("=== Controles de coherence des grilles ===")
+for cle, g in GRILLES.items():
+    somme = sum(p for _, p, _, _ in g['criteres'])
+    maxi = sum((len(e) if m == 'elements' else PALIERS[p][0]) for _, p, m, e in g['criteres'])
+    assert somme == g['bareme'], f"{cle} : criteres totalisent {somme}, bareme annonce {g['bareme']}"
+    assert maxi == g['bareme'], f"{cle} : maximum atteignable {maxi}, bareme {g['bareme']}"
+    print(f"  {cle:26s} criteres {somme} = bareme {g['bareme']} = maximum atteignable {maxi}  OK")
+
+for nom_copie, copie in COPIES.items():
+    print(f"\n=== {nom_copie} ===")
+    cumul = {'PORT-ATL-01': 0, 'PORT-ATL-02': 0}
+    for cle, reponses in copie.items():
+        total, detail = noter(cle, reponses)
+        print(f"\n  {cle}  ->  {total}/{GRILLES[cle]['bareme']}")
+        for d in detail: print("     ", d)
+        cumul[cle.split()[0]] += total
+    print()
+    for m in ('PORT-ATL-01', 'PORT-ATL-02'):
+        r = cumul[m]
+        print(f"  {m} : redige {r}/{REDIGE_MAX[m]} + automatique suppose juste {AUTO[m]}/{AUTO[m]} = {r + AUTO[m]}/20")

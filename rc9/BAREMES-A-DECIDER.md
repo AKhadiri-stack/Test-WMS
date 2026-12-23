@@ -101,33 +101,61 @@ Pas de critère de langue, comme vous l'avez décidé. En contrepartie, un seul 
 
 Formulé ainsi, le défaut d'orthographe ne coûte rien tant qu'on comprend, et l'élève peut l'entendre : dans un message professionnel, ce qui est en jeu n'est pas la faute, c'est le destinataire qui doit comprendre du premier coup.
 
-### Essai sur une copie fictive, avant toute application
+### Essai sur trois copies fictives, avant toute application
 
-Les quatre grilles ont été appliquées à une copie fictive d'élève, à la main, avec le crédit partiel. Script : `rc9/tests/essai-grilles-port-atl.py`.
+Script : `rc9/tests/essai-grilles-port-atl.py`. Données entièrement fictives. Aucun plafond automatique n'est appliqué. La partie automatique est supposée entièrement juste, pour isoler l'effet des grilles.
 
-Profil de la copie : correcte sur le fond, incomplète par endroits, avec une information fausse. Une réserve imprécise mais les deux présentes ; un incident résolu passé sous silence dans le compte rendu ; une date manquante dans le message ; une quantité fausse dans la confirmation.
+**Contrôles de cohérence**, passés sur les quatre grilles : la somme des critères égale le barème annoncé, et le maximum réellement atteignable l'égale aussi. Autrement dit, aucune grille ne promet des points qu'elle ne peut pas donner, ni l'inverse.
 
-| Rédaction | Note obtenue |
-|---|---|
-| PORT-ATL-01 `reserve` | 6 / 7 |
-| PORT-ATL-01 `v4_cloture` | 5 / 7 |
-| PORT-ATL-02 `message` | 5 / 6 |
-| PORT-ATL-02 `v4_avis` | **3 / 6** |
+| Copie | PORT-ATL-01 | PORT-ATL-02 |
+|---|---|---|
+| **A · erreur mineure** (formulation un peu lourde, texte long, forme imparfaite) | 20 / 20 | 20 / 20 |
+| **B · donnée essentielle fausse** (faits d'une réserve erronés, incident tu, quantité fausse) | 17 / 20 | 18 / 20 |
+| **C · réponse partiellement complète** (une seule réserve exploitable, date manquante, lieu absent) | 15 / 20 | 16 / 20 |
 
-Avec une partie automatique supposée entièrement juste : PORT-ATL-01 à 17/20, PORT-ATL-02 à 16/20.
+### Deux constats de cet essai, à votre arbitrage
 
-Contrôles mécaniques passés : chaque grille totalise exactement son barème annoncé, le minimum est 0 et le maximum le barème plein, et toutes les notes intermédiaires tombent sur des entiers.
+**La copie A obtient 20 sur 20 malgré trois défauts.** C'est mécanique : les critères à 1 point n'ont pas de palier intermédiaire, donc « partiellement atteint » y vaut le point entier. Une copie dont la formulation est lourde, le texte bavard et la forme imparfaite ne perd donc rien. Trois façons d'y répondre, si cela vous gêne :
 
-### Ce que l'essai a fait apparaître, et qui demande votre arbitrage
+- l'accepter : ces critères sont des exigences de forme, et une copie juste sur le fond mérite peut-être le maximum ;
+- ramener à 0 le palier intermédiaire des critères à 1 point, ce qui les rend tout ou rien et durcit nettement la notation ;
+- regrouper deux critères à 1 point en un seul à 2 points, qui retrouve alors un palier intermédiaire.
 
-Sur `v4_avis`, l'élève a écrit une quantité fausse. Le critère « éléments exacts » tombe donc à 0 sur 3 — et pourtant la note reste à **3 sur 6**, la moitié, grâce à la forme correcte et aux conditions reprises.
+Je penche pour la troisième sur `reserve` et `v4_cloture`, où « formulation utilisable » et « vocabulaire professionnel » d'un côté, « destinataire et finalité » et « lisibilité » de l'autre, se tiennent assez pour fusionner. Mais c'est à vous.
 
-Est-ce ce que vous voulez ? Une confirmation de commande qui annonce une quantité fausse est, dans la vraie vie, un document inutilisable : il sera confirmé au client puis démenti. On peut défendre les deux positions.
+**La copie B reste à 17 et 18 sur 20 alors qu'une donnée essentielle est fausse.** C'est l'effet voulu du crédit partiel : l'élève est crédité de tout ce qu'il a su établir. C'est précisément le cas où votre appréciation justifiée, décrite ci-dessous, a sa place — sans plafond automatique, puisque vous l'avez écarté.
 
-- **Garder la grille telle quelle.** L'élève est crédité de ce qu'il a su faire, et la moitié des points reste une note basse qui signale clairement l'échec. C'est cohérent avec le principe du crédit partiel que vous venez de demander.
-- **Plafonner la note quand les éléments sont faux.** Par exemple : si « éléments exacts » tombe à 0, la note de cette rédaction ne peut pas dépasser 2 sur 6, quelles que soient les autres lignes. Plus proche de la réalité professionnelle, mais cela introduit une règle à part que les élèves doivent comprendre.
+L'écart entre les copies B et C mérite d'être noté : **se tromper coûte moins cher que ne pas répondre**. C'est cohérent avec une notation par éléments, mais cela se discute en classe, et vaut mieux être assumé que découvert par un élève.
 
-Je ne tranche pas : c'est un choix pédagogique, pas technique. Le même raisonnement vaudrait pour « faits exacts » sur `reserve`, à 3 points sur 7.
+### Les critères d'exactitude : comment créditer le juste quand autre chose est faux
+
+Décision retenue : **crédit partiel conservé, aucun plafond automatique**. Pour que cela reste praticable, les critères d'exactitude ne se notent pas au jugé mais élément par élément.
+
+**Règle commune.** Le critère se décompose en éléments vérifiables. Chaque élément est jugé séparément : exact, ou bien faux ou absent. Les points se répartissent sur les éléments, et un élément faux ne fait perdre que sa part. Un élément absent compte comme faux pour sa part, et pas au-delà.
+
+| Critère | Éléments vérifiables | Points par élément |
+|---|---|---|
+| `v4_avis` · éléments exacts (3) | la référence · la quantité · la date | 1 chacun |
+| `reserve` · faits exacts (3) | les faits de la première réserve · ceux de la seconde · le constat ne passe sous silence aucun élément visible aux documents | 1 chacun |
+| `message` · information complète (2) | les faits nécessaires au responsable · ce qui conditionne sa décision, dont la date ou le délai | 1 chacun |
+| `v4_avis` · conditions reprises (2) | le délai ou la date de livraison · le lieu ou les conditions convenues | 1 chacun |
+
+Les critères qui ne portent pas sur l'exactitude — lisibilité, ton, concision, forme — gardent les trois paliers décrits plus haut.
+
+**Exemple, pour fixer les idées.** Une confirmation annonce la bonne référence, la bonne date, mais une quantité fausse : « éléments exacts » vaut 2 sur 3, et non 0. L'élève est crédité de ce qu'il a su établir, et perd exactement la part de ce qu'il a raté.
+
+### Quand le document est inexploitable : votre appréciation, justifiée
+
+Aucun plafond ne s'applique de lui-même. Mais il arrive qu'une seule erreur rende la production inutilisable en l'état — une quantité fausse dans une confirmation qui sera envoyée au client, une réserve qui décrit un autre colis que celui livré. Dans ce cas, la grille seule donnerait une note que vous ne jugez pas représentative.
+
+**Vous pouvez alors ajuster la note, à deux conditions :**
+
+1. **Rester dans le barème annoncé.** L'ajustement déplace la note à l'intérieur de 0 et du barème de la rédaction. Il ne crée ni points supplémentaires ni pénalité hors barème, et le total de la mission reste sur 20. Ce que l'élève a lu dans l'énoncé reste vrai.
+2. **Écrire la raison dans le commentaire de la copie.** Une phrase suffit : quelle donnée est fausse, et pourquoi elle rend le document inexploitable. L'élève doit pouvoir comprendre l'écart entre le détail de la grille et sa note finale.
+
+Techniquement, rien n'est à prévoir : la note finale est déjà saisie à la main dans l'espace professeur, et le commentaire l'accompagne. La grille reste votre outil de lecture, elle ne décide pas à votre place.
+
+Je recommande de réserver cet ajustement aux cas où le document serait réellement inutilisable, et non à une erreur gênante mais rattrapable. Sinon la grille perd son sens, et l'élève ne sait plus sur quoi il est noté.
 
 ### Ce que ces grilles ne font pas
 
