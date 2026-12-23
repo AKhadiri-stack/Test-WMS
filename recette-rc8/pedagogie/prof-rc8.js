@@ -154,7 +154,8 @@
         table.append(tr);
       }
       detail.append(table);
-      host.replaceChildren(top, resume, el('p', 'Le planning indique ce qui était prévu ; seules vos déclarations dans « Ma semaine » attestent ce qui a été fait. Les saisies actuelles restent dans ce navigateur. Publiez leur état dans « Mémos élèves » pour que les élèves le voient.', 'subtle'), detail);
+      const annual = el('div'); if (window.GATLAnnual) window.GATLAnnual.render(annual, base, saisies, PARCOURS_3D);
+      host.replaceChildren(annual, top, resume, el('p', 'Le planning indique ce qui était prévu ; seules vos déclarations dans « Ma semaine » attestent ce qui a été fait. Les saisies actuelles restent dans ce navigateur. Publiez leur état dans « Mémos élèves » pour que les élèves le voient.', 'subtle'), detail);
     },
     inspection() {
       const host = document.getElementById('rc8Inspection');
