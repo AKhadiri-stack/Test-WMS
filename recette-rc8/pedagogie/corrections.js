@@ -40,10 +40,13 @@
     try { classes = (await rpc('cel_t_classes') || []).filter(c => !c.archived); }
     catch (e) { liste.innerHTML = `<p class="gc-warn">Classes indisponibles : ${esc(e.message || 'réessaie')}</p>`; return; }
     sel.innerHTML = classes.map(c => `<option value="${esc(c.id)}">${esc(c.label || c.name || c.code || c.id)}</option>`).join('');
+    let generation = 0;
     const charger = async () => {
+      const classe = sel.value, courant = ++generation;
       liste.innerHTML = '<p>Chargement…</p>'; let L;
-      try { L = await rpc('gatl_t_corrections', { p_class: sel.value }); }
-      catch (e) { liste.innerHTML = `<p class="gc-warn">Liste indisponible : ${esc(e.message || '')}. La migration 15 est-elle appliquée sur cette base ?</p>`; return; }
+      try { L = await rpc('gatl_t_corrections', { p_class: classe }); }
+      catch (e) { if (courant !== generation) return; liste.innerHTML = `<p class="gc-warn">Liste indisponible : ${esc(e.message || '')}. La migration 15 est-elle appliquée sur cette base ?</p>`; return; }
+      if (courant !== generation || sel.value !== classe) return;
       if (!L?.length) { liste.innerHTML = '<p>Aucune mission pour cette classe.</p>'; return; }
       liste.innerHTML = `<table class="gc-table"><thead><tr><th>Mission</th><th>Copies</th><th>Correction</th><th>Changer</th></tr></thead><tbody>${L.map((m, i) => `
         <tr><td><b>${esc(m.mission)}</b>${m.dst ? '<span class="gc-badge gc-dst">Devoir sur table</span>' : ''}<br>${esc(m.titre)}</td>
@@ -57,11 +60,12 @@
         w.innerHTML = (m.dst && s.value === 'apres_remise') ? `<p class="gc-warn">${esc(MODES[3][2])}</p>` : (m.en_cours && s.value === 'ouvert') ? `<p class="gc-warn">${m.en_cours} copie(s) encore en cours : ces élèves ne verront rien tant qu’ils n’ont pas remis, mais ceux qui ont remis pourront leur montrer.</p>` : '';
       });
       liste.querySelectorAll('button[data-ok]').forEach(b => b.onclick = async () => {
+        if (courant !== generation || sel.value !== classe) return;
         const i = b.dataset.ok, m = L[i], mode = liste.querySelector(`select[data-i="${i}"]`).value, d = liste.querySelector(`[data-d="${i}"]`).value;
         if (mode === 'date' && !d) { alert('Choisis la date d’ouverture.'); return; }
         if (mode !== 'ferme' && !confirm(`${m.mission} : « ${libMode(mode)} ».\n${(MODES.find(x => x[0] === mode) || [])[2] || ''}\n\nConfirmer ?`)) return;
         b.disabled = true;
-        try { await rpc('cel_t_corrige_access_set', { p_class: sel.value, p_mission: m.mission, p_mode: mode, p_opens_at: mode === 'date' ? new Date(d).toISOString() : null }); await charger(); }
+        try { await rpc('cel_t_corrige_access_set', { p_class: classe, p_mission: m.mission, p_mode: mode, p_opens_at: mode === 'date' ? new Date(d).toISOString() : null }); if (courant === generation && sel.value === classe) await charger(); }
         catch (e) { b.disabled = false; alert('Réglage refusé : ' + (e.message || 'réessaie')); }
       });
     };
