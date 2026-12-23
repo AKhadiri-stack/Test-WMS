@@ -46,8 +46,7 @@ Chaque grille tient en quatre critères au plus, pour rester corrigeable en clas
 |---|---|---|
 | Les faits sont exacts | 3 | ce qui est écrit correspond à ce que montrent les documents : nombre, référence, état constaté. Une réserve inexacte est juridiquement inutilisable, d'où le poids le plus fort |
 | Deux réserves distinctes | 2 | l'élève en formule bien deux, et elles portent sur deux points différents, pas une seule reformulée |
-| Formulation utilisable telle quelle | 1 | précise et datée, sans appréciation personnelle ni « RAS » |
-| Vocabulaire professionnel | 1 | les termes du transport sont employés à bon escient |
+| Formulation professionnelle utilisable | 2 | précise et datée, sans appréciation personnelle ni « RAS », et avec les termes du transport employés à bon escient |
 
 Pourquoi 3 points sur l'exactitude : c'est le critère dont dépend l'utilité de la réserve. Une réserve qui décrit mal ce qui a été constaté perd sa raison d'être, puisqu'elle sert précisément à établir un fait au moment de la livraison.
 
@@ -59,8 +58,7 @@ Ma formulation précédente — « juridiquement inutilisable », « peut se ret
 |---|---|---|
 | Les opérations réalisées sont restituées | 3 | ce qui a été fait, dans l'ordre, sans oubli d'une étape |
 | Les anomalies rencontrées sont signalées | 2 | y compris quand elles ont été résolues : un compte rendu qui tait un incident résolu reste incomplet |
-| Destinataire et finalité respectés | 1 | le texte s'adresse bien au responsable et lui permet de décider |
-| Lisibilité | 1 | phrases courtes, pas de liste brute sans phrase |
+| Lisible et utile à son destinataire | 2 | le texte s'adresse au responsable et lui permet de décider, en phrases courtes, sans liste brute |
 
 #### PORT-ATL-02 · `message` — message au responsable · **6 points**
 
@@ -68,8 +66,7 @@ Ma formulation précédente — « juridiquement inutilisable », « peut se ret
 |---|---|---|
 | L'information utile est complète | 2 | le responsable n'a pas besoin de redemander quoi que ce soit |
 | La demande ou la proposition est explicite | 2 | on sait ce que l'élève attend de lui, et pour quand |
-| Ton professionnel | 1 | courtois, direct, sans familiarité ni formule creuse |
-| Concision | 1 | le message tient en quelques lignes |
+| Ton professionnel et concision | 2 | courtois, direct, sans familiarité ni formule creuse, et tenant en quelques lignes |
 
 Pourquoi deux critères à 2 points plutôt qu'un à 4 : « être complet » et « demander clairement » sont deux défauts distincts et fréquents, l'un sans l'autre. Les séparer rend la correction plus juste et l'élève comprend mieux ce qui lui manque.
 
@@ -101,61 +98,29 @@ Pas de critère de langue, comme vous l'avez décidé. En contrepartie, un seul 
 
 Formulé ainsi, le défaut d'orthographe ne coûte rien tant qu'on comprend, et l'élève peut l'entendre : dans un message professionnel, ce qui est en jeu n'est pas la faute, c'est le destinataire qui doit comprendre du premier coup.
 
-### Essai sur trois copies fictives, avant toute application
+### Essai sur trois copies fictives, après fusion des critères
 
-Script : `rc9/tests/essai-grilles-port-atl.py`. Données entièrement fictives. Aucun plafond automatique n'est appliqué. La partie automatique est supposée entièrement juste, pour isoler l'effet des grilles.
+Script : `rc9/tests/essai-grilles-port-atl.py`. Données entièrement fictives, partie automatique supposée entièrement juste pour isoler l'effet des grilles. Aucun plafond automatique.
 
-**Contrôles de cohérence**, passés sur les quatre grilles : la somme des critères égale le barème annoncé, et le maximum réellement atteignable l'égale aussi. Autrement dit, aucune grille ne promet des points qu'elle ne peut pas donner, ni l'inverse.
+**Contrôles de cohérence**, passés sur les quatre grilles : la somme des critères égale le barème annoncé, et le maximum réellement atteignable l'égale aussi.
 
-| Copie | PORT-ATL-01 | PORT-ATL-02 |
-|---|---|---|
-| **A · erreur mineure** (formulation un peu lourde, texte long, forme imparfaite) | 20 / 20 | 20 / 20 |
-| **B · donnée essentielle fausse** (faits d'une réserve erronés, incident tu, quantité fausse) | 17 / 20 | 18 / 20 |
-| **C · réponse partiellement complète** (une seule réserve exploitable, date manquante, lieu absent) | 15 / 20 | 16 / 20 |
+| Copie | PORT-ATL-01 | PORT-ATL-02 | Avant fusion |
+|---|---|---|---|
+| **A · erreur mineure** — formulation lourde, texte bavard, forme imparfaite | **18 / 20** | **19 / 20** | 20/20 et 20/20 |
+| **B · donnée essentielle fausse** — faits d'une réserve erronés, incident tu, quantité fausse | 17 / 20 | 18 / 20 | 17/20 et 18/20 |
+| **C · réponse partiellement complète** — une seule réserve exploitable, date manquante, lieu absent | **14 / 20** | 16 / 20 | 15/20 et 16/20 |
 
-### Deux constats de cet essai, à votre arbitrage
+**La fusion a corrigé le défaut qu'elle visait.** La copie A perdait zéro point malgré trois défauts de forme ; elle en perd maintenant deux et un. Les critères fusionnés accueillent le crédit partiel, ce que des critères à 1 point ne pouvaient pas faire.
 
-**La copie A obtient 20 sur 20 malgré trois défauts.** C'est mécanique : les critères à 1 point n'ont pas de palier intermédiaire, donc « partiellement atteint » y vaut le point entier. Une copie dont la formulation est lourde, le texte bavard et la forme imparfaite ne perd donc rien. Trois façons d'y répondre, si cela vous gêne :
+**Le signalement fonctionne.** Sur les copies B et C, les quatre rédactions déclenchent chacune le repère « élément essentiel manquant ou faux », avec le rappel qu'une phrase est attendue dans le commentaire. La copie A n'en déclenche aucun : ses défauts sont de forme, pas de fond.
 
-- l'accepter : ces critères sont des exigences de forme, et une copie juste sur le fond mérite peut-être le maximum ;
-- ramener à 0 le palier intermédiaire des critères à 1 point, ce qui les rend tout ou rien et durcit nettement la notation ;
-- regrouper deux critères à 1 point en un seul à 2 points, qui retrouve alors un palier intermédiaire.
+### Un réglage du signalement, à votre appréciation
 
-Je penche pour la troisième sur `reserve` et `v4_cloture`, où « formulation utilisable » et « vocabulaire professionnel » d'un côté, « destinataire et finalité » et « lisibilité » de l'autre, se tiennent assez pour fusionner. Mais c'est à vous.
+Le repère se déclenche dès qu'un critère essentiel n'est pas pleinement atteint, **y compris lorsqu'il est partiellement atteint**. C'est pourquoi la copie C le déclenche sur « anomalies signalées » alors qu'elle en a signalé une partie.
 
-**La copie B reste à 17 et 18 sur 20 alors qu'une donnée essentielle est fausse.** C'est l'effet voulu du crédit partiel : l'élève est crédité de tout ce qu'il a su établir. C'est précisément le cas où votre appréciation justifiée, décrite ci-dessous, a sa place — sans plafond automatique, puisque vous l'avez écarté.
+C'est un choix défendable : un incident à moitié rapporté prive quand même le responsable de ce qu'il doit savoir. Mais il peut rendre le signalement fréquent, et donc moins lu. L'autre réglage serait de ne le déclencher que sur un élément franchement faux ou absent, en laissant passer le partiel. Dites-moi lequel vous préférez ; la ligne à changer est unique.
 
-L'écart entre les copies B et C mérite d'être noté : **se tromper coûte moins cher que ne pas répondre**. C'est cohérent avec une notation par éléments, mais cela se discute en classe, et vaut mieux être assumé que découvert par un élève.
-
-### Les critères d'exactitude : comment créditer le juste quand autre chose est faux
-
-Décision retenue : **crédit partiel conservé, aucun plafond automatique**. Pour que cela reste praticable, les critères d'exactitude ne se notent pas au jugé mais élément par élément.
-
-**Règle commune.** Le critère se décompose en éléments vérifiables. Chaque élément est jugé séparément : exact, ou bien faux ou absent. Les points se répartissent sur les éléments, et un élément faux ne fait perdre que sa part. Un élément absent compte comme faux pour sa part, et pas au-delà.
-
-| Critère | Éléments vérifiables | Points par élément |
-|---|---|---|
-| `v4_avis` · éléments exacts (3) | la référence · la quantité · la date | 1 chacun |
-| `reserve` · faits exacts (3) | les faits de la première réserve · ceux de la seconde · le constat ne passe sous silence aucun élément visible aux documents | 1 chacun |
-| `message` · information complète (2) | les faits nécessaires au responsable · ce qui conditionne sa décision, dont la date ou le délai | 1 chacun |
-| `v4_avis` · conditions reprises (2) | le délai ou la date de livraison · le lieu ou les conditions convenues | 1 chacun |
-
-Les critères qui ne portent pas sur l'exactitude — lisibilité, ton, concision, forme — gardent les trois paliers décrits plus haut.
-
-**Exemple, pour fixer les idées.** Une confirmation annonce la bonne référence, la bonne date, mais une quantité fausse : « éléments exacts » vaut 2 sur 3, et non 0. L'élève est crédité de ce qu'il a su établir, et perd exactement la part de ce qu'il a raté.
-
-### Quand le document est inexploitable : votre appréciation, justifiée
-
-Aucun plafond ne s'applique de lui-même. Mais il arrive qu'une seule erreur rende la production inutilisable en l'état — une quantité fausse dans une confirmation qui sera envoyée au client, une réserve qui décrit un autre colis que celui livré. Dans ce cas, la grille seule donnerait une note que vous ne jugez pas représentative.
-
-**Vous pouvez alors ajuster la note, à deux conditions :**
-
-1. **Rester dans le barème annoncé.** L'ajustement déplace la note à l'intérieur de 0 et du barème de la rédaction. Il ne crée ni points supplémentaires ni pénalité hors barème, et le total de la mission reste sur 20. Ce que l'élève a lu dans l'énoncé reste vrai.
-2. **Écrire la raison dans le commentaire de la copie.** Une phrase suffit : quelle donnée est fausse, et pourquoi elle rend le document inexploitable. L'élève doit pouvoir comprendre l'écart entre le détail de la grille et sa note finale.
-
-Techniquement, rien n'est à prévoir : la note finale est déjà saisie à la main dans l'espace professeur, et le commentaire l'accompagne. La grille reste votre outil de lecture, elle ne décide pas à votre place.
-
-Je recommande de réserver cet ajustement aux cas où le document serait réellement inutilisable, et non à une erreur gênante mais rattrapable. Sinon la grille perd son sens, et l'élève ne sait plus sur quoi il est noté.
+**L'écart entre B et C reste** : se tromper coûte moins cher que ne pas répondre — 17 et 18 contre 14 et 16. C'est la conséquence logique d'une notation par éléments, où un élément faux et un élément absent se valent, mais où la copie incomplète en rate davantage. Cela se discute en classe, et vaut mieux être assumé que découvert par un élève.
 
 ### Ce que ces grilles ne font pas
 

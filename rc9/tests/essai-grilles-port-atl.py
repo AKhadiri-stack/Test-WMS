@@ -22,31 +22,28 @@ GRILLES = {
     'PORT-ATL-01 reserve': {
         'bareme': 7,
         'criteres': [
-            ('faits exacts', 3, 'elements', ['faits de la reserve 1', 'faits de la reserve 2', 'aucun element visible omis']),
+            ('faits exacts [ESSENTIEL]', 3, 'elements', ['faits de la reserve 1', 'faits de la reserve 2', 'aucun element visible omis']),
             ('deux reserves distinctes', 2, 'paliers', None),
-            ('formulation utilisable', 1, 'paliers', None),
-            ('vocabulaire professionnel', 1, 'paliers', None),
+            ('formulation professionnelle utilisable', 2, 'paliers', None),
         ]},
     'PORT-ATL-01 v4_cloture': {
         'bareme': 7,
         'criteres': [
             ('operations restituees', 3, 'paliers', None),
-            ('anomalies signalees', 2, 'paliers', None),
-            ('destinataire et finalite', 1, 'paliers', None),
-            ('lisibilite', 1, 'paliers', None),
+            ('anomalies signalees [ESSENTIEL]', 2, 'paliers', None),
+            ('lisible et utile au destinataire', 2, 'paliers', None),
         ]},
     'PORT-ATL-02 message': {
         'bareme': 6,
         'criteres': [
-            ('information complete', 2, 'elements', ['faits necessaires', 'date ou delai']),
+            ('information complete [ESSENTIEL]', 2, 'elements', ['faits necessaires', 'date ou delai']),
             ('demande explicite', 2, 'paliers', None),
-            ('ton professionnel', 1, 'paliers', None),
-            ('concision', 1, 'paliers', None),
+            ('ton professionnel et concision', 2, 'paliers', None),
         ]},
     'PORT-ATL-02 v4_avis': {
         'bareme': 6,
         'criteres': [
-            ('elements exacts', 3, 'elements', ['reference', 'quantite', 'date']),
+            ('elements exacts [ESSENTIEL]', 3, 'elements', ['reference', 'quantite', 'date']),
             ('conditions reprises', 2, 'elements', ['delai ou date de livraison', 'lieu ou conditions convenues']),
             ('forme de confirmation', 1, 'paliers', None),
         ]},
@@ -54,21 +51,21 @@ GRILLES = {
 
 COPIES = {
     'Copie A — erreur mineure': {
-        'PORT-ATL-01 reserve':    [['A','A','A'], 'A', 'P', 'A'],
-        'PORT-ATL-01 v4_cloture': ['A', 'A', 'A', 'P'],
-        'PORT-ATL-02 message':    [['A','A'], 'A', 'A', 'P'],
+        'PORT-ATL-01 reserve':    [['A','A','A'], 'A', 'P'],
+        'PORT-ATL-01 v4_cloture': ['A', 'A', 'P'],
+        'PORT-ATL-02 message':    [['A','A'], 'A', 'P'],
         'PORT-ATL-02 v4_avis':    [['A','A','A'], ['A','A'], 'P'],
     },
     'Copie B — donnee essentielle fausse': {
-        'PORT-ATL-01 reserve':    [['N','A','A'], 'A', 'A', 'A'],
-        'PORT-ATL-01 v4_cloture': ['A', 'N', 'A', 'A'],
-        'PORT-ATL-02 message':    [['N','A'], 'A', 'A', 'A'],
+        'PORT-ATL-01 reserve':    [['N','A','A'], 'A', 'A'],
+        'PORT-ATL-01 v4_cloture': ['A', 'N', 'A'],
+        'PORT-ATL-02 message':    [['N','A'], 'A', 'A'],
         'PORT-ATL-02 v4_avis':    [['A','N','A'], ['A','A'], 'A'],
     },
     'Copie C — reponse partiellement complete': {
-        'PORT-ATL-01 reserve':    [['A','N','N'], 'P', 'A', 'P'],
-        'PORT-ATL-01 v4_cloture': ['P', 'P', 'A', 'A'],
-        'PORT-ATL-02 message':    [['A','N'], 'P', 'A', 'A'],
+        'PORT-ATL-01 reserve':    [['A','N','N'], 'P', 'P'],
+        'PORT-ATL-01 v4_cloture': ['P', 'P', 'A'],
+        'PORT-ATL-02 message':    [['A','N'], 'P', 'A'],
         'PORT-ATL-02 v4_avis':    [['A','A','N'], ['A','N'], 'A'],
     },
 }
@@ -87,6 +84,9 @@ def noter(cle, reponses):
             obtenu = points_palier(pts, rep)
             detail.append(f"{nom} : {obtenu}/{pts}  ({ {'A':'atteint','P':'partiel','N':'non atteint'}[rep] })")
         total += obtenu
+        if '[ESSENTIEL]' in nom and obtenu < pts:
+            detail.append(f"    >>> SIGNALEMENT : element essentiel manquant ou faux sur « {nom.replace(' [ESSENTIEL]','')} »")
+            detail.append("        une phrase est attendue dans le commentaire de la copie")
     return total, detail
 
 print("=== Controles de coherence des grilles ===")
