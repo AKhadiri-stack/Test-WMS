@@ -25,8 +25,8 @@ Chaque mission est notée **sur 20 points**.
 
 | Ce qui est évalué | Points | Comment les points sont comptés |
 |---|---|---|
-| Tu restitues les opérations réalisées | 3 | 3 si tout y est dans l'ordre · 2 s'il manque un élément · 0 si l'essentiel manque |
-| Tu signales les anomalies rencontrées | 3 | 1 point par anomalie signalée, y compris celles qui ont été résolues |
+| Tu restitues les opérations réalisées | 3 | **3** si toutes les opérations y sont, dans l'ordre · **2** s'il en manque une, ou si l'ordre est faux · **0** si plusieurs manquent ou si on ne peut pas reconstituer ce qui a été fait. Il n'y a pas de note à 1 sur ce critère |
+| Tu signales les anomalies rencontrées | 3 | les 3 points se partagent entre les anomalies de la situation, y compris celles qui ont été résolues. S'il y en a trois, chacune vaut 1 point ; s'il y en a deux, chacune vaut 1,5 point. Le nombre d'anomalies est le même pour toute la classe |
 | Ton texte est lisible et utile à son destinataire | 1 | 1 · **0,5** s'il se comprend mais demande à être retravaillé · 0 |
 
 ## Les deux productions écrites de PORT-ATL-02
@@ -35,16 +35,16 @@ Chaque mission est notée **sur 20 points**.
 
 | Ce qui est évalué | Points | Comment les points sont comptés |
 |---|---|---|
-| Ton information est complète | 3 | 1 point par donnée : les faits nécessaires, la date ou le délai, la conséquence pour le responsable |
-| Ta demande ou ta proposition est explicite | 2 | 2 si on sait ce que tu attends et pour quand · 1 si l'un des deux manque · 0 sinon |
+| Ton information est complète | 3 | 1 point par donnée : les faits nécessaires, **l'échéance de la situation** (la date ou le délai dont dépend la décision), la conséquence pour le responsable |
+| Ta demande ou ta proposition est explicite | 2 | 2 si on sait **ce que tu demandes** et **ce que tu proposes de faire** · 1 si l'un des deux manque · 0 sinon |
 | Ton ton est professionnel et ton message concis | 1 | 1 · **0,5** si le message se comprend mais demande à être retravaillé · 0 |
 
 ### Ta confirmation de commande · 6 points
 
 | Ce qui est évalué | Points | Comment les points sont comptés |
 |---|---|---|
-| Les éléments de la commande sont exacts | 3 | 1 point par donnée juste : la référence, la quantité, la date |
-| Tu reprends les conditions convenues | 2 | 1 point par donnée : le délai ou la date de livraison, le lieu ou les conditions |
+| Les éléments de la commande sont exacts | 3 | 1 point par donnée juste : la référence, la quantité, **la date de la commande** |
+| Tu reprends les conditions convenues | 2 | 1 point par donnée : **la date ou le délai de livraison**, le lieu ou les conditions |
 | Ta confirmation est identifiable et référencée | 1 | 1 · **0,5** si elle se comprend mais demande à être retravaillée · 0 |
 
 ## Trois choses à savoir avant de commencer
@@ -53,10 +53,12 @@ Chaque mission est notée **sur 20 points**.
 
 **Une donnée oubliée compte comme une donnée fausse**, pour sa part et pas davantage.
 
+**Une même date n'est jamais comptée deux fois.** Dans la confirmation de commande, la date de la commande est évaluée avec les éléments de la commande, et la date de livraison avec les conditions : ce sont deux dates différentes. Dans le message, l'échéance n'est comptée qu'une fois, avec l'information.
+
 **L'orthographe n'est pas notée séparément**, mais ta réponse doit rester compréhensible. Si une phrase ne permet pas de savoir ce que tu as voulu dire, l'élément concerné ne peut pas être évalué.
 
 ## Si ton document ne peut pas être utilisé tel quel
 
 Certaines données sont essentielles : les faits de tes réserves, les anomalies à signaler, les faits nécessaires au responsable, la référence, la quantité et la date d'une confirmation. Si l'une d'elles est fausse ou absente, **tu perds seulement sa part dans la grille**, et ton professeur te dira dans son commentaire laquelle, et pourquoi cela rend le document inutilisable en l'état.
 
-Il peut aussi, en l'expliquant, ajuster ta note à l'intérieur du barème ci-dessus. Il ne peut pas la faire sortir de ce barème : ce que tu lis ici reste vrai.
+Il peut aussi ajuster la note **de cette production écrite**, en l'expliquant dans son commentaire. Cet ajustement reste **entre 0 et les points de cette production** — 7 pour chacune des deux de PORT-ATL-01, 6 pour chacune de PORT-ATL-02. Il ne touche ni aux points des questions corrigées par la machine, ni au total de 20 points de la mission. Les points que tu lis dans ce document restent donc vrais dans tous les cas.
