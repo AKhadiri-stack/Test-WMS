@@ -117,7 +117,8 @@
     const dureeC = champ('Durée indicative en minutes', contenu.duration || 60, { type: 'number' });
     const niveauC = champ('Niveaux (séparés par une virgule)', (contenu.levels || []).join(', '), { placeholder: '2, CAP' });
     const objectifsC = champ('Objectifs (un par ligne)', (contenu.objectives || []).join('\n'), { multi: true });
-    const competencesC = champ('Compétences travaillées (une par ligne)', (contenu.competences || []).join('\n'), { multi: true });
+    const competencesC = champ('Compétences travaillées (une par ligne)',
+      (window.GATLCompetences?.liste(contenu.competences) || []).join('\n'), { multi: true });
     const idBloc = carte(); idBloc.append(el('h3', '1. Identité de l’exercice'), idC, titreC, serviceC, resumeC, dureeC, niveauC, objectifsC, competencesC);
 
     // --- documents
@@ -278,7 +279,10 @@
       c.duration = Number(dureeC._i.value) || null;
       c.levels = niveauC._i.value.split(',').map(x => x.trim()).filter(Boolean);
       c.objectives = objectifsC._i.value.split('\n').map(x => x.trim()).filter(Boolean);
-      c.competences = competencesC._i.value.split('\n').map(x => x.trim()).filter(Boolean);
+      // On réécrit les compétences en conservant la forme d'origine (objet avec ses attributs,
+    // ou simple chaîne) pour chaque code inchangé : l'édition ne doit rien perdre.
+    c.competences = competencesC._i.value.split('\n').map(x => x.trim()).filter(Boolean)
+      .map(code => window.GATLCompetences?.refObjet(contenu.competences, code) ?? code);
       c.documents = contenu.documents.filter(d => (d.title || '').trim()).map(d => ({ ...d, title: (d.title || '').trim() }));
       c.steps = contenu.steps;
       if (c.showAutoScore === undefined) c.showAutoScore = true;

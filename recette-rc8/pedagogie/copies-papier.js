@@ -137,7 +137,13 @@
       const maj = () => {
         let p = 0, m = 0; const parC = {};
         for (const L of lignes) { const v = Number(L.points.value) || 0; p += v; m += L.max; if (L.c && L.vu) { parC[L.c] ??= [0, 0]; parC[L.c][0] += v; parC[L.c][1] += L.max; } }
-        const sur20 = m ? p / m * 20 : 0; total.textContent = `Total : ${fr(p)} / ${fr(m)} → ${fr(Math.round(sur20 * 4) / 4)} / 20`;
+        const sur20 = m ? p / m * 20 : 0;
+        // La note est enregistrée sur le barème réel de l'exercice. L'équivalent sur 20 est
+        // affiché à titre indicatif seulement : il n'est plus envoyé au serveur, car il écrasait
+        // silencieusement le barème de la copie en ligne (une copie sur 17 devenait une copie sur 20).
+        total.textContent = m === 20
+          ? `Total : ${fr(p)} / 20`
+          : `Total : ${fr(p)} / ${fr(m)} — soit l'équivalent de ${fr(Math.round(sur20 * 4) / 4)} / 20, donné pour information. C'est la note sur ${fr(m)} qui sera enregistrée.`;
         comp.replaceChildren(); for (const [c, [a, b]] of Object.entries(parC).sort()) { const n = niveau(a / b * 100); comp.append(el('div', `${c} · ${C().libelle?.(c) || ''} — ${Math.round(a / b * 100)} % → niveau ${n} (${NOMS[n]})`, 'cp-pap-c')); }
         return { p, m, sur20: Math.round(sur20 * 4) / 4, parC };
       };
@@ -167,7 +173,7 @@
         const doutes = lignes.filter(L => L.lecture.value !== 'lisible'); if (doutes.length && !confirm(doutes.length + ' réponse(s) incertaine(s) ou illisible(s). Enregistrer quand même ?')) return;
         const r = maj(), competences = {}; for (const [c, [a, b]] of Object.entries(r.parC)) if (/^C[1-4](\.\d+){1,2}$/.test(c)) competences[c] = niveau(a / b * 100);
         save.disabled = true; etat.textContent = 'Enregistrement…';
-        try { await rpc('gatl_t_grade_set', { p_class: cls.value, p_student: ele.value, p_activity: M.id, p_score: r.sur20, p_max: 20, p_comment: ((com.value.trim() ? com.value.trim() + '\n' : '') + `Copie papier corrigée (${fr(r.p)}/${fr(r.m)})` + lignes.filter(L => L.vu || L.lecture.value !== 'lisible').map(L => `\n• ${L.label} : ${fr(Number(L.points.value) || 0)}/${fr(L.max)}${L.lecture.value !== 'lisible' ? ' (' + L.lecture.value + ')' : ''}${L.justif.value ? ' — ' + L.justif.value : ''}`).join('')).slice(0, 2000), p_competences: competences, p_based_on: 'copie papier' }); etat.textContent = `✓ ${fr(r.sur20)}/20 et ${Object.keys(competences).length} compétence(s) enregistrées pour ${ele.selectedOptions[0].text} à ${new Date().toLocaleTimeString('fr-FR')}.`; }
+        try { await rpc('gatl_t_grade_set', { p_class: cls.value, p_student: ele.value, p_activity: M.id, p_score: r.p, p_max: r.m, p_comment: ((com.value.trim() ? com.value.trim() + '\n' : '') + `Copie papier corrigée (${fr(r.p)}/${fr(r.m)})` + lignes.filter(L => L.vu || L.lecture.value !== 'lisible').map(L => `\n• ${L.label} : ${fr(Number(L.points.value) || 0)}/${fr(L.max)}${L.lecture.value !== 'lisible' ? ' (' + L.lecture.value + ')' : ''}${L.justif.value ? ' — ' + L.justif.value : ''}`).join('')).slice(0, 2000), p_competences: competences, p_based_on: 'copie papier' }); etat.textContent = `✓ ${fr(r.sur20)}/20 et ${Object.keys(competences).length} compétence(s) enregistrées pour ${ele.selectedOptions[0].text} à ${new Date().toLocaleTimeString('fr-FR')}.`; }
         catch (e) { etat.textContent = 'Échec : ' + (e?.message || 'réessayez.'); } finally { save.disabled = false; }
       };
       window.__cpLignes = lignes;
