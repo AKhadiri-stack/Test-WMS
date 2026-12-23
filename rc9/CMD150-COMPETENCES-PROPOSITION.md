@@ -109,3 +109,42 @@ Légende de la colonne « sûreté » : **ferme** = la question travaille direct
 2. **Les questions d'imprévu** de CMD150-06 sont notées à la main et sans points. Avant de leur donner un code, il faut décider si elles sont évaluées.
 3. **Les codes internes** (AGO-P1, AGO-P2, AGO-P3, FDM-REG, FDM-REL, LOG-ANC-*, LOG-ML-P1, OTM-C1, OTM-C2, ECODROIT) n'ont d'intitulé nulle part. S'ils servent à un classement qui vous est propre, ils peuvent rester dans les données sans être affichés ; sinon ils peuvent disparaître.
 4. **Une compétence rattachée à une question notée à la main ne produira jamais de proposition automatique.** C'est cohérent — une rédaction n'est pas une preuve objectivable — mais cela veut dire que les missions dont l'essentiel est rédigé ne feront pas vivre le portfolio.
+
+
+---
+
+# Complément du 23/12 au soir
+
+## Les quatre états d'une compétence, à ne jamais confondre
+
+Vérifiés un à un sur gatl-dev avec des élèves fictifs. Aucun de ces états ne signifie « acquise ».
+
+| État | Où il vit | Ce qu'il veut dire | Qui le produit |
+|---|---|---|---|
+| **1 · Annoncée comme travaillée** | `content.competences`, affichée sous le titre | la mission prétend faire travailler cette compétence | l'auteur de la mission |
+| **2 · Susceptible d'une proposition automatique** | calculée à la remise par `cel__cpro_auto` | au moins une question objectivable porte ce code | le corrigé, ou la question de l'énoncé, ou l'unique compétence de la mission |
+| **3 · Proposition enregistrée** | ligne de `cel_evaluations`, `source = auto`, rattachée à **la copie** | les seuils de preuves sont franchis : au moins 2 questions objectivables et 3 points | la remise de l'élève |
+| **4 · Position validée** | ligne de `cel_evaluations` rattachée à **l'élève et à la classe** | le professeur a décidé d'un niveau | vous seule, par `gatl_t_cpro_set` |
+
+Un cinquième filtre existe : la position n'est visible par l'élève que si la visibilité du portfolio est ouverte pour sa classe. Elle ne l'est pas aujourd'hui sur 2GATL-DEV.
+
+**Une réponse rédigée ne produit jamais de preuve.** Vérifié sur CMD150-09 version 2 : après avoir rendu à la rédaction ses 8 points, la compétence C3.4.1 reste à l'état 2, avec le motif « 1 question objectivable, 3 points ; minimum 2 questions et 3 points. À évaluer par le professeur ». Donner du poids à une rédaction corrige le barème, pas le portfolio.
+
+## Codes internes : proposition de ne plus les afficher
+
+Les codes `AGO-P1`, `AGO-P2`, `AGO-P3`, `FDM-REG`, `FDM-REL`, `LOG-ANC-B1`, `LOG-ANC-LIT`, `LOG-ANC-REC`, `LOG-ML-P1`, `OTM-C1`, `OTM-C2` et `ECODROIT` n'ont d'intitulé **nulle part** : ni dans le dépôt, ni dans la base. Un élève lit un code qui ne lui dit rien.
+
+Pire : ils ne restent pas décoratifs. Vérifié sur CMD150-09 version 2, `AGO-P2` a produit une **proposition de niveau enregistrée en base**, que le portfolio écartera toujours puisque son filtre n'accepte que la forme `C1.4.1`. Le travail de l'élève est donc enregistré sous une étiquette morte.
+
+**Proposition, en deux temps et sans rien casser :**
+
+1. **Ne plus les afficher à l'élève.** Côté affichage, ne montrer que les codes de la forme `C1.4.1`, pour lesquels un intitulé existe. Les codes internes restent dans les données et continuent de servir à ce qu'ils servent. C'est une modification d'une ligne, réversible, et je peux la préparer dès votre accord.
+2. **Décider de leur sort dans le calcul.** Tant qu'un code interne est porté par une question, il produira des propositions sans issue. Deux voies : leur substituer le code officiel correspondant question par question, selon le tableau ci-dessus ; ou les retirer des questions et les garder au seul niveau de la mission, comme étiquette de classement.
+
+## TVA, totaux et avoirs : ne rien rattacher artificiellement
+
+Les questions CMD150-02 q3 à q5 (total HT, TVA, total TTC) et CMD150-09 q2 à q4 (calculs de l'avoir) ne correspondent à aucune compétence du référentiel logistique. Les rattacher à C3.3.1 « Analyser une situation professionnelle courante » serait commode et faux : ce que l'élève fait là, c'est appliquer un taux et additionner, pas analyser une situation.
+
+**Je propose de les laisser sans code**, et c'est sans conséquence fâcheuse : une question sans compétence est notée normalement, elle ne disparaît ni du barème ni de la copie. Elle ne contribue simplement pas au portfolio — ce qui est exact, puisqu'elle n'atteste aucune compétence du référentiel.
+
+Deux réserves honnêtes. D'abord, si ces calculs relèvent chez vous de l'économie-gestion, ils méritent un rattachement — mais dans **ce** référentiel-là, pas dans celui de la logistique. Ensuite, retirer ces questions du calcul fait baisser le nombre de preuves disponibles : CMD150-02 n'aurait alors presque plus rien à proposer automatiquement. C'est le prix d'un portfolio honnête, et il me semble préférable à des compétences attestées par une addition.
