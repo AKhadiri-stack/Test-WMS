@@ -1292,7 +1292,11 @@ function render(mission) {
     const isWorkshop = mission.module === 'Atelier logistique V4';
     const cls = user.class?.code || user.student?.class_code || (Array.isArray(mission.levels) ? mission.levels.join(' / ') : '');
     const titleBar=el('div',null,'missionBrandBar');
-    const service = mission.service ? mission.service.charAt(0).toUpperCase() + mission.service.slice(1) : '';
+    // Les services du scénario sont stockés sans accent ; on les affiche correctement.
+    const LIBELLES_SERVICE = { clientele: 'Clientèle', comptabilite: 'Comptabilité', administratif: 'Administratif',
+                               commercial: 'Commercial', logistique: 'Logistique', transport: 'Transport' };
+    const brut = mission.service || '';
+    const service = LIBELLES_SERVICE[brut.toLowerCase()] || (brut ? brut.charAt(0).toUpperCase() + brut.slice(1) : '');
     titleBar.append(brand(stationFor(mission.service,mission.title).work[0]),el('span',[service,cls,mission.duration+' min'].filter(Boolean).join(' · '),'identity'));
     sheet.prepend(titleBar);
     if (mission.scenario && Number.isInteger(mission.chain)) {

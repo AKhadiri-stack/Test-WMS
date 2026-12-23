@@ -94,7 +94,7 @@
   const pinBtn = document.createElement('button'); pinBtn.type = 'button'; pinBtn.className = 'gdf-btn'; pinBtn.textContent = '📌 Détacher une zone'; pinBtn.title = 'Clique ensuite sur n’importe quel cadre de la page (plan, tableau, consigne…) pour l’ouvrir dans une fenêtre flottante';
   let pinMode = false, hov = null;
   const pinOff = () => { pinMode = false; hov?.classList.remove('gdf-hover'); hov = null; document.documentElement.classList.remove('gdf-pin'); pinBtn.textContent = '📌 Détacher une zone'; };
-  const pickable = t => { const b = t?.closest?.(ZONE); if (!b || b.closest('.gdf-win, .gdf-dock, header, nav') || b.matches('main, body, html, #sheet')) return null; return b; };
+  const pickable = t => { const b = t?.closest?.(ZONE); if (!b || b.closest('.gdf-win, .gdf-dock, header, nav, #catalog') || b.matches('main, body, html, #sheet')) return null; return b; };
   pinBtn.onclick = e => { e.stopPropagation(); if (pinMode) return pinOff(); pinMode = true; document.documentElement.classList.add('gdf-pin'); pinBtn.textContent = '✕ Annuler (clique un cadre)'; };
   document.addEventListener('mouseover', e => { if (!pinMode) return; const b = pickable(e.target); if (b === hov) return; hov?.classList.remove('gdf-hover'); hov = b; b?.classList.add('gdf-hover'); }, true);
   document.addEventListener('click', e => { if (!pinMode || e.target.closest('.gdf-dock')) return; e.preventDefault(); e.stopPropagation(); const b = pickable(e.target); pinOff(); if (b) openWin(b); }, true);
@@ -106,7 +106,7 @@
   function blocFromHead(h) {
     let b = h.closest('details') && h.matches('summary') ? h.parentElement : h.parentElement?.closest(ZONE);
     if (h.matches('caption')) b = h.closest('table');
-    if (!b || b === document.body || b.matches('main, body, html, #sheet, #catalog, .gdf-win, .gdf-dock') || b.closest('.gdf-win, .gdf-dock, header, nav, #st-sms, #st-ring')) return null;
+    if (!b || b === document.body || b.matches('main, body, html, #sheet, #catalog, .gdf-win, .gdf-dock') || b.closest('.gdf-win, .gdf-dock, header, nav, #catalog, #st-sms, #st-ring')) return null;
     const r = b.getBoundingClientRect(); if (r.height > innerHeight * 2.6 || r.width < 120) return null;
     if (b.querySelectorAll('input:not([type=hidden]), textarea, select').length > 3) return null; // zone de questions, pas un document
     return b;

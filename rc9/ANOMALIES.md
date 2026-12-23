@@ -162,3 +162,15 @@ La première option rétablit le barème sur 20 pour CMD150-01 ; les autres miss
 La série CEL-LOG n'a pas ce problème : elle affiche directement les codes du référentiel.
 
 **Rien n'a été modifié.** Remplacer les codes affichés par ceux du corrigé rendrait l'affichage cohérent avec le suivi, mais c'est votre métadonnée. Les codes officiels sont déjà présents dans les corrigés : la correspondance ne demande aucun travail d'analyse, seulement votre accord.
+
+## #39 — Boutons « Ouvrir à côté » parasites dans le catalogue des exercices (corrigé)
+
+**Constat.** Le module de fenêtres de documents proposait « 🪟 Ouvrir à côté » sur des blocs du **catalogue**, qui ne sont pas des documents. Mesure sur un catalogue fraîchement chargé : **3 boutons parasites**, dont un inséré dans le titre de la carte CMD150-08, qui s'affichait « Facturer la prestation livrée🪟 Ouvrir à côté ».
+
+Ce n'est pas qu'un défaut d'affichage : la fenêtre **déplace** le bloc au lieu de le copier. Cliquer ce bouton retirait la carte du catalogue. C'est ce qui s'est produit pendant la recette : la carte CMD150-08 disparue, le compteur du scénario affichait « Étape 9 sur 8 », et la mission ne s'ouvrait plus.
+
+**Cause.** Les listes d'exclusion de `fenetres-docs.js` écartaient `#sheet`, `header`, `nav`, mais pas `#catalog` pour les blocs ancêtres.
+
+**Correction.** `#catalog` ajouté aux deux listes d'exclusion (`pickable` et `blocFromHead`).
+
+**Vérifié** : 0 bouton parasite sur un catalogue rechargé, CMD150-08 s'ouvre normalement, le compteur affiche « Étape 8 sur 9 », et les fenêtres de documents à l'intérieur d'une mission fonctionnent toujours (ouverture, déplacement, réduction, plein écran, fermeture).
