@@ -30,7 +30,7 @@ GRILLES = {
         'bareme': 7,
         'criteres': [
             ('operations restituees', 3, 'paliers', None),
-            ('anomalies signalees [ESSENTIEL]', 2, 'paliers', None),
+            ('anomalies signalees [ESSENTIEL]', 2, 'elements', ['premiere anomalie constatee', 'seconde anomalie constatee']),
             ('lisible et utile au destinataire', 2, 'paliers', None),
         ]},
     'PORT-ATL-02 message': {
@@ -52,28 +52,41 @@ GRILLES = {
 COPIES = {
     'Copie A — erreur mineure': {
         'PORT-ATL-01 reserve':    [['A','A','A'], 'A', 'P'],
-        'PORT-ATL-01 v4_cloture': ['A', 'A', 'P'],
+        'PORT-ATL-01 v4_cloture': ['A', ['A','A'], 'P'],
         'PORT-ATL-02 message':    [['A','A'], 'A', 'P'],
         'PORT-ATL-02 v4_avis':    [['A','A','A'], ['A','A'], 'P'],
     },
     'Copie B — donnee essentielle fausse': {
         'PORT-ATL-01 reserve':    [['N','A','A'], 'A', 'A'],
-        'PORT-ATL-01 v4_cloture': ['A', 'N', 'A'],
+        'PORT-ATL-01 v4_cloture': ['A', ['N','N'], 'A'],
         'PORT-ATL-02 message':    [['N','A'], 'A', 'A'],
         'PORT-ATL-02 v4_avis':    [['A','N','A'], ['A','A'], 'A'],
     },
     'Copie C — reponse partiellement complete': {
         'PORT-ATL-01 reserve':    [['A','N','N'], 'P', 'P'],
-        'PORT-ATL-01 v4_cloture': ['P', 'P', 'A'],
+        'PORT-ATL-01 v4_cloture': ['P', ['A','N'], 'A'],
         'PORT-ATL-02 message':    [['A','N'], 'P', 'A'],
         'PORT-ATL-02 v4_avis':    [['A','A','N'], ['A','N'], 'A'],
     },
 }
 
+COPIES['Copie D — toutes les donnees essentielles fausses'] = {
+    'PORT-ATL-01 reserve':    [['N','N','N'], 'A', 'A'],
+    'PORT-ATL-01 v4_cloture': ['A', ['N','N'], 'A'],
+    'PORT-ATL-02 message':    [['N','N'], 'A', 'A'],
+    'PORT-ATL-02 v4_avis':    [['N','N','N'], ['A','A'], 'A'],
+}
+COPIES['Copie E — fond juste, forme negligee'] = {
+    'PORT-ATL-01 reserve':    [['A','A','A'], 'P', 'N'],
+    'PORT-ATL-01 v4_cloture': ['A', ['A','A'], 'N'],
+    'PORT-ATL-02 message':    [['A','A'], 'P', 'N'],
+    'PORT-ATL-02 v4_avis':    [['A','A','A'], ['A','A'], 'N'],
+}
+
 AUTO = {'PORT-ATL-01': 6, 'PORT-ATL-02': 8}
 REDIGE_MAX = {'PORT-ATL-01': 14, 'PORT-ATL-02': 12}
 
-def noter(cle, reponses):
+def noter(cle, reponses, signalements):
     grille = GRILLES[cle]; total = 0; detail = []
     for (nom, pts, mode, elements), rep in zip(grille['criteres'], reponses):
         if mode == 'elements':
@@ -84,9 +97,11 @@ def noter(cle, reponses):
             obtenu = points_palier(pts, rep)
             detail.append(f"{nom} : {obtenu}/{pts}  ({ {'A':'atteint','P':'partiel','N':'non atteint'}[rep] })")
         total += obtenu
-        if '[ESSENTIEL]' in nom and obtenu < pts:
-            detail.append(f"    >>> SIGNALEMENT : element essentiel manquant ou faux sur « {nom.replace(' [ESSENTIEL]','')} »")
-            detail.append("        une phrase est attendue dans le commentaire de la copie")
+        if '[ESSENTIEL]' in nom and mode == 'elements':
+            for e, v in zip(elements, rep):
+                if v != 'A':
+                    signalements.append(f"{cle} · {e}")
+                    detail.append(f"    >>> SIGNALEMENT : « {e} » fausse ou absente — a nommer dans le commentaire")
     return total, detail
 
 print("=== Controles de coherence des grilles ===")
@@ -99,9 +114,9 @@ for cle, g in GRILLES.items():
 
 for nom_copie, copie in COPIES.items():
     print(f"\n=== {nom_copie} ===")
-    cumul = {'PORT-ATL-01': 0, 'PORT-ATL-02': 0}
+    cumul = {'PORT-ATL-01': 0, 'PORT-ATL-02': 0}; signalements = []
     for cle, reponses in copie.items():
-        total, detail = noter(cle, reponses)
+        total, detail = noter(cle, reponses, signalements)
         print(f"\n  {cle}  ->  {total}/{GRILLES[cle]['bareme']}")
         for d in detail: print("     ", d)
         cumul[cle.split()[0]] += total
@@ -109,3 +124,5 @@ for nom_copie, copie in COPIES.items():
     for m in ('PORT-ATL-01', 'PORT-ATL-02'):
         r = cumul[m]
         print(f"  {m} : redige {r}/{REDIGE_MAX[m]} + automatique suppose juste {AUTO[m]}/{AUTO[m]} = {r + AUTO[m]}/20")
+    print(f"  Donnees essentielles a nommer dans le commentaire : {len(signalements)}")
+    for sg in signalements: print(f"     - {sg}")
