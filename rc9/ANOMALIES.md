@@ -261,3 +261,26 @@ La note affichée, elle, restait correcte : elle vient du tableau de bord, où c
 **Vérifié avant correction**, sur un élève fictif ayant remis les deux versions de CMD150-09 : la copie de version 1 affichait « s'y ajoutent 8 points pour les réponses rédigées », qui est le barème de la version 2.
 
 **Corrigé** par la migration 25 (paramètre de version) et par le passage de la version depuis le portail. **Vérifié après correction** : chaque copie affiche ses propres réponses, sa propre note et son propre barème.
+
+
+---
+
+# À traiter pour la suite — environnement 3D
+
+Inscrites à la demande d'Alix le 23/12. **Développement non commencé.**
+
+## #45 — Le personnage reste bloqué au passage d'un chariot
+
+Signalé par Alix, avec une capture à l'appui. **Je n'ai pas cette capture sous les yeux dans la session où j'écris cette ligne** : elle est annoncée mais ne m'est pas parvenue en pièce jointe. À récupérer avant de commencer, car l'image dira si le blocage se produit à l'approche, au croisement ou au dépassement, et ce n'est pas le même défaut.
+
+Piste à vérifier, sans l'avoir instrumentée : le personnage et l'engin partagent vraisemblablement le même volume d'évitement, et le personnage n'a pas de trajectoire de contournement quand l'engin occupe son couloir.
+
+## #46 — Cheminements et passages piétons lisibles aux croisements utiles
+
+Ajouter au sol des cheminements piétons et des passages marqués, aux croisements qui le méritent — quais, allées de racks, sortie du magasin — et pas partout, pour que le marquage garde son sens. L'objectif est pédagogique autant que visuel : l'élève doit voir où un piéton a le droit de passer et où il n'a rien à faire.
+
+## #47 — Comportement des piétons et des engins à ces croisements
+
+Une fois les cheminements posés, vérifier ce que font réellement les piétons et les engins quand ils s'y rencontrent : qui ralentit, qui cède, que se passe-t-il quand les deux arrivent en même temps. À tester croisement par croisement, et non en moyenne sur une scène : c'est précisément aux points de conflit que le comportement compte.
+
+Lien avec #45 : la correction du blocage et la pose des cheminements se tiennent. Les traiter ensemble évitera de régler le blocage sur une géométrie que les cheminements vont changer.

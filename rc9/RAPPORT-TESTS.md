@@ -669,3 +669,43 @@ Deux codes résiduels, qualifiés et **non imputables à la migration** : `cel_g
 | Évaluations de compétences | 19 |
 
 Aucun brouillon supprimé, y compris celui de TEST-BRAVO en version 1.
+
+## Ce qui a été joué dans l'interface, et ce qui a été appelé directement
+
+Distinction demandée, et elle compte : un appel direct prouve qu'un droit ou un barème est correct, il ne prouve pas qu'un élève voit la bonne chose.
+
+**Réellement parcouru dans le navigateur, avec un élève fictif :**
+
+| Parcours | Ce qui a été vu à l'écran |
+|---|---|
+| Portail élève | connexion, 35 cartes au catalogue, aucune erreur JS |
+| Copie de la version 2 | « Reponse fictive v2 », note 14/17, « 0/9 machine + 8 points rédigés, total 17 » |
+| Copie de la version 1 | « Reponse fictive version 1 », note 7/9, « 0/9 machine », aucun point rédigé mentionné |
+| Mon portfolio | avant la migration 26 : « Ton portfolio ne peut pas être chargé » ; après : « Mon portfolio de compétences » |
+| Activités GATL | page chargée, aucun appel en échec |
+| CAP Bus ligne 27 | page chargée, aucun appel en échec |
+| Monde 3D | canvas rendu, élève placé à l'étape 1 |
+
+**Vérifié par appel direct au serveur, sans interface :**
+
+| Objet | Résultat |
+|---|---|
+| Les 7 formes d'appel du code, avec et sans version | toutes OK après la migration 26 ; 5 d'entre elles renvoyaient HTTP 300 avant |
+| Accès d'un élève à une version où il n'a pas composé | refusé : MISSION_NON_AFFECTEE à l'ouverture, COPIE_NON_REMISE au corrigé |
+| Accès d'un élève à une version où il a composé | accordé, avec le corrigé de cette version-là |
+| Barème appliqué par version de CMD150-09 | version 1 : 9 · version 2 : 17 |
+| Courbe d'adoucissement sur 17 points | relevée pour 7 valeurs de score brut |
+| Migration 27 réécrite | exécutée dans une transaction annulée : 9 versions créées en brouillon, CMD150-09 ignorée avec motif, rien conservé |
+| Retour arrière de la migration 26 | exécuté dans une transaction annulée, ACL contrôlées, rien conservé |
+
+**Les deux pages Activités GATL et CAP Bus n'ont pas été parcourues jusqu'à l'ouverture d'un exercice** dans l'interface : mes clics n'ont pas atteint les bons boutons et le calendrier de vacances ferme l'accès. Pour elles, c'est la forme exacte de la requête qui a été vérifiée, pas le parcours complet.
+
+## Ce qui reste à tester par vous, et que je ne peux pas faire ici
+
+| À vérifier | Pourquoi je ne peux pas |
+|---|---|
+| L'onglet « Corrections » du portail professeur | tous mes essais côté professeur passent par une impersonation SQL, jamais par votre vraie session authentifiée |
+| La saisie et la publication d'une note depuis votre interface | idem : j'ai appelé `cel_t_grade` directement, pas cliqué dans votre écran |
+| Les corrections d'affichage des lots 5 et 9 sur un **vrai Chromebook** | je n'ai mesuré que des fenêtres de 1366×768 et 1280×800 dans un navigateur de bureau. C'est une simulation de résolution, pas un essai sur la machine des élèves : polices, barre d'outils, échelle d'affichage et pavé tactile peuvent différer |
+| L'ouverture de la visibilité du portfolio pour une classe réelle | elle est fermée sur la classe d'essai, donc l'affichage élève du portefeuille de compétences n'a jamais été vu |
+| L'ouverture d'un exercice depuis Activités GATL et CAP Bus | voir ci-dessus : parcours non joué jusqu'au bout |
