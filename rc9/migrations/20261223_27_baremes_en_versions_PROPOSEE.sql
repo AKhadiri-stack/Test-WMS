@@ -99,3 +99,23 @@ commit;
 -- dans le studio professeur. Volontairement laissé en commentaire.
 -- select public.cel_t_set_mission_status('CMD150-01', 2, 'published');
 -- …
+
+-- ---------------------------------------------------------------------------
+-- RÉSERVES À LEVER AVANT TOUTE EXÉCUTION (ajoutées le 23/12 à 21 h)
+--
+-- 1. Versions déjà existantes. Le bloc ci-dessus réutilise la version N+1 si elle existe
+--    déjà, mais il la modifie sans vérifier son statut ni son contenu. Sur gatl-dev, des
+--    versions 2 d'essai existent pour CMD150-09 et CEL-LOG-69, dont l'une porte déjà des
+--    copies remises et notées. Il faut décider explicitement : réutiliser ces versions
+--    d'essai, ou créer une version 3 au-dessus. En l'état le script écraserait des points
+--    sur une version portant des copies, ce qui est exactement ce qu'il prétend éviter.
+--
+-- 2. Écarts de barème des imprévus. Le contrôle de sortie exige annoncé = appliqué, mais
+--    trois imprévus rapportent des points sans être annoncés (CMD150-03 e1 pour 2 points,
+--    CMD150-07 e1 et e2 pour 3 et 1 point). Sur ces deux missions le contrôle échouera donc
+--    et annulera toute la transaction, alors même que la correction des rédactions est bonne.
+--    Il faut d'abord trancher le sort des imprévus, puis adapter le contrôle pour les traiter
+--    à part au lieu de les confondre avec les points annoncés des questions.
+--
+-- Tant que ces deux points ne sont pas tranchés, ce script ne doit pas être exécuté.
+-- ---------------------------------------------------------------------------

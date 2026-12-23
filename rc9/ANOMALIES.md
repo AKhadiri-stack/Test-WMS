@@ -246,6 +246,10 @@ Mesuré sur gatl-dev, en envoyant exactement les paramètres de chaque page :
 
 **Correctif** : `rc9/migrations/20261223_26_surcharges_ambigues_A_VALIDER.sql`, qui supprime les deux anciennes surcharges. Il contient deux `drop function` et **attend votre accord**. La demande de confirmation n'a pas pu s'afficher lors de ma tentative, donc rien n'a été exécuté.
 
+**Écart corrigé au passage.** La `gatl_s_correction` créée par la migration 25 était retombée à `search_path = public`, alors que l'originale est durcie à `search_path = ''`. Pour une fonction `security definer`, c'est une protection en moins contre le détournement du chemin de recherche. Recréée avec le chemin vide le 23/12 à 21 h (migration 25b), comportement et droits revérifiés inchangés.
+
+**Vérifications faites avant la suppression** : zéro dépendance bloquante, zéro déclencheur, zéro vue, zéro politique RLS, aucun appelant interne au schéma ; droits des fonctions conservées identiques aux originales (EXECUTE pour anon et authenticated, propriétaire postgres, security definer). Retour arrière exécutable écrit à partir de `pg_get_functiondef` relevé avant suppression.
+
 **Leçon à retenir pour les migrations suivantes** : ajouter un paramètre à une fonction appelée par PostgREST n'est jamais une addition neutre. Soit on remplace la fonction (drop + create), soit on donne un nom différent à la nouvelle.
 
 ## #44 — « Ma correction » affichait la copie la plus récente, pas celle de la version ouverte
