@@ -285,3 +285,21 @@ Les migrations de Nova ont été renumérotées 17 (notation) et 18 (missions) :
 | Mission « Charger un camion » | démarre, panneau « Mon parcours » replié, aucune erreur ✅ |
 | Indicateur de lieu | corrigé, voir ci-dessus ✅ |
 | Tenue dans les bureaux | **non vérifiée** : le point de test choisi est à l'extérieur du bâtiment. |
+
+## Lot 4 · 3D, étape 3 · Éclairage intérieur de l'entrepôt (23/12/2026)
+
+Les projecteurs de toiture n'éclairaient que par le haut : les faces tournées vers le bas (dessous des palettes, lisses de rack, étiquettes d'adresse, bas des engins) restaient très sombres.
+Ajout d'une lumière d'ambiance intérieure (ciel froid des néons, rebond chaud du sol béton), allumée et éteinte avec les autres lumières intérieures.
+
+| Vue intérieure (mêmes positions, mêmes réglages) | Luminance moyenne | Surface très sombre |
+|---|---|---|
+| Allée de racks | 116,2 → **121,5** | 11,5 % → **10,1 %** |
+| Bas de rack et quai | 114,3 → **124,2** | 16,3 % → **12,1 %** |
+
+Une lumière d'ambiance ne coûte aucun appel de dessin supplémentaire. Captures : `rc9/captures-3d/comparaison-eclairage-allee.jpg` et `comparaison-eclairage-bas-de-rack.jpg`.
+
+### Signalétique et engins : déjà en place, rien à ajouter
+
+En inspectant le code avant d'intervenir : les chariots ont déjà un gyrophare qui clignote (le joueur comme les chariots automatiques), des événements de bip de recul et de klaxon, et la scène a déjà des panneaux d'allée à hauteur d'yeux, des étiquettes d'adresse sur les lisses, des marquages au sol, un passage piéton, des bandes de danger et un panneau « ENTRÉE PIÉTONS · BADGE OBLIGATOIRE ». Je n'ai donc rien ajouté de ce côté plutôt que de dupliquer l'existant.
+
+**Limite de cet environnement** : le rendu se fait sans carte graphique (jusqu'à 44 s par image ce jour-là). Les mesures ci-dessus sont fiables, mais l'appréciation de fluidité et de confort visuel demande un vrai Chromebook de la classe. **Aucun test n'a été fait sur un Chromebook réel.**

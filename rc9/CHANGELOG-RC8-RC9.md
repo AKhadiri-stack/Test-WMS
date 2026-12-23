@@ -53,3 +53,4 @@
 - Intégration des trois branches de Nova (missions 78/79/81/86/87, vues et marche 3D, fiabilisation) ; migrations renumérotées 17 et 18.
 - Correction : l'indicateur de lieu de l'entrepôt 3D fonctionne de nouveau (régression du 23/12).
 - Les documents qu'aucune étape ne cite s'affichent désormais après les étapes, sous « Autres documents de la mission ».
+- Entrepôt 3D : lumière d'ambiance intérieure (dessous des palettes, lisses et étiquettes lisibles), sans appel de dessin supplémentaire.
