@@ -174,3 +174,19 @@ Ce n'est pas qu'un défaut d'affichage : la fenêtre **déplace** le bloc au lie
 **Correction.** `#catalog` ajouté aux deux listes d'exclusion (`pickable` et `blocFromHead`).
 
 **Vérifié** : 0 bouton parasite sur un catalogue rechargé, CMD150-08 s'ouvre normalement, le compteur affiche « Étape 8 sur 9 », et les fenêtres de documents à l'intérieur d'une mission fonctionnent toujours (ouverture, déplacement, réduction, plein écran, fermeture).
+
+## #40 — Dix-neuf missions ne remontent aucune compétence au portfolio
+
+**Constat.** Sur 69 missions publiées, 5 n'ont aucun corrigé et **19 ont un corrigé dont aucune question ne porte de code de compétence**. Ces dix-neuf missions ne peuvent rien enregistrer dans le suivi CPro, quel que soit le travail de l'élève : CEL-LOG-01, CEL-LOG-58 à 65, CEL-LOG-69 à 73, CMD150-02, CMD150-08, ECO-CONTRAT-01, PORT-ATL-01 et PORT-ATL-02.
+
+Conséquence concrète : un élève peut réussir CEL-LOG-60 (tri et valorisation des déchets) sans que la compétence correspondante apparaisse dans son portfolio. Les bilans de compétences sous-estiment donc le travail réellement fourni, d'autant que ces missions comptent parmi les plus récentes du catalogue.
+
+**Rien n'a été modifié.** Rattacher une compétence à une question revient à décider ce que cette question atteste : c'est un choix pédagogique. Le détail est dans `rc9/AUDIT-CATALOGUE.md`, avec la requête qui reconstitue la liste.
+
+## #41 — Dix-huit productions écrites pèsent zéro dans le barème
+
+**Constat.** Étendu au catalogue entier, le défaut décrit en #37 touche **12 missions et 18 questions**. Deux missions s'ajoutent à la liste établie précédemment : PORT-ATL-01 et PORT-ATL-02, qui portent chacune deux productions écrites à poids nul, pour un barème s'arrêtant à 6 et 8 points.
+
+Le bloc « Ma correction » se comporte correctement : une question notée à la main affiche « à corriger par le professeur », jamais un zéro ni une réponse fausse. Le défaut est ailleurs : la question ne pèse rien dans le total.
+
+Proposition chiffrée, migration lisible et effet sur les copies existantes : `rc9/BAREMES-PROPOSITION.md`. **Non appliquée.**
