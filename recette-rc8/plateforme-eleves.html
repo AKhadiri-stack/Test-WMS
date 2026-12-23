@@ -153,7 +153,7 @@ body.claude-layout{margin:0;min-height:100vh;background:linear-gradient(180deg,#
 <path d="M55 76 v-12 a5 5 0 0 1 10 0 v12z" fill="#0d47a1"/>
 <g fill="#ffca28"><rect x="30" y="80" width="60" height="4"/><rect x="32" y="86" width="8" height="5"/><rect x="56" y="86" width="8" height="5"/><rect x="80" y="86" width="8" height="5"/></g>
 <rect x="44" y="58" width="9" height="9" fill="#ffca28"/><rect x="67" y="58" width="9" height="9" fill="#ffca28"/>
-</svg><span><strong>Portail élèves · GATL RC8</strong><small>Château d’Épluches Log · Lycée Château d’Épluches</small></span></a><time class="claude-clock" id="paris-clock"></time><a class="claude-switch" href="plateforme-professeur.html">Espace professeur</a><button id="logout" class="secondary" type="button" hidden>Se déconnecter</button></div></header>
+</svg><span><strong>Portail élèves</strong><small>Château d’Épluches Log · Lycée Château d’Épluches</small></span></a><time class="claude-clock" id="paris-clock"></time><a class="claude-switch" href="plateforme-professeur.html">Espace professeur</a><button id="logout" class="secondary" type="button" hidden>Se déconnecter</button></div></header>
 <section id="platformAvailability" aria-live="polite" hidden><p id="platformNotice"></p></section>
 <main>
 <div class="accessScreen claude-hero" id="accessWrap">
@@ -284,6 +284,16 @@ function show(id) {
 }
 function errText() { return 'Connexion au serveur impossible. Réessaie dans un instant.'; }
 const normalizeAccessCode = value => value.replace(/[\s\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF\u2010-\u2015\u2212-]/g, '').toUpperCase();
+// Message en français si le champ est laissé vide : sans cela, le navigateur affiche son propre texte,
+// dans la langue du Chromebook, qui n'est pas toujours le français.
+{
+  const champCode = $('code');
+  const MESSAGE_VIDE = 'Saisis ton code personnel à 12 caractères, reçu sur Pronote.';
+  const majValidite = () => champCode.setCustomValidity(champCode.value.trim() ? '' : MESSAGE_VIDE);
+  champCode.addEventListener('input', majValidite);
+  champCode.addEventListener('invalid', majValidite);
+  majValidite();
+}
 $('login').addEventListener('submit', async event => {
   event.preventDefault();
   if (!enabledForStudents) return;

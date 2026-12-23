@@ -91,3 +91,33 @@ Un élève qui clique au milieu du bouton de remise, sur un Chromebook, atteint 
 La série CMD150 (le scénario fil rouge Numéria) suit une autre logique : étapes plus courtes, pas d'indices, pas de barème annoncé. Ce n'est pas un défaut technique, mais l'élève passe d'un cadre à l'autre sans prévenir.
 
 **Décision qui revient au professeur** : aligner la série CMD150 sur le format AC1→AC4 avec indices et barème, ou assumer deux formats et l'annoncer dans le catalogue.
+
+## #35 — Numéros de version contradictoires affichés aux élèves et au professeur (corrigé)
+
+**Constat.** Trois étiquettes de version différentes étaient visibles alors que la livraison en cours est la RC9 :
+
+| Emplacement | Avant |
+|---|---|
+| Titre d'onglet du portail professeur | Portail professeur · Château d'Épluches · **RC7.9** |
+| Bandeau du portail professeur | Espace professeur · GATL **RC7.9** |
+| Bandeau du portail élèves | Portail élèves · GATL **RC8** |
+
+Le nom de l'établissement variait aussi (« Château d'Épluches » au lieu de « Château d'Épluches Log »).
+
+**Correction.** Les étiquettes internes de version sont retirées des titres et des bandeaux, et le nom est harmonisé. Le numéro de version du simulateur 3D (`· V44` dans son titre d'onglet) est conservé : il indique quel paquet est chargé, ce qui sert à la recette.
+
+## #36 — Champ de code vide : message du navigateur, pas toujours en français (corrigé)
+
+**Constat.** En laissant le champ vide, le portail élèves s'en remettait au message natif du navigateur. Sur un Chromebook configuré en anglais, l'élève lisait « Please fill out this field. »
+
+**Correction.** `setCustomValidity` sur le champ de code, remis à zéro à chaque saisie : « Saisis ton code personnel à 12 caractères, reçu sur Pronote. »
+
+**Vérifié** sur les trois cas d'erreur de connexion :
+
+| Cas | Message |
+|---|---|
+| Code inexistant | Code incorrect ou expiré. Vérifie le message reçu sur Pronote. |
+| Format incorrect | Colle les 12 caractères du code personnel reçu sur Pronote. |
+| Champ vide | Saisis ton code personnel à 12 caractères, reçu sur Pronote. |
+
+Connexion et ouverture d'une mission revérifiées après la modification : aucune régression.
