@@ -43,3 +43,6 @@
 - CEL-LOG-66 : réponses défendables acceptées et justification notée (décision d'Alix, `JOURNAL-PEDAGOGIQUE.md`).
 - Notation : une question à choix peut accepter plusieurs réponses (migration 13, gatl-dev) ; outil copies papier adapté.
 - Migration 11 renforcée (envois simultanés), prête mais pas encore appliquée.
+- Intégration des deux commits du 19/12 au soir (progression GATL et exercices 3D, avancement prévu et déclaré) dans `dev/rc9`.
+- Entrepôt 3D : marchandises variées (3 familles de cartons par référence, palettes CHEP, film étirable transparent).
+- Entrepôt 3D : le panneau « Mon parcours » se replie pendant les missions.

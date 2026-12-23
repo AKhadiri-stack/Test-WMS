@@ -177,3 +177,20 @@ Limites : navigateur sans carte graphique (images lentes) ; à refaire sur un Ch
 - Contrôles faits : sauvegarde de la fonction et des 6 résultats existants (élève fictif), aucun doublon, index unique sans conflit possible (colonne nouvelle), aucune suppression de ligne.
 - Renforcement : envois simultanés du même résultat traités sans erreur (insertion qui ignore le conflit puis relit).
 - **Non appliquée** : Supabase a demandé une confirmation restée sans réponse. Aucun changement en base (vérifié). Retour arrière écrit, à tester après application.
+
+## Lot 4 · 3D, étape 1 (23/12/2026) · Chrome réel, rendu logiciel, élève de démonstration DEMO-0001 (données fictives locales)
+
+Captures comparatives : `rc9/captures-3d/` (mêmes vues, avant à gauche, après à droite).
+
+**Entrepôt · marchandises des racks** (développé et testé)
+- Avant : 1 170 + 1 218 cartons identiques (un seul carton brun) et un film opaque beige.
+- Après : 3 familles par palette (kraft en 5 nuances, cartons blancs étiquetés, packs de produits en 8 teintes sobres), ~18 % de palettes bleues type CHEP (98 sur 491), film étirable transparent laissant voir une pile de colis (173 palettes filmées).
+- Coût : 108 → 111 appels de dessin, triangles inchangés (233 k). Aucune erreur JavaScript. Les fonctions qui vident et remettent un emplacement pendant les exercices sont inchangées (même interface).
+
+**Chargement d'un camion au quai** (testé au clavier réel)
+- Lancement depuis le menu d'entraînement : « 🤖 Entraînement : assistance libre, sans pénalité » affiché. ✅
+- Scan (E) → prise assistée (Entrée) : les 4 gestes s'enchaînent seuls jusqu'à « Palette prise » (≈ 30 s ici, temps de jeu ralenti par le rendu logiciel). ✅
+- Conduite manuelle complète : prise, transport, dépose en abaissant les fourches, recul → étape « retrait ». ✅
+- **Non vérifié** : dépose assistée jusqu'au bout, déchargement, notation finale affichée (rendu logiciel trop lent pour finir dans le temps du test). À refaire sur Chromebook.
+
+**Défaut corrigé** : le panneau « Mon parcours » restait ouvert pendant la mission et masquait un tiers de l'écran ; il se replie maintenant au démarrage (touche O pour le rouvrir). Vérifié dans le navigateur. ✅
