@@ -254,7 +254,7 @@ async function showCorrige(mission) {
   if (!user || user.demo || !current?.closed || document.getElementById('corrige')) return;
   // RC9 lot 4 : correction détaillée (ta réponse, l'attendu, les points, l'explication), visible seulement si le professeur l'a ouverte.
   if (window.GATLCorrections && !document.getElementById('gc-eleve')) {
-    const sheet = $('sheet'); await window.GATLCorrections.eleve(sheet, rpc, user.token, current.item.id, mission, notesParCopie.get(current.id) || null);
+    const sheet = $('sheet'); await window.GATLCorrections.eleve(sheet, rpc, user.token, current.item.id, mission, notesParCopie.get(current.id) || null, current.version);
     const box = document.getElementById('gc-eleve'), footer = sheet.querySelector('.sheetFooter');
     if (box) { if (footer) footer.before(box); return; }
   }

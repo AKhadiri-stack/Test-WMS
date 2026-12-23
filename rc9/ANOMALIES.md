@@ -222,3 +222,38 @@ Ces codes entrent bien dans la table des évaluations ; ils ne sont écartés qu
 **Toutes les propositions sous le seuil — 3 missions** : CEL-LOG-56, DST-02 et DST-03. Chaque compétence y est portée par trop peu de questions ou de points pour franchir le seuil de preuves (2 questions et 3 points). Pour un devoir sur table, c'est défendable ; encore faut-il le savoir.
 
 **Rien n'a été modifié** : rattacher une compétence à une question est un choix pédagogique.
+
+
+## #43 — Les migrations 24 et 25 rendaient quatre pages inutilisables sur gatl-dev
+
+**Défaut introduit par moi, et que mes propres essais n'avaient pas vu**, parce que le portail RC9 passe toujours la version.
+
+En ajoutant un paramètre facultatif, les migrations 24 et 25 n'ont pas remplacé les fonctions : elles en ont créé une **seconde version à côté**. PostgREST ne peut plus choisir entre les deux quand l'appel omet `p_version`, et répond **HTTP 300 Multiple Choices**.
+
+Mesuré sur gatl-dev, en envoyant exactement les paramètres de chaque page :
+
+| Appelant | Appel | Résultat |
+|---|---|---|
+| activites-gatl.html | `cel_load_attempt` sans version | **HTTP 300** |
+| cap-bus-ligne-27.html | `cel_load_attempt` sans version | **HTTP 300** |
+| pedagogie/portfolio.js | `cel_load_attempt` sans version | **HTTP 300** |
+| monde 3D (entrepot.html) | `cel_load_attempt` sans version | **HTTP 300** |
+| plateforme-eleves.html (RC9) | `cel_load_attempt` avec version | OK |
+| corrections.js (avant RC9) | `gatl_s_correction` sans version | **HTTP 300** |
+| corrections.js (RC9) | `gatl_s_correction` avec version | OK |
+
+**La production n'est pas touchée.** Les pages publiées à la racine du dépôt interrogent gatl-pilote (`vcrodgslfonzcwfoaqsg`), qui n'a reçu ni la migration 24 ni la 25 ; seules les pages de `recette-rc8/` interrogent gatl-dev (`bknuhbaitmtmtvkfeyxf`). Je n'ai pas inspecté gatl-pilote, conformément à la consigne.
+
+**Correctif** : `rc9/migrations/20261223_26_surcharges_ambigues_A_VALIDER.sql`, qui supprime les deux anciennes surcharges. Il contient deux `drop function` et **attend votre accord**. La demande de confirmation n'a pas pu s'afficher lors de ma tentative, donc rien n'a été exécuté.
+
+**Leçon à retenir pour les migrations suivantes** : ajouter un paramètre à une fonction appelée par PostgREST n'est jamais une addition neutre. Soit on remplace la fonction (drop + create), soit on donne un nom différent à la nouvelle.
+
+## #44 — « Ma correction » affichait la copie la plus récente, pas celle de la version ouverte
+
+**Constat.** `gatl_s_correction(p_token, p_mission)` sélectionnait la copie remise la plus récente (`order by submitted_at desc limit 1`), sans tenir compte de la version demandée. Quand un même élève a remis la version 1 puis la version 2, l'ouverture de la copie de version 1 affichait le corrigé, les réponses et la date de remise **de la version 2**.
+
+La note affichée, elle, restait correcte : elle vient du tableau de bord, où chaque copie porte la sienne.
+
+**Vérifié avant correction**, sur un élève fictif ayant remis les deux versions de CMD150-09 : la copie de version 1 affichait « s'y ajoutent 8 points pour les réponses rédigées », qui est le barème de la version 2.
+
+**Corrigé** par la migration 25 (paramètre de version) et par le passage de la version depuis le portail. **Vérifié après correction** : chaque copie affiche ses propres réponses, sa propre note et son propre barème.

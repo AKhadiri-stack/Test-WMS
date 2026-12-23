@@ -1,0 +1,6 @@
+-- Retour arrière de la migration 26 : recrée les deux surcharges d'origine.
+-- Attention : les recréer rétablit aussi l'ambiguïté PostgREST (HTTP 300 sans p_version).
+-- À n'utiliser que pour revenir à l'état exact d'avant la 26.
+-- Le corps exact d'avant suppression est conservé hors dépôt dans
+-- /home/claude/rc9/prive/cel_load_attempt-avant-migration-26.sql ;
+-- gatl_s_correction(text,text) se recrée en reprenant la 25 sans son paramètre p_version.

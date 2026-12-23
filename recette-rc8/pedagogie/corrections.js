@@ -88,9 +88,13 @@
       return '<ul style="margin:0;padding-left:1.1em">' + li.join('') + '</ul>'; }
     return esc(lib(v));
   };
-  async function eleve(parent, rpc, token, mission, enonce, noteFinale) {
+  async function eleve(parent, rpc, token, mission, enonce, noteFinale, version) {
     style(); if (!parent || document.getElementById('gc-eleve')) return;
-    let d; try { d = await rpc('gatl_s_correction', { p_token: token, p_mission: mission }); } catch { return; }
+    let d;
+    // La correction doit porter sur la copie de la version ouverte, et non sur la plus récente.
+    const parametres = { p_token: token, p_mission: mission };
+    if (Number.isInteger(Number(version))) parametres.p_version = Number(version);
+    try { d = await rpc('gatl_s_correction', parametres); } catch { return; }
     const box = document.createElement('section'); box.id = 'gc-eleve'; box.className = 'gc-wrap paginated';
     if (!d?.visible) { box.innerHTML = `<h2>Ma correction</h2><p class="gc-note">${esc(d?.message || 'Ton professeur n’a pas encore ouvert la correction.')}</p>`; parent.append(box); return; }
     // L'énoncé déjà chargé dans la page donne les intitulés de lignes et de colonnes des tableaux.
