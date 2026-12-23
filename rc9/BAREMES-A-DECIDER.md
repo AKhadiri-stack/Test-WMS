@@ -34,6 +34,57 @@ Vous avez donc deux façons de valider, et elles ne disent pas la même chose :
 
 **Trois réserves honnêtes.** D'abord, afficher un barème là où il n'y en avait pas change ce que l'élève voit : il saura ce que vaut sa rédaction, ce qui est un progrès mais aussi un changement de contrat. Ensuite, ces points seront entièrement à votre main, la machine ne corrigeant rien là-dedans : votre charge de correction augmente mécaniquement de 14 et 12 points par copie. Enfin, aucune copie n'existe aujourd'hui sur ces deux missions, donc le changement ne perturbe rien — c'est le bon moment.
 
+### Grilles proposées pour les quatre rédactions
+
+Les points automatiques restent **inchangés** : 6 sur PORT-ATL-01, 8 sur PORT-ATL-02. Seul le partage des points rédigés est proposé ici, et il attend votre validation.
+
+Chaque grille tient en quatre critères au plus, pour rester corrigeable en classe. Les points sont entiers, pour éviter les demi-points à additionner de tête.
+
+#### PORT-ATL-01 · `reserve` — deux réserves factuelles sur un document de transport · **7 points**
+
+| Critère | Points | Ce qui est attendu |
+|---|---|---|
+| Les faits sont exacts | 3 | ce qui est écrit correspond à ce que montrent les documents : nombre, référence, état constaté. Une réserve inexacte est juridiquement inutilisable, d'où le poids le plus fort |
+| Deux réserves distinctes | 2 | l'élève en formule bien deux, et elles portent sur deux points différents, pas une seule reformulée |
+| Formulation utilisable telle quelle | 1 | précise et datée, sans appréciation personnelle ni « RAS » |
+| Vocabulaire professionnel | 1 | les termes du transport sont employés à bon escient |
+
+Pourquoi 3 points sur l'exactitude : une réserve fausse n'engage rien et peut se retourner contre l'entreprise. C'est le seul critère où l'erreur est éliminatoire dans la vie réelle.
+
+#### PORT-ATL-01 · `v4_cloture` — compte rendu de clôture · **7 points**
+
+| Critère | Points | Ce qui est attendu |
+|---|---|---|
+| Les opérations réalisées sont restituées | 3 | ce qui a été fait, dans l'ordre, sans oubli d'une étape |
+| Les anomalies rencontrées sont signalées | 2 | y compris quand elles ont été résolues : un compte rendu qui tait un incident résolu reste incomplet |
+| Destinataire et finalité respectés | 1 | le texte s'adresse bien au responsable et lui permet de décider |
+| Lisibilité | 1 | phrases courtes, pas de liste brute sans phrase |
+
+#### PORT-ATL-02 · `message` — message au responsable · **6 points**
+
+| Critère | Points | Ce qui est attendu |
+|---|---|---|
+| L'information utile est complète | 2 | le responsable n'a pas besoin de redemander quoi que ce soit |
+| La demande ou la proposition est explicite | 2 | on sait ce que l'élève attend de lui, et pour quand |
+| Ton professionnel | 1 | courtois, direct, sans familiarité ni formule creuse |
+| Concision | 1 | le message tient en quelques lignes |
+
+Pourquoi deux critères à 2 points plutôt qu'un à 4 : « être complet » et « demander clairement » sont deux défauts distincts et fréquents, l'un sans l'autre. Les séparer rend la correction plus juste et l'élève comprend mieux ce qui lui manque.
+
+#### PORT-ATL-02 · `v4_avis` — confirmation de commande · **6 points**
+
+| Critère | Points | Ce qui est attendu |
+|---|---|---|
+| Les éléments de la commande sont exacts | 3 | références, quantités, date : c'est le cœur d'une confirmation |
+| Les conditions sont reprises | 2 | délai, lieu de livraison, et ce qui a été convenu |
+| Forme de la confirmation | 1 | identifiable comme telle, référencée |
+
+### Ce que ces grilles ne font pas
+
+Elles ne couvrent ni l'orthographe ni la présentation : à vous de décider si vous voulez un critère de langue, et si oui, faut-il le prendre sur ces points ou l'ajouter au total. Je ne l'ai pas inclus parce qu'un point de langue sur 6 ou 7 pèse lourd, et que le mélanger au contenu rend la note difficile à expliquer à l'élève.
+
+Elles ne sont pas non plus adossées au référentiel : rattacher ces rédactions à une compétence terminale est une décision distincte, et une rédaction ne produit de toute façon jamais de preuve automatique pour le portfolio.
+
 ## 2. Les trois imprévus qui ne rapportent rien
 
 | Mission | Entrée | Imprévu | Type |
