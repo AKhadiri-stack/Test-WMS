@@ -194,3 +194,24 @@ Captures comparatives : `rc9/captures-3d/` (mêmes vues, avant à gauche, après
 - **Non vérifié** : dépose assistée jusqu'au bout, déchargement, notation finale affichée (rendu logiciel trop lent pour finir dans le temps du test). À refaire sur Chromebook.
 
 **Défaut corrigé** : le panneau « Mon parcours » restait ouvert pendant la mission et masquait un tiers de l'écran ; il se replie maintenant au démarrage (touche O pour le rouvrir). Vérifié dans le navigateur. ✅
+
+## Lot 4 · Diffusion des corrections après remise (23/12/2026, gatl-dev, élèves fictifs)
+
+Constat préalable : un mécanisme existait déjà en base (`cel_corrige_access`, 4 modes) sans réglage ni interface professeur. Un seul mécanisme est conservé ; les doublons créés par la migration 14 sont retirés par la migration 15.
+
+| Cas (API réelle, comme le navigateur) | Résultat |
+|---|---|
+| Professeur anonyme : régler ou lister | refusé (401) ✅ |
+| Utilisateur connecté non professeur : régler | refusé (`ACCES_PROFESSEUR_REQUIS`) ✅ |
+| Lecture directe de la table des réglages | refusée ✅ |
+| Faux jeton élève | refusé (`SESSION_INVALIDE`) ✅ |
+| Aucun réglage (par défaut) | rien de visible, ni corrigé brut ni correction détaillée ✅ |
+| Mode « ouverte maintenant » · élève dont la copie est remise | correction visible (7 questions : sa réponse, l'attendu, les points, l'explication) ✅ |
+| Mode « ouverte maintenant » · élève de la même classe sans copie remise | rien (avant la migration 15, le corrigé brut lui aurait été envoyé) ✅ |
+| Élève d'une autre classe | rien ✅ |
+| Mode « à une date » future | rien jusqu'à la date ✅ |
+| Fermeture après ouverture | plus rien de visible ✅ |
+
+Navigateur réel (portail élèves, TEST-BRAVO) : « Ma correction » affichée sous la copie remise quand la correction est ouverte, message « pas encore ouverte » sinon ; intitulés des tableaux repris de l'énoncé. ✅ (La capture correspondante montre un corrigé : elle est conservée hors dépôt.)
+Onglet professeur « ✅ Corrections » : **testé sur serveur simulé seulement** (la connexion Google du professeur est bloquée dans cet environnement) : affichage, mise en garde devoir sur table, confirmation, appel envoyé, largeurs 1366 et 1280 px sans débordement. À valider avec ta vraie session professeur.
+Corrigés : aucun dans `corrections.js` ni dans les fichiers publics ; ils ne sortent de la base que par le serveur, après remise et ouverture.

@@ -35,3 +35,6 @@
 | 21 | ~~Moyenne~~ **Corrigée** | CEL-LOG-66 : le corrigé de l'étape « Décider » refusait une réponse que les documents permettent de défendre. | Décision d'Alix (19/12) : réponses défendables acceptées, justification notée ; voir `JOURNAL-PEDAGOGIQUE.md` et migration 13 |
 | 22 | Info | Indices : les devoirs sur table DST-03 et DST-04 ont reçu des objectifs mais volontairement aucun indice (évaluations). | **Confirmé par Alix** (19/12) ; aides et explications à proposer après la remise définitive |
 | 23 | À confirmer | Entrepôt 3D : une image a mis 31 s à s'afficher pendant le test de collisions (navigateur sans carte graphique), probablement le premier rendu. | À vérifier sur un vrai Chromebook |
+| 24 | ~~Haute~~ **Corrigée** | Corrigés : les modes « ouvert » et « à une date » de `cel_corrige_get` envoyaient le corrigé à un élève qui n'avait pas remis sa copie. Mécanisme sans réglage en base, donc sans conséquence à ce jour. | Migration 15 : remise définitive exigée dans tous les modes |
+| 25 | Moyenne | CEL-LOG-02 et PORT-CEL-LOG-02 portent le même titre dans le catalogue élève (« Deux colis écrasés à l'arrivée ») : confusion possible pour l'élève. | Décision d'Alix attendue (doublon déjà signalé) |
+| 26 | À valider | Onglet professeur « ✅ Corrections » testé sur serveur simulé seulement. | Essai avec la vraie session professeur |

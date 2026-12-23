@@ -191,6 +191,7 @@ body.claude-layout{margin:0;min-height:100vh;background:linear-gradient(180deg,#
 <script src="pedagogie/reperes.js"></script>
 <script src="pedagogie/documents.js"></script>
 <script src="pedagogie/alertes-note.js"></script>
+<script src="pedagogie/corrections.js"></script>
 <script src="pedagogie/graphiques.js"></script><script src="pedagogie/impression.js"></script>
 <script src="pedagogie/portfolio.js"></script><script src="pedagogie/classement-live.js"></script>
 <script src="pedagogie/schemas.js"></script>
@@ -245,6 +246,12 @@ function corrigeText(key) {
 }
 async function showCorrige(mission) {
   if (!user || user.demo || !current?.closed || document.getElementById('corrige')) return;
+  // RC9 lot 4 : correction détaillée (ta réponse, l'attendu, les points, l'explication), visible seulement si le professeur l'a ouverte.
+  if (window.GATLCorrections && !document.getElementById('gc-eleve')) {
+    const sheet = $('sheet'); await window.GATLCorrections.eleve(sheet, rpc, user.token, current.item.id, mission);
+    const box = document.getElementById('gc-eleve'), footer = sheet.querySelector('.sheetFooter');
+    if (box) { if (footer) footer.before(box); return; }
+  }
   let data = null;
   try { data = await rpc('cel_corrige_get', {p_token: user.token, p_mission: current.item.id}); } catch { return; }
   if (!data?.answer_key || document.getElementById('corrige')) return;
