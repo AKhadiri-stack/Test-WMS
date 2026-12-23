@@ -552,3 +552,49 @@ La courbe relève surtout le milieu de tableau, s'efface en haut et ne crée rie
 - L'onglet « Corrections » du portail professeur avec **votre** session, et non une impersonation SQL.
 - Les corrections d'affichage des lots 5 et 9 sur un **vrai Chromebook**. Ici, seules des fenêtres de 1366×768 et 1280×800 ont été mesurées dans un navigateur de bureau : c'est une simulation de résolution, pas un essai sur la machine des élèves.
 - L'ouverture de la visibilité du portfolio pour une classe réelle : elle reste fermée sur la classe d'essai, donc l'affichage élève du portefeuille de compétences n'a jamais été vu.
+
+---
+
+# Lot 9, deuxième série — 23/12, 20 h 30 à 21 h
+
+## Le cas demandé : un même élève a remis les versions 1 et 2
+
+Construit sur CMD150-09 avec TEST-ALPHA, qui n'y avait aucune copie — **aucun brouillon existant n'a été touché**. Déroulé réel : affectation ramenée en version 1, remise, note 7/9 publiée, bascule en version 2, nouvelle remise, note 14/17 publiée.
+
+| Ce qui est ouvert | Réponses affichées | Note affichée | Barème du corrigé |
+|---|---|---|---|
+| Copie de la version 2 (version affectée) | « Reponse fictive v2 » | 14 / 17 | 0/9 machine **+ 8 points rédigés**, total 17 |
+| Copie de la version 1 (copie précédente) | « Reponse fictive version 1 » | 7 / 9 | 0/9 machine, **aucun point rédigé** |
+
+Chacune ouvre bien la sienne. En base, les deux copies portent effectivement ces réponses et ces notes.
+
+Captures : `rc9/captures/deux-versions-principale.png` et `deux-versions-anterieure.png`.
+
+## Droits d'accès par version
+
+Vérifiés par appel direct au serveur, sans passer par l'interface.
+
+| Élève | Version 1 | Version 2 |
+|---|---|---|
+| TEST-ALPHA (copies sur les deux versions) | ouverture OK, corrigé de la version 1 | ouverture OK, corrigé de la version 2 |
+| TEST-BRAVO (copie sur la version 2 seulement) | ouverture **refusée** (MISSION_NON_AFFECTEE), corrigé **refusé** (COPIE_NON_REMISE) | OK |
+
+Un élève ne peut donc pas lire le corrigé d'une version où il n'a pas composé.
+
+## Pages existantes rejouées
+
+| Page | Résultat |
+|---|---|
+| `plateforme-eleves.html` (RC9) | connexion, catalogue et copies : **fonctionne** |
+| `activites-gatl.html` | la page s'affiche ; son appel d'ouverture d'exercice **échoue (HTTP 300)** |
+| `cap-bus-ligne-27.html` | la page s'affiche ; même échec sur l'ouverture |
+| « Mon portfolio » | **échoue dans l'interface** : « Ton portfolio ne peut pas être chargé pour le moment. » (`cel_load_attempt` 300) |
+| Monde 3D | même appel, même échec mesuré sur la forme de requête |
+
+Cause unique : anomalie #43, les surcharges ambiguës laissées par mes migrations 24 et 25. Le correctif attend votre accord car il contient deux `drop function`. À noter : le portfolio échoue proprement, avec un message rassurant pour l'élève, sans page blanche.
+
+**La production n'est pas concernée** : les pages publiées à la racine interrogent gatl-pilote, qui n'a reçu aucune de ces migrations. Je n'ai pas inspecté gatl-pilote.
+
+## Limite de cette série
+
+Les pages `activites-gatl.html` et `cap-bus-ligne-27.html` n'ont pas pu être parcourues jusqu'à l'ouverture d'un exercice dans l'interface : mes clics n'ont pas atteint les bons boutons, et le calendrier de vacances ferme l'accès. Pour elles, l'échec est établi sur **la forme exacte de la requête envoyée**, pas sur un parcours complet. Le portfolio, lui, a bien été vu en échec à l'écran.
