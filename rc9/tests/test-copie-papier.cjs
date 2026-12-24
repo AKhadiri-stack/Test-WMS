@@ -69,13 +69,26 @@ function nodes(node) { return [node,...(node.children||[]).flatMap(nodes)]; }
 (async()=>{
   const panel = new Element('section');
   await simulation.window.GATLCopiesPapier.ouvrir(panel,rpc);
-  const ligne = simulation.window.__cpLignes[0];
+  let ligne = simulation.window.__cpLignes[0];
   ligne.points.value='1'; ligne.points.oninput();
-  const save = nodes(panel).find(n=>n.tag==='button' && n.textContent.includes('niveaux validés'));
+  let save = nodes(panel).find(n=>n.tag==='button' && n.textContent.includes('niveaux validés'));
   assert(save,'bouton de notation introuvable');
+  assert.equal(save.disabled,true,'écriture bloquée tant que la version de copie n’est pas sécurisée');
+  await save.onclick();
+  assert.equal(appels.length,0,'aucune note ne doit être transmise, même par appel direct du gestionnaire');
+
+  // Exercice du futur chemin, exclusivement dans le harnais et avec un serveur simulé.
+  const future = {...simulation,window:{}};
+  const enabled = source.replace('const ENREGISTREMENT_PAPIER_BLOQUE = true;', 'const ENREGISTREMENT_PAPIER_BLOQUE = false;');
+  assert.notEqual(enabled,source,'garde-fou absent');
+  vm.runInNewContext(enabled,future);
+  const panelFuture = new Element('section');
+  await future.window.GATLCopiesPapier.ouvrir(panelFuture,rpc);
+  ligne = future.window.__cpLignes[0]; ligne.points.value='1'; ligne.points.oninput();
+  save = nodes(panelFuture).find(n=>n.tag==='button' && n.textContent.includes('niveaux validés'));
   await save.onclick();
   assert.deepEqual(Object.keys(appels[0].p_competences),[], 'une proposition non cochée ne doit pas être enregistrée comme niveau professeur');
-  let choice=nodes(panel).find(n=>n.tag==='label' && n.className==='cp-pap-c').children[0];
+  let choice=nodes(panelFuture).find(n=>n.tag==='label' && n.className==='cp-pap-c').children[0];
   choice.checked=true; choice.onchange();
   await save.onclick();
   assert.equal(appels[1].p_competences['C1.6.1'],2);

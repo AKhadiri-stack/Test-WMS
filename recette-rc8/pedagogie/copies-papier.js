@@ -173,7 +173,12 @@
       }
       const com = el('textarea'); com.rows = 3; com.maxLength = 2000; com.placeholder = 'Commentaire pour l’élève';
       const save = el('button', '💾 Enregistrer la note et les niveaux validés'), etat = el('small'); save.type = 'button';
+      // Tant que le serveur choisit une copie par activité sans sa version, ne pas écrire de note.
+      const ENREGISTREMENT_PAPIER_BLOQUE = true;
+      const blocage = 'Enregistrement suspendu : la copie et son barème doivent être identifiés par version avant de noter. La grille reste consultable.';
+      if (ENREGISTREMENT_PAPIER_BLOQUE) { save.disabled = true; save.title = blocage; etat.textContent = blocage; }
       save.onclick = async () => {
+        if (ENREGISTREMENT_PAPIER_BLOQUE) { etat.textContent = blocage; return; }
         if (!ele.value) { alert('Choisissez un élève.'); return; }
         const doutes = lignes.filter(L => L.lecture.value !== 'lisible'); if (doutes.length && !confirm(doutes.length + ' réponse(s) incertaine(s) ou illisible(s). Enregistrer quand même ?')) return;
         const r = maj(), competences = {}; for (const [c, [a, b]] of Object.entries(r.parC)) { const n = niveau(a / b * 100); if (/^C[1-4](\.\d+){1,2}$/.test(c) && validations.get(c) === signature(a, b, n)) competences[c] = n; }
