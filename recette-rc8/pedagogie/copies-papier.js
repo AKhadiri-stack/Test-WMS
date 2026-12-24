@@ -133,12 +133,23 @@
       const items = Object.entries(K).filter(([, k]) => k && typeof k === 'object');
       if (!items.length) { grille.replaceChildren(el('p', 'Cet exercice n’a pas de barème détaillé.')); return; }
       grille.replaceChildren(el('h3', (M.title || M.id) + ' · ' + items.length + ' question(s)'));
-      const lignes = [], total = el('p', null, 'cp-pap-total'), comp = el('div');
+      const lignes = [], total = el('p', null, 'cp-pap-total'), comp = el('div'), validations = new Map();
+      const signature = (a, b, n) => `${a}/${b}/${n}`;
       const maj = () => {
         let p = 0, m = 0; const parC = {};
-        for (const L of lignes) { const v = Number(L.points.value) || 0; p += v; m += L.max; if (L.c && L.vu) { parC[L.c] ??= [0, 0]; parC[L.c][0] += v; parC[L.c][1] += L.max; } }
+        for (const L of lignes) { const v = Number(L.points.value) || 0; p += v; m += L.max; if (L.c && L.vu && Number.isFinite(L.max) && L.max > 0) { parC[L.c] ??= [0, 0]; parC[L.c][0] += v; parC[L.c][1] += L.max; } }
         const sur20 = m ? p / m * 20 : 0; total.textContent = `Total : ${fr(p)} / ${fr(m)} → ${fr(Math.round(sur20 * 4) / 4)} / 20`;
-        comp.replaceChildren(); for (const [c, [a, b]] of Object.entries(parC).sort()) { const n = niveau(a / b * 100); comp.append(el('div', `${c} · ${C().libelle?.(c) || ''} — ${Math.round(a / b * 100)} % → niveau ${n} (${NOMS[n]})`, 'cp-pap-c')); }
+        comp.replaceChildren();
+        for (const code of validations.keys()) if (!(code in parC)) validations.delete(code);
+        for (const [c, [a, b]] of Object.entries(parC).sort()) {
+          const n = niveau(a / b * 100), sig = signature(a, b, n);
+          if (validations.get(c) !== sig) validations.delete(c);
+          const ligne = el('label', null, 'cp-pap-c'), valider = el('input');
+          valider.type = 'checkbox'; valider.checked = validations.get(c) === sig;
+          valider.onchange = () => { if (valider.checked) validations.set(c, sig); else validations.delete(c); };
+          ligne.append(valider, document.createTextNode(` Valider ${c} · ${C().libelle?.(c) || ''} — ${Math.round(a / b * 100)} % → niveau ${n} (${NOMS[n]})`));
+          comp.append(ligne);
+        }
         return { p, m, sur20: Math.round(sur20 * 4) / 4, parC };
       };
       for (const [id, k] of items) {
@@ -161,17 +172,17 @@
         ligne.champ = lu; ligne.type = k.type; lignes.push(ligne);
       }
       const com = el('textarea'); com.rows = 3; com.maxLength = 2000; com.placeholder = 'Commentaire pour l’élève';
-      const save = el('button', '💾 Enregistrer la note et les compétences'), etat = el('small'); save.type = 'button';
+      const save = el('button', '💾 Enregistrer la note et les niveaux validés'), etat = el('small'); save.type = 'button';
       save.onclick = async () => {
         if (!ele.value) { alert('Choisissez un élève.'); return; }
         const doutes = lignes.filter(L => L.lecture.value !== 'lisible'); if (doutes.length && !confirm(doutes.length + ' réponse(s) incertaine(s) ou illisible(s). Enregistrer quand même ?')) return;
-        const r = maj(), competences = {}; for (const [c, [a, b]] of Object.entries(r.parC)) if (/^C[1-4](\.\d+){1,2}$/.test(c)) competences[c] = niveau(a / b * 100);
+        const r = maj(), competences = {}; for (const [c, [a, b]] of Object.entries(r.parC)) { const n = niveau(a / b * 100); if (/^C[1-4](\.\d+){1,2}$/.test(c) && validations.get(c) === signature(a, b, n)) competences[c] = n; }
         save.disabled = true; etat.textContent = 'Enregistrement…';
         try { await rpc('gatl_t_grade_set', { p_class: cls.value, p_student: ele.value, p_activity: M.id, p_score: r.sur20, p_max: 20, p_comment: ((com.value.trim() ? com.value.trim() + '\n' : '') + `Copie papier corrigée (${fr(r.p)}/${fr(r.m)})` + lignes.filter(L => L.vu || L.lecture.value !== 'lisible').map(L => `\n• ${L.label} : ${fr(Number(L.points.value) || 0)}/${fr(L.max)}${L.lecture.value !== 'lisible' ? ' (' + L.lecture.value + ')' : ''}${L.justif.value ? ' — ' + L.justif.value : ''}`).join('')).slice(0, 2000), p_competences: competences, p_based_on: 'copie papier' }); etat.textContent = `✓ ${fr(r.sur20)}/20 et ${Object.keys(competences).length} compétence(s) enregistrées pour ${ele.selectedOptions[0].text} à ${new Date().toLocaleTimeString('fr-FR')}.`; }
         catch (e) { etat.textContent = 'Échec : ' + (e?.message || 'réessayez.'); } finally { save.disabled = false; }
       };
       window.__cpLignes = lignes;
-      grille.append(total, el('h4', 'Compétences CPro déduites de cette copie'), el('p', 'Seules les questions que vous avez corrigées comptent pour les compétences.', 'subtle'), comp, com, save, etat); maj();
+      grille.append(total, el('h4', 'Propositions de compétences CPro'), el('p', 'Seules les questions corrigées et dotées de points comptent. Cochez chaque niveau que vous validez ; une modification des points nécessite une nouvelle validation.', 'subtle'), comp, com, save, etat); maj();
     }
     cls.onchange = chargerEleves; mis.onchange = chargerMission;
     if (!classes.length) { aide.textContent = 'Aucune classe active.'; return; }
