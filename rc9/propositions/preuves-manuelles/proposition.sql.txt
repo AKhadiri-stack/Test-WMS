@@ -55,7 +55,20 @@ begin
       cross join lateral jsonb_each(case when jsonb_typeof(m.answer_key)='object' then m.answer_key else '{}'::jsonb end) k
      where jsonb_typeof(k.value)='object' and coalesce((k.value->>'manual')::boolean,false)
        and coalesce((k.value->>'points')::numeric,0)>0
+       and ((case when jsonb_typeof(a.auto_detail->'items')='object' then a.auto_detail->'items' else '{}'::jsonb end) ? k.key
+            or (not coalesce(m.content @> '{"bank":true}'::jsonb,false)
+                and (case when jsonb_typeof(a.auto_detail->'items')='object' then a.auto_detail->'items' else '{}'::jsonb end)='{}'::jsonb))
        and not coalesce(jsonb_typeof(g.item_points->k.key)='number',false)
+  ),
+  pending_indeterminate as (
+    -- Sans détail d'une banque, impossible de savoir quelles questions ont été tirées.
+    -- Bloque le repli sur la note globale, sans attribuer une question non identifiée.
+    select distinct a.id aid from att a join mis m on m.id=a.mission_id and m.version=a.mission_version
+      cross join lateral jsonb_each(case when jsonb_typeof(m.answer_key)='object' then m.answer_key else '{}'::jsonb end) k
+     where coalesce(m.content @> '{"bank":true}'::jsonb,false)
+       and (case when jsonb_typeof(a.auto_detail->'items')='object' then a.auto_detail->'items' else '{}'::jsonb end)='{}'::jsonb
+       and jsonb_typeof(k.value)='object' and coalesce((k.value->>'manual')::boolean,false)
+       and coalesce((k.value->>'points')::numeric,0)>0
   ),
   p_items as (select i.sid e, c code, 'exercice' s, i.mission_id r, m.title t, sum(i.p) p, sum(i.mx) m, null::int n, max(i.d) d, i.aid
                 from items i join att a on a.id = i.aid join mis m on m.id = a.mission_id and m.version = a.mission_version
@@ -65,12 +78,13 @@ begin
   p_notes as (select a.sid e, c code, 'exercice' s, a.mission_id r, m.title t, g.score p, g.max m, null::int n, coalesce(a.submitted_at, a.updated_at) d, a.id aid
                 from att a join public.cel_grades g on g.attempt_id = a.id and g.max > 0
                 join mis m on m.id = a.mission_id and m.version = a.mission_version cross join lateral unnest(m.codes) c
-               where not exists (select 1 from items i where i.aid = a.id) and not exists (select 1 from pending_manual pm where pm.aid=a.id)),
+               where not exists (select 1 from items i where i.aid = a.id) and not exists (select 1 from pending_manual pm where pm.aid=a.id) and not exists (select 1 from pending_indeterminate pi where pi.aid=a.id)),
   p_attente as (select a.sid e, c code, 'a_evaluer' s, a.mission_id r, m.title t, null::numeric p, null::numeric m, null::int n, coalesce(a.submitted_at, a.updated_at) d, a.id aid
                   from att a join mis m on m.id = a.mission_id and m.version = a.mission_version cross join lateral unnest(m.codes) c
                  where not exists (select 1 from items i where i.aid = a.id)
                    and (not exists (select 1 from public.cel_grades g where g.attempt_id = a.id and g.max > 0)
-                        or exists (select 1 from pending_manual pm where pm.aid=a.id))
+                        or exists (select 1 from pending_manual pm where pm.aid=a.id)
+                        or exists (select 1 from pending_indeterminate pi where pi.aid=a.id))
                 union
                 select a.sid e, mq.comp code, 'a_evaluer' s, a.mission_id r, m.title t,
                        null::numeric p, null::numeric m, null::int n,
