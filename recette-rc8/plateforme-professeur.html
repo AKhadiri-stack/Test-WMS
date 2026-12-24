@@ -224,6 +224,28 @@ table.cg-grid td.cg-nm{font-weight:700;white-space:nowrap;cursor:pointer}
       if (!trouve) { if (obligatoires.has(cherche)) throw Error('Filtre des classes indisponible : version du tableau de bord inattendue.'); console.warn('RC8 : correctif non appliqué', String(cherche)); continue; }
       html = typeof cherche === 'string' && partout.has(cherche) ? html.split(cherche).join(remplace) : html.replace(cherche, remplace);
     }
+    // Vérification stricte : ne pas ouvrir un formulaire de note partiellement corrigé.
+    const securiteNotes = [
+      ["barème de la copie","  grade.type='number';grade.min='0';grade.max='20';grade.step='0.1';","  const brutBareme=copy.grade?.max??copy.attempt?.auto_max;\n  const baremeCopie=(brutBareme===null||brutBareme===undefined||brutBareme==='')?null:Number(brutBareme);\n  const baremeConnu=Number.isFinite(baremeCopie)&&baremeCopie>0;\n  grade.type='number';grade.min='0';grade.max=baremeConnu?String(baremeCopie):'';grade.step='0.1';grade.disabled=!baremeConnu;"],
+      ["libellé du barème","  form.querySelector('label').firstChild.textContent='Note sur 20, avant alertes ';","  form.querySelector('label').firstChild.textContent=baremeConnu?'Note sur '+baremeCopie.toLocaleString('fr-FR')+', avant alertes ':'Barème à vérifier : saisie de note désactivée ';"],
+      ["panneau au bon barème","  const effet=GATLAlertes.panneau({events:copy.events,grade:copy.grade,note:grade,comment});","  const effet=baremeConnu?GATLAlertes.panneau({events:copy.events,grade:copy.grade,note:grade,comment,max:()=>baremeCopie}):{el:node('p','Barème introuvable : aucune note ne sera enregistrée.'),appliquer:()=>({score:null,comment:comment.value})};"],
+      ["codes de compétences","  for(const code of copy.mission.content.competences||[]){","  for(const entree of copy.mission.content.competences||[]){\n    const code=typeof entree==='string'?entree:entree&&typeof entree==='object'?(entree.ref||entree.code||''):'';\n    if(!code)continue;"],
+      ["blocage du formulaire sans barème","  const save=node('button','Enregistrer la correction');form.append(save);article.append(form);","  const save=node('button','Enregistrer la correction');save.disabled=!baremeConnu;form.append(save);article.append(form);"],
+      ["maintien du blocage après tentative","    }catch(error){reportError(error);}finally{save.disabled=false;}\n  };\n  article.scrollIntoView({block:'start'});","    }catch(error){reportError(error);}finally{save.disabled=!baremeConnu;}\n  };\n  article.scrollIntoView({block:'start'});"],
+      ["contrôle du barème avant toute écriture","      const {score,comment:texte}=effet.appliquer();","      if(!baremeConnu)throw Error('BAREME_VERIFICATION_REQUISE');\n      const {score,comment:texte}=effet.appliquer();"],
+      ["contrôle avant enregistrement","      if(portalId(summary.mission_id)){\n        await rpc('gatl_platform_teacher_review'","      if(score!==null&&score!==undefined&&(!baremeConnu||!Number.isFinite(score)||score<0||score>baremeCopie))throw Error('BAREME_VERIFICATION_REQUISE');\n      // Ce parcours serveur impose /20 : ne jamais modifier silencieusement un autre barème.\n      if(portalId(summary.mission_id)&&score!==null&&score!==undefined&&baremeCopie!==20)throw Error('BAREME_PORTAIL_INCOMPATIBLE');\n      if(portalId(summary.mission_id)){\n        await rpc('gatl_platform_teacher_review'"],
+      ["barème transmis","p_attempt:summary.id,p_score:score,p_max:20,p_comment:texte","p_attempt:summary.id,p_score:score,p_max:baremeCopie,p_comment:texte"],
+      ["désactiver retrait automatique","  const bareme=()=>{try{return {...DEFAUT,...JSON.parse(localStorage.getItem(CLE)||'{}')};}catch{return {...DEFAUT};}};","  const bareme=()=>{try{return {...DEFAUT,...JSON.parse(localStorage.getItem(CLE)||'{}'),actif:false};}catch{return {...DEFAUT,actif:false};}};"],
+      ["retrait initial nul","    champ.value=deja?num(deja[1]):grade?.score!=null?0:propose;","    champ.value=deja?num(deja[1]):0;"],
+      ["réglage non réactivable","const a=el('input');a.type='checkbox';a.checked=b.actif;const la=el('label');la.append(a,' Retirer les points automatiquement lors de la correction');","const a=el('input');a.type='checkbox';a.checked=false;a.disabled=true;const la=el('label');la.append(a,' Retrait automatique désactivé : les alertes sont à examiner.');"],
+      ["libellé réglage","boite.append(el('strong','Points retirés sur 20'));","boite.append(el('strong','Réglages des signalements'));"],
+      ["message élève","' à ton professeur. Les alertes peuvent retirer des points.':'Coller un texte ou quitter la page peut te retirer des points.'","' à ton professeur, qui les examine.':'Les événements de saisie et de visibilité sont signalés au professeur pour examen.'"],
+      ["message barème absent","const messages={","const messages={BAREME_VERIFICATION_REQUISE:'Barème à vérifier : la note n’a pas été enregistrée.',BAREME_PORTAIL_INCOMPATIBLE:'Ce parcours impose actuellement une note sur 20 : enregistrement bloqué pour préserver le barème de la copie.',"]
+    ];
+    for (const [nom,ancien,nouveau] of securiteNotes) {
+      if (html.split(ancien).length !== 2) throw Error('Correctif de notation indisponible : '+nom+'.');
+      html=html.replace(ancien,nouveau);
+    }
     return html;
   }
   async function enter(session) {
@@ -273,4 +295,5 @@ table.cg-grid td.cg-nm{font-weight:700;white-space:nowrap;cursor:pointer}
   })();
 })();
 </script></body></html>
+
 
