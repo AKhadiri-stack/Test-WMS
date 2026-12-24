@@ -226,6 +226,9 @@ table.cg-grid td.cg-nm{font-weight:700;white-space:nowrap;cursor:pointer}
     }
     // Vérification stricte : ne pas ouvrir un formulaire de note partiellement corrigé.
     const securiteNotes = [
+      ["seuil CPRO min: 40","min: 40","min: 35"],
+      ["seuil CPRO min: 70","min: 70","min: 60"],
+      ["seuil CPRO min: 90","min: 90","min: 85"],
       ["barème de la copie","  grade.type='number';grade.min='0';grade.max='20';grade.step='0.1';","  const brutBareme=copy.grade?.max??copy.attempt?.auto_max;\n  const baremeCopie=(brutBareme===null||brutBareme===undefined||brutBareme==='')?null:Number(brutBareme);\n  const baremeConnu=Number.isFinite(baremeCopie)&&baremeCopie>0;\n  grade.type='number';grade.min='0';grade.max=baremeConnu?String(baremeCopie):'';grade.step='0.1';grade.disabled=!baremeConnu;"],
       ["libellé du barème","  form.querySelector('label').firstChild.textContent='Note sur 20, avant alertes ';","  form.querySelector('label').firstChild.textContent=baremeConnu?'Note sur '+baremeCopie.toLocaleString('fr-FR')+', avant alertes ':'Barème à vérifier : saisie de note désactivée ';"],
       ["panneau au bon barème","  const effet=GATLAlertes.panneau({events:copy.events,grade:copy.grade,note:grade,comment});","  const effet=baremeConnu?GATLAlertes.panneau({events:copy.events,grade:copy.grade,note:grade,comment,max:()=>baremeCopie}):{el:node('p','Barème introuvable : aucune note ne sera enregistrée.'),appliquer:()=>({score:null,comment:comment.value})};"],

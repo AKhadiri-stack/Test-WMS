@@ -13,7 +13,7 @@
   const norm = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
   const num = v => { const n = Number(String(v ?? '').replace(/\s/g, '').replace(',', '.')); return Number.isFinite(n) ? n : NaN; };
   const fr = v => String(Math.round(v * 100) / 100).replace('.', ',');
-  const niveau = p => { try { const n = C().niveauDepuisPct?.(p); if (n != null && n !== 'NE') return Number(n); } catch {} return p >= 90 ? 4 : p >= 70 ? 3 : p >= 40 ? 2 : 1; };
+  const niveau = p => { try { const n = C().niveauDepuisPct?.(p); if (n != null && n !== 'NE') return Number(n); } catch {} return p >= 85 ? 4 : p >= 60 ? 3 : p >= 35 ? 2 : 1; };
   const NOMS = ['Non évalué', 'Maîtrise insuffisante', 'Maîtrise fragile', 'Maîtrise satisfaisante', 'Très bonne maîtrise'];
 
   /** Proposition de points à partir de la réponse lue sur la copie (mêmes règles que cel__score_item, RC9). */

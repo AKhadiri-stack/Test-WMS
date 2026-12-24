@@ -9,7 +9,7 @@
   const C = () => window.CPRO || {};
   const NOMS = ['Non évalué', 'Maîtrise insuffisante', 'Maîtrise fragile', 'Maîtrise satisfaisante', 'Très bonne maîtrise'];
   const PCT = { 1: 20, 2: 55, 3: 80, 4: 95 };
-  const niveau = p => { if (p == null || isNaN(p)) return 0; try { const n = C().niveauDepuisPct?.(p); if (n != null && n !== 'NE') return Number(n); } catch {} return p >= 90 ? 4 : p >= 70 ? 3 : p >= 40 ? 2 : 1; };
+  const niveau = p => { if (p == null || isNaN(p)) return 0; try { const n = C().niveauDepuisPct?.(p); if (n != null && n !== 'NE') return Number(n); } catch {} return p >= 85 ? 4 : p >= 60 ? 3 : p >= 35 ? 2 : 1; };
   const pctNiv = n => C().pctDepuisNiveau?.(n) ?? PCT[n] ?? null;
   const lib = c => C().REF?.[c] || '';
   const ordre = (a, b) => { const A = a.slice(1).split('.').map(Number), B = b.slice(1).split('.').map(Number); for (let i = 0; i < 3; i++) if ((A[i] ?? -1) !== (B[i] ?? -1)) return (A[i] ?? -1) - (B[i] ?? -1); return 0; };
