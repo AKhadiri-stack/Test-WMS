@@ -26,7 +26,7 @@
       if (!k.strict && v && Math.abs(a - v) <= Math.max(tol * 2, Math.abs(v) * .02)) return R(pts / 2, 'Attendu ' + fr(v) + ', lu ' + fr(a) + ' : écart de ' + fr(e) + ' % (≤ 2 %), moitié des points.');
       return R(0, 'Attendu ' + fr(v) + ', lu ' + fr(a) + ' : écart de ' + fr(e) + ' %.'); }
     if (k.type === 'choice') { const ok = Array.isArray(k.values) && k.values.length ? k.values : [k.value]; return ok.some(v => norm(lu) === norm(v)) ? R(pts, ok.length > 1 ? 'Réponse acceptée (plusieurs réponses défendables).' : 'Bonne réponse.') : R(0, 'Réponse différente de l’attendu.'); } // RC9 lot 4 : choix à plusieurs réponses acceptées
-    if (k.type === 'multi') { const L = String(lu).split(/[,;\s]+/).map(norm).filter(Boolean), V = (k.values || []).map(norm); const g = L.filter(x => V.includes(x)).length, b = L.length - g;
+    if (k.type === 'multi') { const L = [...new Set(String(lu).split(/[,;\s]+/).map(norm).filter(Boolean))], V = (k.values || []).map(norm); const g = L.filter(x => V.includes(x)).length, b = L.length - g;
       return R(b >= V.length ? 0 : Math.max(0, (g - .5 * b) / Math.max(V.length, 1)) * pts, g + ' bonne(s) sur ' + V.length + (b ? ', ' + b + ' en trop (−0,5 chacune)' : '') + '.'); }
     if (k.type === 'text' && Array.isArray(k.keywords) && k.keywords.length) { const t = norm(lu), ok = k.keywords.filter(g => [].concat(g).some(w => t.includes(norm(w))));
       return R(ok.length / k.keywords.length * pts, ok.length + ' idée(s) attendue(s) sur ' + k.keywords.length + ' repérée(s)' + (ok.length < k.keywords.length ? ' ; manque : ' + k.keywords.filter(g => !ok.includes(g)).map(g => [].concat(g)[0]).join(', ') : '') + '.'); }
@@ -182,3 +182,4 @@
     document.head.append(st); }
   window.GATLCopiesPapier = { ouvrir, proposer };
 })();
+
