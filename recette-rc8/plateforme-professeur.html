@@ -153,7 +153,7 @@ table.cg-grid td.cg-nm{font-weight:700;white-space:nowrap;cursor:pointer}
 
 
 <link rel="stylesheet" href="pedagogie/charte-gatl.css">
-<script src="pedagogie/fenetres-docs.js" defer></script></head>
+<script src="pedagogie/fenetres-docs.js" defer></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body class="claude-layout">
 <header><div class="claude-top"><a class="claude-brand" href="plateforme-professeur.html"><svg viewBox="0 0 120 120" class="logo" aria-label="Logo Château d'Épluches Logistique">
 <defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#42a5f5"/><stop offset="1" stop-color="#0d47a1"/></linearGradient></defs>
@@ -181,13 +181,23 @@ table.cg-grid td.cg-nm{font-weight:700;white-space:nowrap;cursor:pointer}
 <label>Adresse e-mail <input name="email" type="email" autocomplete="username" required></label>
 <label>Mot de passe <input name="password" type="password" autocomplete="current-password" required></label>
 <button disabled>Se connecter</button></form>
+
+<section id="mfa-step" class="claude-panel" hidden aria-labelledby="mfa-title">
+  <h2 id="mfa-title">Vérification en deux étapes</h2>
+  <p>Entre le code à 6 chiffres affiché dans ton application d’authentification.</p>
+  <label>Code d’authentification
+    <input id="mfa-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+  </label>
+  <button id="mfa-submit" type="button">Valider le code</button>
+  <button id="mfa-cancel" class="secondary" type="button">Annuler</button>
+</section>
 </div>
 </main>
 <script>
 (() => {
   const api = 'https://bknuhbaitmtmtvkfeyxf.supabase.co';
   const apikey = 'sb_publishable_vu4hGF4zOuoVznb37djYMQ_IVRzmro0';
-  const sessionKey = 'rc79-live-gatl-session-professeur-v3';
+  const sessionKey = 'rc79-live-gatl-session-professeur-v4';
   const form = document.getElementById('login');
   const button = form.querySelector('button');
   const message = document.getElementById('status');
@@ -245,21 +255,102 @@ table.cg-grid td.cg-nm{font-weight:700;white-space:nowrap;cursor:pointer}
     document.write(html);
     document.close();
   }
+  const entry = document.getElementById('teacher-entry');
+  const mfaStep = document.getElementById('mfa-step');
+  const mfaCode = document.getElementById('mfa-code');
+  const mfaSubmit = document.getElementById('mfa-submit');
+  const mfaCancel = document.getElementById('mfa-cancel');
+  const auth = window.supabase?.createClient(api, apikey, {
+    auth: {persistSession:false, autoRefreshToken:false}
+  });
+  let pendingSession = null;
+  let pendingFactorId = null;
+  let pendingChallengeId = null;
+
+  function showLogin() {
+    mfaStep.hidden = true;
+    form.hidden = false;
+    button.disabled = false;
+    mfaCode.value = '';
+  }
+  function showMfa() {
+    form.hidden = true;
+    mfaStep.hidden = false;
+    mfaCode.focus();
+  }
+  function sessionWithExpiry(session) {
+    if (!session) throw Error('Session de connexion introuvable.');
+    session.expires = Date.now() + (session.expires_in || 3600) * 1000;
+    return session;
+  }
+  async function startMfa(session) {
+    if (!auth) throw Error('Le module de sécurité ne s’est pas chargé. Actualise la page.');
+    const factors = await auth.auth.mfa.listFactors();
+    if (factors.error) throw factors.error;
+    const verified = [...(factors.data?.totp || []), ...(factors.data?.phone || [])]
+      .filter(factor => factor.status === 'verified');
+    if (!verified.length) return false;
+    const factor = verified[0];
+    const challenge = await auth.auth.mfa.challenge({factorId:factor.id});
+    if (challenge.error) throw challenge.error;
+    pendingSession = session;
+    pendingFactorId = factor.id;
+    pendingChallengeId = challenge.data.id;
+    notice('Un code d’authentification est requis pour ouvrir l’espace professeur.');
+    showMfa();
+    return true;
+  }
+
   form.addEventListener('submit',async event => {
     event.preventDefault();
     button.disabled = true;
     notice('Connexion au portail professeur…');
     try {
+      if (!auth) throw Error('Le module de sécurité ne s’est pas chargé. Actualise la page.');
       const fields = new FormData(form);
-      const response = await fetch(api + '/auth/v1/token?grant_type=password', {
-        method:'POST', headers:{apikey,'Content-Type':'application/json'},
-        body: JSON.stringify({email:fields.get('email').trim(),password:fields.get('password')})
+      const result = await auth.auth.signInWithPassword({
+        email:fields.get('email').trim(),
+        password:fields.get('password')
       });
-      if (!response.ok) throw Error(response.status === 429 ? 'Trop de tentatives. Réessaie dans quelques minutes.' : 'Connexion refusée. Vérifie ton adresse et ton mot de passe GATL.');
-      const session = await response.json();
-      session.expires = Date.now() + session.expires_in * 1000;
+      if (result.error) throw result.error;
+      const session = sessionWithExpiry(result.data.session);
+      if (!(await startMfa(session))) await enter(session);
+    } catch (error) {
+      notice(error.message || 'Connexion refusée.');
+      button.disabled = false;
+    }
+  });
+
+  mfaSubmit.addEventListener('click',async () => {
+    const code = mfaCode.value.trim();
+    if (!/^[0-9]{6}$/.test(code)) {
+      notice('Saisis le code à 6 chiffres de ton application d’authentification.');
+      return;
+    }
+    mfaSubmit.disabled = true;
+    notice('Vérification du code…');
+    try {
+      const result = await auth.auth.mfa.verify({
+        factorId:pendingFactorId,
+        challengeId:pendingChallengeId,
+        code
+      });
+      if (result.error) throw result.error;
+      const session = sessionWithExpiry(result.data?.session || pendingSession);
+      pendingSession = null;
       await enter(session);
-    } catch (error) { notice(error.message); button.disabled = false; }
+    } catch (error) {
+      notice(error.message || 'Code incorrect ou expiré. Réessaie.');
+      mfaSubmit.disabled = false;
+      mfaCode.select();
+    }
+  });
+  mfaCancel.addEventListener('click', () => {
+    pendingSession = null;
+    pendingFactorId = null;
+    pendingChallengeId = null;
+    notice('Connexion annulée.');
+    showLogin();
   });
   (async () => {
     try {
