@@ -249,7 +249,11 @@ table.cg-grid td.cg-nm{font-weight:700;white-space:nowrap;cursor:pointer}
     if (digest !== '43676343de9aa20f8a60d583707cd88405646a7272c59331a5eb9f0f3f17b438') throw Error('Version du tableau de bord inattendue. Actualise la page.');
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
     const html = rc8Correctifs(await new Response(stream).text());
-    sessionStorage.setItem(sessionKey,JSON.stringify(session));
+    const serializedSession = JSON.stringify(session);
+    // Le bundle professeur historique lit encore l’identifiant non versionné.
+    for (const key of [sessionKey,'rc79-live-gatl-session-professeur','rc79-live-gatl-session-professeur-v3']) {
+      sessionStorage.setItem(key, serializedSession);
+    }
     form.reset();
     document.open();
     document.write(html);
