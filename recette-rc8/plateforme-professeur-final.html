@@ -341,7 +341,15 @@ table.cg-grid td.cg-nm{font-weight:700;white-space:nowrap;cursor:pointer}
         code
       });
       if (result.error) throw result.error;
-      const session = sessionWithExpiry(result.data?.session);
+      const returnedSession = result.data?.session ||
+        (result.data?.access_token ? result.data : null);
+      const currentSession = returnedSession ||
+        (await auth.auth.getSession()).data?.session;
+      if (!currentSession) throw Error('Session de connexion introuvable.');
+      const session = sessionWithExpiry({
+        ...currentSession,
+        refresh_token: currentSession.refresh_token || pendingSession?.refresh_token
+      });
       const tokenPart = session.access_token.split('.')[1] || '';
       const tokenPayload = JSON.parse(atob(tokenPart.replace(/-/g,'+').replace(/_/g,'/')));
       if (tokenPayload.aal !== 'aal2') throw Error('La validation OTP n’a pas élevé la session au niveau sécurisé requis. Recommence avec un nouveau code.');
