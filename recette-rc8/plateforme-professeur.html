@@ -353,14 +353,10 @@ table.cg-grid td.cg-nm{font-weight:700;white-space:nowrap;cursor:pointer}
     showLogin();
   });
   (async () => {
-    try {
-      const saved = JSON.parse(sessionStorage.getItem(sessionKey) || 'null');
-      if (saved?.access_token && saved.expires > Date.now()+30000) {
-        notice('Ouverture du tableau de bord…');
-        await enter(saved);
-      }
-    } catch { notice('Reconnecte-toi pour ouvrir ton tableau de bord.'); }
-    finally { button.disabled = false; }
+    // Une ouverture de la page recommence toujours par la connexion complète.
+    // Cela évite de contourner involontairement la demande OTP avec une ancienne session d’onglet.
+    sessionStorage.removeItem(sessionKey);
+    button.disabled = false;
   })();
 })();
 </script></body></html>
