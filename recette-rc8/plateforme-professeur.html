@@ -289,7 +289,7 @@ table.cg-grid td.cg-nm{font-weight:700;white-space:nowrap;cursor:pointer}
     if (factors.error) throw factors.error;
     const verified = [...(factors.data?.totp || []), ...(factors.data?.phone || [])]
       .filter(factor => factor.status === 'verified');
-    if (!verified.length) return false;
+    if (!verified.length) throw Error('Aucun facteur d’authentification vérifié n’a été trouvé pour ce compte.');
     const factor = verified[0];
     const challenge = await auth.auth.mfa.challenge({factorId:factor.id});
     if (challenge.error) throw challenge.error;
@@ -336,7 +336,9 @@ table.cg-grid td.cg-nm{font-weight:700;white-space:nowrap;cursor:pointer}
         code
       });
       if (result.error) throw result.error;
-      const session = sessionWithExpiry(result.data?.session || pendingSession);
+      const refreshed = await auth.auth.getSession();
+      if (refreshed.error) throw refreshed.error;
+      const session = sessionWithExpiry(refreshed.data?.session || result.data?.session || pendingSession);
       pendingSession = null;
       await enter(session);
     } catch (error) {
