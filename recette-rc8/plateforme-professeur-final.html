@@ -253,6 +253,7 @@ table.cg-grid td.cg-nm{font-weight:700;white-space:nowrap;cursor:pointer}
     // Le bundle professeur historique lit encore l’identifiant non versionné.
     for (const key of [sessionKey,'rc79-live-gatl-session-professeur','rc79-live-gatl-session-professeur-v3']) {
       sessionStorage.setItem(key, serializedSession);
+      localStorage.setItem(key, serializedSession);
     }
     form.reset();
     document.open();
